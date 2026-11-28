@@ -83,6 +83,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowCompat
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.graphics.Color
 import eu.eurise.core.designsystem.component.RiquadroTradotto
 import eu.eurise.core.designsystem.component.TraduzioneSopra
 import eu.eurise.core.designsystem.icon.EuriseIcons
@@ -354,10 +361,24 @@ private fun Traduttore(arrivo: MutableState<TraduttoreActivity.Arrivo?>) {
             }
         }
     }
+    // Foto in orizzontale: a tutto schermo (senza titolo né barre di sistema), il mirino riempie lo schermo e i comandi
+    // stanno sopra, di lato, su un velo scuro.
+    val pieno = orizzontale && scheda == Scheda.Foto
+    val vista = LocalView.current
+    DisposableEffect(pieno) {
+        val finestra = (context as? android.app.Activity)?.window
+        val barre = finestra?.let { WindowCompat.getInsetsController(it, vista) }
+        if (pieno) {
+            barre?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            barre?.hide(WindowInsetsCompat.Type.systemBars())
+        }
+        onDispose { barre?.show(WindowInsetsCompat.Type.systemBars()) }
+    }
+    Box(Modifier.fillMaxSize()) {
     Row(Modifier.fillMaxSize()) {
-    if (orizzontale && sinistra) Column(Modifier.width(320.dp).fillMaxHeight(), verticalArrangement = Arrangement.Bottom) { comandi() }
+    if (orizzontale && sinistra && !pieno) Column(Modifier.width(320.dp).fillMaxHeight(), verticalArrangement = Arrangement.Bottom) { comandi() }
     Column(Modifier.weight(1f).fillMaxHeight()) {
-        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = if (orizzontale) 0.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (!pieno) Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = if (orizzontale) 0.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.trd_titolo), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
             Icon(
                 EuriseIcons.download(), stringResource(R.string.trd_lingue),
@@ -422,7 +443,7 @@ private fun Traduttore(arrivo: MutableState<TraduttoreActivity.Arrivo?>) {
                 Scheda.Foto -> Column(Modifier.fillMaxSize()) {
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         val f = foto
-                        if (f == null) Mirino(Modifier.fillMaxSize(), vivi, onVista = { vistaFoto = it }) { b ->
+                        if (f == null) Mirino(Modifier.fillMaxSize(), vivi, riempi = pieno, onVista = { vistaFoto = it }) { b ->
                             foto = b; riquadri = vivi
                         }
                         else Box(Modifier.aspectRatio(f.width / f.height.toFloat(), matchHeightConstraintsFirst = orizzontale || f.height > f.width)) {
@@ -448,7 +469,12 @@ private fun Traduttore(arrivo: MutableState<TraduttoreActivity.Arrivo?>) {
         }
         if (!orizzontale) comandi()
     }
-    if (orizzontale && !sinistra) Column(Modifier.width(320.dp).fillMaxHeight(), verticalArrangement = Arrangement.Bottom) { comandi() }
+    if (orizzontale && !sinistra && !pieno) Column(Modifier.width(320.dp).fillMaxHeight(), verticalArrangement = Arrangement.Bottom) { comandi() }
+    }
+    if (pieno) Column(
+        Modifier.align(if (sinistra) Alignment.BottomStart else Alignment.BottomEnd).width(300.dp)
+            .padding(8.dp).clip(RoundedCornerShape(24.dp)).background(Color.Black.copy(alpha = 0.55f)).padding(vertical = 4.dp),
+    ) { CompositionLocalProvider(LocalContentColor provides Color.White) { comandi() } }
     }
     }
 }
@@ -498,6 +524,7 @@ private fun Microfono(lingua: String, modifier: Modifier, mio: Boolean = false, 
 private fun Mirino(
     modifier: Modifier,
     vivi: Pair<Pair<Int, Int>, List<RiquadroTradotto>>?,
+    riempi: Boolean = false,
     onVista: (PreviewView?) -> Unit,
     onFerma: (Bitmap) -> Unit,
 ) {
@@ -527,11 +554,14 @@ private fun Mirino(
                 }
             },
             modifier = Modifier.fillMaxSize(),
+            // A tutto schermo il mirino riempie (taglia un poco sopra e sotto); l'immagine letta è quella mostrata, quindi
+            // i foglietti restano al loro posto.
+            update = { it.scaleType = if (riempi) PreviewView.ScaleType.FILL_CENTER else PreviewView.ScaleType.FIT_CENTER },
         )
         DisposableEffect(Unit) { onDispose { onVista(null) } }
         vivi?.let { (misure, r) -> TraduzioneSopra(misure.first, misure.second, r, Modifier.fillMaxSize()) }
         Box(
-            Modifier.align(Alignment.BottomCenter).padding(16.dp).size(72.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)
+            Modifier.align(if (riempi) Alignment.CenterEnd else Alignment.BottomCenter).padding(16.dp).size(72.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)
                 .clickable { vista?.bitmap?.let(onFerma) },
             contentAlignment = Alignment.Center,
         ) { Icon(EuriseIcons.translate(), stringResource(R.string.trd_traduci_inquadratura), Modifier.size(30.dp), tint = MaterialTheme.colorScheme.onPrimary) }
