@@ -26,6 +26,7 @@ android {
         manifestPlaceholders["suitePermission"] = "eu.eurise.permission.SUITE"
         manifestPlaceholders["hubPackage"] = "eu.eurise.hub"
         manifestPlaceholders["galleryPackage"] = "eu.eurise.gallery"
+        manifestPlaceholders["readPackage"] = "eu.eurise.read"
         buildConfigField("String", "HUB_PACKAGE", "\"eu.eurise.hub\"")
         buildConfigField("String", "GALLERY_PACKAGE", "\"eu.eurise.gallery\"")
     }
@@ -54,6 +55,7 @@ android {
             manifestPlaceholders["suitePermission"] = "eu.eurise.permission.SUITE_DEBUG"
             manifestPlaceholders["hubPackage"] = "eu.eurise.hub.debug"
             manifestPlaceholders["galleryPackage"] = "eu.eurise.gallery.debug"
+            manifestPlaceholders["readPackage"] = "eu.eurise.read.debug"
             buildConfigField("String", "HUB_PACKAGE", "\"eu.eurise.hub.debug\"")
             buildConfigField("String", "GALLERY_PACKAGE", "\"eu.eurise.gallery.debug\"")
         }

@@ -68,6 +68,11 @@ class CameraPrefs(context: Context) {
         get() = prefs.getBoolean(KEY_LOCATION, false)
         set(value) { prefs.edit().putBoolean(KEY_LOCATION, value).apply() }
 
+    /** La lingua del testo da tradurre nel modo Traduci (l'ultima scelta; inglese all'inizio). */
+    var translateFrom: String
+        get() = prefs.getString("traduci_da", "en") ?: "en"
+        set(value) { prefs.edit().putString("traduci_da", value).apply() }
+
     fun destinations(): DestinationState = DestinationState(
         folders = prefs.getStringSet(KEY_FOLDERS, emptySet()).orEmpty().sortedBy { it.lowercase() },
         current = prefs.getString(KEY_CURRENT, null),

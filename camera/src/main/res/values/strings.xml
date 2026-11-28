@@ -102,4 +102,7 @@
     <string name="shortcut_video">Video</string>
     <string name="shortcut_selfie">Selfie</string>
     <string name="shortcut_night">Notte</string>
+    <string name="mode_translate">Traduci</string>
+    <string name="translate_download">Scarica %1$s in Eurise Leggi</string>
+    <string name="translate_copied">Traduzione copiata</string>
 </resources>

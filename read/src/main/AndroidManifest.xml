@@ -14,11 +14,15 @@
     <queries>
         <package android:name="eu.eurise.hub" />
         <package android:name="eu.eurise.hub.debug" />
+        <!-- Il Traduttore usa Eurise Voce per la dettatura e la trascrizione (solo se è della suite). -->
+        <package android:name="eu.eurise.voice" />
+        <package android:name="eu.eurise.voice.debug" />
     </queries>
 
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/eurise_no_backup"
+        android:icon="@mipmap/ic_read"
         android:label="@string/read_app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.EuriseRead">
@@ -31,6 +35,41 @@
             </intent-filter>
         </activity>
         <!-- Lettura di una carta per Eurise Password: solo app Eurise con la stessa firma. -->
+        <!--
+            Il Traduttore: icona sua nel cassetto, nello stesso APK di Leggi (motore e lingue in comune). Riceve testo
+            selezionato («Traduci»), testo, audio e immagini condivisi: si leggono in memoria, mai un nostro file
+            (SuiteAccess.isForeignUri). Nessun permesso del microfono: la voce passa da Eurise Voce.
+        -->
+        <activity
+            android:name=".traduttore.TraduttoreActivity"
+            android:exported="true"
+            android:icon="@mipmap/ic_translate"
+            android:label="@string/trd_titolo"
+            android:launchMode="singleTask"
+            android:taskAffinity="eu.eurise.read.traduttore"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="eu.eurise.action.TRANSLATOR" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter android:label="@string/trd_traduci_selezione">
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter android:label="@string/trd_titolo">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/ogg" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".ScanCardActivity"
             android:exported="true"

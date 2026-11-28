@@ -1,0 +1,489 @@
+package eu.eurise.read.traduttore
+
+import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.Bundle
+import android.speech.tts.TextToSpeech
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.Preview
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
+import eu.eurise.core.designsystem.component.RiquadroTradotto
+import eu.eurise.core.designsystem.component.TraduzioneSopra
+import eu.eurise.core.designsystem.icon.EuriseIcons
+import eu.eurise.core.designsystem.theme.EuriseTheme
+import eu.eurise.core.suite.SuiteAccess
+import eu.eurise.read.R
+import eu.eurise.read.translate.LettoreVivo
+import eu.eurise.read.translate.Models
+import eu.eurise.read.translate.TranslateActivity
+import eu.eurise.read.translate.TranslateEngine
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.Locale
+import java.util.concurrent.Executors
+
+/**
+ * Il Traduttore (icona sua nel cassetto, dentro Eurise Leggi): testo, voce e foto, tutto sul telefono con i modelli
+ * scaricati in Leggi. Arriva anche da «Traduci» sul testo selezionato e da «Condividi» (testo, audio, immagini).
+ * Lingue e schede stanno in basso, sotto il pollice.
+ */
+class TraduttoreActivity : ComponentActivity() {
+    sealed interface Arrivo {
+        class Testo(val testo: String) : Arrivo
+        class Audio(val uri: Uri) : Arrivo
+        class Immagine(val uri: Uri) : Arrivo
+    }
+
+    private val arrivo = mutableStateOf<Arrivo?>(null)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        leggi(intent)
+        setContent { EuriseTheme { Surface(Modifier.fillMaxSize()) { Traduttore(arrivo) } } }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        leggi(intent)
+    }
+
+    /** Ciò che arriva da fuori: testo selezionato o condiviso, un audio o un'immagine (mai un nostro file). */
+    private fun leggi(intent: Intent?) {
+        intent ?: return
+        val testo = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()
+            ?: intent.getStringExtra(Intent.EXTRA_TEXT).takeIf { intent.action == Intent.ACTION_SEND && intent.type?.startsWith("text/") == true }
+        if (!testo.isNullOrBlank()) { arrivo.value = Arrivo.Testo(testo.take(5_000)); return }
+        if (intent.action != Intent.ACTION_SEND) return
+        @Suppress("DEPRECATION")
+        val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)?.takeIf { SuiteAccess.isForeignUri(this, it) } ?: return
+        val tipo = intent.type.orEmpty()
+        arrivo.value = when {
+            tipo.startsWith("audio/") || tipo == "application/ogg" -> Arrivo.Audio(uri)
+            tipo.startsWith("image/") -> Arrivo.Immagine(uri)
+            else -> null
+        }
+    }
+}
+
+private enum class Scheda { Testo, Voce, Foto }
+
+private fun nome(code: String): String = Locale.forLanguageTag(code).getDisplayLanguage(Locale.ITALIAN).replaceFirstChar { it.uppercase() }
+
+private class Battuta(val mia: Boolean, val originale: String, val tradotta: String)
+
+@Composable
+private fun Traduttore(arrivo: MutableState<TraduttoreActivity.Arrivo?>) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    // Un thread solo per i motori (Tesseract e traduzione non vanno usati da più thread insieme).
+    val esecutore = remember { Executors.newSingleThreadExecutor() }
+    val motore = remember { esecutore.asCoroutineDispatcher() }
+    val traduttore = remember { TranslateEngine(context.applicationContext) }
+    val lettore = remember { LettoreVivo(context.applicationContext) }
+    val voce = remember { ConVoce(context) }
+    var tts by remember { mutableStateOf<TextToSpeech?>(null) }
+    DisposableEffect(Unit) {
+        val t = TextToSpeech(context.applicationContext) { }
+        tts = t
+        onDispose {
+            t.shutdown()
+            voce.chiudi()
+            esecutore.execute { traduttore.close(); lettore.close() }
+            esecutore.shutdown()
+        }
+    }
+    var pronte by remember { mutableStateOf(Models.languages(context)) }
+    // Di ritorno da «Lingue» le lingue scaricate sono subito pronte.
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        pronte = Models.languages(context)
+        onPauseOrDispose { }
+    }
+    var da by remember { mutableStateOf("en") }
+    var a by remember { mutableStateOf(Locale.getDefault().language.takeIf { it in Models.LANGUAGES } ?: "it") }
+    var scheda by remember { mutableStateOf(Scheda.Testo) }
+    var testo by remember { mutableStateOf("") }
+    var tradotto by remember { mutableStateOf("") }
+    var avviso by remember { mutableStateOf<String?>(null) }
+    val battute = remember { mutableStateListOf<Battuta>() }
+    var foto by remember { mutableStateOf<Bitmap?>(null) }
+    var riquadri by remember { mutableStateOf<Pair<Pair<Int, Int>, List<RiquadroTradotto>>?>(null) }
+
+    // Mirino dal vivo: ogni secondo circa l'inquadratura si legge e si traduce, e i foglietti compaiono sopra il testo.
+    var vistaFoto by remember { mutableStateOf<PreviewView?>(null) }
+    var vivi by remember { mutableStateOf<Pair<Pair<Int, Int>, List<RiquadroTradotto>>?>(null) }
+    LaunchedEffect(scheda, foto, vistaFoto, da, a) {
+        vivi = null
+        val v = vistaFoto
+        if (scheda != Scheda.Foto || foto != null || v == null) return@LaunchedEffect
+        while (true) {
+            delay(900)
+            val b = v.bitmap ?: continue
+            val r = withContext(motore) { runCatching { lettore.traduci(b, da, a) }.getOrNull() }
+            if (r == null) { avviso = context.getString(R.string.trd_manca_lingua); continue }
+            avviso = null
+            vivi = (b.width to b.height) to r.map { (p, t) -> RiquadroTradotto(p.sinistra, p.alto, p.destra, p.basso, t, p.testo) }
+        }
+    }
+
+    fun parla(t: String, lingua: String) {
+        tts?.let { runCatching { it.language = Locale.forLanguageTag(lingua); it.speak(t, TextToSpeech.QUEUE_FLUSH, null, "eurise-traduttore") } }
+    }
+    suspend fun traduci(t: String, from: String, to: String): String? = withContext(motore) {
+        runCatching { traduttore.translate(t, from, to) }.onFailure {
+            avviso = context.getString(if (it is TranslateEngine.MissingModel) R.string.trd_manca_lingua else R.string.tr_failed)
+        }.getOrNull()
+    }
+    fun traduciImmagine(b: Bitmap) {
+        foto = b
+        riquadri = null
+        avviso = context.getString(R.string.trd_leggo)
+        scope.launch {
+            val r = withContext(motore) {
+                runCatching { lettore.traduci(b, da, a) }.onFailure {
+                    avviso = context.getString(
+                        when (it) {
+                            is LettoreVivo.MancaLettura, is TranslateEngine.MissingModel -> R.string.trd_manca_lingua
+                            else -> R.string.tr_failed
+                        },
+                    )
+                }.getOrNull()
+            } ?: return@launch
+            avviso = if (r.isEmpty()) context.getString(R.string.trd_niente_testo) else null
+            riquadri = (b.width to b.height) to r.map { (p, t) -> RiquadroTradotto(p.sinistra, p.alto, p.destra, p.basso, t, p.testo) }
+        }
+    }
+    fun ascoltaAudio(uri: Uri) {
+        scheda = Scheda.Voce
+        avviso = context.getString(R.string.trd_ascolto_audio)
+        voce.trascrivi(uri, da) { e ->
+            when (e) {
+                is ConVoce.Esito.Testo -> scope.launch {
+                    avviso = null
+                    traduci(e.testo, da, a)?.let { battute += Battuta(false, e.testo, it) }
+                }
+                ConVoce.Esito.MancaVoce -> avviso = context.getString(R.string.trd_manca_voce)
+                ConVoce.Esito.MancaModello -> { avviso = context.getString(R.string.trd_manca_whisper); voce.apriModelli(context) }
+                ConVoce.Esito.Niente -> avviso = context.getString(R.string.trd_niente_audio)
+                ConVoce.Esito.Errore -> avviso = context.getString(R.string.trd_audio_errore)
+            }
+        }
+    }
+
+    // Ciò che arriva da fuori (Traduci sul testo selezionato, Condividi).
+    LaunchedEffect(arrivo.value) {
+        when (val x = arrivo.value) {
+            is TraduttoreActivity.Arrivo.Testo -> { scheda = Scheda.Testo; testo = x.testo }
+            is TraduttoreActivity.Arrivo.Audio -> ascoltaAudio(x.uri)
+            is TraduttoreActivity.Arrivo.Immagine -> {
+                scheda = Scheda.Foto
+                withContext(Dispatchers.IO) { carica(context, x.uri) }?.let { traduciImmagine(it) }
+            }
+            null -> Unit
+        }
+        arrivo.value = null
+    }
+    // Il testo si traduce mentre si scrive, dopo una breve pausa.
+    LaunchedEffect(testo, da, a) {
+        if (testo.isBlank()) { tradotto = ""; return@LaunchedEffect }
+        delay(450)
+        traduci(testo.trim(), da, a)?.let { tradotto = it; avviso = null }
+    }
+
+    val scegliFoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scope.launch { withContext(Dispatchers.IO) { carica(context, uri) }?.let { traduciImmagine(it) } }
+    }
+    val scegliAudio = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) ascoltaAudio(uri) }
+
+    Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
+        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.trd_titolo), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+            Icon(
+                EuriseIcons.download(), stringResource(R.string.trd_lingue),
+                Modifier.size(44.dp).clip(CircleShape).clickable { context.startActivity(Intent(context, TranslateActivity::class.java)) }.padding(11.dp),
+            )
+        }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            if (pronte.size < 2) {
+                Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(stringResource(R.string.trd_vuoto), style = MaterialTheme.typography.bodyLarge)
+                    TextButton(onClick = { context.startActivity(Intent(context, TranslateActivity::class.java)) }) { Text(stringResource(R.string.trd_lingue)) }
+                }
+            } else when (scheda) {
+                Scheda.Testo -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        testo, { testo = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp),
+                        label = { Text(nome(da)) }, textStyle = MaterialTheme.typography.titleMedium,
+                    )
+                    if (tradotto.isNotEmpty()) {
+                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp)) {
+                            Text(nome(a), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                            SelectionContainer { Text(tradotto, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 6.dp)) }
+                            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
+                                Tondo(EuriseIcons.volume(), stringResource(R.string.trd_ascolta)) { parla(tradotto, a) }
+                                Tondo(EuriseIcons.copy(), stringResource(R.string.trd_copia)) { copia(context, tradotto) }
+                                Tondo(EuriseIcons.share(), stringResource(R.string.trd_condividi)) {
+                                    context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, tradotto), null))
+                                }
+                            }
+                        }
+                    }
+                }
+                Scheda.Voce -> Column(Modifier.fillMaxSize()) {
+                    val lista = rememberLazyListState()
+                    LaunchedEffect(battute.size) { if (battute.isNotEmpty()) lista.animateScrollToItem(battute.lastIndex) }
+                    if (battute.isEmpty()) Text(stringResource(R.string.trd_voce_aiuto), Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge)
+                    LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = lista, contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(battute) { b ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = if (b.mia) Arrangement.End else Arrangement.Start) {
+                                Column(
+                                    Modifier.fillMaxWidth(0.85f).clip(RoundedCornerShape(18.dp))
+                                        .background(if (b.mia) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
+                                        .clickable { parla(b.tradotta, if (b.mia) a else da) }.padding(14.dp),
+                                ) {
+                                    Text(b.tradotta, style = MaterialTheme.typography.titleMedium)
+                                    Text(b.originale, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                                }
+                            }
+                        }
+                    }
+                    // Due microfoni: io (nella mia lingua, dal lato della mano) e chi mi parla; più un audio da file.
+                    Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Tondo(EuriseIcons.attach(), stringResource(R.string.trd_audio)) { scegliAudio.launch(arrayOf("audio/*", "application/ogg")) }
+                        Microfono(nome(da), Modifier.weight(1f)) {
+                            if (!voce.detta(context, da) { t -> scope.launch { traduci(t, da, a)?.let { battute += Battuta(false, t, it); parla(it, a) } } }) avviso = context.getString(R.string.trd_manca_voce)
+                        }
+                        Microfono(nome(a), Modifier.weight(1f), mio = true) {
+                            if (!voce.detta(context, a) { t -> scope.launch { traduci(t, a, da)?.let { battute += Battuta(true, t, it); parla(it, da) } } }) avviso = context.getString(R.string.trd_manca_voce)
+                        }
+                    }
+                }
+                Scheda.Foto -> Column(Modifier.fillMaxSize()) {
+                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        val f = foto
+                        if (f == null) Mirino(Modifier.fillMaxSize(), vivi, onVista = { vistaFoto = it }) { b ->
+                            foto = b; riquadri = vivi
+                        }
+                        else Box(Modifier.fillMaxWidth().aspectRatio(f.width / f.height.toFloat())) {
+                            Image(f.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                            riquadri?.let { (misure, r) ->
+                                TraduzioneSopra(misure.first, misure.second, r, Modifier.fillMaxSize()) { q -> copia(context, q.tradotto) }
+                            }
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+                        Tondo(EuriseIcons.image(), stringResource(R.string.trd_scegli_foto)) {
+                            scegliFoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        }
+                        if (foto != null) Tondo(EuriseIcons.camera(), stringResource(R.string.trd_riprendi)) { foto = null; riquadri = null; avviso = null }
+                    }
+                }
+            }
+        }
+        avviso?.let { Text(it, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary) }
+        if (pronte.size >= 2) {
+            // Le lingue: «da» ⇄ «a», sotto il pollice.
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                SceltaLingua(da, pronte, Modifier.weight(1f)) { da = it }
+                Tondo(EuriseIcons.repeat(), stringResource(R.string.trd_scambia)) {
+                    val x = da; da = a; a = x
+                    if (tradotto.isNotEmpty()) { testo = tradotto }
+                }
+                SceltaLingua(a, pronte, Modifier.weight(1f)) { a = it }
+            }
+            Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                Scheda.entries.forEach { s ->
+                    val (icona, etichetta) = when (s) {
+                        Scheda.Testo -> EuriseIcons.text() to R.string.trd_testo
+                        Scheda.Voce -> EuriseIcons.mic() to R.string.trd_voce
+                        Scheda.Foto -> EuriseIcons.camera() to R.string.trd_foto
+                    }
+                    Column(
+                        Modifier.clip(RoundedCornerShape(16.dp)).clickable { scheda = s; avviso = null }.padding(horizontal = 22.dp, vertical = 6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Icon(icona, null, Modifier.size(24.dp), tint = if (scheda == s) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(etichetta), fontSize = 11.5.sp, fontWeight = if (scheda == s) FontWeight.Bold else FontWeight.Normal,
+                            color = if (scheda == s) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SceltaLingua(lingua: String, pronte: List<String>, modifier: Modifier, onScelta: (String) -> Unit) {
+    var aperto by remember { mutableStateOf(false) }
+    Box(modifier) {
+        Text(
+            nome(lingua), Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { aperto = true }.padding(vertical = 12.dp),
+            style = MaterialTheme.typography.titleMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
+        DropdownMenu(aperto, onDismissRequest = { aperto = false }) {
+            pronte.sortedBy { nome(it) }.forEach { l -> DropdownMenuItem(text = { Text(nome(l)) }, onClick = { aperto = false; onScelta(l) }) }
+        }
+    }
+}
+
+@Composable
+private fun Tondo(icona: ImageVector, nome: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClickLabel = nome, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Icon(icona, nome, Modifier.size(21.dp)) }
+}
+
+@Composable
+private fun Microfono(lingua: String, modifier: Modifier, mio: Boolean = false, onClick: () -> Unit) {
+    Row(
+        modifier.height(56.dp).clip(RoundedCornerShape(28.dp))
+            .background(if (mio) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer)
+            .clickable(onClick = onClick),
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val tinta = if (mio) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer
+        Icon(EuriseIcons.mic(), null, Modifier.size(20.dp), tint = tinta)
+        Spacer(Modifier.size(8.dp))
+        Text(lingua, color = tinta, style = MaterialTheme.typography.titleSmall)
+    }
+}
+
+/**
+ * Il mirino del Traduttore: la traduzione compare sopra il testo inquadrato ([vivi], aggiornata dal chiamante); il
+ * pulsante ferma l'inquadratura con i suoi foglietti (si legge con calma, si tocca un paragrafo per copiarlo).
+ */
+@Composable
+private fun Mirino(
+    modifier: Modifier,
+    vivi: Pair<Pair<Int, Int>, List<RiquadroTradotto>>?,
+    onVista: (PreviewView?) -> Unit,
+    onFerma: (Bitmap) -> Unit,
+) {
+    val context = LocalContext.current
+    val owner = LocalLifecycleOwner.current
+    var permesso by remember { mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
+    val chiedi = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { permesso = it }
+    LaunchedEffect(Unit) { if (!permesso) chiedi.launch(Manifest.permission.CAMERA) }
+    if (!permesso) {
+        Text(stringResource(R.string.card_need_camera), modifier.padding(24.dp))
+        return
+    }
+    var vista by remember { mutableStateOf<PreviewView?>(null) }
+    Box(modifier) {
+        AndroidView(
+            factory = { ctx ->
+                PreviewView(ctx).apply {
+                    scaleType = PreviewView.ScaleType.FIT_CENTER
+                    vista = this
+                    onVista(this)
+                    val futuro = ProcessCameraProvider.getInstance(ctx)
+                    futuro.addListener({
+                        val provider = futuro.get()
+                        val preview = Preview.Builder().build().also { it.setSurfaceProvider(surfaceProvider) }
+                        runCatching { provider.unbindAll(); provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview) }
+                    }, ContextCompat.getMainExecutor(ctx))
+                }
+            },
+            modifier = Modifier.fillMaxSize(),
+        )
+        DisposableEffect(Unit) { onDispose { onVista(null) } }
+        vivi?.let { (misure, r) -> TraduzioneSopra(misure.first, misure.second, r, Modifier.fillMaxSize()) }
+        Box(
+            Modifier.align(Alignment.BottomCenter).padding(16.dp).size(72.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)
+                .clickable { vista?.bitmap?.let(onFerma) },
+            contentAlignment = Alignment.Center,
+        ) { Icon(EuriseIcons.translate(), stringResource(R.string.trd_traduci_inquadratura), Modifier.size(30.dp), tint = MaterialTheme.colorScheme.onPrimary) }
+    }
+}
+
+/** Un'immagine scelta o condivisa, ridotta a 2000 pixel sul lato lungo (oltre la lettura non migliora). */
+private fun carica(context: Context, uri: Uri): Bitmap? = runCatching {
+    val misure = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, misure) }
+    var passo = 1
+    while (maxOf(misure.outWidth, misure.outHeight) / (passo * 2) >= 2000) passo *= 2
+    context.contentResolver.openInputStream(uri)?.use {
+        BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = passo; inPreferredConfig = Bitmap.Config.ARGB_8888 })
+    }
+}.getOrNull()
+
+private fun copia(context: Context, testo: String) {
+    (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Traduttore", testo))
+    Toast.makeText(context, R.string.trd_copiato, Toast.LENGTH_SHORT).show()
+}

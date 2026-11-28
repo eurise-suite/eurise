@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generato da scripts/icone.py (tela «Icone della suite», serie colorata): non modificare a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="26.571" android:translateY="26.571" android:scaleX="1.1429" android:scaleY="1.1429">
+        <path android:pathData="M10 40 C7 30 7 20 12 13 C16 8 24 7 29 10 C32 12 33.5 15 33.5 18 C31 20 29 26 26 30 C25 33 23.5 36 23 40 Z" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M30 14.5 C34 14.5 37.5 17.5 37.5 21.5 C37.5 24.5 35.5 26.5 33 26.5 C33.5 24 32.5 21.5 30 21 Z" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M24.5 14.0 Q24.68 15.32 26.0 15.5 Q24.68 15.68 24.5 17.0 Q24.32 15.68 23.0 15.5 Q24.32 15.32 24.5 14.0 Z" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M30 28 H41 Q44.5 28 44.5 31.5 V38.5 Q44.5 42 41 42 H34 L30.5 45 V42 Q27 41.5 27 38.5 V31.5 Q27 28 30.5 28 Z" android:fillColor="#FFFFFFFF" />
+    </group>
+</vector>

@@ -19,6 +19,8 @@
     <queries>
         <package android:name="${hubPackage}" />
         <package android:name="${galleryPackage}" />
+        <!-- Eurise Leggi: il modo Traduci le manda l'inquadratura (servizio con il permesso della suite). -->
+        <package android:name="${readPackage}" />
     </queries>
 
     <application

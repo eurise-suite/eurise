@@ -15,7 +15,7 @@ installa() { # cartella
   done
 }
 togli() {
-  for p in eu.eurise.hub.debug eu.eurise.password.debug eu.eurise.messages.debug eu.eurise.keyboard.debug eu.eurise.postazione.debug eu.eurise.phone.debug org.esempio.curiosa org.esempio.amica; do
+  for p in eu.eurise.hub.debug eu.eurise.password.debug eu.eurise.messages.debug eu.eurise.keyboard.debug eu.eurise.postazione.debug eu.eurise.phone.debug eu.eurise.mail.debug eu.eurise.read.debug org.esempio.curiosa org.esempio.amica; do
     adb uninstall "$p" >/dev/null 2>&1 || true
   done
 }
@@ -67,6 +67,8 @@ attesa "$r" nonrichiamare CHIUSA "la curiosa non toglie chiamate da «Da richiam
 attesa "$r" lette CHIUSA "la curiosa non segna come letti gli SMS"
 echo "$r" | grep -q "cestino=CHIUSA.*Unknown authority" && ko "Email non è installata: la porta trash non è provata"
 attesa "$r" cestino CHIUSA "la curiosa non sposta email nel Cestino"
+echo "$r" | grep -q "leggi=CHIUSA non trovato" && ko "Leggi non è installata: il servizio di lettura e traduzione non è provato"
+attesa "$r" leggi CHIUSA "la curiosa non si collega al servizio di Leggi (lettura e traduzione delle inquadrature)"
 attesa "$r" tastiera CHIUSA "la curiosa non comanda il ripristino della Tastiera"
 attesa "$r" aspetto CHIUSA "la curiosa non legge le impostazioni della suite"
 attesa "$r" giornata CHIUSA "la curiosa non legge impegni e cose da fare (Postazione)"
@@ -101,6 +103,7 @@ attesa "$r" segreti APERTA "l'amica (stessa chiave) usa ancora i segreti"
 attesa "$r" giornata APERTA "l'amica (stessa chiave) legge la giornata, come la Postazione"
 attesa "$r" cerca APERTA "l'amica (stessa chiave) cerca con la lente, come la Postazione"
 attesa "$r" trovata APERTA "l'amica (stessa chiave) apre ciò che ha trovato, come la Postazione"
+attesa "$r" leggi APERTA "l'amica (stessa chiave) si collega a Leggi per tradurre un'inquadratura, come la Fotocamera"
 attesa "$r" interruttori CHIUSA "nemmeno l'amica (stessa chiave) legge gli interruttori della Postazione: solo l'app Eurise"
 attesa "$r" affida UGUALE "l'amica affida un segreto all'app Eurise e lo rilegge uguale"
 attesa "$r" migra UGUALE "un segreto del vecchio file in chiaro arriva ancora, sigillato nel Keystore"

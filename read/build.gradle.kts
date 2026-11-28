@@ -71,6 +71,7 @@ android {
 }
 
 dependencies {
+    testImplementation(libs.junit)
     implementation(project(":core:designsystem"))
     implementation(project(":core:suite"))
     // Fotocamera per leggere le carte (le stesse librerie dello Scanner dell'APK principale).

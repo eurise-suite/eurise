@@ -26,4 +26,27 @@ object ReadContract {
 
     /** Pagine per richiesta: le risposte passano dal Binder, che ha un limite di dimensione. */
     const val MAX_PAGES = 8
+
+    /**
+     * Traduzione di un'inquadratura (Fotocamera, Traduttore): [KEY_IMAGE] è un JPEG in memoria (mai un file), con le
+     * lingue [KEY_FROM] e [KEY_TO]. Leggi legge il testo nella lingua di partenza, lo divide in paragrafi, li traduce e
+     * risponde [MSG_RESULT] con [KEY_BOXES] (quattro numeri per paragrafo: sinistra, alto, destra, basso, nei pixel
+     * dell'immagine), [KEY_TEXTS] (il testo letto), [KEY_TRANSLATIONS] e [KEY_SIZES] (larghezza e altezza). Nulla si salva.
+     */
+    const val MSG_TRANSLATE_FRAME = 3
+    /** ByteArray: l'inquadratura in JPEG, al massimo [MAX_IMAGE_BYTES]. */
+    const val KEY_IMAGE = "image"
+    const val KEY_FROM = "from"
+    const val KEY_TO = "to"
+    /** IntArray: i riquadri dei paragrafi, quattro numeri ciascuno. */
+    const val KEY_BOXES = "boxes"
+    /** ArrayList<String>: le traduzioni, una per paragrafo. */
+    const val KEY_TRANSLATIONS = "translations"
+    /** Manca la lingua della traduzione: si scarica in Leggi ([TranslateContract.ACTION_LANGUAGES]). */
+    const val ERROR_NO_TRANSLATION = "no_translation"
+    /** Un'inquadratura per richiesta, abbastanza piccola da passare dal Binder. */
+    const val MAX_IMAGE_BYTES = 600_000
+
+    /** Il Traduttore (dentro Leggi): testo, voce e foto. */
+    const val ACTION_TRANSLATOR = "eu.eurise.action.TRANSLATOR"
 }

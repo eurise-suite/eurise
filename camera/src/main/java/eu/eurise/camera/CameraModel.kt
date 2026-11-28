@@ -42,6 +42,9 @@ class CameraModel(app: Application) : AndroidViewModel(app) {
     val session = mutableStateListOf<Shot>()
 
     /** Mano dominante della suite (Scrivania): i mancini hanno la fila in basso specchiata. */
+    fun translateFrom(): String = prefs.translateFrom
+    fun setTranslateFrom(lang: String) { prefs.translateFrom = lang }
+
     val leftHanded = mutableStateOf(false)
 
     init {

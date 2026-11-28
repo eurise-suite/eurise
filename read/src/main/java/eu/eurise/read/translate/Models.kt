@@ -29,15 +29,19 @@ object Models {
         return if (ready.isEmpty()) ready else ready + "en"
     }
 
-    fun languageSize(context: Context, lang: String): Long = size(context, "$lang-en") + size(context, "en-$lang")
+    fun languageSize(context: Context, lang: String): Long = size(context, "$lang-en") + size(context, "en-$lang") +
+        (eu.eurise.read.TessModel.codice(lang)?.takeIf { it != "ita" }?.let { eu.eurise.read.TessModel.file(context, it).length() } ?: 0L)
 
+    /** Scarica le due direzioni e, per il Traduttore e la Fotocamera, i modelli per leggere la lingua e l'inglese. */
     fun downloadLanguage(context: Context, lang: String) {
         for (pair in listOf("$lang-en", "en-$lang")) if (installed(context, pair) == null) download(context, pair)
+        runCatching { eu.eurise.read.TessModel.scarica(context, lang); eu.eurise.read.TessModel.scarica(context, "en") }
     }
 
     fun removeLanguage(context: Context, lang: String) {
         remove(context, "$lang-en")
         remove(context, "en-$lang")
+        eu.eurise.read.TessModel.togli(context, lang)
     }
 
     private const val MANIFEST = "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/db/models.json"

@@ -23,11 +23,18 @@ class ReadService : Service() {
     private lateinit var thread: HandlerThread
     private lateinit var messenger: Messenger
     private var ocr: Ocr? = null
+    private var lettore: eu.eurise.read.translate.LettoreVivo? = null
 
     override fun onCreate() {
         super.onCreate()
         thread = HandlerThread("eurise-read").apply { start() }
-        messenger = Messenger(Handler(thread.looper) { msg -> if (msg.what == ReadContract.MSG_READ) handle(msg); true })
+        messenger = Messenger(Handler(thread.looper) { msg ->
+            when (msg.what) {
+                ReadContract.MSG_READ -> handle(msg)
+                ReadContract.MSG_TRANSLATE_FRAME -> traduciInquadratura(msg)
+            }
+            true
+        })
     }
 
     override fun onBind(intent: Intent): IBinder = messenger.binder
@@ -35,7 +42,9 @@ class ReadService : Service() {
     override fun onDestroy() {
         val engine = ocr
         ocr = null
-        Handler(thread.looper).post { engine?.close() }
+        val vivo = lettore
+        lettore = null
+        Handler(thread.looper).post { engine?.close(); vivo?.close() }
         thread.quitSafely()
         super.onDestroy()
     }
@@ -77,6 +86,47 @@ class ReadService : Service() {
             replyTo.send(Message.obtain(null, ReadContract.MSG_RESULT).apply { this.data = out })
         } catch (_: RemoteException) {
             // L'app che ha chiesto non c'è più: niente da fare.
+        }
+    }
+
+    /**
+     * Un'inquadratura da tradurre (Fotocamera): il JPEG arriva in memoria, si legge nella lingua di partenza, si traduce
+     * e si risponde con riquadri, testo e traduzione. Solo app della suite (permesso del servizio); nulla si salva.
+     */
+    private fun traduciInquadratura(msg: Message) {
+        val replyTo = msg.replyTo ?: return
+        val data = msg.data
+        val out = Bundle()
+        val jpeg = data.getByteArray(ReadContract.KEY_IMAGE)
+        val da = data.getString(ReadContract.KEY_FROM).orEmpty()
+        val a = data.getString(ReadContract.KEY_TO).orEmpty()
+        val bitmap = jpeg?.takeIf { it.size <= ReadContract.MAX_IMAGE_BYTES }?.let {
+            runCatching { BitmapFactory.decodeByteArray(it, 0, it.size, BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.ARGB_8888 }) }.getOrNull()
+        }
+        if (bitmap == null || da.length != 2 || a.length != 2 || maxOf(bitmap.width, bitmap.height) > 2_000) {
+            bitmap?.recycle()
+            out.putString(ReadContract.KEY_ERROR, ReadContract.ERROR_FAILED)
+        } else {
+            val vivo = lettore ?: eu.eurise.read.translate.LettoreVivo(this).also { lettore = it }
+            try {
+                val righe = vivo.traduci(bitmap, da, a)
+                out.putIntArray(ReadContract.KEY_BOXES, righe.flatMap { (p, _) -> listOf(p.sinistra, p.alto, p.destra, p.basso) }.toIntArray())
+                out.putStringArrayList(ReadContract.KEY_TEXTS, ArrayList(righe.map { it.first.testo }))
+                out.putStringArrayList(ReadContract.KEY_TRANSLATIONS, ArrayList(righe.map { it.second }))
+                out.putIntArray(ReadContract.KEY_SIZES, intArrayOf(bitmap.width, bitmap.height))
+            } catch (_: eu.eurise.read.translate.LettoreVivo.MancaLettura) {
+                out.putString(ReadContract.KEY_ERROR, ReadContract.ERROR_NO_MODEL)
+            } catch (_: eu.eurise.read.translate.TranslateEngine.MissingModel) {
+                out.putString(ReadContract.KEY_ERROR, ReadContract.ERROR_NO_TRANSLATION)
+            } catch (_: Exception) {
+                out.putString(ReadContract.KEY_ERROR, ReadContract.ERROR_FAILED)
+            } finally {
+                bitmap.recycle()
+            }
+        }
+        try {
+            replyTo.send(Message.obtain(null, ReadContract.MSG_RESULT).apply { this.data = out })
+        } catch (_: RemoteException) {
         }
     }
 

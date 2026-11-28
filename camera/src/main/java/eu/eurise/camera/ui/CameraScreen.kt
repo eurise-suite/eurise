@@ -58,6 +58,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -104,7 +106,7 @@ data class CameraSetup(
     val startNight: Boolean = false,
 )
 
-private enum class Mode { Photo, Night, Video }
+private enum class Mode { Photo, Night, Video, Translate }
 
 internal val Veil = Color(0xB314171C)
 internal val Ground = Color(0xFF14171C)
@@ -261,6 +263,8 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
 
     fun shutter() = when {
         mode == Mode.Video -> if (recording == null) startVideo() else stopVideo()
+        // In Traduci lo scatto ferma l'inquadratura con la sua traduzione (e la riprende al tocco dopo).
+        mode == Mode.Translate -> { fermo = if (fermo == null) traduzione?.frame ?: previewView?.bitmap else null }
         else -> takePhoto()
     }
 
@@ -285,6 +289,40 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
             val now = System.currentTimeMillis()
             if (text != null && text != qrDismissed) { qr = text; seen = now }
             else if (now - seen > 3000) qr = null
+        }
+    }
+
+    // Traduci (28 novembre 2026): l'inquadratura va a Eurise Leggi (servizio della suite, in memoria) e la traduzione
+    // compare sopra il testo. Lo scatto ferma l'inquadratura con i suoi foglietti; un tocco su un foglietto lo copia.
+    val traduttore = remember { eu.eurise.core.suite.TraduciInquadratura(context) }
+    val traduciPossibile = remember { !setup.capture && traduttore.disponibile() }
+    DisposableEffect(Unit) { onDispose { traduttore.close() } }
+    var traduzione by remember { mutableStateOf<Traduzione?>(null) }
+    var fermo by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
+    var traduciDa by remember { mutableStateOf(model.translateFrom()) }
+    val traduciA = remember { java.util.Locale.getDefault().language.takeIf { it in TRADUCI_LINGUE } ?: "it" }
+    var mancaLingua by remember { mutableStateOf(false) }
+    LaunchedEffect(mode, fermo, previewView, traduciDa) {
+        if (mode != Mode.Translate) { traduzione = null; fermo = null; mancaLingua = false }
+        val view = previewView
+        if (mode != Mode.Translate || fermo != null || view == null) return@LaunchedEffect
+        while (true) {
+            delay(500)
+            val frame = view.bitmap ?: continue
+            val jpeg = withContext(Dispatchers.Default) { inquadraturaJpeg(frame) } ?: continue
+            val esito = kotlinx.coroutines.suspendCancellableCoroutine<eu.eurise.core.suite.TraduciInquadratura.Esito> { cont ->
+                traduttore.traduci(jpeg, traduciDa, traduciA) { if (cont.isActive) cont.resumeWith(Result.success(it)) }
+            }
+            when (esito) {
+                is eu.eurise.core.suite.TraduciInquadratura.Esito.Fatto -> {
+                    mancaLingua = false
+                    traduzione = Traduzione(frame, esito.larghezza, esito.altezza, esito.paragrafi.map {
+                        eu.eurise.core.designsystem.component.RiquadroTradotto(it.sinistra, it.alto, it.destra, it.basso, it.tradotto, it.testo)
+                    })
+                }
+                eu.eurise.core.suite.TraduciInquadratura.Esito.MancaLingua -> { mancaLingua = true; traduzione = null; delay(2000) }
+                eu.eurise.core.suite.TraduciInquadratura.Esito.Errore -> delay(1000)
+            }
         }
     }
 
@@ -323,6 +361,22 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
             model.before.value?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.45f) }
             if (model.before.value != null) {
                 BeforeChip(Modifier.align(Alignment.TopStart).padding(12.dp)) { model.clearBefore() }
+            }
+            if (mode == Mode.Translate) {
+                fermo?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                traduzione?.let { t ->
+                    eu.eurise.core.designsystem.component.TraduzioneSopra(t.larghezza, t.altezza, t.riquadri, Modifier.fillMaxSize()) { r ->
+                        // Dal blocco schermo si copia solo dopo lo sblocco, come per i codici QR.
+                        val copia = { copy(context, r.tradotto, sensitive = false); toast(context, R.string.translate_copied) }
+                        activity?.afterUnlock(copia) ?: copia()
+                    }
+                }
+                TranslateChip(
+                    da = traduciDa, a = traduciA, manca = mancaLingua,
+                    modifier = Modifier.align(Alignment.TopCenter).padding(12.dp),
+                    onLingua = { traduciDa = it; model.setTranslateFrom(it); traduzione = null },
+                    onScarica = { traduttore.apriLingue(context) },
+                )
             }
             qr?.let { text ->
                 QrChip(
@@ -427,6 +481,9 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
                 ModeChip(stringResource(R.string.mode_video), mode == Mode.Video) { if (recording == null) { mode = Mode.Video; flashOffFor(controller) } }
                 ModeChip(stringResource(R.string.mode_photo), mode == Mode.Photo) { if (recording == null) { mode = Mode.Photo; torch = false; controller.enableTorch(false) } }
                 ModeChip(stringResource(R.string.mode_night), mode == Mode.Night) { if (recording == null) { mode = Mode.Night; torch = false; controller.enableTorch(false); flash = ImageCapture.FLASH_MODE_OFF; flashOffFor(controller) } }
+                if (traduciPossibile) ModeChip(stringResource(R.string.mode_translate), mode == Mode.Translate) {
+                    if (recording == null) { mode = Mode.Translate; flash = ImageCapture.FLASH_MODE_OFF; flashOffFor(controller) }
+                }
                 if (scanner != null) ModeChip(stringResource(R.string.mode_document), false) { runCatching { context.startActivity(scanner) } }
             }
         }
@@ -766,3 +823,58 @@ private fun BeforeChip(modifier: Modifier, onClose: () -> Unit) {
 }
 
 internal fun toast(context: Context, text: Int) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+
+/** Le lingue che Leggi sa tradurre (scaricate a richiesta lì). */
+private val TRADUCI_LINGUE = listOf("en", "fr", "de", "es", "pt", "nl", "pl", "ro", "cs", "el", "sv", "da", "uk", "ru", "it")
+
+/** Un'inquadratura tradotta: il fotogramma (per fermarlo) e i foglietti nei pixel dell'immagine mandata. */
+private class Traduzione(val frame: android.graphics.Bitmap, val larghezza: Int, val altezza: Int, val riquadri: List<eu.eurise.core.designsystem.component.RiquadroTradotto>)
+
+/**
+ * Il fotogramma del mirino in JPEG per Leggi: lato lungo fino a 1280 pixel (la lettura non migliora oltre e il Binder ha
+ * un limite), qualità che scende finché sta in [eu.eurise.core.suite.ReadContract.MAX_IMAGE_BYTES]. Le misure restano
+ * proporzionali al mirino, così i riquadri tornano al loro posto. Solo in memoria.
+ */
+private fun inquadraturaJpeg(frame: android.graphics.Bitmap): ByteArray? {
+    val lato = maxOf(frame.width, frame.height)
+    val piccola = if (lato > 1280) {
+        val k = 1280f / lato
+        android.graphics.Bitmap.createScaledBitmap(frame, (frame.width * k).toInt(), (frame.height * k).toInt(), true)
+    } else frame
+    for (q in intArrayOf(80, 65, 50)) {
+        val out = java.io.ByteArrayOutputStream()
+        piccola.compress(android.graphics.Bitmap.CompressFormat.JPEG, q, out)
+        if (out.size() <= eu.eurise.core.suite.ReadContract.MAX_IMAGE_BYTES) {
+            if (piccola !== frame) piccola.recycle()
+            return out.toByteArray()
+        }
+    }
+    if (piccola !== frame) piccola.recycle()
+    return null
+}
+
+/** In alto sul mirino: «Inglese → Italiano» (il tocco sceglie la lingua del testo), o l'invito a scaricarla in Leggi. */
+@Composable
+private fun TranslateChip(da: String, a: String, manca: Boolean, modifier: Modifier, onLingua: (String) -> Unit, onScarica: () -> Unit) {
+    var aperto by remember { mutableStateOf(false) }
+    fun nome(c: String) = java.util.Locale.forLanguageTag(c).getDisplayLanguage(java.util.Locale.ITALIAN).replaceFirstChar { it.uppercase() }
+    Box(modifier) {
+        Row(
+            Modifier.clip(RoundedCornerShape(20.dp)).background(Veil).clickable { if (manca) onScarica() else aperto = true }
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(EuriseIcons.translate(), null, Modifier.size(16.dp), tint = Accent)
+            Text(
+                if (manca) stringResource(R.string.translate_download, nome(da)) else "  " + nome(da) + " → " + nome(a),
+                color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp),
+            )
+        }
+        androidx.compose.material3.DropdownMenu(aperto, onDismissRequest = { aperto = false }) {
+            TRADUCI_LINGUE.filter { it != a }.sortedBy { nome(it) }.forEach { l ->
+                androidx.compose.material3.DropdownMenuItem(text = { Text(nome(l)) }, onClick = { aperto = false; onLingua(l) })
+            }
+        }
+    }
+}
+

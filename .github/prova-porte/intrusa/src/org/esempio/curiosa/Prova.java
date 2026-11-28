@@ -40,6 +40,8 @@ public class Prova extends Activity {
             call("nonrichiamare", "content://eu.eurise.phone" + suffix + ".persone", "dismissCallBack", null);
             call("lette", "content://eu.eurise.messages" + suffix + ".persone", "markRead", null);
             call("cestino", "content://eu.eurise.mail" + suffix + ".persone", "trash", null);
+            // 28 novembre 2026: il servizio di Leggi che legge e traduce le inquadrature (Fotocamera, Traduttore).
+            lega("leggi", "eu.eurise.read" + suffix, "eu.eurise.action.READ_TEXT");
             call("tastiera", "content://eu.eurise.keyboard" + suffix + ".eurise.backup", "apply", null);
             apri("backup", "content://eu.eurise.password" + suffix + ".eurise.backup/export");
             call("aspetto", "content://eu.eurise.hub" + suffix + ".appearance", "hand", null);
@@ -68,6 +70,23 @@ public class Prova extends Activity {
             Intent i = new Intent("eu.eurise.action.OPEN_FOUND").setComponent(new ComponentName(pkg, cls)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
             Log.i(TAG, porta + "=APERTA partita");
+        } catch (SecurityException e) {
+            Log.i(TAG, porta + "=CHIUSA " + e.getClass().getSimpleName());
+        } catch (Exception e) {
+            Log.i(TAG, porta + "=CHIUSA " + e.getClass().getSimpleName() + " " + e.getMessage());
+        }
+    }
+
+    /** Si collega a un servizio: se il collegamento parte, la porta è aperta; un rifiuto di sicurezza la chiude. */
+    private void lega(String porta, String pkg, String action) {
+        android.content.ServiceConnection c = new android.content.ServiceConnection() {
+            @Override public void onServiceConnected(ComponentName n, android.os.IBinder b) { }
+            @Override public void onServiceDisconnected(ComponentName n) { }
+        };
+        try {
+            boolean ok = bindService(new Intent(action).setPackage(pkg), c, BIND_AUTO_CREATE);
+            if (ok) { Log.i(TAG, porta + "=APERTA collegata"); unbindService(c); }
+            else Log.i(TAG, porta + "=CHIUSA non trovato");
         } catch (SecurityException e) {
             Log.i(TAG, porta + "=CHIUSA " + e.getClass().getSimpleName());
         } catch (Exception e) {

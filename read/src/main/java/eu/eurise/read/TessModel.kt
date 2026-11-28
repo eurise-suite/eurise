@@ -23,6 +23,28 @@ internal object TessModel {
     fun languages(context: Context): String? =
         if (!ready(context)) null else listOf("ita", "eng").filter { file(context, it).exists() }.joinToString("+")
 
+    /** Il codice di Tesseract per una lingua della traduzione («fr» → «fra»), o null se non c'è. */
+    fun codice(lingua: String): String? = mapOf(
+        "it" to "ita", "en" to "eng", "fr" to "fra", "de" to "deu", "es" to "spa", "pt" to "por", "nl" to "nld",
+        "pl" to "pol", "ro" to "ron", "cs" to "ces", "el" to "ell", "sv" to "swe", "da" to "dan", "uk" to "ukr", "ru" to "rus",
+    )[lingua]?.takeIf { eu.eurise.core.suite.Contents.tesseract.containsKey(it) }
+
+    /** Vero se si può leggere il testo scritto in [lingua] (codice di due lettere). */
+    fun pronta(context: Context, lingua: String): Boolean = codice(lingua)?.let { file(context, it).exists() } == true
+
+    /** Scarica, se manca, il modello per leggere [lingua] (con le lingue della traduzione). */
+    fun scarica(context: Context, lingua: String) {
+        val c = codice(lingua) ?: return
+        val f = file(context, c)
+        if (!f.exists()) download(context, f)
+    }
+
+    /** Toglie il modello di lettura di [lingua], tranne l'italiano e l'inglese che servono anche a Leggi e allo Scanner. */
+    fun togli(context: Context, lingua: String) {
+        val c = codice(lingua) ?: return
+        if (c != "ita" && c != "eng") file(context, c).delete()
+    }
+
     /** Scarica la lingua; nulla del telefono viene inviato. Il contatto va nel centro privacy dell'app Eurise. */
     fun download(context: Context, target: File) {
         eu.eurise.core.suite.PrivacyContract.downloadStarted(context, eu.eurise.core.suite.PrivacyService.ReadModels)
