@@ -146,6 +146,35 @@ class GalleryLogicTest {
         assertEquals(0.3f, dragged.bottom - dragged.top, 0.001f)
     }
 
+    @Test
+    fun cropSidesAndCornersAreTakenWhereTheFingerIs() {
+        val c = Crop(0.2f, 0.2f, 0.8f, 0.8f)
+        assertEquals(0, cropHandleAt(c, 0.21f, 0.19f, 0.05f, 0.05f))
+        assertEquals(3, cropHandleAt(c, 0.79f, 0.82f, 0.05f, 0.05f))
+        assertEquals(CropHandle.LEFT, cropHandleAt(c, 0.18f, 0.5f, 0.05f, 0.05f))
+        assertEquals(CropHandle.BOTTOM, cropHandleAt(c, 0.5f, 0.83f, 0.05f, 0.05f))
+        assertEquals(CropHandle.MOVE, cropHandleAt(c, 0.5f, 0.5f, 0.05f, 0.05f))
+        // Un lato si sposta da solo.
+        val top = dragCrop(c, CropHandle.TOP, 0.3f, 0.1f)
+        assertEquals(0.3f, top.top, 0.001f)
+        assertEquals(0.2f, top.left, 0.001f)
+        assertEquals(0.8f, top.right, 0.001f)
+    }
+
+    @Test
+    fun ratioCropStopsAtTheBorderInsteadOfFreezing() {
+        // Quadrato vicino al bordo destro: tirando l'angolo oltre il bordo si ferma al bordo, non resta fermo.
+        val c = Crop(0.5f, 0.2f, 0.8f, 0.5f)
+        val out = dragCropRatio(c, 3, 0.5f, 0f, 1f)
+        assertEquals(1f, out.right, 0.001f)
+        assertEquals(out.right - out.left, out.bottom - out.top, 0.001f)
+        // Un lato col formato fisso: l'altra misura cresce dal centro e resta nella foto.
+        val side = dragCropRatio(Crop(0.4f, 0.4f, 0.6f, 0.6f), CropHandle.RIGHT, 0.2f, 0f, 1f)
+        assertEquals(0.4f, side.right - side.left, 0.001f)
+        assertEquals(0.3f, side.top, 0.001f)
+        assertEquals(0.7f, side.bottom, 0.001f)
+    }
+
     private val key = ByteArray(32) { it.toByte() }
 
     private fun sealed(plain: ByteArray, label: String = "a") =

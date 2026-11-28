@@ -254,8 +254,6 @@
     <string name="editor_warmth">Calore</string>
     <string name="editor_filter_none">Nessuno</string>
     <string name="editor_filter_bw">Bianco e nero</string>
-    <string name="editor_filter_warm">Caldo</string>
-    <string name="editor_filter_cold">Freddo</string>
     <string name="editor_filter_vivid">Vivace</string>
     <string name="editor_add_text">Aggiungi testo</string>
     <string name="editor_text_hint">La tua scritta</string>
@@ -341,6 +339,10 @@
     <string name="look_perla">Perla</string>
     <string name="look_notte">Notte</string>
     <string name="look_film">Pellicola</string>
+    <string name="look_luce">Luce</string>
+    <string name="look_riviera">Riviera</string>
+    <string name="look_nord">Nord</string>
+    <string name="look_argento">Argento</string>
     <string name="save_in">Salva in…</string>
     <string name="save_in_hint">In una cartella del telefono o del tuo cloud, con Eurise File</string>
     <string name="save_in_missing">Serve l\'app Eurise per «Salva in…»</string>

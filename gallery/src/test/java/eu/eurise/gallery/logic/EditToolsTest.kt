@@ -28,8 +28,8 @@ class EditToolsTest {
     }
 
     @Test fun lookIsDosed() {
-        val s = EditState(adjust = Adjust(light = 0.1f), look = Look.Caldo, lookStrength = 0.5f)
-        assertEquals(0.3f, s.effective.warmth, 1e-4f)
+        val s = EditState(adjust = Adjust(light = 0.1f), look = Look.Vivace, lookStrength = 0.5f)
+        assertEquals(0.25f, s.effective.vibrance, 1e-4f)
         assertEquals(0.1f, s.effective.light, 1e-4f)
         assertEquals(Adjust(light = 0.1f), s.copy(look = Look.None).effective)
     }

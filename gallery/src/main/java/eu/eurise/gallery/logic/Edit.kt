@@ -1,5 +1,6 @@
 package eu.eurise.gallery.logic
 
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
@@ -52,17 +53,62 @@ data class Adjust(
 /** Una curva dosata: i punti si avvicinano alla diagonale. */
 private fun List<CurvePoint>.scaled(k: Float) = map { CurvePoint(it.x, it.x + (it.y - it.x) * k) }
 
-/** I filtri: ognuno è un insieme di regolazioni, dosato con l'intensità. */
+/** Punti di una curva scritti in breve: x1, y1, x2, y2… */
+private fun pts(vararg v: Float) = List(v.size / 2) { CurvePoint(v[it * 2], v[it * 2 + 1]) }
+
+/**
+ * I filtri (29 novembre 2026, rifatti dopo la prova del proprietario: «piuttosto brutti»). Prima erano spostamenti
+ * piatti di colore (il calore sommava rosso e toglieva blu anche ai neri e ai bianchi, che diventavano sporchi) e
+ * contrasto lineare che bruciava. Ora ognuno è fatto come i filtri delle app migliori: curve di tono morbide, una per la
+ * luminosità e una per colore (ombre e luci virano in modo diverso, nero e bianco restano puliti), vividezza al posto
+ * della saturazione dove serve, così la pelle non diventa arancione. Si dosano con l'intensità ([Adjust.times]).
+ */
 enum class Look(val adjust: Adjust) {
     None(Adjust()),
-    Lisbona(Adjust(light = 0.05f, saturation = 0.3f, warmth = 0.45f, contrast = 0.1f, vignette = 0.25f)),
-    Perla(Adjust(light = 0.12f, contrast = -0.15f, saturation = -0.3f, shadows = 0.3f)),
-    Notte(Adjust(light = -0.15f, contrast = 0.2f, warmth = -0.5f, saturation = -0.1f, vignette = 0.35f)),
-    Vivace(Adjust(saturation = 0.45f, contrast = 0.2f)),
-    Caldo(Adjust(warmth = 0.6f, saturation = 0.1f)),
-    Freddo(Adjust(warmth = -0.6f)),
-    Pellicola(Adjust(contrast = -0.1f, saturation = -0.15f, warmth = 0.2f, shadows = 0.35f, highlights = -0.3f, vignette = 0.2f)),
-    BiancoNero(Adjust(saturation = -1f, contrast = 0.15f)),
+    /** Pulito e luminoso: toni medi un po' più chiari, appena più colore sui toni spenti. */
+    Luce(Adjust(vibrance = 0.22f, curves = Curves(luma = pts(0.25f, 0.27f, 0.5f, 0.56f, 0.8f, 0.85f)))),
+    /** Caldo dorato di fine giornata: luci verso l'oro, ombre neutre, contrasto morbido. */
+    Lisbona(Adjust(vibrance = 0.25f, curves = Curves(
+        luma = pts(0.25f, 0.23f, 0.75f, 0.78f),
+        red = pts(0.5f, 0.53f, 0.8f, 0.85f),
+        blue = pts(0.25f, 0.25f, 0.5f, 0.46f, 0.8f, 0.74f),
+    ))),
+    /** Estate al mare: chiara, cieli e acqua più azzurri, pelle calda. */
+    Riviera(Adjust(vibrance = 0.35f, curves = Curves(
+        luma = pts(0.5f, 0.55f),
+        red = pts(0.7f, 0.74f),
+        blue = pts(0.3f, 0.33f, 0.6f, 0.62f),
+    ))),
+    /** Pastello e arioso: neri sollevati, luci trattenute, colori più tenui. */
+    Perla(Adjust(saturation = -0.15f, curves = Curves(
+        luma = pts(0f, 0.07f, 0.5f, 0.57f, 1f, 0.97f),
+        blue = pts(0.5f, 0.52f),
+    ))),
+    /** Pellicola da ritratto: nero opaco, ombre appena fredde e luci calde, colore sobrio. */
+    Pellicola(Adjust(saturation = -0.1f, vibrance = 0.1f, curves = Curves(
+        luma = pts(0f, 0.05f, 0.25f, 0.26f, 0.75f, 0.78f, 1f, 0.96f),
+        red = pts(0.25f, 0.24f, 0.75f, 0.79f),
+        blue = pts(0f, 0.07f, 0.5f, 0.48f, 1f, 0.92f),
+    ))),
+    /** Da cinema: ombre verso il petrolio, luci verso l'arancio, contrasto deciso. */
+    Notte(Adjust(saturation = -0.05f, curves = Curves(
+        luma = pts(0.25f, 0.2f, 0.75f, 0.8f),
+        red = pts(0.25f, 0.21f, 0.75f, 0.8f),
+        green = pts(0.25f, 0.26f),
+        blue = pts(0.25f, 0.31f, 0.75f, 0.7f),
+    ))),
+    /** Nordico: freddo, chiaro e quieto, colori smorzati. */
+    Nord(Adjust(saturation = -0.3f, curves = Curves(
+        luma = pts(0f, 0.04f, 0.5f, 0.54f),
+        red = pts(0.5f, 0.48f),
+        blue = pts(0.5f, 0.54f),
+    ))),
+    /** Colori pieni senza bruciare la pelle: vividezza alta e un poco di contrasto. */
+    Vivace(Adjust(vibrance = 0.5f, saturation = 0.1f, curves = Curves(luma = pts(0.25f, 0.22f, 0.75f, 0.79f)))),
+    /** Bianco e nero deciso, con neri profondi. */
+    BiancoNero(Adjust(saturation = -1f, curves = Curves(luma = pts(0.25f, 0.19f, 0.75f, 0.83f)))),
+    /** Bianco e nero morbido e argentato, nero opaco. */
+    Argento(Adjust(saturation = -1f, curves = Curves(luma = pts(0f, 0.08f, 0.5f, 0.53f, 1f, 0.95f)))),
 }
 
 /**
@@ -129,18 +175,62 @@ fun cropPixels(crop: Crop, width: Int, height: Int): IntArray {
     return intArrayOf(x, y, w, h)
 }
 
-/** Sposta un angolo o tutto il riquadro senza uscire dall'immagine e senza farlo più piccolo di [min]. */
-fun dragCrop(crop: Crop, corner: Int, dx: Float, dy: Float, min: Float = 0.08f): Crop = when (corner) {
-    0 -> crop.copy(left = (crop.left + dx).coerceIn(0f, crop.right - min), top = (crop.top + dy).coerceIn(0f, crop.bottom - min))
-    1 -> crop.copy(right = (crop.right + dx).coerceIn(crop.left + min, 1f), top = (crop.top + dy).coerceIn(0f, crop.bottom - min))
-    2 -> crop.copy(left = (crop.left + dx).coerceIn(0f, crop.right - min), bottom = (crop.bottom + dy).coerceIn(crop.top + min, 1f))
-    3 -> crop.copy(right = (crop.right + dx).coerceIn(crop.left + min, 1f), bottom = (crop.bottom + dy).coerceIn(crop.top + min, 1f))
-    else -> {
-        val w = crop.right - crop.left
-        val h = crop.bottom - crop.top
-        val l = (crop.left + dx).coerceIn(0f, 1f - w)
-        val t = (crop.top + dy).coerceIn(0f, 1f - h)
-        Crop(l, t, l + w, t + h)
+/**
+ * Le maniglie del riquadro: 0..3 angoli (alto-sinistra, alto-destra, basso-sinistra, basso-destra), 4 tutto il
+ * riquadro, 5..8 i lati (sinistra, alto, destra, basso).
+ */
+object CropHandle {
+    const val MOVE = 4
+    const val LEFT = 5
+    const val TOP = 6
+    const val RIGHT = 7
+    const val BOTTOM = 8
+}
+
+/**
+ * Quale maniglia c'è sotto il dito in ([x], [y]) (frazioni dell'immagine), con tolleranza [tolX] e [tolY]: prima gli
+ * angoli, poi i lati, altrimenti si sposta tutto il riquadro. Prima si potevano prendere solo gli angoli: un lato
+ * toccato spostava tutto (29 novembre 2026, dopo la prova del proprietario).
+ */
+fun cropHandleAt(crop: Crop, x: Float, y: Float, tolX: Float, tolY: Float): Int {
+    val corners = listOf(crop.left to crop.top, crop.right to crop.top, crop.left to crop.bottom, crop.right to crop.bottom)
+    corners.withIndex()
+        .filter { (_, c) -> abs(c.first - x) < tolX && abs(c.second - y) < tolY }
+        .minByOrNull { (_, c) -> abs(c.first - x) / tolX + abs(c.second - y) / tolY }
+        ?.let { return it.index }
+    val inY = y > crop.top - tolY && y < crop.bottom + tolY
+    val inX = x > crop.left - tolX && x < crop.right + tolX
+    val sides = listOfNotNull(
+        (abs(x - crop.left) / tolX).takeIf { it < 1f && inY }?.let { CropHandle.LEFT to it },
+        (abs(x - crop.right) / tolX).takeIf { it < 1f && inY }?.let { CropHandle.RIGHT to it },
+        (abs(y - crop.top) / tolY).takeIf { it < 1f && inX }?.let { CropHandle.TOP to it },
+        (abs(y - crop.bottom) / tolY).takeIf { it < 1f && inX }?.let { CropHandle.BOTTOM to it },
+    )
+    return sides.minByOrNull { it.second }?.first ?: CropHandle.MOVE
+}
+
+/** Sposta un angolo, un lato o tutto il riquadro senza uscire dall'immagine e senza farlo più piccolo di [min]. */
+fun dragCrop(crop: Crop, corner: Int, dx: Float, dy: Float, min: Float = 0.08f): Crop {
+    fun l() = (crop.left + dx).coerceIn(0f, crop.right - min)
+    fun r() = (crop.right + dx).coerceIn(crop.left + min, 1f)
+    fun t() = (crop.top + dy).coerceIn(0f, crop.bottom - min)
+    fun b() = (crop.bottom + dy).coerceIn(crop.top + min, 1f)
+    return when (corner) {
+        0 -> crop.copy(left = l(), top = t())
+        1 -> crop.copy(right = r(), top = t())
+        2 -> crop.copy(left = l(), bottom = b())
+        3 -> crop.copy(right = r(), bottom = b())
+        CropHandle.LEFT -> crop.copy(left = l())
+        CropHandle.TOP -> crop.copy(top = t())
+        CropHandle.RIGHT -> crop.copy(right = r())
+        CropHandle.BOTTOM -> crop.copy(bottom = b())
+        else -> {
+            val w = crop.right - crop.left
+            val h = crop.bottom - crop.top
+            val nl = (crop.left + dx).coerceIn(0f, 1f - w)
+            val nt = (crop.top + dy).coerceIn(0f, 1f - h)
+            Crop(nl, nt, nl + w, nt + h)
+        }
     }
 }
 
@@ -220,11 +310,54 @@ fun ratioCrop(ratio: Float): Crop {
     return Crop((1 - w) / 2, (1 - h) / 2, (1 + w) / 2, (1 + h) / 2)
 }
 
-/** Come [dragCrop], tenendo il formato: l'angolo opposto resta fermo; un gesto che uscirebbe dall'immagine non cambia nulla. */
-fun dragCropRatio(crop: Crop, corner: Int, dx: Float, dy: Float, ratio: Float): Crop {
-    val moved = dragCrop(crop, corner, dx, dy)
-    if (corner !in 0..3) return moved
-    val h = (moved.right - moved.left) / ratio
-    val out = if (corner < 2) moved.copy(top = crop.bottom - h, bottom = crop.bottom) else moved.copy(top = crop.top, bottom = crop.top + h)
-    return if (out.top < 0f || out.bottom > 1f) crop else out
+/**
+ * Come [dragCrop], tenendo il formato [ratio] (larghezza/altezza in frazioni dell'immagine). Con un angolo resta fermo
+ * quello opposto; con un lato resta fermo il lato opposto e l'altra misura cresce dal centro. Arrivato al bordo
+ * dell'immagine il riquadro si ferma lì (prima il gesto intero veniva ignorato e il ritaglio sembrava bloccato).
+ */
+fun dragCropRatio(crop: Crop, corner: Int, dx: Float, dy: Float, ratio: Float, min: Float = 0.08f): Crop {
+    val w0 = crop.right - crop.left
+    val h0 = crop.bottom - crop.top
+    val minW = maxOf(min, min * ratio)
+    return when (corner) {
+        in 0..3 -> {
+            val right = corner == 1 || corner == 3
+            val bottom = corner >= 2
+            val ax = if (right) crop.left else crop.right
+            val ay = if (bottom) crop.top else crop.bottom
+            // La misura che il dito chiede: quella delle due (larghezza o altezza) che cambia di più.
+            val wx = w0 + if (right) dx else -dx
+            val wy = (h0 + if (bottom) dy else -dy) * ratio
+            val wanted = if (abs(wx - w0) >= abs(wy - w0)) wx else wy
+            val roomW = if (right) 1f - ax else ax
+            val roomH = (if (bottom) 1f - ay else ay) * ratio
+            val w = wanted.coerceIn(minW, minOf(roomW, roomH))
+            val h = w / ratio
+            Crop(
+                if (right) ax else ax - w, if (bottom) ay else ay - h,
+                if (right) ax + w else ax, if (bottom) ay + h else ay,
+            )
+        }
+        CropHandle.LEFT, CropHandle.RIGHT -> {
+            val right = corner == CropHandle.RIGHT
+            val ax = if (right) crop.left else crop.right
+            val cy = (crop.top + crop.bottom) / 2
+            val roomW = if (right) 1f - ax else ax
+            val roomH = 2f * minOf(cy, 1f - cy) * ratio
+            val w = (w0 + if (right) dx else -dx).coerceIn(minW, minOf(roomW, roomH))
+            val h = w / ratio
+            Crop(if (right) ax else ax - w, cy - h / 2, if (right) ax + w else ax, cy + h / 2)
+        }
+        CropHandle.TOP, CropHandle.BOTTOM -> {
+            val bottom = corner == CropHandle.BOTTOM
+            val ay = if (bottom) crop.top else crop.bottom
+            val cx = (crop.left + crop.right) / 2
+            val roomH = if (bottom) 1f - ay else ay
+            val roomW = 2f * minOf(cx, 1f - cx)
+            val h = (h0 + if (bottom) dy else -dy).coerceIn(minW / ratio, minOf(roomH, roomW / ratio))
+            val w = h * ratio
+            Crop(cx - w / 2, if (bottom) ay else ay - h, cx + w / 2, if (bottom) ay + h else ay)
+        }
+        else -> dragCrop(crop, corner, dx, dy)
+    }
 }

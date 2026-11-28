@@ -247,10 +247,24 @@ private val OnAccent = Color(0xFF14203A)
 private val INK = listOf(0xFFFFFFFF, 0xFF14171C, 0xFFF2D06B, 0xFFE8505B, 0xFF8FA9D9, 0xFF93BBA0).map { Color(it) }
 
 private val LookNames = mapOf(
-    Look.None to R.string.editor_filter_none, Look.Lisbona to R.string.look_lisbona, Look.Perla to R.string.look_perla,
-    Look.Notte to R.string.look_notte, Look.Vivace to R.string.editor_filter_vivid, Look.Caldo to R.string.editor_filter_warm,
-    Look.Freddo to R.string.editor_filter_cold, Look.Pellicola to R.string.look_film, Look.BiancoNero to R.string.editor_filter_bw,
+    Look.None to R.string.editor_filter_none, Look.Luce to R.string.look_luce, Look.Lisbona to R.string.look_lisbona,
+    Look.Riviera to R.string.look_riviera, Look.Perla to R.string.look_perla, Look.Pellicola to R.string.look_film,
+    Look.Notte to R.string.look_notte, Look.Nord to R.string.look_nord, Look.Vivace to R.string.editor_filter_vivid,
+    Look.BiancoNero to R.string.editor_filter_bw, Look.Argento to R.string.look_argento,
 )
+
+/**
+ * La miniatura di un filtro con il filtro vero (curve, vividezza e matrice), non solo la matrice di colore: prima le
+ * miniature non mostravano le curve e non somigliavano al risultato.
+ */
+private fun lookThumb(base: Bitmap, a: Adjust): ImageBitmap {
+    val w = base.width
+    val h = base.height
+    val px = IntArray(w * h)
+    base.getPixels(px, 0, w, 0, 0, w, h)
+    if (!a.isNeutral) eu.eurise.gallery.logic.develop(px, w, h, a, if (a.matrixNeutral) null else adjustMatrix(a))
+    return Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888).asImageBitmap()
+}
 
 /**
  * Modifica su una copia (anteprime GalRitaglio, GalRegola, GalTesto): ritaglio con proporzioni, raddrizza con la
@@ -441,7 +455,15 @@ internal fun EditorScreen(item: MediaItem, onClose: () -> Unit, onSaved: (Uri) -
     var receiving by remember { mutableStateOf(false) }
     var managing by remember { mutableStateOf<SavedLook?>(null) }
     fun storeLooks(next: List<SavedLook>) { myLooks = next; scope.launch(Dispatchers.IO) { store.saveMyLooks(next) } }
-    val thumb = remember(shownSmall) { shownSmall?.let { Bitmap.createScaledBitmap(it, 160, (160f * it.height / it.width).roundToInt().coerceAtLeast(1), true).asImageBitmap() } }
+    val thumbBase = remember(shownSmall) { shownSmall?.let { Bitmap.createScaledBitmap(it, 160, (160f * it.height / it.width).roundToInt().coerceAtLeast(1), true) } }
+    val thumb = remember(thumbBase) { thumbBase?.asImageBitmap() }
+    // Le miniature dei filtri e delle modalità tue, preparate fuori dal thread principale.
+    val lookThumbs by produceState(emptyMap<Any, ImageBitmap>(), thumbBase, myLooks) {
+        val base = thumbBase ?: return@produceState
+        value = withContext(Dispatchers.Default) {
+            Look.entries.associate<Look, Any, ImageBitmap> { it to lookThumb(base, it.adjust) } + myLooks.associate { it.id to lookThumb(base, it.adjust) }
+        }
+    }
 
     Column(Modifier.fillMaxSize().background(Ground).pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }) {
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -729,10 +751,8 @@ internal fun EditorScreen(item: MediaItem, onClose: () -> Unit, onSaved: (Uri) -
                                     )
                                 } else if (cropSection == CropSection.Expand) Unit else detectDragGestures(
                                     onDragStart = { p ->
-                                        val c = state.crop
-                                        val corners = listOf(c.left to c.top, c.right to c.top, c.left to c.bottom, c.right to c.bottom)
-                                        val near = corners.indexOfFirst { (x, y) -> abs(left + x * w - p.x) < touch && abs(top + y * h - p.y) < touch }
-                                        corner = if (near >= 0) near else 4
+                                        // Angoli e lati: la tolleranza è quella del dito, in frazioni della foto.
+                                        corner = eu.eurise.gallery.logic.cropHandleAt(state.crop, (p.x - left) / w, (p.y - top) / h, touch / w, touch / h)
                                         remember_()
                                     },
                                     onDrag = { change, amount ->
@@ -868,6 +888,18 @@ internal fun EditorScreen(item: MediaItem, onClose: () -> Unit, onSaved: (Uri) -
                         listOf(Triple(x0, y0, 1f to 1f), Triple(x1, y0, -1f to 1f), Triple(x0, y1, 1f to -1f), Triple(x1, y1, -1f to -1f)).forEach { (x, y, d) ->
                             drawLine(Color.White, Offset(x, y), Offset(x + d.first * arm, y), thick)
                             drawLine(Color.White, Offset(x, y), Offset(x, y + d.second * arm), thick)
+                        }
+                        // Le maniglie dei lati: si prende un lato e si sposta solo quello.
+                        val bar = 14.dp.toPx()
+                        val mx = (x0 + x1) / 2
+                        val my = (y0 + y1) / 2
+                        if (x1 - x0 > arm * 3) {
+                            drawLine(Color.White, Offset(mx - bar, y0), Offset(mx + bar, y0), thick)
+                            drawLine(Color.White, Offset(mx - bar, y1), Offset(mx + bar, y1), thick)
+                        }
+                        if (y1 - y0 > arm * 3) {
+                            drawLine(Color.White, Offset(x0, my - bar), Offset(x0, my + bar), thick)
+                            drawLine(Color.White, Offset(x1, my - bar), Offset(x1, my + bar), thick)
                         }
                     }
                     if (tool == Tool.Adjust && section == AdjustSection.Curves && !original) {
@@ -1180,13 +1212,13 @@ internal fun EditorScreen(item: MediaItem, onClose: () -> Unit, onSaved: (Uri) -
                         }
                         ReceiveLookTile { receiving = true }
                         myLooks.forEach { mine ->
-                            LookTile(thumb, mine.adjust, mine.name, state.mine?.id == mine.id, onLongClick = { managing = mine }) {
+                            LookTile(lookThumbs[mine.id] ?: thumb, mine.name, state.mine?.id == mine.id, onLongClick = { managing = mine }) {
                                 // Una modalità tua prende il posto delle regolazioni fatte, come quando la si è salvata.
                                 commit(state.copy(adjust = Adjust(), mine = mine, look = Look.None, lookStrength = 1f))
                             }
                         }
                         Look.entries.forEach { look ->
-                            LookTile(thumb, look.adjust, stringResource(LookNames.getValue(look)), state.mine == null && state.look == look) {
+                            LookTile(lookThumbs[look] ?: thumb, stringResource(LookNames.getValue(look)), state.mine == null && state.look == look) {
                                 commit(state.copy(look = look, mine = null, lookStrength = 1f))
                             }
                         }
@@ -1437,15 +1469,14 @@ private fun InkColors(selected: Color, onPick: (Color) -> Unit) {
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun LookTile(thumb: ImageBitmap?, adjust: Adjust, name: String, on: Boolean, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
+private fun LookTile(thumb: ImageBitmap?, name: String, on: Boolean, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     Column(
         Modifier.width(62.dp).combinedClickable(onClick = onClick, onLongClick = onLongClick),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Box(Modifier.size(60.dp).clip(RoundedCornerShape(12.dp)).background(Raised).then(if (on) Modifier.border(2.dp, Accent, RoundedCornerShape(12.dp)) else Modifier)) {
             thumb?.let {
-                Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
-                    colorFilter = if (adjust.matrixNeutral) null else ColorFilter.colorMatrix(ColorMatrix(adjustMatrix(adjust))))
+                Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             }
         }
         Text(name, color = if (on) Accent else Text1, fontSize = 11.sp, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold, maxLines = 1)

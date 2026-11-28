@@ -12,9 +12,11 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -24,7 +26,7 @@ class RiquadroTradotto(val sinistra: Int, val alto: Int, val destra: Int, val ba
 
 /**
  * La traduzione sopra il testo vero, come un foglietto incollato su ogni paragrafo: fondo chiaro quasi pieno, testo scuro
- * che si restringe per stare nel riquadro. Va messo sopra un'immagine (o un mirino) che riempie lo stesso spazio con le
+ * che si restringe per stare nel riquadro e non ne esce mai. Va messo sopra un'immagine (o un mirino) che riempie lo stesso spazio con le
  * stesse proporzioni di [larghezza] × [altezza]. Il tocco su un foglietto lo passa a [onTocco] (per copiarlo).
  */
 @Composable
@@ -45,13 +47,17 @@ fun TraduzioneSopra(
             Box(
                 Modifier.offset(sx * r.sinistra - 2.dp, sy * r.alto - 2.dp)
                     .size(sx * w + 4.dp, sy * h + 4.dp)
-                    .background(Color(0xF2FBF8F2), RoundedCornerShape(4.dp))
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(Color(0xF2FBF8F2))
                     .then(if (onTocco != null) Modifier.clickable { onTocco(r) } else Modifier)
                     .padding(horizontal = 2.dp),
             ) {
                 BasicText(
                     r.tradotto,
                     style = TextStyle(color = Color(0xFF1B1D22), fontWeight = FontWeight.Medium, lineHeight = 1.15.em),
+                    // Se anche al carattere più piccolo non ci sta, finisce con «…» dentro il foglietto (il tocco
+                    // copia tutto): prima usciva dal riquadro e copriva i foglietti vicini.
+                    overflow = TextOverflow.Ellipsis,
                     autoSize = TextAutoSize.StepBased(minFontSize = 6.sp, maxFontSize = 28.sp, stepSize = 0.5.sp),
                 )
             }
