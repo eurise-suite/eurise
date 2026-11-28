@@ -50,15 +50,19 @@ object Rubrica {
 enum class Ai(val nome: String, val tacche: Int, val dove: String, private val indirizzo: String?) {
     Alfred("Alfred", 10, "Phone", null),
     Lumo("Lumo · Proton", 8, "CH", "https://lumo.proton.me/"),
+    // Euria (Infomaniak, Ginevra): modelli aperti sui server svizzeri di Infomaniak, senza terzi; si apre vuota.
+    Euria("Euria · Infomaniak", 7, "CH", "https://euria.infomaniak.com/"),
     LeChat("Le Chat · Mistral", 6, "EU", "https://chat.mistral.ai/chat?q="),
     Claude("Claude · Anthropic", 2, "US", "https://claude.ai/new?q="),
     Perplexity("Perplexity", 2, "US", "https://www.perplexity.ai/search?q="),
+    // La ricerca AI di Google («Modalità AI», udm=50): la domanda va a Google con il resto delle ricerche.
+    Google("Ricerca AI · Google", 1, "US", "https://www.google.com/search?udm=50&q="),
     ChatGpt("ChatGPT · OpenAI", 1, "US", "https://chatgpt.com/?q=");
 
     val sulTelefono: Boolean get() = indirizzo == null
     val chiuso: Boolean get() = dove == "US"
 
-    /** L'indirizzo con la domanda; Lumo non la accetta nell'indirizzo e si apre vuoto. */
+    /** L'indirizzo con la domanda; Lumo ed Euria non la accettano nell'indirizzo e si aprono vuote. */
     fun pagina(domanda: String): String? = indirizzo?.let {
         if (it.endsWith("=")) it + java.net.URLEncoder.encode(domanda, Charsets.UTF_8).replace("+", "%20") else it
     }

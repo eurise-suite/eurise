@@ -84,6 +84,8 @@ class GruppiTest {
     @Test fun domandaNellIndirizzoDelleAi() {
         assertEquals("https://claude.ai/new?q=due%20parole", Ai.Claude.pagina("due parole"))
         assertEquals("https://lumo.proton.me/", Ai.Lumo.pagina("x"))
+        assertEquals("https://euria.infomaniak.com/", Ai.Euria.pagina("x"))
+        assertEquals("https://www.google.com/search?udm=50&q=due%20parole", Ai.Google.pagina("due parole"))
         assertNull(Ai.Alfred.pagina("x"))
         assertEquals(Ai.Alfred, Ai.da("sconosciuta"))
         // Prima le libere ed europee, poi i servizi chiusi con una o due tacchette.

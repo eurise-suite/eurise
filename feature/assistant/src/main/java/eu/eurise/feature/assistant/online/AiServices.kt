@@ -62,6 +62,10 @@ class AiServices(context: Context) {
     val closedOptions: List<AiService> = listOf(
         AiService("chatgpt", "ChatGPT", "OpenAI", "https://chatgpt.com/", 2, "USA", warnRes = eu.eurise.feature.assistant.R.string.alfred_on_closed_warn, closed = true, prefill = "https://chatgpt.com/?q=%s"),
         AiService("gemini", "Gemini", "Google", "https://gemini.google.com/app", 1, "USA", warnRes = eu.eurise.feature.assistant.R.string.alfred_on_closed_warn, closed = true),
+        AiService(
+            "googleai", "Ricerca AI", "Google", "https://www.google.com/search?udm=50", 1, "USA",
+            warnRes = eu.eurise.feature.assistant.R.string.alfred_on_closed_warn, closed = true, prefill = "https://www.google.com/search?udm=50&q=%s",
+        ),
         AiService("copilot", "Copilot", "Microsoft", "https://copilot.microsoft.com/", 1, "USA", warnRes = eu.eurise.feature.assistant.R.string.alfred_on_closed_warn, closed = true),
     )
 
