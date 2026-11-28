@@ -770,3 +770,15 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
 - «Prossimi impegni»: se oggi e domani non c'è niente, il primo giorno con impegni (fino a 30 giorni), con il giorno
   davanti all'orario e «TRA N GIORNI».
 
+## 28 novembre 2026, pomeriggio: Traduttore dentro Leggi (giro 1182)
+- **Traduttore**, icona sua (pappagallo «Traduttore» del bestiario; Leggi ha ora la sua, «Leggi»), nello stesso APK di
+  Leggi (`read/…/traduttore`). Testo (si traduce mentre si scrive; Ascolta, Copia, Condividi; arriva da «Traduci» sul
+  testo selezionato e da Condividi), Voce (due microfoni con la dettatura di Eurise Voce, la traduzione si legge e si
+  sente; la graffetta traduce un vocale o una registrazione con la trascrizione di Voce), Foto (mirino dal vivo con i
+  foglietti tradotti sopra il testo, foto scelta o condivisa). Lingue e schede in basso.
+- Ogni lingua della traduzione porta con sé il modello per leggerla (Tesseract, con impronta). `LettoreVivo` e
+  `Paragrafi` (con test) leggono, raggruppano in paragrafi e traducono; servono anche alla Fotocamera.
+- Postazione: Euria e Ricerca AI di Google tra le AI dello scorrimento verso l'alto.
+- Da fare: tavole del Traduttore sulla tela (questa volta il proprietario ha chiesto il codice subito); Chat potrebbe
+  usare la stessa decodifica e trascrizione dei vocali (oggi ha la sua copia in `VoiceAudio.kt`).
+

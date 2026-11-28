@@ -3,7 +3,8 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1175** (28 novembre, mattina: porta nuova `trash` di Eurise Email provata
+- **Ultimo giro pubblicato**: **1182** (28 novembre, pomeriggio: Traduttore in Leggi, modo Traduci della
+  Fotocamera, porta `MSG_TRANSLATE_FRAME` provata sull'emulatore; vedi in fondo). Prima: **1175** (28 novembre, mattina: porta nuova `trash` di Eurise Email provata
   sull'emulatore, «Elimina» negli SMS; vedi in fondo). Prima: **1169** (28 novembre, notte: Postazione, «Da rispondere» con il simbolo dell'app e il
   pop-up al tocco, file che non trascinano le pagine; nessun permesso nuovo; vedi in fondo). Prima: **1165** (27 novembre, notte: porte `dismissCallBack`, `markSeen`, `markRead` provate
   sull'emulatore). Prima: **1157** (27 novembre, notte: correzioni della Postazione dopo la prova, porta `callBack` di
@@ -896,4 +897,23 @@ né telemetria trovata.
 - Interfaccia della Postazione (nessun effetto sulla sicurezza): dock senza scritte, app delle categorie e ventaglio dal
   basso, indice A–Z dal lato della mano, «+» per aggiungere bolle.
 - Nessun permesso nuovo, nessun cambio di firma: si installa sopra.
+
+### Traduttore e Traduci nella Fotocamera: 28 novembre 2026, pomeriggio (giro 1182)
+- **Leggi, `ReadService`**: nuovo messaggio `MSG_TRANSLATE_FRAME` sullo stesso servizio (già protetto dal permesso della
+  suite). Riceve un JPEG **in memoria** (al massimo 600 KB e 2000 pixel, lingue di due lettere), lo legge con Tesseract,
+  traduce i paragrafi e risponde; nulla si salva. **Provato sull'emulatore**: la curiosa non si collega al servizio
+  (`leggi=CHIUSA`), l'amica sì (`leggi=APERTA`); per provarlo Leggi ora si installa nella prova delle porte (artefatto
+  `leggi-debug`, `queries` della curiosa) e la curiosa ha la sonda `lega` per i servizi.
+- **Modelli di lettura**: 13 lingue nuove di Tesseract in `Contents.tesseract`, ognuna con l'impronta SHA-256 calcolata
+  sullo stesso commit fissato di `tessdata_fast` (l'italiano coincide con l'impronta già fissata). Si scaricano solo con
+  la lingua della traduzione e si scartano se l'impronta non torna: arrivano al codice C di Tesseract.
+- **Traduttore** (attività esportata, launcher): riceve testo selezionato (`PROCESS_TEXT`), testo, audio e immagini da
+  Condividi; i file passano da `SuiteAccess.isForeignUri` (mai un nostro file) e si leggono in memoria. **Leggi non
+  chiede il microfono**: la voce passa da Eurise Voce (dettatura con risposta solo alla suite, ricevitore registrato con
+  il permesso della suite come mittente; trascrizione dei file con il servizio di Voce, solo suite).
+- **Fotocamera**: nessun permesso nuovo, ancora **senza rete** (prova della Fotocamera sull'emulatore riuscita, stessi
+  componenti esportati). Parla solo con Leggi della suite (`queries` + `SuiteAccess.isSuitePackage` prima di collegarsi);
+  dal blocco schermo la traduzione si copia solo dopo lo sblocco.
+- **Postazione e Alfred**: Euria (Infomaniak, 7 tacchette) e Ricerca AI di Google (1 tacchetta, chiusa, in fondo con
+  l'avviso) tra le AI; si aprono solo al tocco nel browser.
 
