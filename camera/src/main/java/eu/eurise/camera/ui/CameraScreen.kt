@@ -192,6 +192,11 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
         if (uri != null) model.pickBefore(uri) { toast(context, R.string.before_error) }
     }
 
+    // Il mirino e il modo Traduci (sotto): servono anche allo scatto.
+    var previewView by remember { mutableStateOf<PreviewView?>(null) }
+    var traduzione by remember { mutableStateOf<Traduzione?>(null) }
+    var fermo by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
+
     fun takePhoto() {
         if (recording != null || model.night.value == CameraModel.NightStep.Hold) return
         blink = true
@@ -272,7 +277,6 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
     LaunchedEffect(blink) { if (blink) { delay(90); blink = false } }
 
     // Codici QR: un'occhiata al mirino ogni 0,7 s in Foto, sul telefono.
-    var previewView by remember { mutableStateOf<PreviewView?>(null) }
     var qr by remember { mutableStateOf<String?>(null) }
     var qrDismissed by remember { mutableStateOf<String?>(null) }
     val scanning = mode == Mode.Photo && recording == null && model.night.value == null && !review && confirm == null &&
@@ -297,8 +301,6 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
     val traduttore = remember { eu.eurise.core.suite.TraduciInquadratura(context) }
     val traduciPossibile = remember { !setup.capture && traduttore.disponibile() }
     DisposableEffect(Unit) { onDispose { traduttore.close() } }
-    var traduzione by remember { mutableStateOf<Traduzione?>(null) }
-    var fermo by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
     var traduciDa by remember { mutableStateOf(model.translateFrom()) }
     val traduciA = remember { java.util.Locale.getDefault().language.takeIf { it in TRADUCI_LINGUE } ?: "it" }
     var mancaLingua by remember { mutableStateOf(false) }
