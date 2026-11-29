@@ -13,33 +13,38 @@ misura() { # cartella, etichetta
     pkg=$(basename "$f" .apk)
     out=$(adb install -r -g "$f" 2>&1 | tail -1)
     case "$out" in *Success*) ;; *) echo "SALTA $2 $pkg: $out"; continue;; esac
-    # Dove il cassetto ha più icone (alias spenti di base), la schermata principale vera.
+    # Dove il cassetto ha più icone (alias spenti di base, o due schermate come Leggi e Traduttore), le schermate vere:
+    # con due icone «resolve-activity» dà la finestra di scelta di Android e la prova misurerebbe il sistema, non l'app.
     case "$pkg" in
-      eu.eurise.hub.debug) act="$pkg/eu.eurise.hub.MainActivity";;
-      eu.eurise.phone.debug) act="$pkg/eu.eurise.phone.PhoneActivity";;
-      *) act=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$pkg" 2>/dev/null | tail -1 | tr -d '\r');;
+      eu.eurise.hub.debug) acts="$pkg/eu.eurise.hub.MainActivity";;
+      eu.eurise.phone.debug) acts="$pkg/eu.eurise.phone.PhoneActivity";;
+      eu.eurise.read.debug) acts="$pkg/eu.eurise.read.ReadActivity $pkg/eu.eurise.read.traduttore.TraduttoreActivity";;
+      *) acts=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$pkg" 2>/dev/null | tail -1 | tr -d '\r');;
     esac
-    case "$act" in */*) ;; *) echo "SALTA $2 $pkg: nessuna schermata d'avvio"; continue;; esac
-    adb logcat -c; adb logcat -b crash -c
-    tempi=""
-    for n in 1 2 3; do
-      adb shell am force-stop "$pkg"; sleep 2
-      t=$(adb shell am start -W -n "$act" 2>/dev/null | grep -m1 TotalTime | tr -dc '0-9')
-      tempi="$tempi ${t:-?}"
-      sleep 3
+    for act in $acts; do
+      case "$act" in "$pkg"/*) ;; */*) echo "NO   $2 $pkg: la schermata d'avvio non è dell'app ($act); aggiungerla qui sopra"; [ "$2" = dopo ] && esito=1; continue;; *) echo "SALTA $2 $pkg: nessuna schermata d'avvio"; continue;; esac
+      nome="$pkg"; [ "${act##*.}" = TraduttoreActivity ] && nome="$pkg (Traduttore)"
+      adb logcat -c; adb logcat -b crash -c
+      tempi=""
+      for n in 1 2 3; do
+        adb shell am force-stop "$pkg"; sleep 2
+        t=$(adb shell am start -W -n "$act" 2>/dev/null | grep -m1 TotalTime | tr -dc '0-9')
+        tempi="$tempi ${t:-?}"
+        sleep 3
+      done
+      sleep 5
+      vivo=$(adb shell pidof "$pkg" | tr -d '\r')
+      arresti=$(adb logcat -d -b crash | grep -c "Process: $pkg")
+      if [ -n "$vivo" ] && [ "$arresti" = 0 ]; then
+        echo "OK   $2 $nome · avvii a freddo (ms):$tempi"
+      else
+        echo "NO   $2 $nome · viva=${vivo:-no} arresti=$arresti · avvii (ms):$tempi"
+        [ "$2" = dopo ] && esito=1
+        adb logcat -d -b crash | head -60
+        adb logcat -d | grep -E "AndroidRuntime|FATAL" -A12 | head -60
+      fi
+      adb shell am force-stop "$pkg"
     done
-    sleep 5
-    vivo=$(adb shell pidof "$pkg" | tr -d '\r')
-    arresti=$(adb logcat -d -b crash | grep -c "Process: $pkg")
-    if [ -n "$vivo" ] && [ "$arresti" = 0 ]; then
-      echo "OK   $2 $pkg · avvii a freddo (ms):$tempi"
-    else
-      echo "NO   $2 $pkg · viva=${vivo:-no} arresti=$arresti · avvii (ms):$tempi"
-      [ "$2" = dopo ] && esito=1
-      adb logcat -d -b crash | head -60
-      adb logcat -d | grep -E "AndroidRuntime|FATAL" -A12 | head -60
-    fi
-    adb shell am force-stop "$pkg"
   done
 }
 
