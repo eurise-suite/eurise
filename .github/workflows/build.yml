@@ -311,7 +311,7 @@ jobs:
         run: |
           chmod +x gradlew
           set -o pipefail
-          ./gradlew --no-daemon :read:assembleDebug :read:assembleRelease 2>&1 | tee build.log | tail -30
+          ./gradlew --no-daemon :read:assembleDebug :read:assembleRelease 2>&1 | tee build.log | tail -30 || { grep -E "^e: |error:" build.log | head -40; exit 1; }
 
       - name: Impronte delle librerie
         if: always()
