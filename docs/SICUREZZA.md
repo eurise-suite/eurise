@@ -1055,4 +1055,9 @@ né telemetria trovata.
   foto e video insieme il Fairphone dava foto a 5 MP); `largeHeap` per la Notte a piena risoluzione. Nessun permesso
   nuovo, nessuna rete.
 - Si installa sopra: nessun cambio di firma.
+- **Telefono, numero nascosto** (richiesta del proprietario: chiamare i pazienti dal numero privato senza che lo
+  salvino): codice «#31#» dell'operatore davanti al numero, per quella chiamata sola; nessuna impostazione del telefono
+  cambia e nessun permesso nuovo. Tastierino (pillola e pressione lunga sulla cornetta), Recenti, e per persona «Chiama
+  sempre con numero nascosto» (numeri nelle preferenze private del Telefono, vale anche per «Richiama» e per le chiamate
+  dalla Postazione e dalla Chat). Il prefisso si toglie dal registro e dalla schermata della chiamata.
 
