@@ -207,6 +207,23 @@ object PostazioneContract {
     const val KEY_B_ALLDAY = "bAllDay"
     const val KEY_B_PLACE = "bPlace"
     const val MAX_BUBBLE_CALENDAR = 20
+    /**
+     * Solo per [BUBBLE_HEALTH] (29 novembre 2026, notte): i valori per disegnare la bolla, oltre alle righe di testo per
+     * le Postazioni più vecchie. Ognuno c'è solo se Health Connect lo ha: Long passi e Int kcal di oggi; Int battito più
+     * recente con l'ora (Long ms), minimo e massimo di oggi; ultima notte: Int minuti, Long inizio e fine, IntArray minuti
+     * per fase (profondo, leggero, REM, sveglio); LongArray passi degli ultimi sette giorni fino a oggi. Si legge e basta.
+     */
+    const val KEY_H_STEPS = "hSteps"
+    const val KEY_H_KCAL = "hKcal"
+    const val KEY_H_BPM = "hBpm"
+    const val KEY_H_BPM_AT = "hBpmAt"
+    const val KEY_H_BPM_MIN = "hBpmMin"
+    const val KEY_H_BPM_MAX = "hBpmMax"
+    const val KEY_H_SLEEP = "hSleep"
+    const val KEY_H_SLEEP_START = "hSleepStart"
+    const val KEY_H_SLEEP_END = "hSleepEnd"
+    const val KEY_H_PHASES = "hPhases"
+    const val KEY_H_WEEK = "hWeek"
     const val B_OK = "ok"
     const val B_OFF = "off"
     const val B_PERM = "perm"

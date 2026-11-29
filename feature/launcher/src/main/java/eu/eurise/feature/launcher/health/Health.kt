@@ -40,7 +40,39 @@ data class HealthToday(
     val sleep: Duration?,
     val kcal: Double?,
     val updatedAt: Instant?,
+    /** Battito più basso e più alto di oggi. */
+    val heartMin: Long? = null,
+    val heartMax: Long? = null,
+    /** L'ultima notte (sessione di sonno più recente): quando è cominciata e finita, e i minuti per fase se l'orologio li dà. */
+    val sleepStart: Instant? = null,
+    val sleepEnd: Instant? = null,
+    val sleepPhases: SleepPhases? = null,
+    /** I passi degli ultimi sette giorni, dal più vecchio a oggi. */
+    val weekSteps: List<Long> = emptyList(),
 )
+
+/** Minuti di sonno per fase (profondo, leggero, REM, sveglio nel letto). */
+data class SleepPhases(val deep: Int, val light: Int, val rem: Int, val awake: Int) {
+    val total: Int get() = deep + light + rem + awake
+
+    companion object {
+        /** «Sveglio a letto» (STAGE_TYPE_AWAKE_IN_BED nelle versioni più nuove di Health Connect). */
+        private const val AWAKE_IN_BED = 7
+
+        /** Somma le fasi di Health Connect per tipo; null se l'orologio non ne ha date. */
+        fun of(stages: List<SleepSessionRecord.Stage>): SleepPhases? {
+            if (stages.isEmpty()) return null
+            fun min(vararg t: Int) = stages.filter { it.stage in t }.sumOf { Duration.between(it.startTime, it.endTime).toMinutes().coerceAtLeast(0) }.toInt()
+            val p = SleepPhases(
+                deep = min(SleepSessionRecord.STAGE_TYPE_DEEP),
+                light = min(SleepSessionRecord.STAGE_TYPE_LIGHT, SleepSessionRecord.STAGE_TYPE_SLEEPING),
+                rem = min(SleepSessionRecord.STAGE_TYPE_REM),
+                awake = min(SleepSessionRecord.STAGE_TYPE_AWAKE, AWAKE_IN_BED, SleepSessionRecord.STAGE_TYPE_OUT_OF_BED),
+            )
+            return p.takeIf { it.total > 0 }
+        }
+    }
+}
 
 enum class HealthState { Unavailable, NeedsPermission, Ready }
 
@@ -74,7 +106,7 @@ class HealthRepository(private val context: Context) {
         runCatching {
             val totals = c.aggregate(
                 AggregateRequest(
-                    metrics = setOf(StepsRecord.COUNT_TOTAL, TotalCaloriesBurnedRecord.ENERGY_TOTAL),
+                    metrics = setOf(StepsRecord.COUNT_TOTAL, TotalCaloriesBurnedRecord.ENERGY_TOTAL, HeartRateRecord.BPM_MIN, HeartRateRecord.BPM_MAX),
                     timeRangeFilter = TimeRangeFilter.between(start, now),
                 ),
             )
@@ -88,12 +120,36 @@ class HealthRepository(private val context: Context) {
                 ReadRecordsRequest(HeartRateRecord::class, TimeRangeFilter.between(now.minus(Duration.ofHours(12)), now), ascendingOrder = false, pageSize = 1),
             ).records.firstOrNull()
             val lastSample = heart?.samples?.maxByOrNull { it.time }
+            // L'ultima notte: la sessione più recente finita da meno di 18 ore.
+            val night = runCatching {
+                c.readRecords(
+                    ReadRecordsRequest(SleepSessionRecord::class, TimeRangeFilter.between(now.minus(Duration.ofHours(18)), now), ascendingOrder = false, pageSize = 1),
+                ).records.firstOrNull()
+            }.getOrNull()
+            // I passi giorno per giorno dell'ultima settimana (per la fila di barrette).
+            val today0 = LocalDate.now()
+            val week = runCatching {
+                val groups = c.aggregateGroupByPeriod(
+                    androidx.health.connect.client.request.AggregateGroupByPeriodRequest(
+                        metrics = setOf(StepsRecord.COUNT_TOTAL),
+                        timeRangeFilter = TimeRangeFilter.between(today0.minusDays(6).atStartOfDay(), java.time.LocalDateTime.now()),
+                        timeRangeSlicer = java.time.Period.ofDays(1),
+                    ),
+                )
+                (0..6).map { i -> val d = today0.minusDays((6 - i).toLong()); groups.firstOrNull { it.startTime.toLocalDate() == d }?.result?.get(StepsRecord.COUNT_TOTAL) ?: 0L }
+            }.getOrDefault(emptyList())
             HealthToday(
                 heartRate = lastSample?.beatsPerMinute,
                 steps = totals[StepsRecord.COUNT_TOTAL],
                 sleep = sleep[SleepSessionRecord.SLEEP_DURATION_TOTAL],
                 kcal = totals[TotalCaloriesBurnedRecord.ENERGY_TOTAL]?.inKilocalories,
                 updatedAt = lastSample?.time ?: heart?.endTime,
+                heartMin = totals[HeartRateRecord.BPM_MIN],
+                heartMax = totals[HeartRateRecord.BPM_MAX],
+                sleepStart = night?.startTime,
+                sleepEnd = night?.endTime,
+                sleepPhases = night?.let { SleepPhases.of(it.stages) },
+                weekSteps = week,
             )
         }.getOrNull()
     }

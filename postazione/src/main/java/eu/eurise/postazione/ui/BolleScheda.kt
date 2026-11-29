@@ -402,6 +402,8 @@ private fun ContenutoBolla(model: PostazioneModel, l: Linguetta, b: Bolla, col: 
                 c.stato == eu.eurise.core.suite.PostazioneContract.B_PERM -> Riga(stringResource(R.string.b_permesso), stringResource(R.string.b_apri), col) { apriCasa(model, b.tipo) }
                 // Calendario: il mese con i puntini sui giorni impegnati e, accanto, gli appuntamenti (come la vecchia bolla).
                 b.tipo == TipoBolla.Calendario -> BollaCalendario(model, c, col, largo, n)
+                // Salute disegnata (anello, sonno, battito, settimana); dall'app Eurise di prima, le righe di testo.
+                b.tipo == TipoBolla.Salute && c.salute != null && !c.salute.vuota -> BollaSalute(c.salute, col, largo)
                 c.righe.isEmpty() -> Text(stringResource(R.string.b_niente), color = col.sotto, fontSize = 13.sp)
                 else -> c.righe.take(if (b.tipo == TipoBolla.Salute) 4 else maxOf(n, 1)).forEach { r -> RigaSuiteVista(r, col) { model.apriRigaSuite(r) } }
             }

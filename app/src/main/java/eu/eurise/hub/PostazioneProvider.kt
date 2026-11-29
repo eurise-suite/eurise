@@ -129,6 +129,7 @@ class PostazioneProvider : ContentProvider() {
         val ids = ArrayList<Long>(); val begins = ArrayList<Long>(); val links = ArrayList<String>()
         var state = C.B_OK
         val busyDays = ArrayList<Long>()
+        var healthExtra: Bundle? = null
         val ends = ArrayList<Long>(); val allDays = ArrayList<Boolean>(); val places = ArrayList<String>()
         val max = if (kind == C.BUBBLE_CALENDAR) C.MAX_BUBBLE_CALENDAR else C.MAX_BUBBLE
         fun row(t: String, s: String, k: String = C.B_NONE, id: Long = 0L, begin: Long = 0L, link: String = ""): Boolean {
@@ -193,6 +194,19 @@ class PostazioneProvider : ContentProvider() {
                 val ready = wait(4_000L) { health.state() } == eu.eurise.feature.launcher.health.HealthState.Ready
                 if (!ready) state = C.B_PERM
                 else wait(6_000L) { health.today() }?.let { h ->
+                    healthExtra = Bundle().apply {
+                        h.steps?.let { putLong(C.KEY_H_STEPS, it) }
+                        h.kcal?.let { putInt(C.KEY_H_KCAL, it.toInt()) }
+                        h.heartRate?.let { putInt(C.KEY_H_BPM, it.toInt()) }
+                        h.updatedAt?.let { putLong(C.KEY_H_BPM_AT, it.toEpochMilli()) }
+                        h.heartMin?.let { putInt(C.KEY_H_BPM_MIN, it.toInt()) }
+                        h.heartMax?.let { putInt(C.KEY_H_BPM_MAX, it.toInt()) }
+                        h.sleep?.let { putInt(C.KEY_H_SLEEP, it.toMinutes().toInt()) }
+                        h.sleepStart?.let { putLong(C.KEY_H_SLEEP_START, it.toEpochMilli()) }
+                        h.sleepEnd?.let { putLong(C.KEY_H_SLEEP_END, it.toEpochMilli()) }
+                        h.sleepPhases?.let { putIntArray(C.KEY_H_PHASES, intArrayOf(it.deep, it.light, it.rem, it.awake)) }
+                        if (h.weekSteps.size == 7) putLongArray(C.KEY_H_WEEK, h.weekSteps.toLongArray())
+                    }
                     h.steps?.let { row(app.getString(R.string.pz_passi, it), "") }
                     h.heartRate?.let { row(app.getString(R.string.pz_battito, it), "") }
                     h.sleep?.let { row(app.getString(R.string.pz_sonno, it.toHours(), it.toMinutes() % 60), "") }
@@ -210,6 +224,7 @@ class PostazioneProvider : ContentProvider() {
             putLongArray(C.KEY_B_BEGIN, begins.toLongArray())
             putStringArray(C.KEY_B_LINK, links.toTypedArray())
             if (busyDays.isNotEmpty()) putLongArray(C.KEY_B_DAYS, busyDays.toLongArray())
+            healthExtra?.let { putAll(it) }
             if (ends.isNotEmpty()) {
                 putLongArray(C.KEY_B_END, ends.toLongArray()); putBooleanArray(C.KEY_B_ALLDAY, allDays.toBooleanArray())
                 putStringArray(C.KEY_B_PLACE, places.toTypedArray())

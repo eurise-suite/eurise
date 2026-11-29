@@ -64,7 +64,24 @@ data class RigaSuite(
 )
 
 /** Il contenuto di una bolla della Scrivania: [stato] "ok", "off" (spento nel centro privacy) o "perm" (manca un permesso). */
-data class BollaSuite(val stato: String, val righe: List<RigaSuite>, val giorni: Set<java.time.LocalDate> = emptySet())
+data class BollaSuite(val stato: String, val righe: List<RigaSuite>, val giorni: Set<java.time.LocalDate> = emptySet(), val salute: Salute? = null)
+
+/**
+ * La bolla Salute disegnata (29 novembre 2026, notte): passi e kcal di oggi, battito (ultimo, con l'ora, minimo e
+ * massimo di oggi), l'ultima notte (minuti, inizio, fine, fasi: profondo, leggero, REM, sveglio) e i passi degli ultimi
+ * sette giorni. Ogni valore null se Health Connect non lo ha.
+ */
+data class Salute(
+    val passi: Long?, val kcal: Int?, val battito: Int?, val battitoAlle: Long?, val battitoMin: Int?, val battitoMax: Int?,
+    val sonno: Int?, val sonnoDa: Long?, val sonnoA: Long?, val fasi: List<Int>?, val settimana: List<Long>,
+) {
+    val vuota: Boolean get() = passi == null && battito == null && sonno == null && kcal == null
+
+    companion object {
+        const val OBIETTIVO_PASSI = 8_000L
+        const val OBIETTIVO_SONNO = 8 * 60
+    }
+}
 
 private fun intero(b: android.os.Bundle, k: String): Int? = if (b.containsKey(k)) b.getInt(k) else null
 
@@ -78,12 +95,22 @@ object LettoreGiornata {
         val id = b.getLongArray(C.KEY_B_ID); val ini = b.getLongArray(C.KEY_B_BEGIN)
         val fine = b.getLongArray(C.KEY_B_END); val tutti = b.getBooleanArray(C.KEY_B_ALLDAY); val luoghi = b.getStringArray(C.KEY_B_PLACE)
         val giorni = b.getLongArray(C.KEY_B_DAYS)?.take(31)?.map { java.time.LocalDate.ofEpochDay(it) }?.toSet().orEmpty()
+        val salute = if (tipo == C.BUBBLE_HEALTH && (b.containsKey(C.KEY_H_STEPS) || b.containsKey(C.KEY_H_BPM) || b.containsKey(C.KEY_H_SLEEP) || b.containsKey(C.KEY_H_KCAL))) {
+            fun i(k: String) = if (b.containsKey(k)) b.getInt(k) else null
+            fun l(k: String) = if (b.containsKey(k)) b.getLong(k) else null
+            Salute(
+                l(C.KEY_H_STEPS)?.coerceAtLeast(0), i(C.KEY_H_KCAL)?.coerceAtLeast(0), i(C.KEY_H_BPM), l(C.KEY_H_BPM_AT), i(C.KEY_H_BPM_MIN), i(C.KEY_H_BPM_MAX),
+                i(C.KEY_H_SLEEP)?.coerceIn(0, 24 * 60), l(C.KEY_H_SLEEP_START), l(C.KEY_H_SLEEP_END),
+                b.getIntArray(C.KEY_H_PHASES)?.takeIf { it.size == 4 }?.map { it.coerceAtLeast(0) },
+                b.getLongArray(C.KEY_H_WEEK)?.takeIf { it.size == 7 }?.map { it.coerceAtLeast(0) }.orEmpty(),
+            )
+        } else null
         return BollaSuite(b.getString(C.KEY_B_STATE) ?: C.B_OK, t.indices.map { i ->
             RigaSuite(
                 t[i], s?.getOrNull(i).orEmpty(), k?.getOrNull(i) ?: C.B_NONE, id?.getOrNull(i) ?: 0L, ini?.getOrNull(i) ?: 0L, l?.getOrNull(i).orEmpty(),
                 fine?.getOrNull(i) ?: 0L, tutti?.getOrNull(i) ?: false, luoghi?.getOrNull(i).orEmpty().take(120),
             )
-        }, giorni)
+        }, giorni, salute)
     }
 
     /**

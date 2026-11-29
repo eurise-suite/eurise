@@ -1088,6 +1088,10 @@ né telemetria trovata.
   di pioggia di oggi, e i pollini (livello 0–3 e al più tre specie) **solo con il servizio Pollini acceso** (spento di
   base: allora solo `KEY_W_POLLEN_OFF`). Sempre la copia del meteo già sul telefono (`MeteoRepository.cached`, nessuna
   rete in questa chiamata). Nessuna porta nuova; una Postazione più vecchia ignora le chiavi nuove.
+- **Salute nella Postazione** (porta `bubble`, già provata): per `health` in più i valori per disegnare la bolla
+  (`KEY_H_*`: passi, kcal, battito con ora, minimo e massimo di oggi, ultima notte con inizio, fine e fasi, passi dei
+  sette giorni). L'app Eurise li legge da Health Connect **con gli stessi permessi di sola lettura di prima** (passi,
+  battito, sonno, calorie); niente di nuovo esce dal telefono. Nessuna porta nuova.
 - **Calendario**: nel modulo dell'appuntamento Salva ed Elimina in una barra in fondo; Elimina chiede sempre conferma
   come prima. Nessun permesso nuovo.
 - Si installa sopra: nessun cambio di firma.

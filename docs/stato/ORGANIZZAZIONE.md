@@ -841,4 +841,9 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
     specie principali (o «pollini spenti nel centro privacy»). Tutto dalla copia già sul telefono, niente rete.
   - **Calendario, modifica dell'appuntamento**: Salva ed Elimina in una barra ferma in fondo, stessa larghezza, Salva dal
     lato della mano (prima Salva in alto e Elimina in fondo al modulo a sinistra, raggiungibile solo scorrendo tutto).
+  - **Bolla Salute rifatta** (erano diventate quattro righe di testo): larga, l'anello dei passi verso l'obiettivo (8.000,
+    oltre si ricomincia più chiaro) con le kcal; accanto l'ultima notte (durata, dalle… alle…, fasi in una barra:
+    profondo, leggero, REM, sveglio; senza fasi, quanto manca alle 8 ore) e il battito (ultimo con l'ora, minimo e
+    massimo di oggi); sotto i passi dei sette giorni con la linea dell'obiettivo e la media. Stretta: anello e in breve
+    sonno e battito. Obiettivi fissi per ora (8.000 passi, 8 ore): da rendere regolabili.
 
