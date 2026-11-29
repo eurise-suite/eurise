@@ -59,6 +59,8 @@ public class Prova extends Activity {
             // 29 novembre 2026: le bolle della Scrivania nella Postazione e la nota dal «Promemoria».
             call("bolla", "content://eu.eurise.hub" + suffix + ".postazione", "bubble", "notes");
             call("nota", "content://eu.eurise.hub" + suffix + ".postazione", "addNote", "prova");
+            // 29 novembre 2026, sera: il testo della canzone per la bolla della musica (va in rete solo dall'app Eurise).
+            call("testo", "content://eu.eurise.hub" + suffix + ".postazione", "lyrics", null);
             avvia("trovata", "eu.eurise.hub" + suffix, "eu.eurise.hub.OpenFoundActivity");
             // Gli interruttori della Postazione: solo l'app Eurise li legge (nemmeno l'amica).
             call("interruttori", "content://eu.eurise.postazione" + suffix + ".hub", "privacy", null);

@@ -56,34 +56,6 @@ import eu.eurise.postazione.data.Preferiti
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 
-/** Quello che sta suonando, con indietro, suona o pausa, avanti. C'è solo con l'accesso alle notifiche acceso. */
-@Composable
-fun SchedaMusica(model: PostazioneModel, col: Colori) {
-    val b = model.brano ?: return
-    val app = model.nomeDelPacchetto(b.pacchetto)
-    Row(
-        Modifier.fillMaxWidth().background(col.riquadro, RoundedCornerShape(18.dp)).padding(start = 10.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            Modifier.size(50.dp).background(Brush.linearGradient(listOf(Color(0xFFE07A5F), Color(0xFF8E3B46))), RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center,
-        ) { Icon(EuriseIcons.music(), null, Modifier.size(22.dp), tint = Color.White) }
-        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Text(b.titolo, color = col.inchiostro, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val sotto = listOf(b.artista, if (b.suona) stringResource(R.string.musica_da, app) else stringResource(R.string.musica_pausa, app))
-                .filter { it.isNotBlank() }.joinToString(" · ")
-            Text(sotto, color = col.sotto, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        Icon(EuriseIcons.previous(), stringResource(R.string.indietro), Modifier.size(40.dp).clickable { model.musica(Musica.Comando.Indietro) }.padding(10.dp), tint = col.inchiostro)
-        Box(
-            Modifier.size(42.dp).background(col.lente, CircleShape).clickable { model.musica(Musica.Comando.SuonaPausa) },
-            contentAlignment = Alignment.Center,
-        ) { Icon(if (b.suona) EuriseIcons.pause() else EuriseIcons.play(), stringResource(R.string.suona), Modifier.size(20.dp), tint = Color.White) }
-        Icon(EuriseIcons.next(), stringResource(R.string.avanti), Modifier.size(40.dp).clickable { model.musica(Musica.Comando.Avanti) }.padding(10.dp), tint = col.inchiostro)
-    }
-}
-
 /** Una riga di «Da rispondere»: il tocco fa quello che farebbe il tocco sulla notifica. */
 @Composable
 fun RigaAvviso(model: PostazioneModel, a: Avviso, col: Colori) {

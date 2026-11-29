@@ -178,6 +178,23 @@ object PostazioneContract {
     const val B_NONE = "none"
     const val MAX_BUBBLE = 8
     /** Una nota nuova dal testo in arg (bolla «Promemoria»): la prima riga fa da titolo. Risposta [KEY_OK]. Solo suite. */
+    /**
+     * Il testo della canzone che suona nella bolla della musica (29 novembre 2026). Lo cerca l'app Eurise su LRCLIB, solo
+     * con il servizio «Testi delle canzoni» acceso nel centro privacy (lo stesso di Eurise Mappe); la Postazione resta
+     * senza rete. Escono solo titolo, autore, album e durata (ognuno al più [MAX_LYRICS_FIELD] caratteri). Risposta:
+     * [KEY_B_STATE] ([B_OK] o [B_OFF]) e, se trovato, [KEY_L_LRC] (testo sincronizzato «[01:42.30] parole», al più
+     * [MAX_LRC] caratteri). Solo app della suite.
+     */
+    const val METHOD_LYRICS = "lyrics"
+    const val EXTRA_L_TITLE = "lTitle"
+    const val EXTRA_L_ARTIST = "lArtist"
+    const val EXTRA_L_ALBUM = "lAlbum"
+    /** Long: durata della canzone, millisecondi (0 se non si sa). */
+    const val EXTRA_L_DURATION = "lDuration"
+    const val KEY_L_LRC = "lLrc"
+    const val MAX_LYRICS_FIELD = 200
+    const val MAX_LRC = 64_000
+
     const val METHOD_ADD_NOTE = "addNote"
     const val MAX_NOTE = 4000
 

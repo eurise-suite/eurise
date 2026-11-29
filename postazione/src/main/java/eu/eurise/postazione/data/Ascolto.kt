@@ -54,6 +54,13 @@ class Avviso(
      * Resta in memoria come il resto della notifica.
      */
     val simbolo: android.graphics.drawable.Icon? = null,
+    /**
+     * L'immagine grande della notifica (la foto di chi scrive o del gruppo), come la mostra Android a sinistra; se manca,
+     * quella di chi ha scritto l'ultimo messaggio. Resta in memoria come il resto.
+     */
+    val ritratto: android.graphics.drawable.Icon? = null,
+    /** Una conversazione di gruppo (Android lo dice nella notifica): senza ritratto, il simbolo del gruppo. */
+    val gruppo: Boolean = false,
 ) {
     val dallaSuite: Boolean get() = numero.isNotEmpty() || rifMail.isNotEmpty()
 }
@@ -64,8 +71,30 @@ class Messaggio(val chi: String?, val testo: String, val uri: android.net.Uri? =
     val audio: Boolean get() = uri != null && tipo.startsWith("audio/")
 }
 
-/** Quello che sta suonando (o è in pausa) in un'app di musica o video. */
-data class Brano(val titolo: String, val artista: String, val pacchetto: String, val suona: Boolean)
+/**
+ * Quello che sta suonando (o è in pausa) in un'app di musica o video: titolo, autore, album, copertina (ridotta, in
+ * memoria), dove è arrivato ([posizione] al momento [aggiornata], orologio `elapsedRealtime`) e quanto dura, quali
+ * comandi l'app accetta e, se la mostra alle altre app (NewPipe, molti lettori), la fila dei prossimi brani o video.
+ */
+data class Brano(
+    val titolo: String, val artista: String, val pacchetto: String, val suona: Boolean,
+    val album: String = "",
+    val copertina: android.graphics.Bitmap? = null,
+    val durata: Long = 0L,
+    val posizione: Long = 0L,
+    val aggiornata: Long = 0L,
+    val velocita: Float = 1f,
+    val avanti: Boolean = true,
+    val indietro: Boolean = true,
+    val cerca: Boolean = false,
+    val coda: List<InCoda> = emptyList(),
+) {
+    /** La stessa canzone (per il testo e la copertina): titolo, autore e album. */
+    val chiave: String get() = "$pacchetto|$titolo|$artista|$album"
+}
+
+/** Un brano o un video in fila dopo quello che suona: il tocco lo fa partire. */
+data class InCoda(val id: Long, val titolo: String, val sotto: String)
 
 /**
  * «Da rispondere» e la musica che suona: servono l'accesso alle notifiche di Android, **spento di base**. Si accende
@@ -139,6 +168,7 @@ class AscoltoService : NotificationListenerService() {
             sbn.key, sbn.packageName, n.extras?.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE)?.toString()?.takeIf { it.isNotBlank() } ?: titolo,
             testo, sbn.postTime, n.contentIntent, rispondi, chiamata, richiama, sbn.isClearable,
             storia = storia(n), foto = foto(n), letto = letto, archivia = archivia, elimina = elimina, app = app, simbolo = n.smallIcon,
+            ritratto = n.getLargeIcon() ?: ultimoRitratto(n), gruppo = n.extras?.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION) == true,
         )
     }
 
@@ -158,6 +188,13 @@ class AscoltoService : NotificationListenerService() {
             }.takeLast(10)
         }.getOrDefault(emptyList())
     }
+
+    /** La foto di chi ha scritto l'ultimo messaggio, se l'app la mette nella conversazione. */
+    @Suppress("DEPRECATION")
+    private fun ultimoRitratto(n: Notification): android.graphics.drawable.Icon? = runCatching {
+        n.extras?.getParcelableArray(Notification.EXTRA_MESSAGES)?.lastOrNull()
+            ?.let { (it as? Bundle)?.getParcelable("sender_person") as? android.app.Person }?.icon
+    }.getOrNull()
 
     @Suppress("DEPRECATION")
     private fun foto(n: Notification): android.graphics.Bitmap? =
@@ -280,7 +317,7 @@ object Ascolto {
 }
 
 object Musica {
-    enum class Comando { SuonaPausa, Avanti, Indietro }
+    enum class Comando { SuonaPausa, Avanti, Indietro, Indietro10, Avanti10 }
 
     private fun controllo(context: Context): MediaController? {
         val gestore = context.getSystemService(MediaSessionManager::class.java) ?: return null
@@ -288,13 +325,51 @@ object Musica {
         return sessioni.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: sessioni.firstOrNull { it.metadata != null }
     }
 
+    /** L'ultima copertina ridotta, per non rifarla a ogni lettura (una sola, in memoria). */
+    @Volatile private var copertina: Pair<String, android.graphics.Bitmap?>? = null
+
     fun brano(context: Context): Brano? {
         val c = controllo(context) ?: return null
         val m = c.metadata ?: return null
         val titolo = m.getString(MediaMetadata.METADATA_KEY_TITLE) ?: m.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE) ?: return null
-        val artista = m.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: m.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: ""
-        return Brano(titolo, artista, c.packageName, c.playbackState?.state == PlaybackState.STATE_PLAYING)
+        val artista = m.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: m.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)
+            ?: m.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE) ?: ""
+        val album = m.getString(MediaMetadata.METADATA_KEY_ALBUM).orEmpty()
+        val stato = c.playbackState
+        val azioni = stato?.actions ?: 0L
+        val chiave = "${c.packageName}|$titolo|$artista|$album"
+        val img = copertina?.takeIf { it.first == chiave }?.second ?: riduci(m).also { copertina = chiave to it }
+        // La fila: i prossimi dopo quello che suona (al più 8), se l'app la dà.
+        val attivo = stato?.activeQueueItemId ?: -1L
+        val fila = runCatching { c.queue }.getOrNull().orEmpty()
+        val dopo = fila.indexOfFirst { it.queueId == attivo }.let { i -> if (i >= 0) fila.drop(i + 1) else emptyList() }.take(8)
+            .mapNotNull { q ->
+                val t = q.description.title?.toString()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                InCoda(q.queueId, t, q.description.subtitle?.toString().orEmpty())
+            }
+        return Brano(
+            titolo, artista, c.packageName, stato?.state == PlaybackState.STATE_PLAYING,
+            album = album, copertina = img,
+            durata = m.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0L),
+            posizione = stato?.position?.coerceAtLeast(0L) ?: 0L,
+            aggiornata = stato?.lastPositionUpdateTime ?: 0L,
+            velocita = stato?.playbackSpeed ?: 1f,
+            // Molte app non dichiarano le azioni: senza dichiarazione si mostrano avanti e indietro.
+            avanti = azioni == 0L || azioni and PlaybackState.ACTION_SKIP_TO_NEXT != 0L,
+            indietro = azioni == 0L || azioni and PlaybackState.ACTION_SKIP_TO_PREVIOUS != 0L,
+            cerca = azioni and PlaybackState.ACTION_SEEK_TO != 0L,
+            coda = dopo,
+        )
     }
+
+    /** La copertina dell'app ridotta a 320 pixel di lato (la bolla ne mostra meno), o null. */
+    private fun riduci(m: MediaMetadata): android.graphics.Bitmap? = runCatching {
+        val b = listOf(MediaMetadata.METADATA_KEY_ALBUM_ART, MediaMetadata.METADATA_KEY_ART, MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+            .firstNotNullOfOrNull { m.getBitmap(it) } ?: return@runCatching null
+        val lato = maxOf(b.width, b.height)
+        if (lato <= 320) b.copy(android.graphics.Bitmap.Config.ARGB_8888, false)
+        else android.graphics.Bitmap.createScaledBitmap(b, b.width * 320 / lato, b.height * 320 / lato, true)
+    }.getOrNull()
 
     fun comando(context: Context, comando: Comando) {
         val c = controllo(context) ?: return
@@ -303,6 +378,18 @@ object Musica {
             Comando.SuonaPausa -> if (c.playbackState?.state == PlaybackState.STATE_PLAYING) t.pause() else t.play()
             Comando.Avanti -> t.skipToNext()
             Comando.Indietro -> t.skipToPrevious()
+            Comando.Indietro10, Comando.Avanti10 -> {
+                val s = c.playbackState ?: return
+                val ora = Tempi.posizioneA(s.position, s.lastPositionUpdateTime, s.playbackSpeed, s.state == PlaybackState.STATE_PLAYING,
+                    c.metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L, android.os.SystemClock.elapsedRealtime())
+                t.seekTo((ora + if (comando == Comando.Avanti10) 10_000L else -10_000L).coerceAtLeast(0L))
+            }
         }
     }
+
+    /** Il tocco (o il trascinamento) sulla barra del tempo: la canzone va lì. */
+    fun vaiA(context: Context, ms: Long) { controllo(context)?.transportControls?.seekTo(ms.coerceAtLeast(0L)) }
+
+    /** Un brano della fila. */
+    fun suona(context: Context, id: Long) { controllo(context)?.transportControls?.skipToQueueItem(id) }
 }

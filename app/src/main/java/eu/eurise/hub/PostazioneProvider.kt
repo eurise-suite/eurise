@@ -50,6 +50,7 @@ class PostazioneProvider : ContentProvider() {
             C.METHOD_HOROSCOPE -> horoscope(context, extras)
             C.METHOD_BUBBLE -> bubble(context, arg)
             C.METHOD_ADD_NOTE -> addNote(context, arg)
+            C.METHOD_LYRICS -> lyrics(extras)
             else -> null
         }
     }
@@ -262,6 +263,18 @@ class PostazioneProvider : ContentProvider() {
                 putString(C.KEY_H_SOURCE, entry.source)
                 putString(C.KEY_H_LINK, entry.link)
             }
+        }
+    }
+
+    /** Il testo della canzone per la bolla della musica: [Testi], con il servizio «Testi delle canzoni». */
+    private fun lyrics(extras: Bundle?): Bundle {
+        fun campo(k: String) = extras?.getString(k).orEmpty().trim().take(C.MAX_LYRICS_FIELD)
+        val titolo = campo(C.EXTRA_L_TITLE)
+        val durata = (extras?.getLong(C.EXTRA_L_DURATION) ?: 0L).coerceIn(0L, 6 * 3_600_000L)
+        val testo = if (titolo.isBlank()) "" else Testi.cerca(titolo, campo(C.EXTRA_L_ARTIST), campo(C.EXTRA_L_ALBUM), durata)
+        return Bundle().apply {
+            putString(C.KEY_B_STATE, if (testo == null) C.B_OFF else C.B_OK)
+            if (!testo.isNullOrEmpty()) putString(C.KEY_L_LRC, testo.take(C.MAX_LRC))
         }
     }
 

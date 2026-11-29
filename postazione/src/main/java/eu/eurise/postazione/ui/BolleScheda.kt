@@ -2,6 +2,7 @@ package eu.eurise.postazione.ui
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -117,8 +118,9 @@ fun FoglioBolle(
     var aggiungi by remember { mutableStateOf(false) }
     // Il «+» accanto alle linguette chiede «Aggiungi una bolla»: si apre la scelta, già in modifica.
     LaunchedEffect(chiediAggiungi) { if (chiediAggiungi > 0) aggiungi = true }
+    // Con la tastiera aperta (risposta scritta in una notifica aperta) il foglio si accorcia e il campo resta in vista.
     LazyColumn(
-        modifier.fillMaxWidth().padding(horizontal = 10.dp).background(col.foglio, forma), state = stato,
+        modifier.fillMaxWidth().imePadding().padding(horizontal = 10.dp).background(col.foglio, forma), state = stato,
         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -321,16 +323,7 @@ private fun ContenutoBolla(model: PostazioneModel, l: Linguetta, b: Bolla, col: 
             when {
                 !model.ascolto -> AccendiAscolto(col) { model.aggiorna() }
                 model.brano == null -> Text(stringResource(R.string.b_niente_musica), color = col.sotto, fontSize = 13.sp)
-                largo -> SchedaMusica(model, col)
-                else -> {
-                    val br = model.brano!!
-                    Text(br.titolo, color = col.inchiostro, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(br.artista, color = col.sotto, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Box(
-                        Modifier.size(36.dp).background(col.lente, CircleShape).clickable { model.musica(eu.eurise.postazione.data.Musica.Comando.SuonaPausa) },
-                        contentAlignment = Alignment.Center,
-                    ) { Icon(if (br.suona) EuriseIcons.pause() else EuriseIcons.play(), stringResource(R.string.suona), Modifier.size(18.dp), tint = Color.White) }
-                }
+                else -> SchedaMusica(model, col, compatta = !largo)
             }
         }
         TipoBolla.Notizie -> {
@@ -497,34 +490,119 @@ private fun SimboloAvviso(a: Avviso, misura: androidx.compose.ui.unit.Dp, tinta:
 }
 
 /**
- * Una chiamata da richiamare o un messaggio in una riga, come nella Scrivania: il simbolo dell'app, chi, quando, una riga
- * di testo; per le chiamate il telefono per richiamare subito. Il tocco apre la bolla con la risposta e i comandi.
+ * Una chiamata da richiamare o un messaggio, come le notifiche di Android (richiesta del proprietario, 29 novembre 2026):
+ * a sinistra la foto di chi scrive (o del gruppo) con il simbolo dell'app, poi chi, l'app e quando, e sotto «chi: testo»
+ * in una riga; la freccia a destra (o il tocco sulla riga) la apre sul posto con tutti i messaggi, il campo per rispondere
+ * e i comandi di sempre. Per le chiamate il telefono per richiamare subito.
  */
 @Composable
 private fun RigaContatto(model: PostazioneModel, a: Avviso, col: Colori) {
-    var bolla by remember(a.chiave) { mutableStateOf(false) }
-    Row(
-        Modifier.fillMaxWidth().clickable { bolla = true }.padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    var aperta by remember(a.chiave) { mutableStateOf(false) }
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(col.riquadro)
+            .animateContentSize(),
     ) {
-        SimboloAvviso(a, 17.dp, col.sotto)
-        Column(Modifier.weight(1f).padding(start = 12.dp, end = 4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    a.titolo + if (a.quante > 1) " · ${a.quante}" else "", color = col.inchiostro, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
-                )
-                Text("  " + quandoBreve(a.quando, model), color = col.sotto, fontSize = 11.5.sp, maxLines = 1)
+        Row(
+            Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(if (aperta) R.string.av_chiudi else R.string.av_espandi)) { aperta = !aperta }
+                .padding(start = 10.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Ritratto(a, col, 42.dp)
+            Column(Modifier.weight(1f).padding(start = 12.dp, end = 4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        a.titolo + if (a.quante > 1) " · ${a.quante}" else "", color = col.inchiostro, fontSize = 14.5.sp, fontWeight = FontWeight.Bold,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Text(
+                        listOfNotNull(a.app.takeIf { it.isNotBlank() && aperta }, quandoRelativo(a.quando, model)).joinToString(" · ", prefix = " · "),
+                        color = col.sotto, fontSize = 11.5.sp, maxLines = 1,
+                    )
+                }
+                if (!aperta) {
+                    val (chi, testo) = anteprima(a)
+                    val riga = androidx.compose.ui.text.buildAnnotatedString {
+                        if (chi != null) {
+                            pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.SemiBold, color = col.inchiostro)); append("$chi: "); pop()
+                        }
+                        append(testo.ifBlank { if (a.chiamata) stringResource(R.string.av_persa) else "" })
+                    }
+                    if (riga.isNotEmpty()) Text(riga, color = col.sotto, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
-            val sotto = a.testo.ifBlank { if (a.chiamata) stringResource(R.string.av_persa) else "" }
-            if (sotto.isNotBlank()) Text(sotto, color = col.sotto, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (a.chiamata && !aperta) Icon(
+                EuriseIcons.phone(), stringResource(R.string.sw_richiama),
+                Modifier.size(40.dp).clickable { model.richiama(a) }.padding(11.dp), tint = col.accento,
+            )
+            Box(
+                Modifier.padding(start = 2.dp).size(30.dp).background(col.bolla, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) { Icon(if (aperta) EuriseIcons.chevronUp() else EuriseIcons.chevronDown(), null, Modifier.size(16.dp), tint = col.inchiostro) }
         }
-        if (a.chiamata) Icon(
-            EuriseIcons.phone(), stringResource(R.string.sw_richiama),
-            Modifier.size(40.dp).clickable { model.richiama(a) }.padding(11.dp), tint = col.accento,
-        )
+        if (aperta) CorpoAvviso(model, a, col) { aperta = false }
     }
-    if (bolla) FoglioAvviso(model, a, col) { bolla = false }
+}
+
+/** Chi ha scritto l'ultimo messaggio (se non è già il titolo) e il suo testo: la riga della notifica chiusa. */
+@Composable
+private fun anteprima(a: Avviso): Pair<String?, String> {
+    val ultimo = a.storia.lastOrNull()
+    if (ultimo == null) return null to a.testo
+    val chi = ultimo.chi?.takeIf { it.isNotBlank() && it != a.titolo }
+    val testo = ultimo.testo.ifBlank { if (ultimo.foto) stringResource(R.string.av_una_foto) else if (ultimo.audio) stringResource(R.string.av_un_vocale) else a.testo }
+    return chi to testo
+}
+
+/**
+ * La foto grande della notifica in un tondo, con il simbolo dell'app in basso a destra (come Android). Senza foto: il
+ * tondo con una persona (o due, per i gruppi) nell'accento, il telefono per le chiamate.
+ */
+@Composable
+private fun Ritratto(a: Avviso, col: Colori, misura: androidx.compose.ui.unit.Dp) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val px = with(LocalDensity.current) { misura.roundToPx() }.coerceAtLeast(1)
+    val img by androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, a.chiave, px) {
+        val ic = a.ritratto ?: return@produceState
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                val d = ic.loadDrawable(context) ?: return@runCatching null
+                val bmp = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888)
+                d.setBounds(0, 0, px, px); d.draw(android.graphics.Canvas(bmp))
+                bmp.asImageBitmap()
+            }.getOrNull()
+        }
+    }
+    Box(Modifier.size(misura + 4.dp)) {
+        val i = img
+        if (i != null) androidx.compose.foundation.Image(
+            i, null, Modifier.size(misura).clip(CircleShape), contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+        ) else Box(Modifier.size(misura).background(col.accento.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
+            when {
+                a.chiamata -> Icon(EuriseIcons.phone(), null, Modifier.size(misura * 0.45f), tint = col.accento)
+                a.gruppo -> Box(Modifier.size(misura * 0.6f)) {
+                    Icon(EuriseIcons.person(), null, Modifier.size(misura * 0.4f).align(Alignment.TopStart), tint = col.accento.copy(alpha = 0.6f))
+                    Icon(EuriseIcons.person(), null, Modifier.size(misura * 0.44f).align(Alignment.BottomEnd), tint = col.accento)
+                }
+                else -> Icon(EuriseIcons.person(), null, Modifier.size(misura * 0.5f), tint = col.accento)
+            }
+        }
+        Box(
+            Modifier.align(Alignment.BottomEnd).size(misura * 0.46f).background(col.pieno, CircleShape).padding(3.dp),
+            contentAlignment = Alignment.Center,
+        ) { SimboloAvviso(a, misura * 0.3f, col.inchiostro) }
+    }
+}
+
+/** «ora», «5 min», «2 h» come le notifiche; da ieri in poi il giorno. */
+@Composable
+private fun quandoRelativo(ms: Long, model: PostazioneModel): String {
+    val min = ((System.currentTimeMillis() - ms) / 60_000L).coerceAtLeast(0)
+    return when {
+        min < 1 -> stringResource(R.string.av_ora)
+        min < 60 -> stringResource(R.string.av_minuti, min.toInt())
+        min < 6 * 60 -> stringResource(R.string.av_ore, (min / 60).toInt())
+        else -> quandoBreve(ms, model)
+    }
 }
 
 private fun quandoBreve(ms: Long, model: PostazioneModel): String {
@@ -534,14 +612,14 @@ private fun quandoBreve(ms: Long, model: PostazioneModel): String {
 }
 
 /**
- * La bolla di un messaggio, di un'email o di una chiamata (come quella della Scrivania): i messaggi arrivati come in una
- * chat (tenendone premuto uno: reazione, cita, copia, da fare), la risposta scritta qui (con «Rispondi» della notifica, un
- * SMS da Messaggi o l'email da finire in Email) e le azioni: Richiama, SMS, Apri, Da fare, Più tardi, Archivia, Segna come
- * letto, Togli. Nulla parte da solo.
+ * La notifica aperta sul posto: tutti i messaggi arrivati (chi in grassetto, poi il testo intero; tenendone premuto uno:
+ * reazione, cita, copia, da fare), la risposta scritta qui (con «Rispondi» della notifica, un SMS da Messaggi o l'email da
+ * finire in Email) e i comandi: Apri, Richiama, SMS, Da fare, Più tardi, Archivia, Elimina, Segna come letto, Togli.
+ * Nulla parte da solo.
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
-private fun FoglioAvviso(model: PostazioneModel, a: Avviso, col: Colori, onChiudi: () -> Unit) {
+private fun CorpoAvviso(model: PostazioneModel, a: Avviso, col: Colori, onChiudi: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var testo by remember { mutableStateOf("") }
     var cita by remember { mutableStateOf<String?>(null) }
@@ -555,132 +633,114 @@ private fun FoglioAvviso(model: PostazioneModel, a: Avviso, col: Colori, onChiud
     val storia = a.storia.ifEmpty { listOfNotNull(a.testo.takeIf { it.isNotBlank() }?.let { eu.eurise.postazione.data.Messaggio(null, it) }) }
     val scorri = androidx.compose.foundation.rememberScrollState()
     LaunchedEffect(scorri.maxValue) { scorri.scrollTo(scorri.maxValue) }
-    androidx.compose.ui.window.Dialog(onDismissRequest = onChiudi, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { onChiudi() }) {
-            Column(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().imePadding().navigationBarsPadding().padding(10.dp)
-                    .heightIn(max = 640.dp)
-                    .background(col.pieno, RoundedCornerShape(26.dp))
-                    .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {}
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    SimboloAvviso(a, 20.dp, col.accento)
-                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        Text(a.titolo, color = col.inchiostro, fontSize = 16.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(
-                            listOfNotNull(
-                                if (a.chiamata) stringResource(R.string.av_persa) else null,
-                                quandoBreve(a.quando, model),
-                                if (a.quante > 1) stringResource(R.string.av_quante, a.quante) else null,
-                            ).joinToString(" · "),
-                            color = col.sotto, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    Tasto(EuriseIcons.external(), stringResource(R.string.sw_apri), col) { model.apriAvviso(a); onChiudi() }
-                }
-                // I messaggi, come in una chat; tenendone premuto uno, le sue azioni.
-                if (storia.isNotEmpty()) Column(
-                    Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(scorri),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+    Column(
+        Modifier.fillMaxWidth().padding(start = 64.dp, end = 12.dp, bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        if (a.chiamata) Text(
+            listOfNotNull(stringResource(R.string.av_persa), if (a.quante > 1) stringResource(R.string.av_quante, a.quante) else null).joinToString(" · "),
+            color = col.sotto, fontSize = 13.sp,
+        )
+        // I messaggi come nella notifica aperta: chi scrive in grassetto (una volta per gruppo di messaggi), il testo intero.
+        if (storia.isNotEmpty()) Column(
+            Modifier.fillMaxWidth().heightIn(max = 380.dp).verticalScroll(scorri),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            a.foto?.let { b -> FotoBolla(b.asImageBitmap()) }
+            storia.forEachIndexed { i, m ->
+                val chi = m.chi?.takeIf { it.isNotBlank() && it != storia.getOrNull(i - 1)?.chi }
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (scelto == i) col.prossimo else Color.Transparent)
+                        .combinedClickable(onClick = { scelto = null }, onLongClick = { scelto = i })
+                        .padding(horizontal = 4.dp, vertical = 3.dp),
                 ) {
-                    a.foto?.let { b -> FotoBolla(b.asImageBitmap()) }
-                    storia.forEachIndexed { i, m ->
-                        val chi = m.chi
-                        val corpo = m.testo
-                        val forma = RoundedCornerShape(topStart = 6.dp, topEnd = 18.dp, bottomEnd = 18.dp, bottomStart = 18.dp)
-                        Column(
-                            Modifier.padding(end = 36.dp).background(if (scelto == i) col.prossimo else col.riquadro, forma)
-                                .combinedClickable(onClick = { scelto = null }, onLongClick = { scelto = i })
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                        ) {
-                            if (!chi.isNullOrBlank()) Text(chi, color = col.accento, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                            if (m.foto) FotoDaUri(m.uri!!, col) { model.apriAvviso(a); onChiudi() }
-                            if (m.audio) Audio(m.uri!!, col) { model.apriAvviso(a); onChiudi() }
-                            if (corpo.isNotBlank()) Text(corpo, color = col.inchiostro, fontSize = 14.sp, lineHeight = 20.sp)
-                        }
-                        if (scelto == i) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            if (a.rispondi != null) listOf("👍", "❤️", "😂", "🙏").forEach { e ->
-                                Text(e, fontSize = 18.sp, modifier = Modifier.background(col.riquadro, CircleShape).clickable { manda(e) }.padding(horizontal = 9.dp, vertical = 5.dp))
-                            }
-                            if (model.puoRispondere(a)) Tasto(EuriseIcons.reply(), stringResource(R.string.av_cita), col) {
-                                cita = corpo; scelto = null; runCatching { fuoco.requestFocus() }
-                            }
-                            Tasto(EuriseIcons.copy(), stringResource(R.string.av_copia), col) {
-                                val cm = context.getSystemService(android.content.ClipboardManager::class.java)
-                                cm?.setPrimaryClip(android.content.ClipData.newPlainText("", corpo)); scelto = null
-                            }
-                            Tasto(EuriseIcons.task(), stringResource(R.string.sw_da_fare), col) { model.daFare(a, corpo); scelto = null }
-                        }
-                    }
+                    if (chi != null) Text(chi, color = col.inchiostro, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = if (i > 0) 6.dp else 0.dp))
+                    if (m.foto) FotoDaUri(m.uri!!, col) { model.apriAvviso(a); onChiudi() }
+                    if (m.audio) Audio(m.uri!!, col) { model.apriAvviso(a); onChiudi() }
+                    if (m.testo.isNotBlank()) Text(m.testo, color = col.inchiostro.copy(alpha = 0.86f), fontSize = 14.sp, lineHeight = 20.sp)
                 }
-                if (model.puoRispondere(a)) {
-                    cita?.let { q ->
-                        Row(Modifier.fillMaxWidth().background(col.riquadro, RoundedCornerShape(12.dp)).padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("«$q»", color = col.sotto, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                            Icon(EuriseIcons.close(), null, Modifier.size(34.dp).clickable { cita = null }.padding(10.dp), tint = col.sotto)
-                        }
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.foundation.text.BasicTextField(
-                            testo, { testo = it.take(1000) },
-                            Modifier.weight(1f).focusRequester(fuoco).background(col.riquadro, RoundedCornerShape(20.dp)).padding(horizontal = 14.dp, vertical = 12.dp),
-                            textStyle = androidx.compose.ui.text.TextStyle(color = col.inchiostro, fontSize = 15.sp),
-                            cursorBrush = androidx.compose.ui.graphics.SolidColor(col.accento), maxLines = 5,
-                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                                capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences,
-                                imeAction = androidx.compose.ui.text.input.ImeAction.Send,
-                            ),
-                            keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSend = { if (testo.isNotBlank()) manda(testo) }),
-                            decorationBox = { campo ->
-                                Box {
-                                    if (testo.isEmpty()) Text(
-                                        stringResource(if (a.chiamata) R.string.av_sms else if (a.rifMail.isNotEmpty()) R.string.av_mail else R.string.av_rispondi),
-                                        color = col.sotto, fontSize = 15.sp,
-                                    )
-                                    campo()
-                                }
-                            },
-                        )
-                        Box(
-                            Modifier.padding(start = 8.dp).size(46.dp).background(col.lente, CircleShape)
-                                .clickable(enabled = testo.isNotBlank()) { manda(testo) },
-                            contentAlignment = Alignment.Center,
-                        ) { Icon(EuriseIcons.send(), stringResource(R.string.ai_invia), Modifier.size(19.dp), tint = Color.White) }
-                    }
-                    if (testo.isEmpty() && !a.chiamata) {
-                        val presto = stringResource(R.string.domattina_testo)
-                        Gettone(EuriseIcons.clock(), presto, col) { testo = presto }
-                    }
-                    if (esito == false) Text(stringResource(R.string.av_non_partita), color = Color(0xFFB3261E), fontSize = 12.5.sp)
-                }
-                // I comandi: icone monocromatiche in una fila, dal lato della mano; tenendone premuto uno se ne legge il nome.
-                Row(
-                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, if (model.mancino) Alignment.Start else Alignment.End),
-                    verticalAlignment = Alignment.CenterVertically,
+                if (scelto == i) androidx.compose.foundation.layout.FlowRow(
+                    Modifier.padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    val comandi = buildList<@Composable () -> Unit> {
-                        if (!a.chiamata && (a.letto != null || a.rifMail.isNotEmpty())) {
-                            add { Tasto(EuriseIcons.check(), stringResource(R.string.av_letto), col) { model.vista(a); onChiudi() } }
-                        } else {
-                            add { Tasto(EuriseIcons.close(), stringResource(if (a.chiamata) R.string.av_non_richiamare else R.string.av_togli), col) { model.vista(a); onChiudi() } }
-                        }
-                        if (model.eliminabile(a)) add { TastoElimina(stringResource(R.string.av_elimina), col) { model.elimina(a); onChiudi() } }
-                        if (a.archivia != null) add { Tasto(EuriseIcons.folder(), stringResource(R.string.av_archivia), col) { model.archivia(a); onChiudi() } }
-                        add { Tasto(EuriseIcons.clock(), stringResource(R.string.sw_dopo), col) { model.piuTardi(a); onChiudi() } }
-                        add { Tasto(EuriseIcons.task(), stringResource(R.string.sw_da_fare), col) { model.daFare(a); onChiudi() } }
-                        if (a.chiamata) {
-                            if (a.numero.isNotEmpty()) add { Tasto(EuriseIcons.message(), stringResource(R.string.av_sms_breve), col) { runCatching { fuoco.requestFocus() } } }
-                            add { Tasto(EuriseIcons.phone(), stringResource(R.string.sw_richiama), col, forte = true) { model.richiama(a); onChiudi() } }
-                        } else if (a.rifMail.isNotEmpty()) {
-                            add { Tasto(EuriseIcons.mail(), stringResource(R.string.av_leggi), col, forte = true) { model.apriAvviso(a); onChiudi() } }
-                        }
+                    if (a.rispondi != null) listOf("👍", "❤️", "😂", "🙏").forEach { e ->
+                        Text(e, fontSize = 18.sp, modifier = Modifier.background(col.bolla, CircleShape).clickable { manda(e) }.padding(horizontal = 9.dp, vertical = 5.dp))
                     }
-                    // Il più usato (Richiama, Leggi) sta sotto il pollice: per ultimo a destra, per primo a sinistra.
-                    (if (model.mancino) comandi.reversed() else comandi).forEach { it() }
+                    if (model.puoRispondere(a)) Tasto(EuriseIcons.reply(), stringResource(R.string.av_cita), col) {
+                        cita = m.testo; scelto = null; runCatching { fuoco.requestFocus() }
+                    }
+                    Tasto(EuriseIcons.copy(), stringResource(R.string.av_copia), col) {
+                        val cm = context.getSystemService(android.content.ClipboardManager::class.java)
+                        cm?.setPrimaryClip(android.content.ClipData.newPlainText("", m.testo)); scelto = null
+                    }
+                    Tasto(EuriseIcons.task(), stringResource(R.string.sw_da_fare), col) { model.daFare(a, m.testo); scelto = null }
                 }
             }
+        }
+        if (model.puoRispondere(a)) {
+            cita?.let { q ->
+                Row(Modifier.fillMaxWidth().background(col.bolla, RoundedCornerShape(12.dp)).padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("«$q»", color = col.sotto, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Icon(EuriseIcons.close(), null, Modifier.size(34.dp).clickable { cita = null }.padding(10.dp), tint = col.sotto)
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.foundation.text.BasicTextField(
+                    testo, { testo = it.take(1000) },
+                    Modifier.weight(1f).focusRequester(fuoco).background(col.bolla, RoundedCornerShape(20.dp)).padding(horizontal = 14.dp, vertical = 11.dp),
+                    textStyle = androidx.compose.ui.text.TextStyle(color = col.inchiostro, fontSize = 15.sp),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(col.accento), maxLines = 5,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences,
+                        imeAction = androidx.compose.ui.text.input.ImeAction.Send,
+                    ),
+                    keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSend = { if (testo.isNotBlank()) manda(testo) }),
+                    decorationBox = { campo ->
+                        Box {
+                            if (testo.isEmpty()) Text(
+                                stringResource(if (a.chiamata) R.string.av_sms else if (a.rifMail.isNotEmpty()) R.string.av_mail else R.string.av_rispondi),
+                                color = col.sotto, fontSize = 15.sp,
+                            )
+                            campo()
+                        }
+                    },
+                )
+                Box(
+                    Modifier.padding(start = 8.dp).size(44.dp).background(col.lente, CircleShape)
+                        .clickable(enabled = testo.isNotBlank()) { manda(testo) },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(EuriseIcons.send(), stringResource(R.string.ai_invia), Modifier.size(18.dp), tint = Color.White) }
+            }
+            if (testo.isEmpty() && !a.chiamata) {
+                val presto = stringResource(R.string.domattina_testo)
+                Gettone(EuriseIcons.clock(), presto, col) { testo = presto }
+            }
+            if (esito == false) Text(stringResource(R.string.av_non_partita), color = Color(0xFFB3261E), fontSize = 12.5.sp)
+        }
+        // I comandi: icone monocromatiche in una fila, dal lato della mano; tenendone premuto uno se ne legge il nome.
+        androidx.compose.foundation.layout.FlowRow(
+            Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, if (model.mancino) Alignment.Start else Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            val comandi = buildList<@Composable () -> Unit> {
+                add { Tasto(EuriseIcons.external(), stringResource(R.string.sw_apri), col) { model.apriAvviso(a); onChiudi() } }
+                if (!a.chiamata && (a.letto != null || a.rifMail.isNotEmpty())) {
+                    add { Tasto(EuriseIcons.check(), stringResource(R.string.av_letto), col) { model.vista(a); onChiudi() } }
+                } else {
+                    add { Tasto(EuriseIcons.close(), stringResource(if (a.chiamata) R.string.av_non_richiamare else R.string.av_togli), col) { model.vista(a); onChiudi() } }
+                }
+                if (model.eliminabile(a)) add { TastoElimina(stringResource(R.string.av_elimina), col) { model.elimina(a); onChiudi() } }
+                if (a.archivia != null) add { Tasto(EuriseIcons.folder(), stringResource(R.string.av_archivia), col) { model.archivia(a); onChiudi() } }
+                add { Tasto(EuriseIcons.clock(), stringResource(R.string.sw_dopo), col) { model.piuTardi(a); onChiudi() } }
+                add { Tasto(EuriseIcons.task(), stringResource(R.string.sw_da_fare), col) { model.daFare(a); onChiudi() } }
+                if (a.chiamata) {
+                    if (a.numero.isNotEmpty()) add { Tasto(EuriseIcons.message(), stringResource(R.string.av_sms_breve), col) { runCatching { fuoco.requestFocus() } } }
+                    add { Tasto(EuriseIcons.phone(), stringResource(R.string.sw_richiama), col, forte = true) { model.richiama(a); onChiudi() } }
+                } else if (a.rifMail.isNotEmpty()) {
+                    add { Tasto(EuriseIcons.mail(), stringResource(R.string.av_leggi), col, forte = true) { model.apriAvviso(a); onChiudi() } }
+                }
+            }
+            // Il più usato (Richiama, Leggi) sta sotto il pollice: per ultimo a destra, per primo a sinistra.
+            (if (model.mancino) comandi.reversed() else comandi).forEach { it() }
         }
     }
 }

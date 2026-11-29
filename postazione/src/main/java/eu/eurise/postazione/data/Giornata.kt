@@ -57,6 +57,23 @@ object LettoreGiornata {
         })
     }
 
+    /**
+     * Il testo sincronizzato della canzone [b], dall'app Eurise (servizio «Testi delle canzoni», solo suite). Risposta:
+     * null se l'app Eurise non risponde, [C.B_OFF] con il servizio spento, altrimenti [C.B_OK] e il testo (vuoto se non
+     * c'è). Fuori dal thread principale: l'app Eurise può andare in rete.
+     */
+    fun testo(context: Context, hub: String, b: Brano): Pair<String, String>? {
+        val uri = Uri.parse("content://" + C.authority(hub))
+        val extra = android.os.Bundle().apply {
+            putString(C.EXTRA_L_TITLE, b.titolo.take(C.MAX_LYRICS_FIELD))
+            putString(C.EXTRA_L_ARTIST, b.artista.take(C.MAX_LYRICS_FIELD))
+            putString(C.EXTRA_L_ALBUM, b.album.take(C.MAX_LYRICS_FIELD))
+            putLong(C.EXTRA_L_DURATION, b.durata)
+        }
+        val r = runCatching { SuiteAccess.call(context, uri, C.METHOD_LYRICS, null, extra) }.getOrNull() ?: return null
+        return (r.getString(C.KEY_B_STATE) ?: return null) to r.getString(C.KEY_L_LRC).orEmpty()
+    }
+
     fun aggiungiNota(context: Context, hub: String, testo: String): Boolean {
         val uri = Uri.parse("content://" + C.authority(hub))
         return runCatching { SuiteAccess.call(context, uri, C.METHOD_ADD_NOTE, testo.take(C.MAX_NOTE), null)?.getBoolean(C.KEY_OK) == true }.getOrDefault(false)

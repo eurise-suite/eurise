@@ -232,12 +232,49 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
 
     private suspend fun leggiMusica() {
         brano = if (ascolto) withContext(Dispatchers.Default) { runCatching { Musica.brano(contesto) }.getOrNull() } else null
+        val b = brano
+        if (b != null && b.chiave != testoDi && haBolla(TipoBolla.Ascolto)) leggiTesto(b)
     }
+
+    /** Il testo della canzone che suona (dall'app Eurise, servizio «Testi delle canzoni»); null se non c'è. */
+    var testo by mutableStateOf<eu.eurise.postazione.data.Tempi.Testo?>(null); private set
+    /** Il servizio «Testi delle canzoni» è spento nel centro privacy dell'app Eurise (la bolla lo dice, una riga). */
+    var testoSpento by mutableStateOf(false); private set
+    private var testoDi: String? = null
+
+    private suspend fun leggiTesto(b: Brano) {
+        testoDi = b.chiave
+        testo = null
+        val r = withContext(Dispatchers.IO) { LettoreGiornata.testo(contesto, BuildConfig.HUB_PACKAGE, b) }
+        if (testoDi != b.chiave) return
+        if (r == null) { testoSpento = false; testoDi = null; return }
+        testoSpento = r.first == eu.eurise.core.suite.PostazioneContract.B_OFF
+        testo = eu.eurise.postazione.data.Tempi.leggiLrc(r.second).takeIf { !it.vuoto }
+    }
+
+    /** Mentre la bolla della musica si vede: rilegge ogni pochi secondi (canzone nuova, pausa presa da fuori). */
+    fun ticMusica() { viewModelScope.launch { leggiMusica() } }
 
     fun musica(comando: Musica.Comando) {
         viewModelScope.launch {
             withContext(Dispatchers.Default) { runCatching { Musica.comando(contesto, comando) } }
             delay(400)
+            leggiMusica()
+        }
+    }
+
+    fun vaiA(ms: Long) {
+        viewModelScope.launch {
+            withContext(Dispatchers.Default) { runCatching { Musica.vaiA(contesto, ms) } }
+            delay(300)
+            leggiMusica()
+        }
+    }
+
+    fun suonaInCoda(id: Long) {
+        viewModelScope.launch {
+            withContext(Dispatchers.Default) { runCatching { Musica.suona(contesto, id) } }
+            delay(500)
             leggiMusica()
         }
     }
