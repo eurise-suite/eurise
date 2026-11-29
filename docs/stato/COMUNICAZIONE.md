@@ -804,7 +804,7 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
   con la chiave della stanza; quelli già in chiaro si riscrivono sigillati. Una Chat più vecchia non li legge: aggiornare
   tutti i telefoni. Dettagli in `docs/SICUREZZA.md`.
 
-## 29 novembre 2026, notte (giro della chat di Sicurezza): numero nascosto nel Telefono
+## 29 novembre 2026, notte (giro 1221 della chat di Sicurezza): numero nascosto nel Telefono
 - Chiamare senza mostrare il proprio numero (codice #31# dell'operatore, una chiamata alla volta): pillola «Numero
   nascosto» accanto alla cornetta del tastierino (pressione lunga sulla cornetta = chiamata nascosta), «Chiama con
   numero nascosto» nei Recenti, interruttore «Chiama sempre con numero nascosto» nella scheda della persona (per i

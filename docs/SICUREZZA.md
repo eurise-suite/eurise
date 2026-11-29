@@ -3,7 +3,7 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1219** (29 novembre, notte: Postazione come la pagina dell'Agenda, bolle unibili,
+- **Ultimo giro pubblicato**: **1221** (29 novembre, notte: Postazione come la pagina dell'Agenda, bolle unibili,
   notifiche «viste» che non tornavano più; Fotocamera con poca luce; vedi in fondo). Prima: **1216** (29 novembre, notte: **stato della stanza della Chat sigillato** nelle stanze
   cifrate; bolla Calendario della Postazione con il mese). Prima: **1208** (29 novembre, notte: Rubrica completa, bilancio di famiglia nella Chat con
   messaggi cifrati, fonti Email e Scontrini; porte nuove `bilancio` della Chat e `bilancio` dell'app Eurise provate
@@ -1034,7 +1034,7 @@ né telemetria trovata.
 - **Postazione, bolla Calendario**: la porta `bubble` dell'app Eurise dà anche i giorni del mese con impegni
   (`KEY_B_DAYS`, solo giorni, nessun titolo in più); nessuna porta nuova.
 
-### Postazione come l'Agenda, Fotocamera con poca luce: 29 novembre 2026, notte (giro 1219)
+### Postazione come l'Agenda, Fotocamera con poca luce: 29 novembre 2026, notte (giro 1221)
 - **Postazione, notifiche che sparivano** (segnalato dal proprietario: in «Da rispondere» una sola chat di WhatsApp su
   due). Una notifica «vista» (Vista, Letto, Elimina, Da fare) finiva in un elenco di chiavi nascoste mai svuotato; WhatsApp,
   Telegram e altri riusano la stessa chiave per tutta la conversazione, quindi i messaggi nuovi di quella chat non

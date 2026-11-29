@@ -803,7 +803,7 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
   salvo?» con le tacchette e la stellina; vCard 4 completa all'importazione. Restano: il CAP che riempie città e
   provincia (serve l'elenco dei CAP sul telefono) e il biglietto da visita fotografato.
 - 29 novembre, notte (giro 1216): Postazione, **bolla Calendario** con il mese (oggi nell'accento, puntini sui giorni con impegni) e gli appuntamenti accanto quando è larga, sotto quando è stretta; come la vecchia bolla della Scrivania.
-- 29 novembre, notte (giro 1219), richieste del proprietario sulla Postazione:
+- 29 novembre, notte (giro 1221), richieste del proprietario sulla Postazione:
   - **Testata come la pagina dell'Agenda**: saluto, «2026 · settimana 48 · 333° giorno», a sinistra giorno, numero grande
     (cifre tonde, amaranto nei festivi, salvia nei prefestivi) e mese, a destra l'ora, il meteo con minima e massima e
     la massima del giorno (la stessa dell'Agenda). Sotto le schede.

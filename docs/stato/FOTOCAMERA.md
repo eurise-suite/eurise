@@ -87,7 +87,7 @@ rifiuta un indirizzo verso i nostri file, il fornitore delle copie non si apre d
   foto, si porta in piano, si pulisce come «Perfetta» dello Scanner e si salva come DOC_….jpg (`Foglio`, `core:pagina`).
   Il Traduci c'era già dal giro 1182 (modo «Traduci» accanto a Foto, se c'è Eurise Leggi); ora i foglietti non si
   accavallano. Giro 1190 in `apk-prova`.
-- 29 novembre, notte (giro 1219; foto del proprietario in casa: mossa, con i fantasmi degli scaffali, grana a macchie, 2576 ×
+- 29 novembre, notte (giro 1221; foto del proprietario in casa: mossa, con i fantasmi degli scaffali, grana a macchie, 2576 ×
   1932). Tre cause: **foto a 5 MP** perché mirino, foto e video erano legati insieme (Android non garantisce la foto alla
   massima misura con il video: ora il video si lega solo in Video o tenendo premuto lo scatto, e la foto chiede la
   risoluzione più alta in 4:3); **pose lunghe**: i fotogrammi della Notte prendevano fino a 1/20 s, ora al più 1/40 s con
