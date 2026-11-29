@@ -52,7 +52,18 @@ class NoteDocumentTest {
             is DrawingBlock -> it.copy(id = 0)
             is LockedBlock -> it.copy(id = 0)
             is AudioBlock -> it.copy(id = 0)
+            is ImageBlock -> it.copy(id = 0)
         }
+    }
+
+    @Test
+    fun laFotoTornaUgualeEIlNomeNonPuoEssereUnPercorso() {
+        var n = 0L
+        val foto = ImageBlock(1, "foto-abc123.jpg", 1600, 1200, "Scontrino \"bar\" & co")
+        val back = NoteHtml.read(NoteHtml.write(listOf(foto))) { ++n }.filterIsInstance<ImageBlock>()
+        org.junit.Assert.assertEquals(listOf(foto.copy(id = 0)), back.map { it.copy(id = 0) })
+        val cattivo = "<figure data-eurise=\"photo\" data-file=\"../../shared_prefs/x.xml\"></figure>"
+        org.junit.Assert.assertTrue(NoteHtml.read(cattivo) { ++n }.none { it is ImageBlock })
     }
 
     @Test

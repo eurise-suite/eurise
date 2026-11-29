@@ -43,11 +43,18 @@ object Sender {
     }
 
     /** Manda un SMS (anche lungo, in più parti) a ogni numero; ritorna la conversazione. */
-    fun sendSms(context: Context, addresses: List<String>, text: String): Long {
+    /** Le SIM attive (doppia SIM): numero di abbonamento e nome da mostrare; vuoto se ce n'è una sola. */
+    fun sims(context: Context): List<Pair<Int, String>> = runCatching {
+        @Suppress("MissingPermission")
+        val list = context.getSystemService(SubscriptionManager::class.java).activeSubscriptionInfoList.orEmpty()
+        if (list.size < 2) emptyList() else list.map { it.subscriptionId to (it.displayName?.toString()?.ifBlank { null } ?: "SIM ${it.simSlotIndex + 1}") }
+    }.getOrDefault(emptyList())
+
+    fun sendSms(context: Context, addresses: List<String>, text: String, subId: Int = -1): Long {
         val threadId = SmsStore.threadId(context, addresses.toSet())
         for (address in addresses) {
             val uri = SmsStore.saveOutgoing(context, address, text, threadId) ?: continue
-            val sms = manager(context, SubscriptionManager.getDefaultSmsSubscriptionId())
+            val sms = manager(context, if (subId >= 0) subId else SubscriptionManager.getDefaultSmsSubscriptionId())
             val parts = sms.divideMessage(text)
             val sent = ArrayList<PendingIntent>()
             val delivered = ArrayList<PendingIntent>()
@@ -72,7 +79,7 @@ object Sender {
      * Manda un MMS con un'immagine o un file ([attachment]) e un testo facoltativo. Si salva nella posta in uscita degli
      * MMS e parte dal servizio MMS del sistema.
      */
-    fun sendMms(context: Context, addresses: List<String>, text: String, attachment: Uri?, mime: String?): Long {
+    fun sendMms(context: Context, addresses: List<String>, text: String, attachment: Uri?, mime: String?, subId: Int = -1): Long {
         val threadId = SmsStore.threadId(context, addresses.toSet())
         val req = SendReq()
         addresses.forEach { req.addTo(EncodedStringValue(it)) }
@@ -121,7 +128,7 @@ object Sender {
             Intent(context, SentReceiver::class.java).setAction(ACTION_MMS_SENT).putExtra(EXTRA_URI, persisted.toString()).putExtra(EXTRA_FILE, file.path),
             PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         grantToMmsService(context, contentUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        manager(context, SubscriptionManager.getDefaultSmsSubscriptionId()).sendMultimediaMessage(context, contentUri, null, null, sent)
+        manager(context, if (subId >= 0) subId else SubscriptionManager.getDefaultSmsSubscriptionId()).sendMultimediaMessage(context, contentUri, null, null, sent)
         return threadId
     }
 

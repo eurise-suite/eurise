@@ -66,6 +66,32 @@ object SmsStore {
         out
     }
 
+    /** Un messaggio trovato dalla ricerca in tutto il testo. */
+    data class Hit(val threadId: Long, val address: String, val body: String, val date: Long)
+
+    /** Cerca [query] nel testo di tutti gli SMS (sul telefono), dal più recente; al massimo [limit]. */
+    suspend fun search(context: Context, query: String, limit: Int = 60): List<Hit> = withContext(Dispatchers.IO) {
+        val q = query.trim()
+        if (q.length < 2) return@withContext emptyList()
+        val like = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        val out = ArrayList<Hit>()
+        runCatching {
+            context.contentResolver.query(
+                Telephony.Sms.CONTENT_URI, arrayOf(Telephony.Sms.THREAD_ID, Telephony.Sms.ADDRESS, Telephony.Sms.BODY, Telephony.Sms.DATE),
+                "${Telephony.Sms.BODY} LIKE ? ESCAPE '\\'", arrayOf(like), "${Telephony.Sms.DATE} DESC",
+            )?.use { c -> while (c.moveToNext() && out.size < limit) out += Hit(c.getLong(0), c.getString(1).orEmpty(), c.getString(2).orEmpty(), c.getLong(3)) }
+        }
+        out
+    }
+
+    /** La SIM dell'ultimo SMS ricevuto in una conversazione (per rispondere dalla stessa), o -1. */
+    fun lastSubscription(context: Context, threadId: Long): Int = runCatching {
+        context.contentResolver.query(
+            Telephony.Sms.CONTENT_URI, arrayOf(Telephony.Sms.SUBSCRIPTION_ID),
+            "${Telephony.Sms.THREAD_ID} = ? AND ${Telephony.Sms.TYPE} = ${Telephony.Sms.MESSAGE_TYPE_INBOX}", arrayOf(threadId.toString()), "${Telephony.Sms.DATE} DESC",
+        )?.use { c -> if (c.moveToFirst()) c.getInt(0) else -1 } ?: -1
+    }.getOrDefault(-1)
+
     /** I messaggi di una conversazione, dal più vecchio al più recente (al massimo gli ultimi [limit]). */
     suspend fun messages(context: Context, threadId: Long, limit: Int = 400): List<Message> = withContext(Dispatchers.IO) {
         val out = ArrayList<Message>()

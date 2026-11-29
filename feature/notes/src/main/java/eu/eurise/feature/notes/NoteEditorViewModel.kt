@@ -11,6 +11,7 @@ import eu.eurise.core.data.model.Note
 import eu.eurise.core.data.model.NotebookSummary
 import eu.eurise.feature.notes.doc.Block
 import eu.eurise.feature.notes.doc.DividerBlock
+import eu.eurise.feature.notes.doc.ImageBlock
 import eu.eurise.feature.notes.doc.LockedBlock
 import eu.eurise.feature.notes.doc.AudioBlock
 import eu.eurise.feature.notes.doc.DrawingBlock
@@ -643,6 +644,34 @@ class NoteEditorViewModel(
         else insert(TextBlock(newId(), kind, RichText()))
     }
 
+    /**
+     * Una foto o una scansione nella nota: ridotta a 2048 pixel sul lato lungo e riscritta in JPEG (via posizione e dati
+     * dello scatto), nella cartella privata `note-foto`. Il file originale non si tocca.
+     */
+    fun insertPhoto(uri: android.net.Uri) {
+        viewModelScope.launch {
+            val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    val cr = appContext.contentResolver
+                    val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    cr.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
+                    var step = 1
+                    while (maxOf(bounds.outWidth, bounds.outHeight) / (step * 2) >= 2048) step *= 2
+                    var bmp = cr.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = step }) }
+                        ?: return@runCatching null
+                    val turn = cr.openInputStream(uri)?.use { android.media.ExifInterface(it).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1) } ?: 1
+                    val deg = when (turn) { 6 -> 90f; 3 -> 180f; 8 -> 270f; else -> 0f }
+                    if (deg != 0f) bmp = android.graphics.Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, android.graphics.Matrix().apply { postRotate(deg) }, true)
+                    val dir = java.io.File(appContext.filesDir, "note-foto").apply { mkdirs() }
+                    val name = "foto-" + java.util.UUID.randomUUID().toString().take(12) + ".jpg"
+                    java.io.File(dir, name).outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, it) }
+                    ImageBlock(0, name, bmp.width, bmp.height)
+                }.getOrNull()
+            } ?: return@launch
+            insert(saved.copy(id = newId()), focus = false)
+        }
+    }
+
     /** Aggiunge un disegno dopo il blocco col cursore e lo apre a schermo intero. */
     fun insertDrawing() {
         val drawing = DrawingBlock(newId())
@@ -777,6 +806,7 @@ class NoteEditorViewModel(
             is DrawingBlock -> b.copy(id = newId())
             is NoteLinkBlock -> b.copy(id = newId())
             is DividerBlock -> b.copy(id = newId())
+            is ImageBlock -> b.copy(id = newId())
             is LockedBlock -> return
             is AudioBlock -> b.copy(id = newId())
             is TextBlock -> b.copy(id = newId(), taskId = null)

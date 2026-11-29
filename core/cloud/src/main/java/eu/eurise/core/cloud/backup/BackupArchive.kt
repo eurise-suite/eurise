@@ -61,7 +61,7 @@ object BackupArchive {
      * nell'app (senza, la nota torna con la registrazione mancante) e le suonerie fatte da te. Fuori il pacchetto dei
      * suoni (si riscarica), il meteo, i file del Drive tenuti offline (stanno sul cloud) e il cestino del Drive.
      */
-    private val FILE_DIRS = listOf("note-vocali", "sounds/mine")
+    private val FILE_DIRS = listOf("note-vocali", "note-foto", "sounds/mine")
     private const val FILES = "files/"
 
     /**

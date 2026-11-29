@@ -62,6 +62,12 @@ data class AudioBlock(
 ) : Block
 
 /**
+ * Una foto o una scansione dentro la nota (29 novembre 2026): il file [file] sta nella cartella privata delle Note
+ * (`note-foto`, nel backup cifrato), già ridotto e senza i dati dello scatto. [caption] è la didascalia (cercabile).
+ */
+data class ImageBlock(override val id: Long, val file: String, val width: Int, val height: Int, val caption: String = "") : Block
+
+/**
  * Tutto il contenuto di una nota bloccata, cifrato sul telefono ([NoteLock]): [sealed] è l'HTML dei blocchi, cifrato
  * con AES-GCM e scritto in Base64. Una nota bloccata ha solo questo blocco; il cloud e la ricerca non lo leggono.
  */

@@ -82,6 +82,10 @@ object NoteHtml {
                     .append(block.noteId).append("\" data-note=\"").append(block.noteId).append("\">")
                     .append(escape(block.title)).append("</a></p>\n")
                 is DividerBlock -> append("<hr>\n")
+                is ImageBlock -> append("<figure class=\"photo\" data-eurise=\"photo\" data-file=\"").append(escape(block.file))
+                    .append("\" data-w=\"").append(block.width).append("\" data-h=\"").append(block.height).append("\" data-caption=\"")
+                    .append(escapeAttr(block.caption)).append("\"><img src=\"note-foto/").append(escape(block.file)).append("\" alt=\"")
+                    .append(escapeAttr(block.caption)).append("\"></figure>\n")
                 is DrawingBlock -> append(drawingSvg(block, drawingIndex++))
                 is AudioBlock -> append("<figure class=\"voice\" data-eurise=\"voice\" data-file=\"").append(escape(block.file))
                     .append("\" data-duration=\"").append(block.durationMs).append("\"")
@@ -253,6 +257,7 @@ object NoteHtml {
             is NoteLinkBlock -> block.title
             is AudioBlock -> listOf(block.summary, block.ordered.lines().joinToString("\n") { it.removePrefix("## ") }.ifBlank { block.transcript })
                 .filter { it.isNotBlank() }.joinToString("\n")
+            is ImageBlock -> block.caption
             is DividerBlock, is DrawingBlock, is LockedBlock -> ""
         }
     }.trim('\n')
@@ -282,6 +287,9 @@ object NoteHtml {
 
         // Disegno in costruzione.
         private var drawing: DrawingBlock? = null
+
+        // Dentro la figura di una foto: l'immagine e la didascalia sono già negli attributi.
+        private var inPhoto = false
 
         // Nota vocale in lettura: il testo della didascalia è la trascrizione.
         private var audio: AudioBlock? = null
@@ -353,6 +361,17 @@ object NoteHtml {
                 onDrawingTag(tag)
                 return
             }
+            if (n == "figure" && tag.attrs["data-eurise"] == "photo" && !tag.closing) {
+                finishText()
+                val file = tag.attrs["data-file"].orEmpty()
+                // Solo un nome di file semplice: niente cartelle, niente percorsi.
+                if (file.matches(Regex("[A-Za-z0-9._-]{1,80}")) && file != "." && file != "..") blocks += ImageBlock(
+                    ids(), file, tag.attrs["data-w"]?.toIntOrNull() ?: 0, tag.attrs["data-h"]?.toIntOrNull() ?: 0, tag.attrs["data-caption"].orEmpty(),
+                )
+                inPhoto = true
+                return
+            }
+            if (inPhoto) { if (n == "figure" && tag.closing) inPhoto = false; return }
             if (n == "figure" && (tag.attrs["data-eurise"] == "voice" || audio != null)) {
                 if (!tag.closing) {
                     finishText()

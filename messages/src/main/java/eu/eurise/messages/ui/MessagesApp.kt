@@ -157,6 +157,12 @@ private fun ListScreen(rows: List<Entry>, isDefault: Boolean, onBecomeDefault: (
         if (q.isNotEmpty()) (r.contact?.name ?: r.thread.addresses.joinToString()).lowercase().contains(q) || r.thread.snippet.lowercase().contains(q)
         else r.category == tab
     }
+    // Ricerca in tutto il testo dei messaggi (non solo nell'ultimo di ogni conversazione), sul telefono.
+    var hits by remember { mutableStateOf<List<eu.eurise.messages.data.SmsStore.Hit>>(emptyList()) }
+    androidx.compose.runtime.LaunchedEffect(query, permitted) {
+        kotlinx.coroutines.delay(250)
+        hits = if (permitted && query.trim().length >= 2) eu.eurise.messages.data.SmsStore.search(context, query) else emptyList()
+    }
     val freshCode = rows.firstOrNull { it.code != null }
     val sheet = MaterialTheme.colorScheme.surfaceContainerLow
     Box(Modifier.fillMaxSize()) {
@@ -236,7 +242,25 @@ private fun ListScreen(rows: List<Entry>, isDefault: Boolean, onBecomeDefault: (
                 }
                 }
             }
-            if (shown.isEmpty()) item(key = "empty") {
+            if (query.isNotBlank() && hits.isNotEmpty()) {
+                item(key = "hits-title") {
+                    Text(stringResource(R.string.ms_in_messages), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp))
+                }
+                items(hits.size, key = { i -> "hit-${hits[i].threadId}-${hits[i].date}-$i" }) { i ->
+                    val h = hits[i]
+                    val r = rows.firstOrNull { it.thread.id == h.threadId }
+                    val q = query.trim()
+                    val at = h.body.indexOf(q, ignoreCase = true).coerceAtLeast(0)
+                    val snippet = (if (at > 30) "…" else "") + h.body.substring((at - 30).coerceAtLeast(0)).replace('\n', ' ')
+                    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                        .clickable(enabled = r != null) { r?.let(onOpen) }.padding(horizontal = 12.dp, vertical = 9.dp)) {
+                        Text(r?.let { name(it) } ?: h.address, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(snippet, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            if (shown.isEmpty() && hits.isEmpty()) item(key = "empty") {
                 Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().background(sheet, RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp))) {
                     if (permitted) Text(stringResource(R.string.ms_empty), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(20.dp))
                     else Spacer(Modifier.height(24.dp))

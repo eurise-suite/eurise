@@ -130,6 +130,14 @@ internal fun ConversationScreen(threadId: Long, addresses: List<String>, draft: 
     // Le proposte si mostrano sotto gli ultimi messaggi, non su tutta la storia.
     val recentKeys = remember(messages) { messages.takeLast(6).map { it.key }.toSet() }
 
+    // Doppia SIM: si risponde dalla SIM su cui è arrivato l'ultimo messaggio, o da quella scelta per questa persona.
+    val sims = remember { Sender.sims(context) }
+    val simPrefs = remember { context.getSharedPreferences("eurise_sim", android.content.Context.MODE_PRIVATE) }
+    var sim by remember(threadId) {
+        mutableStateOf(if (sims.isEmpty()) -1 else simPrefs.getInt("t$threadId", -1).takeIf { s -> sims.any { it.first == s } }
+            ?: SmsStore.lastSubscription(context, threadId).takeIf { s -> sims.any { it.first == s } } ?: -1)
+    }
+
     fun send(body: String = text, at: Long? = null) {
         val to = addresses.filter { it.isNotBlank() }
         if (to.isEmpty() || (body.isBlank() && file == null)) return
@@ -138,7 +146,7 @@ internal fun ConversationScreen(threadId: Long, addresses: List<String>, draft: 
         val t = fileType
         scope.launch {
             val ok = withContext(Dispatchers.IO) {
-                runCatching { if (f != null) Sender.sendMms(context, to, body, f, t) else Sender.sendSms(context, to, body) }.isSuccess
+                runCatching { if (f != null) Sender.sendMms(context, to, body, f, t, sim) else Sender.sendSms(context, to, body, sim) }.isSuccess
             }
             if (ok) { if (body == text) text = ""; file = null; fileType = null; error = null } else error = context.getString(R.string.ms_send_failed)
             messages = SmsStore.messages(context, threadId.takeIf { it >= 0 } ?: SmsStore.threadId(context, to.toSet()))
@@ -194,6 +202,15 @@ internal fun ConversationScreen(threadId: Long, addresses: List<String>, draft: 
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Pill(stringResource(R.string.ms_schedule), light = true) { if (text.isNotBlank()) schedule = true }
+                // Con due SIM: da quale si manda (il tocco passa all'altra, ricordata per questa conversazione).
+                if (sims.size > 1) {
+                    val nome = sims.firstOrNull { it.first == sim }?.second ?: stringResource(R.string.ms_sim_default)
+                    Pill(stringResource(R.string.ms_sim_from, nome), light = true) {
+                        val i = sims.indexOfFirst { it.first == sim }
+                        sim = sims[(i + 1) % sims.size].first
+                        simPrefs.edit().putInt("t$threadId", sim).apply()
+                    }
+                }
             }
             file?.let { f ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {

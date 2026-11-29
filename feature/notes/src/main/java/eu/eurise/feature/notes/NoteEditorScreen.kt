@@ -217,6 +217,10 @@ private fun NoteEditorScreen(
     var lockSheet by rememberSaveable { mutableStateOf(false) }
     var recordingVoice by rememberSaveable { mutableStateOf(startVoice) }
     val screenContext = LocalContext.current
+    // Foto o scansioni nella nota: il selettore di Android (nessun permesso), poi una copia ridotta nella cartella privata.
+    val pickPhoto = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) viewModel.insertPhoto(uri)
+    }
     // Dove andrà l'audio della registrazione in corso: il posto preferito, o quello scelto con «Cambia».
     var voicePlace by rememberSaveable { mutableStateOf(VoicePlaces.preferred(screenContext)) }
     var choosePlace by rememberSaveable { mutableStateOf(false) }
@@ -362,6 +366,10 @@ private fun NoteEditorScreen(
                             ),
                         )
                     }
+                    is eu.eurise.feature.notes.doc.ImageBlock -> BlockFrame(
+                        menu = blockMenu(viewModel, block.id, index, state.blocks.lastIndex, R.string.notes_photo_delete),
+                        modifier = Modifier.padding(vertical = 8.dp),
+                    ) { eu.eurise.feature.notes.ui.NoteImage(block, Modifier.padding(end = 40.dp)) }
                     is DividerBlock -> BlockFrame(
                         menu = blockMenu(viewModel, block.id, index, state.blocks.lastIndex, R.string.notes_divider_delete),
                         minHeight = 38.dp,
@@ -560,6 +568,7 @@ private fun NoteEditorScreen(
                         InsertOption(R.string.notes_insert_table, { EuriseIcons.table() }) { insertSheet = false; viewModel.insertTable() },
                         InsertOption(R.string.notes_insert_link, { EuriseIcons.link() }) { insertSheet = false; pickLink = true },
                         InsertOption(R.string.notes_insert_divider, { EuriseIcons.divider() }) { insertSheet = false; viewModel.insertDivider() },
+                        InsertOption(R.string.notes_insert_photo, { EuriseIcons.image() }) { insertSheet = false; pickPhoto.launch("image/*") },
                     )
                 )
                 Text(

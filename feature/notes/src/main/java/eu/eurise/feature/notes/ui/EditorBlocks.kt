@@ -256,6 +256,7 @@ internal fun SelectableBlocks(title: String, blocks: List<Block>) {
                     }
                     is NoteLinkBlock -> Text(block.title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(vertical = 6.dp))
                     is DividerBlock -> DividerView()
+                    is eu.eurise.feature.notes.doc.ImageBlock -> NoteImage(block, Modifier.padding(vertical = 8.dp))
                     is LockedBlock -> Unit
                     is AudioBlock -> if (block.transcript.isNotBlank()) Text(block.transcript, fontSize = 14.sp, color = base, modifier = Modifier.padding(vertical = 6.dp))
                     is DrawingBlock -> DisableSelection { DrawingPreview(block, onOpen = {}, modifier = Modifier.padding(vertical = 8.dp)) }

@@ -99,4 +99,7 @@
     <string name="ms_scam_blocked">Numero bloccato</string>
     <string name="ms_scam_block_failed">Non riesco a bloccarlo</string>
     <string name="ms_scam_local">Controllo fatto sul telefono: il messaggio non esce.</string>
+    <string name="ms_sim_from">Da: %1$s</string>
+    <string name="ms_sim_default">SIM predefinita</string>
+    <string name="ms_in_messages">Nei messaggi</string>
 </resources>
