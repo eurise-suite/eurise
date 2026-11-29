@@ -69,5 +69,16 @@ object Tempi {
         return Testo(ordinate.map { it.first }.toLongArray(), ordinate.map { it.second })
     }
 
+    /**
+     * L'autore per cercare il testo: molte app ci aggiungono la playlist o la radio («Il Volo • Consigliati per te»,
+     * «Artista · Album»): si tiene solo il primo pezzo.
+     */
+    fun pulisciAutore(a: String): String = a.split(" • ", " · ", " — ", " | ").first().trim()
+
+    /** Il titolo senza le aggiunte delle app («– Remastered 2011», «(Live)», «[Official Video]»). */
+    fun pulisciTitolo(t: String): String =
+        t.replace(Regex("""\s*[\[(][^\])]*(remaster|live|official|video|audio|lyric|testo)[^\])]*[\])]""", RegexOption.IGNORE_CASE), "")
+            .replace(Regex("""\s+[-–]\s+.*(remaster|version|versione|live|edit).*$""", RegexOption.IGNORE_CASE), "").trim().ifEmpty { t }
+
     private fun due(v: Long) = if (v < 10) "0$v" else v.toString()
 }

@@ -275,7 +275,7 @@
     <string name="lg_tipo_personale">Fuori dal lavoro</string>
     <string name="lg_tipo_viaggio">In viaggio</string>
     <string name="lg_tipo_mai">Mai: solo quando la scelgo</string>
-    <string name="b_prossimo">Prossimi impegni</string>
+    <string name="b_prossimo">Appuntamenti</string>
     <string name="b_cercato">Ti hanno cercato</string>
     <string name="b_cercato_n">Ti hanno cercato · %1$d</string>
     <string name="b_rispondere">Da rispondere</string>
@@ -434,4 +434,14 @@
     <string name="b_codice_copiato">Codice copiato</string>
     <string name="b_widget_vuoto">Un widget di un\'altra app, qui.</string>
     <string name="b_widget_scegli">Scegli</string>
+    <string name="testata_anno">%1$d · settimana %2$d · %3$d° giorno</string>
+    <string name="meteo_testa">%1$d° · %2$s</string>
+    <string name="meteo_minmax">min %1$d° max %2$d°</string>
+    <string name="mu_testo_cerco">Cerco il testo…</string>
+    <string name="mu_testo_assente">Testo non trovato per questa canzone</string>
+    <string name="b_cose">Cose da fare</string>
+    <string name="b_fatte_di">%1$d di %2$d</string>
+    <string name="b_unisci">Unisci</string>
+    <string name="b_dividi">Dividi</string>
+    <string name="riapri">Riapri</string>
 </resources>

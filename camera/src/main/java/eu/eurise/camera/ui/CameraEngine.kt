@@ -100,6 +100,14 @@ class CameraEngine(private val context: Context) {
     private val imageCapture: ImageCapture = ImageCapture.Builder()
         // La catena delle foto vere (rumore e bordi in alta qualità), non un fotogramma del mirino.
         .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+        // Sempre la risoluzione più alta in 4:3 (29 novembre: con il video legato insieme le foto uscivano a 5 MP, la
+        // misura del video; ora il video si lega solo quando serve, vedi [setVideo]).
+        .setResolutionSelector(
+            androidx.camera.core.resolutionselector.ResolutionSelector.Builder()
+                .setAspectRatioStrategy(androidx.camera.core.resolutionselector.AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+                .setResolutionStrategy(androidx.camera.core.resolutionselector.ResolutionStrategy.HIGHEST_AVAILABLE_STRATEGY)
+                .build(),
+        )
         // Riduzione del rumore del telefono al massimo, chiesta esplicitamente (obbligatoria su ogni fotocamera non «legacy»).
         .also { Camera2Interop.Extender(it).setCaptureRequestOption(CaptureRequest.NOISE_REDUCTION_MODE, CaptureRequest.NOISE_REDUCTION_MODE_HIGH_QUALITY) }
         .build()
@@ -156,6 +164,16 @@ class CameraEngine(private val context: Context) {
     }
 
     fun hasCamera(selector: CameraSelector): Boolean = provider?.hasCamera(selector) == true
+
+    /**
+     * Il video legato solo quando serve (modo Video, o lo scatto tenuto premuto in Foto): mirino, foto alla massima
+     * risoluzione e video insieme non sono garantiti da Android, e molti telefoni abbassano la foto alla misura del video.
+     */
+    fun setVideo(on: Boolean) {
+        if (withVideo == on || owner == null) { withVideo = on; return }
+        withVideo = on
+        rebind()
+    }
 
     /** Modalità Notte: con la Notte del telefono, se c'è, il mirino e la foto passano dall'estensione (senza video). */
     fun setNight(on: Boolean) {
@@ -255,15 +273,27 @@ class CameraEngine(private val context: Context) {
     /**
      * Tempo e ISO per la foto con poca luce, o null se va bene l'automatico. Il prodotto tempo × ISO del mirino, con un
      * eventuale correzione [BIAS], si distribuisce allungando il
-     * tempo finché gli ISO scendono verso [TARGET_ISO]. Tetto del tempo: 1/20 s con lo stabilizzatore ottico dichiarato, 1/25 s senza (sul Fairphone 6 non risulta: le foto si fermavano a 1/30 s),
+     * tempo finché gli ISO scendono verso [TARGET_ISO]. Tetto del tempo: 1/30 s con lo stabilizzatore ottico dichiarato, 1/40 s senza,
      * la metà da 2× in su.
      */
-    private fun lowLight(zoom: Float): Pair<Long, Int>? {
+    private fun lowLight(zoom: Float, burst: Boolean = false): Pair<Long, Int>? {
         val e = exposureNs; val s = iso
-        if (e <= 0 || s < 320 || flashMode != ImageCapture.FLASH_MODE_OFF || !manualSensor()) return null
+        if (e <= 0 || flashMode != ImageCapture.FLASH_MODE_OFF || !manualSensor()) return null
+        if (!burst && s < 320) return null
         val ois = (characteristic(CameraCharacteristics.LENS_INFO_AVAILABLE_OPTICAL_STABILIZATION) as? IntArray)
             ?.contains(CameraCharacteristics.LENS_OPTICAL_STABILIZATION_MODE_ON) == true
-        val base = if (ois) 50_000_000L else 40_000_000L
+        @Suppress("UNCHECKED_CAST")
+        val isoRangeB = characteristic(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE) as? Range<Int>
+        if (burst) {
+            // La Notte (29 novembre, foto del proprietario mosse e con i fantasmi): ogni fotogramma corto, la grana la toglie
+            // la fusione. Se il mirino ha scelto un tempo più lungo del tetto, si accorcia e gli ISO salgono in proporzione.
+            val capB = (if (ois) BURST_OIS_NS else BURST_NS).let { if (zoom >= 2f) it / 2 else it }
+            if (e <= capB || isoRangeB == null) return null
+            val total = e.toDouble() * s
+            return capB to (total / capB).toInt().coerceIn(isoRangeB.lower, isoRangeB.upper)
+        }
+        // 29 novembre: tetto più corto (era 1/20 s con lo stabilizzatore): le foto a mano uscivano mosse.
+        val base = if (ois) 33_333_333L else 25_000_000L
         val cap = if (zoom >= 2f) base / 2 else base
         @Suppress("UNCHECKED_CAST")
         val maxExposure = (characteristic(CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE) as? Range<Long>)?.upper ?: return null
@@ -280,9 +310,9 @@ class CameraEngine(private val context: Context) {
      * Esegue [shoot] con tempo e ISO della poca luce, se servono, e poi rimette l'automatico: [shoot] riceve la funzione da
      * chiamare a scatto finito (riuscito o no).
      */
-    private fun withLowLight(zoom: Float, shoot: (restore: () -> Unit) -> Unit) {
+    private fun withLowLight(zoom: Float, burst: Boolean = false, shoot: (restore: () -> Unit) -> Unit) {
         val control = camera?.cameraControl
-        val manual = if (control != null) lowLight(zoom) else null
+        val manual = if (control != null) lowLight(zoom, burst) else null
         if (control == null || manual == null) { shoot {}; return }
         val (exposure, sensitivity) = manual
         Log.i(TAG, "Poca luce: ISO $iso · ${shutterLabel(exposureNs)} → ISO $sensitivity · ${shutterLabel(exposure)}")
@@ -321,12 +351,15 @@ class CameraEngine(private val context: Context) {
         return if (front) 6 else 4
     }
 
-    /** Fotogrammi della modalità Notte scelta a mano: sempre la raffica, più lunga. */
-    fun nightModeFrames(): Int = if (front) 12 else 10
+    /**
+     * Fotogrammi della modalità Notte scelta a mano. 29 novembre: da 10 a 8 (12 a 10 davanti): con dieci scatti la raffica
+     * durava troppo, la mano si spostava e ruotava e la foto veniva mossa; ora fotogrammi corti e allineati a riquadri.
+     */
+    fun nightModeFrames(): Int = if (front) 10 else 8
 
     /** Raffica di [n] JPEG in memoria, uno dopo l'altro, con la stessa esposizione. */
     fun takeBurst(n: Int, zoom: Float, done: (List<ByteArray>) -> Unit, failed: () -> Unit) {
-        withLowLight(zoom) { restore ->
+        withLowLight(zoom, burst = n > 1) { restore ->
             val frames = ArrayList<ByteArray>(n)
             fun next() {
                 imageCapture.takePicture(main, object : ImageCapture.OnImageCapturedCallback() {
@@ -362,6 +395,9 @@ class CameraEngine(private val context: Context) {
         const val NIGHT_ISO = 800
         /** Da qui in su anche la Notte automatica prende tutti i fotogrammi della modalità Notte. */
         const val DARK_ISO = 1600
+        /** Tempo massimo di ogni fotogramma della Notte: 1/40 s con lo stabilizzatore ottico, 1/50 s senza (metà da 2×). */
+        const val BURST_OIS_NS = 25_000_000L
+        const val BURST_NS = 20_000_000L
     }
 }
 

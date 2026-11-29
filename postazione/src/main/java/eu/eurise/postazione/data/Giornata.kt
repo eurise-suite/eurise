@@ -21,7 +21,7 @@ data class Trovata(val tipo: String, val id: Long, val titolo: String, val detta
 data class Oroscopo(val acceso: Boolean, val segno: Int, val segni: List<String>, val testo: String, val fonte: String, val link: String)
 
 /** Il meteo già sul telefono (copia dell'app Eurise): gradi, cielo (nome di `Sky`) e prima ora di pioggia (0 = niente). */
-data class Meteo(val gradi: Int, val cielo: String, val pioggia: Long)
+data class Meteo(val gradi: Int, val cielo: String, val pioggia: Long, val minima: Int? = null, val massima: Int? = null)
 
 /** Una notizia dalle fonti scelte nell'app Eurise. */
 data class Notizia(val titolo: String, val fonte: String, val link: String, val quando: Long)
@@ -36,6 +36,8 @@ data class Giornata(
     val meteo: Meteo? = null,
     /** L'app Eurise vede il calendario (senza il suo permesso gli impegni non arrivano). */
     val calendario: Boolean = true,
+    /** Le cose chiuse oggi: si vedono barrate, come nell'Agenda; il quadratino le riapre. */
+    val chiuse: List<Cosa> = emptyList(),
 )
 
 /** Una riga di una bolla della Scrivania: [tipo] da riaprire nell'app Eurise, o "link" con [link], o "none". */
@@ -66,8 +68,8 @@ object LettoreGiornata {
     fun testo(context: Context, hub: String, b: Brano): Pair<String, String>? {
         val uri = Uri.parse("content://" + C.authority(hub))
         val extra = android.os.Bundle().apply {
-            putString(C.EXTRA_L_TITLE, b.titolo.take(C.MAX_LYRICS_FIELD))
-            putString(C.EXTRA_L_ARTIST, b.artista.take(C.MAX_LYRICS_FIELD))
+            putString(C.EXTRA_L_TITLE, Tempi.pulisciTitolo(b.titolo).take(C.MAX_LYRICS_FIELD))
+            putString(C.EXTRA_L_ARTIST, Tempi.pulisciAutore(b.artista).take(C.MAX_LYRICS_FIELD))
             putString(C.EXTRA_L_ALBUM, b.album.take(C.MAX_LYRICS_FIELD))
             putLong(C.EXTRA_L_DURATION, b.durata)
         }
@@ -102,8 +104,16 @@ object LettoreGiornata {
         val cose = ids.indices.filter { it < cTitoli.size }.map { i ->
             Cosa(ids[i], cTitoli[i], scad.getOrElse(i) { 0L }, late.getOrElse(i) { false }, med.getOrElse(i) { false })
         }
-        val meteo = if (b.getBoolean(C.KEY_W_OK)) Meteo(b.getInt(C.KEY_W_TEMP), b.getString(C.KEY_W_SKY).orEmpty(), b.getLong(C.KEY_W_RAIN)) else null
-        return Giornata(true, impegni, cose, b.getInt(C.KEY_TASK_OPEN), b.getInt(C.KEY_TASK_DONE), meteo, b.getBoolean(C.KEY_EV_PERM, true))
+        val meteo = if (b.getBoolean(C.KEY_W_OK)) Meteo(
+            b.getInt(C.KEY_W_TEMP), b.getString(C.KEY_W_SKY).orEmpty(), b.getLong(C.KEY_W_RAIN),
+            if (b.containsKey(C.KEY_W_MIN)) b.getInt(C.KEY_W_MIN) else null, if (b.containsKey(C.KEY_W_MAX)) b.getInt(C.KEY_W_MAX) else null,
+        ) else null
+        // Le chiuse oggi (app Eurise dal 29 novembre, sera): chiavi a parte; un'app Eurise più vecchia non le manda.
+        val dId = b.getLongArray(C.KEY_DONE_ID) ?: LongArray(0)
+        val dTitoli = b.getStringArray(C.KEY_DONE_TITLE) ?: emptyArray()
+        val dScad = b.getLongArray(C.KEY_DONE_DUE) ?: LongArray(0)
+        val chiuse = dId.indices.filter { it < dTitoli.size }.take(C.MAX_TASKS).map { i -> Cosa(dId[i], dTitoli[i], dScad.getOrElse(i) { 0L }, false) }
+        return Giornata(true, impegni, cose, b.getInt(C.KEY_TASK_OPEN), b.getInt(C.KEY_TASK_DONE), meteo, b.getBoolean(C.KEY_EV_PERM, true), chiuse)
     }
 
     /** «Chiudi la giornata»: le cose aperte passano a domani. Torna quante, o -1 se l'app Eurise non risponde. */

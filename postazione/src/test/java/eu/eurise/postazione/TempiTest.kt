@@ -37,4 +37,11 @@ class TempiTest {
         assertTrue(Tempi.leggiLrc(null).vuoto)
         assertTrue(Tempi.leggiLrc("[ar:Nessuno]").vuoto)
     }
+
+    @org.junit.Test fun pulisce() {
+        org.junit.Assert.assertEquals("Il Volo", eu.eurise.postazione.data.Tempi.pulisciAutore("Il Volo • Consigliati per te"))
+        org.junit.Assert.assertEquals("Let It Be", eu.eurise.postazione.data.Tempi.pulisciTitolo("Let It Be - Remastered 2009"))
+        org.junit.Assert.assertEquals("Bianco Natale", eu.eurise.postazione.data.Tempi.pulisciTitolo("Bianco Natale"))
+        org.junit.Assert.assertEquals("Song", eu.eurise.postazione.data.Tempi.pulisciTitolo("Song (Official Video)"))
+    }
 }

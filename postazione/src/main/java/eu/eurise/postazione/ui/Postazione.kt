@@ -42,8 +42,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
@@ -262,9 +264,16 @@ internal suspend fun androidx.compose.ui.input.pointer.PointerInputScope.scorriS
     ) { _, d -> tot += d }
 }
 
+/**
+ * La testata come la pagina dell'Agenda (richiesta del proprietario, 29 novembre 2026, sera): in alto il saluto e, piccoli,
+ * anno, settimana e giorno dell'anno; sotto, a sinistra, il nome del giorno, il numero grande e il mese (amaranto nei
+ * festivi, salvia nei prefestivi); a destra l'ora, il meteo con minima e massima e la massima del giorno (la stessa
+ * dell'Agenda, da `core:suite`). Saluto → Agenda, data → Calendario, ora → sveglie, meteo → Meteo.
+ */
 @Composable
 private fun Testata(model: PostazioneModel, colore: Color, modifier: Modifier) {
     val adesso = model.adesso
+    val oggi = adesso.toLocalDate()
     val saluto = stringResource(
         when (Schede.saluto(adesso)) { Saluto.Giorno -> R.string.saluto_giorno; Saluto.Pomeriggio -> R.string.saluto_pomeriggio; Saluto.Sera -> R.string.saluto_sera },
     )
@@ -273,38 +282,133 @@ private fun Testata(model: PostazioneModel, colore: Color, modifier: Modifier) {
     val testo = if (model.nome.isBlank()) testo0 else stringResource(R.string.saluto_nome, testo0, model.nome)
     val tel = model.telefono
     val hub = BuildConfig.HUB_PACKAGE
-    Column(modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 10.dp, bottom = 12.dp)) {
-        Row(
-            Modifier.clickable { tel.apriSuiteO(hub, "eu.eurise.hub.AgendaApp", null) },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(testo, color = colore, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-            Icon(EuriseIcons.chevronRight(), stringResource(R.string.apri_agenda), Modifier.size(14.dp), tint = colore.copy(alpha = 0.6f))
+    // Sul cielo scuro il testo è chiaro: le tinte del giorno seguono.
+    val scuro = colore.luminance() > 0.5f
+    val tipo = remember(oggi) { eu.eurise.core.suite.Giorno.tipo(oggi) }
+    val tinta = when (tipo) {
+        eu.eurise.core.suite.Giorno.Tipo.Feriale -> colore
+        eu.eurise.core.suite.Giorno.Tipo.Prefestivo -> if (scuro) Color(0xFF9BC2AB) else Color(0xFF4F6B5A)
+        eu.eurise.core.suite.Giorno.Tipo.Festivo -> if (scuro) Color(0xFFE29AA3) else Color(0xFF8C2F39)
+    }
+    val massima = remember(oggi) { eu.eurise.core.suite.Giorno.massima(oggi) }
+    val piano = colore.copy(alpha = 0.82f)
+    Column(modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                testo, color = colore, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).clickable(onClickLabel = stringResource(R.string.apri_agenda)) { tel.apriSuiteO(hub, "eu.eurise.hub.AgendaApp", null) },
+            )
+            Text(
+                stringResource(R.string.testata_anno, oggi.year, oggi.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR), oggi.dayOfYear),
+                color = colore.copy(alpha = 0.72f), fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+            )
         }
-        Text(
-            adesso.format(Giorno).replaceFirstChar { it.titlecase(Locale.ITALIAN) },
-            color = colore.copy(alpha = 0.9f), fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.clickable {
-                tel.apriSuiteO(hub, "eu.eurise.hub.CalendarApp",
-                    Intent(Intent.ACTION_VIEW, CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build()))
-            },
-        )
-        Text(
-            adesso.format(Ora), color = colore, fontSize = 56.sp, fontWeight = FontWeight.Light,
-            modifier = Modifier.clickable { tel.avvia(Intent(AlarmClock.ACTION_SHOW_ALARMS)) },
-        )
-        // Il meteo apre la sezione Meteo dell'app Eurise; senza l'app Eurise, l'app che il telefono ha.
-        Row(
-            Modifier.clickable { if (!model.apriSezione("weather")) tel.avviaPacchetto(hub)?.let { tel.avvia(it) } },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val meteo = model.giornata.meteo
-            Icon(iconaCielo(meteo?.cielo, model.cielo.fase.let { it == eu.eurise.postazione.data.Fase.Notte || it == eu.eurise.postazione.data.Fase.Sera }), null, Modifier.size(16.dp), tint = colore)
-            Text(" " + (meteo?.let { rigaMeteo(it, adesso) } ?: stringResource(R.string.apri_meteo)), color = colore, fontSize = 13.5.sp, fontWeight = FontWeight.Medium)
-            Icon(EuriseIcons.chevronRight(), null, Modifier.size(12.dp), tint = colore.copy(alpha = 0.6f))
+        Row(Modifier.height(IntrinsicSize.Min)) {
+            Column(
+                Modifier.width(ColonnaData).clickable {
+                    tel.apriSuiteO(hub, "eu.eurise.hub.CalendarApp",
+                        Intent(Intent.ACTION_VIEW, CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build()))
+                },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+            ) {
+                Spaziato(oggi.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale.ITALIAN).uppercase(Locale.ITALIAN), if (tipo == eu.eurise.core.suite.Giorno.Tipo.Feriale) piano else tinta)
+                NumeroGiorno(oggi.dayOfMonth, tinta)
+                Spaziato(oggi.month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, Locale.ITALIAN).uppercase(Locale.ITALIAN), piano)
+            }
+            Box(Modifier.padding(start = 14.dp).width(1.dp).fillMaxHeight().background(colore.copy(alpha = 0.22f)))
+            Column(Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        adesso.format(Ora), color = colore, fontSize = 40.sp, lineHeight = 42.sp, fontWeight = FontWeight.Light,
+                        modifier = Modifier.clickable { tel.avvia(Intent(AlarmClock.ACTION_SHOW_ALARMS)) },
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    // Il meteo apre la sezione Meteo dell'app Eurise; senza l'app Eurise, l'app che il telefono ha.
+                    val meteo = model.giornata.meteo
+                    Row(
+                        Modifier.weight(1f).clickable { if (!model.apriSezione("weather")) tel.avviaPacchetto(hub)?.let { tel.avvia(it) } },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val sera = model.cielo.fase.let { it == eu.eurise.postazione.data.Fase.Notte || it == eu.eurise.postazione.data.Fase.Sera }
+                        Icon(iconaCielo(meteo?.cielo, sera), null, Modifier.padding(end = 6.dp).size(22.dp), tint = if (scuro) Color(0xFFE6B866) else Color(0xFFA8742A))
+                        Column {
+                            Text(
+                                meteo?.let { testaMeteo(it) } ?: stringResource(R.string.apri_meteo),
+                                color = colore, fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
+                            val coda = meteo?.let { codaMeteo(it, adesso) }.orEmpty()
+                            if (coda.isNotEmpty()) Text(coda, color = colore.copy(alpha = 0.75f), fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Text(massima.testo, color = colore, fontSize = 12.5.sp, lineHeight = 17.sp, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Text(massima.autore, color = colore.copy(alpha = 0.72f), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
         }
     }
 }
+
+/** Larghezza della colonna della data: nome del giorno, numero e mese la occupano tutta (come nell'Agenda). */
+private val ColonnaData = 84.dp
+
+/** Le lettere distribuite su tutta la colonna, come nelle intestazioni delle vecchie agende. */
+@Composable
+private fun Spaziato(testo: String, colore: Color) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        testo.forEach { Text(it.toString(), color = colore, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.ExtraBold) }
+    }
+}
+
+/** Il numero del giorno con le cifre tonde della suite, grande quanto serve perché due cifre riempiano la colonna. */
+@Composable
+private fun NumeroGiorno(giorno: Int, colore: Color) {
+    val misura = androidx.compose.ui.text.rememberTextMeasurer()
+    val densita = androidx.compose.ui.platform.LocalDensity.current
+    val famiglia = eu.eurise.core.designsystem.theme.CifreTonde
+    val grandezza = remember(densita) {
+        val prova = misura.measure("00", androidx.compose.ui.text.TextStyle(fontFamily = famiglia, fontWeight = FontWeight.Bold, fontSize = 100.sp)).size.width
+        val voluta = with(densita) { ColonnaData.toPx() }
+        if (prova > 0) (100f * voluta / prova).sp else 68.sp
+    }
+    Text(
+        giorno.toString(), maxLines = 1,
+        style = androidx.compose.ui.text.TextStyle(
+            fontFamily = famiglia, fontWeight = FontWeight.Bold, fontSize = grandezza, lineHeight = grandezza, color = colore,
+            lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
+                androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.Both,
+            ),
+        ),
+    )
+}
+
+/** «7° · nuvoloso», come nell'Agenda. */
+@Composable
+internal fun testaMeteo(m: Meteo): String = stringResource(R.string.meteo_testa, m.gradi, nomeCielo(m.cielo).lowercase(Locale.ITALIAN))
+
+/** «min 6° max 10° · pioggia dalle 15:00». */
+@Composable
+internal fun codaMeteo(m: Meteo, adesso: LocalDateTime): String {
+    val parti = mutableListOf<String>()
+    if (m.minima != null && m.massima != null) parti += stringResource(R.string.meteo_minmax, m.minima, m.massima)
+    if (m.pioggia > 0L && m.cielo !in setOf("Drizzle", "Rain", "Showers", "Storm")) {
+        val quando = Instant.ofEpochMilli(m.pioggia).atZone(ZoneId.systemDefault())
+        val ora = quando.toLocalTime().format(Ora)
+        parti += (if (quando.toLocalDate().isAfter(adesso.toLocalDate())) stringResource(R.string.meteo_pioggia_domani, ora) else stringResource(R.string.meteo_pioggia, ora)).removePrefix(" · ")
+    }
+    return parti.joinToString(" · ")
+}
+
+@Composable
+private fun nomeCielo(cielo: String): String = stringResource(
+    when (cielo) {
+        "Clear" -> R.string.cielo_sereno; "PartlyCloudy" -> R.string.cielo_poco_nuvoloso; "Fog" -> R.string.cielo_nebbia
+        "Drizzle" -> R.string.cielo_pioviggine; "Rain" -> R.string.cielo_pioggia; "Showers" -> R.string.cielo_rovesci
+        "Snow" -> R.string.cielo_neve; "Storm" -> R.string.cielo_temporale; else -> R.string.cielo_nuvoloso
+    },
+)
 
 /** Il nome di una linguetta: quello scelto, o quello di partenza del suo tipo. */
 @Composable
@@ -461,76 +565,6 @@ internal fun richiamo(e: Impegno, adesso: LocalDateTime, primo: Boolean): String
     }
 }
 
-/**
- * Un impegno, sempre della stessa misura e senza spazi vuoti (tavola del 27 novembre): prima riga il nome, seconda
- * orario e luogo, sotto due tasti (Naviga se c'è un luogo, altrimenti Apri; Ritardo se manca poco).
- */
-@Composable
-internal fun SchedaImpegno(
-    e: Impegno, primo: Boolean, viaggio: Boolean, adesso: LocalDateTime, col: Colori,
-    onNaviga: () -> Unit, onRitardo: (String, String) -> Unit, onApri: () -> Unit, onElimina: (() -> Unit)?,
-    modifier: Modifier = Modifier.width(262.dp),
-) {
-    var menu by remember { mutableStateOf(false) }
-    var conferma by remember { mutableStateOf(false) }
-    val ora = adesso.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-    val vicino = !e.tuttoIlGiorno && e.inizio - ora < 90 * 60_000L
-    Column(
-        modifier.background(col.prossimo, RoundedCornerShape(16.dp)).clickable { onApri() }.padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(e.titolo, color = col.inchiostro, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            if (primo) {
-                Text(
-                    richiamo(e, adesso, true), color = col.accento, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-                    modifier = Modifier.padding(start = 6.dp).background(col.accento.copy(alpha = 0.12f), RoundedCornerShape(10.dp)).padding(horizontal = 7.dp, vertical = 2.dp),
-                )
-            }
-            Box {
-                Icon(EuriseIcons.more(), stringResource(R.string.altro), Modifier.size(30.dp).clickable { menu = true }.padding(6.dp), tint = col.sotto)
-                DropdownMenu(menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text(stringResource(R.string.apri_calendario)) }, onClick = { menu = false; onApri() })
-                    if (e.luogo.isNotBlank()) DropdownMenuItem(text = { Text(stringResource(R.string.naviga)) }, onClick = { menu = false; onNaviga() })
-                    if (onElimina != null) DropdownMenuItem(text = { Text(stringResource(R.string.elimina)) }, onClick = { menu = false; conferma = true })
-                }
-            }
-        }
-        val tempo = giornoImpegno(e.inizio, adesso) + if (e.tuttoIlGiorno) stringResource(R.string.tutto_il_giorno) else orario(e.inizio) + "–" + orario(e.fine)
-        Text(
-            listOf(tempo, e.luogo).filter { it.isNotBlank() }.joinToString(" · "),
-            color = col.sotto, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(end = 6.dp),
-        )
-        Row(Modifier.padding(top = 8.dp, end = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val tasto: @Composable RowScope.(String, Boolean, () -> Unit) -> Unit = { testo, pieno, azione ->
-                Box(
-                    Modifier.weight(1f).height(36.dp)
-                        .then(if (pieno) Modifier.background(col.lente, RoundedCornerShape(11.dp)) else Modifier.background(col.bolla, RoundedCornerShape(11.dp)))
-                        .clickable { azione() },
-                    contentAlignment = Alignment.Center,
-                ) { Text(testo, color = if (pieno) Color.White else col.inchiostro, fontSize = 13.sp, fontWeight = if (pieno) FontWeight.Bold else FontWeight.SemiBold) }
-            }
-            if (e.luogo.isNotBlank()) tasto(stringResource(if (viaggio) R.string.avvia_navigatore else R.string.naviga), true, onNaviga)
-            else tasto(stringResource(R.string.apri), true, onApri)
-            if (vicino) {
-                val testo = stringResource(if (viaggio) R.string.arrivo_testo else R.string.ritardo_testo, e.titolo)
-                val titolo = stringResource(if (viaggio) R.string.arrivo_a else R.string.ritardo_a)
-                tasto(stringResource(if (viaggio) R.string.avvisa else R.string.ritardo), false) { onRitardo(testo, titolo) }
-            } else if (e.luogo.isNotBlank()) tasto(stringResource(R.string.apri), false, onApri)
-            else Spacer(Modifier.weight(1f))
-        }
-    }
-    if (conferma && onElimina != null) {
-        AlertDialog(
-            onDismissRequest = { conferma = false },
-            title = { Text(stringResource(R.string.elimina_impegno)) },
-            text = { Text(stringResource(R.string.elimina_impegno_d, e.titolo)) },
-            confirmButton = { TextButton({ conferma = false; onElimina() }) { Text(stringResource(R.string.elimina)) } },
-            dismissButton = { TextButton({ conferma = false }) { Text(stringResource(R.string.annulla)) } },
-        )
-    }
-}
-
 @Composable
 internal fun Intestazione(titolo: String, link: String, col: Colori, onLink: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -555,8 +589,8 @@ internal fun RigaCosa(model: PostazioneModel, c: Cosa, col: Colori) {
             Modifier.size(40.dp).clickable(onClickLabel = stringResource(if (c.farmaco) R.string.presa else R.string.fatta)) { model.azioneCosa(c, PostazioneContract.ACT_DONE) },
             contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.size(20.dp).drawBehind {
-                drawRoundRect(col.sotto, cornerRadius = androidx.compose.ui.geometry.CornerRadius(if (c.farmaco) 10.dp.toPx() else 6.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(1.8.dp.toPx()))
+            Box(Modifier.size(19.dp).drawBehind {
+                drawRoundRect(col.sotto, cornerRadius = androidx.compose.ui.geometry.CornerRadius(if (c.farmaco) 10.dp.toPx() else 6.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
             })
         }
         Column(Modifier.weight(1f).padding(start = 4.dp)) {
@@ -596,10 +630,114 @@ internal fun RigaCosa(model: PostazioneModel, c: Cosa, col: Colori) {
     }
 }
 
+/** Una cosa chiusa oggi, barrata come nell'Agenda: il quadratino pieno la riapre. */
+@Composable
+internal fun RigaChiusa(model: PostazioneModel, c: Cosa, col: Colori) {
+    Row(Modifier.fillMaxWidth().clickable { model.apriCosa(c) }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier.size(40.dp).clickable(onClickLabel = stringResource(R.string.riapri)) { model.azioneCosa(c, PostazioneContract.ACT_UNDONE) },
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(19.dp).background(col.accento, RoundedCornerShape(6.dp)), contentAlignment = Alignment.Center) {
+                Icon(EuriseIcons.check(), null, Modifier.size(13.dp), tint = col.fondo)
+            }
+        }
+        Column(Modifier.weight(1f).padding(start = 4.dp)) {
+            Text(
+                c.titolo, color = col.sotto, fontSize = 14.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough,
+            )
+            val t = if (c.scadenza > 0) Instant.ofEpochMilli(c.scadenza).atZone(ZoneId.systemDefault()).toLocalTime() else null
+            t?.takeIf { it.hour != 0 || it.minute != 0 }?.let { Text(it.format(Ora), color = col.sotto, fontSize = 12.5.sp) }
+        }
+    }
+}
+
+/**
+ * Un appuntamento come nell'Agenda: inizio e fine a sinistra, la barretta, il titolo e sotto giorno e luogo. Tocco =
+ * apri nel Calendario; pressione lunga o ⋯ = Apri, Naviga, Elimina. Sotto il [primo], se ha un luogo o sta per
+ * cominciare, Naviga e Ritardo (in Viaggio: Avvia il navigatore, Avvisa).
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun RigaImpegno(
+    e: Impegno, primo: Boolean, viaggio: Boolean, adesso: LocalDateTime, col: Colori,
+    onNaviga: () -> Unit, onRitardo: (String, String) -> Unit, onApri: () -> Unit, onElimina: (() -> Unit)?,
+) {
+    var menu by remember { mutableStateOf(false) }
+    var conferma by remember { mutableStateOf(false) }
+    val ora = adesso.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    val inCorso = !e.tuttoIlGiorno && ora >= e.inizio && ora < e.fine
+    val vicino = !e.tuttoIlGiorno && e.inizio - ora < 90 * 60_000L
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().combinedClickable(onClick = onApri, onLongClick = { menu = true }).padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Column(Modifier.width(44.dp)) {
+                if (e.tuttoIlGiorno) Text(stringResource(R.string.tutto_il_giorno), color = col.inchiostro, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold)
+                else {
+                    Text(orario(e.inizio), color = col.inchiostro, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text(orario(e.fine), color = col.sotto, fontSize = 13.sp)
+                }
+            }
+            Box(Modifier.width(4.dp).height(36.dp).background(if (primo || inCorso) col.accento else col.accento.copy(alpha = 0.45f), RoundedCornerShape(2.dp)))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(e.titolo, color = col.inchiostro, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    if (primo) Text(
+                        richiamo(e, adesso, true), color = col.accento, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                        modifier = Modifier.padding(start = 6.dp).background(col.accento.copy(alpha = 0.12f), RoundedCornerShape(10.dp)).padding(horizontal = 7.dp, vertical = 2.dp),
+                    )
+                }
+                val sotto = listOf(giornoImpegno(e.inizio, adesso).removeSuffix(" · "), e.luogo).filter { it.isNotBlank() }.joinToString(" · ")
+                if (sotto.isNotEmpty()) Text(sotto, color = col.sotto, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Box {
+                Icon(EuriseIcons.more(), stringResource(R.string.altro), Modifier.size(28.dp).clickable { menu = true }.padding(5.dp), tint = col.sotto)
+                DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.apri_calendario)) }, onClick = { menu = false; onApri() })
+                    if (e.luogo.isNotBlank()) DropdownMenuItem(text = { Text(stringResource(R.string.naviga)) }, onClick = { menu = false; onNaviga() })
+                    if (onElimina != null) DropdownMenuItem(text = { Text(stringResource(R.string.elimina)) }, onClick = { menu = false; conferma = true })
+                }
+            }
+        }
+        if (primo && (e.luogo.isNotBlank() || vicino)) Row(Modifier.padding(start = 58.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (e.luogo.isNotBlank()) Pillola(EuriseIcons.car(), stringResource(if (viaggio) R.string.avvia_navigatore else R.string.naviga), col, onNaviga)
+            if (vicino) {
+                val testo = stringResource(if (viaggio) R.string.arrivo_testo else R.string.ritardo_testo, e.titolo)
+                val titolo = stringResource(if (viaggio) R.string.arrivo_a else R.string.ritardo_a)
+                Pillola(EuriseIcons.clock(), stringResource(if (viaggio) R.string.avvisa else R.string.ritardo), col) { onRitardo(testo, titolo) }
+            }
+        }
+    }
+    if (conferma && onElimina != null) {
+        AlertDialog(
+            onDismissRequest = { conferma = false },
+            title = { Text(stringResource(R.string.elimina_impegno)) },
+            text = { Text(stringResource(R.string.elimina_impegno_d, e.titolo)) },
+            confirmButton = { TextButton({ conferma = false; onElimina() }) { Text(stringResource(R.string.elimina)) } },
+            dismissButton = { TextButton({ conferma = false }) { Text(stringResource(R.string.annulla)) } },
+        )
+    }
+}
+
+/** Un'azione rapida sotto un appuntamento: tinta appena accennata dell'accento, niente riquadri grigi. */
+@Composable
+private fun Pillola(icona: androidx.compose.ui.graphics.vector.ImageVector, testo: String, col: Colori, onClick: () -> Unit) {
+    Row(
+        Modifier.clip(RoundedCornerShape(15.dp)).background(col.accento.copy(alpha = 0.13f)).clickable { onClick() }.height(30.dp).padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icona, null, Modifier.size(14.dp), tint = col.accento)
+        Text(" $testo", color = col.accento, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
 @Composable
 internal fun Riga(testo: String, link: String, col: Colori, onLink: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().background(col.riquadro, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(testo, color = col.inchiostro, fontSize = 13.5.sp, modifier = Modifier.weight(1f))
@@ -611,6 +749,6 @@ internal fun Riga(testo: String, link: String, col: Colori, onLink: () -> Unit) 
 internal fun Nota(testo: String, col: Colori) {
     Text(
         testo, color = col.sotto, fontSize = 13.5.sp, lineHeight = 19.sp,
-        modifier = Modifier.fillMaxWidth().background(col.riquadro, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
     )
 }

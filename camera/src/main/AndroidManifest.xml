@@ -23,7 +23,9 @@
         <package android:name="${readPackage}" />
     </queries>
 
+    <!-- largeHeap: la Notte tiene in memoria due fotogrammi a piena risoluzione (12-50 MP) e le somme. -->
     <application
+        android:largeHeap="true"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/eurise_no_backup"
         android:icon="@mipmap/ic_camera"

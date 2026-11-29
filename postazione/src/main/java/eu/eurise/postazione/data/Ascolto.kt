@@ -133,17 +133,36 @@ class AscoltoService : NotificationListenerService() {
                 runCatching { snoozeNotification(sbn.key, fino - ora) }.onSuccess { fermate.value = fermate.value + sbn.key }
             }
         }
-        avvisi.value = attive.filter { !(pausa && it.packageName in inPausa) }.mapNotNull { leggi(it) }
-            .filter { it.chiave !in nascosti.value }.sortedByDescending { it.quando }.take(MAX)
+        val visibili = attive.filter { !(pausa && it.packageName in inPausa) }
+        // Una «vista» vale per quella notifica, non per sempre: WhatsApp, Telegram e altri riusano la stessa chiave per
+        // tutta la conversazione, e un messaggio nuovo arriva con un'ora più recente (prima restava nascosto per sempre).
+        val chiavi = attive.mapTo(HashSet()) { it.key }
+        nascosti.value = nascosti.value.filterKeys { it in chiavi }
+        avvisi.value = (visibili.mapNotNull { leggi(it) } + soloRiassunti(visibili))
+            .filter { a -> nascosti.value[a.chiave]?.let { a.quando > it } ?: true }
+            .sortedByDescending { it.quando }.take(MAX)
+    }
+
+    /**
+     * Un gruppo di notifiche di cui c'è solo il riassunto (alcune app di posta e di chat, o Android quando le raccoglie):
+     * senza il riassunto quei messaggi non si vedrebbero mai. Se il gruppo ha anche le notifiche singole, valgono quelle.
+     */
+    private fun soloRiassunti(attive: List<StatusBarNotification>): List<Avviso> {
+        val gruppiConFigli = attive.filter { it.notification?.let { n -> n.flags and Notification.FLAG_GROUP_SUMMARY == 0 } == true && it.isGroup }
+            .mapTo(HashSet()) { it.packageName + "|" + it.groupKey }
+        return attive.filter { sbn ->
+            val n = sbn.notification
+            n != null && n.flags and Notification.FLAG_GROUP_SUMMARY != 0 && (sbn.packageName + "|" + sbn.groupKey) !in gruppiConFigli
+        }.mapNotNull { leggi(it, riassunto = true) }
     }
 
     /**
      * Messaggi, posta e chiamate perse. Molte app non dichiarano la categoria: valgono anche le notifiche in stile
      * conversazione, quelle con «Rispondi» e quelle dell'app del telefono e degli SMS scelte da Android.
      */
-    private fun leggi(sbn: StatusBarNotification): Avviso? {
+    private fun leggi(sbn: StatusBarNotification, riassunto: Boolean = false): Avviso? {
         val n = sbn.notification ?: return null
-        if (sbn.isOngoing || n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return null
+        if (sbn.isOngoing || (!riassunto && n.flags and Notification.FLAG_GROUP_SUMMARY != 0)) return null
         if (sbn.packageName == packageName) return null
         val categoria = n.category
         val stile = n.extras?.getString(Notification.EXTRA_TEMPLATE).orEmpty()
@@ -228,8 +247,11 @@ class AscoltoService : NotificationListenerService() {
         /** Solo in memoria: si svuota quando l'accesso si spegne o l'app si chiude. */
         val avvisi = MutableStateFlow<List<Avviso>>(emptyList())
 
-        /** Gli avvisi «visti» che l'app non lascia togliere: spariscono solo dalla Postazione, finché la notifica c'è. */
-        val nascosti = MutableStateFlow<Set<String>>(emptySet())
+        /**
+         * Gli avvisi «visti» (chiave e ora della notifica vista): spariscono dalla Postazione finché quella notifica c'è;
+         * se l'app la ripresenta con un messaggio nuovo (ora più recente) torna.
+         */
+        val nascosti = MutableStateFlow<Map<String, Long>>(emptyMap())
 
         /** Le notifiche rimandate in questa pausa (le chiavi): per dire quante aspettano. */
         val fermate = MutableStateFlow<Set<String>>(emptySet())
@@ -292,7 +314,7 @@ object Ascolto {
 
     fun vista(a: Avviso) {
         if (a.cancellabile) AscoltoService.istanza?.togli(a.chiave)
-        AscoltoService.nascosti.value = AscoltoService.nascosti.value + a.chiave
+        AscoltoService.nascosti.value = AscoltoService.nascosti.value + (a.chiave to a.quando)
         AscoltoService.avvisi.value = AscoltoService.avvisi.value.filter { it.chiave != a.chiave }
     }
 

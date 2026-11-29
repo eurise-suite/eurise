@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -96,7 +97,7 @@ fun RigaAvviso(model: PostazioneModel, a: Avviso, col: Colori) {
 fun RigaPausa(model: PostazioneModel, col: Colori) {
     val attesa = model.inAttesa
     Row(
-        Modifier.fillMaxWidth().background(col.riquadro, RoundedCornerShape(12.dp)).padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(EuriseIcons.bell(), null, Modifier.size(17.dp), tint = col.sotto)
@@ -138,7 +139,7 @@ fun BollaAuto(model: PostazioneModel, col: Colori) {
     } else {
         val auto = model.auto
         Row(
-            Modifier.fillMaxWidth().background(col.riquadro, RoundedCornerShape(12.dp)).padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(EuriseIcons.car(), null, Modifier.size(18.dp), tint = col.accento)
@@ -269,7 +270,7 @@ fun BollaPreferiti(model: PostazioneModel, col: Colori) {
 @Composable
 private fun RigaAccendi(testo: String, col: Colori, onAccendi: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().background(col.riquadro, RoundedCornerShape(12.dp)).padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(testo, color = col.sotto, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.weight(1f))
@@ -327,7 +328,7 @@ fun SpazioLibero(spazio: Intervallo, daAdesso: Boolean, cose: Int, col: Colori, 
     val testo = (if (daAdesso) stringResource(R.string.libero_ora, orario(spazio.fine)) else stringResource(R.string.libero_tra, orario(spazio.inizio), orario(spazio.fine))) +
         if (cose > 0) pluralStringResource(R.plurals.libero_cose, cose, cose) else ""
     Row(
-        Modifier.fillMaxWidth().background(col.riquadro, RoundedCornerShape(12.dp)).padding(start = 12.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).padding(start = 12.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(EuriseIcons.clock(), null, Modifier.size(17.dp), tint = col.accento)
@@ -350,7 +351,7 @@ fun BollaOroscopo(model: PostazioneModel, col: Colori) {
     val o = model.oroscopo ?: return
     if (!o.acceso) {
         Row(
-            Modifier.fillMaxWidth().background(col.riquadro, RoundedCornerShape(12.dp)).padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(stringResource(R.string.oroscopo_spento), color = col.sotto, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.weight(1f))
@@ -363,7 +364,7 @@ fun BollaOroscopo(model: PostazioneModel, col: Colori) {
     }
     var segni by remember { mutableStateOf(false) }
     Column(
-        Modifier.fillMaxWidth().background(col.riquadro, RoundedCornerShape(18.dp))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
             .clickable(enabled = o.link.isNotBlank()) { Siti.normalizza(o.link)?.let { model.telefono.apriSito(it) } }
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),

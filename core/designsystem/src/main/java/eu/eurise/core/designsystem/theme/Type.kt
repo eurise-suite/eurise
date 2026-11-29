@@ -17,6 +17,12 @@ val PlusJakartaSans = FontFamily(
     Font(R.font.plus_jakarta_sans_semibold, FontWeight.SemiBold),
     Font(R.font.plus_jakarta_sans_bold, FontWeight.Bold),
 )
+/**
+ * Nunito Bold con le sole dieci cifre (2,6 KB, licenza SIL OFL 1.1): il numero «arrotondato» della pagina d'agenda,
+ * uguale nell'Agenda dell'app Eurise e nella testata della Postazione.
+ */
+val CifreTonde = FontFamily(Font(R.font.nunito_digits_bold, FontWeight.Bold))
+
 private val Base = PlusJakartaSans
 private val Default = Typography()
 

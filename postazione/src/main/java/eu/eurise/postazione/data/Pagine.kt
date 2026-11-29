@@ -26,7 +26,15 @@ enum class TipoBolla(val suite: String? = null) {
  */
 enum class Misura(val colonne: Int, val alta: Boolean) { Piccola(1, false), Media(1, true), Larga(2, false), Grande(2, true) }
 
-data class Bolla(val tipo: TipoBolla, val misura: Misura)
+/**
+ * Una bolla del foglio. [uniti] sono le bolle unite a questa in una bolla sola (richiesta del proprietario, 29 novembre
+ * 2026, sera: per esempio Appuntamenti e Cose da fare insieme, come nella pagina dell'Agenda); [tipo] è la prima.
+ */
+data class Bolla(val tipo: TipoBolla, val misura: Misura, val uniti: List<TipoBolla> = emptyList()) {
+    /** Le parti della bolla, dalla prima: una sola se non è unita a niente. */
+    val parti: List<TipoBolla> get() = listOf(tipo) + uniti
+    val unita: Boolean get() = uniti.isNotEmpty()
+}
 
 /** Una pagina a sinistra della Home: le sue app e l'AI che si apre con lo swipe dal basso. */
 data class Pagina(val id: String, val nome: String, val ai: Ai)
@@ -117,17 +125,43 @@ object Pagine {
         Tipo.Libera -> listOf(Bolla(TipoBolla.Prossimo, Misura.Larga), Bolla(TipoBolla.DaFare, Misura.Larga))
     }
 
+    /** Riga per bolla: tipo, misura e, se unita, i tipi delle altre separati da virgole. Ogni tipo compare una volta sola. */
     fun leggiBolle(testo: String?, tipo: Tipo): List<Bolla> {
         if (testo == null) return bolleIniziali(tipo)
+        val visti = HashSet<TipoBolla>()
         return testo.lines().mapNotNull { riga ->
             val p = riga.split('\t')
             val t = TipoBolla.entries.firstOrNull { it.name == p.getOrNull(0) } ?: return@mapNotNull null
+            if (!visti.add(t)) return@mapNotNull null
             val m = Misura.entries.firstOrNull { it.name == p.getOrNull(1) } ?: Misura.Larga
-            Bolla(t, m)
-        }.distinctBy { it.tipo }
+            val uniti = p.getOrNull(2).orEmpty().split(',').mapNotNull { n -> TipoBolla.entries.firstOrNull { it.name == n.trim() } }
+                .filter { visti.add(it) }
+            Bolla(t, m, uniti)
+        }
     }
 
-    fun scriviBolle(b: List<Bolla>): String = b.joinToString("\n") { it.tipo.name + "\t" + it.misura.name }
+    fun scriviBolle(b: List<Bolla>): String = b.joinToString("\n") { x ->
+        x.tipo.name + "\t" + x.misura.name + if (x.unita) "\t" + x.uniti.joinToString(",") { it.name } else ""
+    }
+
+    /**
+     * La bolla [tipo] si unisce alla seguente: una bolla sola con le parti di tutte e due, larga quanto la riga se una
+     * delle due lo era. Se è l'ultima non cambia niente.
+     */
+    fun unisci(b: List<Bolla>, tipo: TipoBolla): List<Bolla> {
+        val i = b.indexOfFirst { it.tipo == tipo }
+        if (i < 0 || i + 1 >= b.size) return b
+        val a = b[i]; val c = b[i + 1]
+        val misura = if (a.misura.colonne == 2 || c.misura.colonne == 2) (if (a.misura.alta || c.misura.alta) Misura.Grande else Misura.Larga) else a.misura
+        return b.toMutableList().apply { this[i] = Bolla(a.tipo, misura, a.uniti + c.parti); removeAt(i + 1) }
+    }
+
+    /** La bolla unita [tipo] torna a essere tante bolle, al suo posto e della sua misura. */
+    fun dividi(b: List<Bolla>, tipo: TipoBolla): List<Bolla> =
+        b.flatMap { x -> if (x.tipo == tipo && x.unita) x.parti.map { Bolla(it, x.misura) } else listOf(x) }
+
+    /** Vero se [t] è in una delle bolle, anche dentro una bolla unita. */
+    fun contiene(b: List<Bolla>, t: TipoBolla): Boolean = b.any { t in it.parti }
 
     /** La misura dopo, girando tra tutte e quattro. */
     fun prossimaMisura(m: Misura): Misura = Misura.entries[(m.ordinal + 1) % Misura.entries.size]

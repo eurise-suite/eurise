@@ -4,7 +4,6 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
-import java.time.MonthDay
 
 /** Le quattro modalità, in ordine di precedenza quando più d'una vorrebbe accendersi insieme. */
 enum class Mode { Travel, Night, Work, Home }
@@ -122,35 +121,11 @@ object ModeRules {
 
 /** Festività nazionali italiane (con Pasqua e Pasquetta). */
 object ItalianHolidays {
-    private val fixed = listOf(
-        MonthDay.of(1, 1), MonthDay.of(1, 6), MonthDay.of(4, 25), MonthDay.of(5, 1), MonthDay.of(6, 2),
-        MonthDay.of(8, 15), MonthDay.of(11, 1), MonthDay.of(12, 8), MonthDay.of(12, 25), MonthDay.of(12, 26),
-    )
+    /** La stessa regola della pagina d'agenda e della Postazione ([eu.eurise.core.suite.Giorno]). */
+    fun isHoliday(day: LocalDate): Boolean = eu.eurise.core.suite.Giorno.festa(day)
 
-    fun isHoliday(day: LocalDate): Boolean {
-        if (MonthDay.from(day) in fixed) return true
-        val easter = easter(day.year)
-        return day == easter || day == easter.plusDays(1)
-    }
-
-    /** Pasqua secondo il calendario gregoriano (algoritmo anonimo, Meeus/Jones/Butcher). */
-    fun easter(year: Int): LocalDate {
-        val a = year % 19
-        val b = year / 100
-        val c = year % 100
-        val d = b / 4
-        val e = b % 4
-        val f = (b + 8) / 25
-        val g = (b - f + 1) / 3
-        val h = (19 * a + b - d - g + 15) % 30
-        val i = c / 4
-        val k = c % 4
-        val l = (32 + 2 * e + 2 * i - h - k) % 7
-        val m = (a + 11 * h + 22 * l) / 451
-        val month = (h + l - 7 * m + 114) / 31
-        val dayOfMonth = (h + l - 7 * m + 114) % 31 + 1
-        return LocalDate.of(year, month, dayOfMonth)
-    }
+    /** Pasqua secondo il calendario gregoriano. */
+    fun easter(year: Int): LocalDate = eu.eurise.core.suite.Giorno.pasqua(year)
 
     /** Un evento di tutto il giorno che segna le ferie: "Ferie", "In vacanza", "Vacanze". */
     fun isTimeOffTitle(title: String): Boolean {

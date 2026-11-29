@@ -42,6 +42,13 @@ object PostazioneContract {
     const val KEY_TASK_OPEN = "taskOpen"
     /** Int: attività chiuse oggi. */
     const val KEY_TASK_DONE = "taskDone"
+    /**
+     * Le cose chiuse oggi (al più [MAX_TASKS]), barrate come nell'Agenda: id, titolo e scadenza come quelle aperte.
+     * Chiavi a parte, così una Postazione più vecchia non le scambia per aperte.
+     */
+    const val KEY_DONE_ID = "doneId"
+    const val KEY_DONE_TITLE = "doneTitle"
+    const val KEY_DONE_DUE = "doneDue"
 
     /** Boolean: c'è un meteo recente già sul telefono (nessuna richiesta in rete per questa chiamata). */
     const val KEY_W_OK = "wOk"
@@ -51,6 +58,9 @@ object PostazioneContract {
     const val KEY_W_SKY = "wSky"
     /** Long: la prima ora delle prossime 24 con pioggia probabile, millisecondi; 0 se non piove. */
     const val KEY_W_RAIN = "wRain"
+    /** Int: minima e massima di oggi (solo con [KEY_W_OK]). */
+    const val KEY_W_MIN = "wMin"
+    const val KEY_W_MAX = "wMax"
 
     /**
      * «Chiudi la giornata»: le attività aperte con scadenza fino a oggi passano a domani. Risposta [KEY_MOVED].
@@ -84,7 +94,7 @@ object PostazioneContract {
 
     /**
      * Un'azione su una cosa da fare ([EXTRA_ID]): arg [ACT_DONE] (fatta, o dose presa), [ACT_TOMORROW] (a domani, con
-     * l'orario che aveva) o [ACT_DELETE]. Risposta [KEY_OK]. Scrive nei dati dell'app Eurise: solo app della suite.
+     * l'orario che aveva), [ACT_DELETE] o [ACT_UNDONE] (riaperta: solo una cosa chiusa oggi). Risposta [KEY_OK]. Scrive nei dati dell'app Eurise: solo app della suite.
      */
     const val METHOD_TASK = "task"
     /**
@@ -98,6 +108,7 @@ object PostazioneContract {
     const val ACT_DONE = "done"
     const val ACT_TOMORROW = "tomorrow"
     const val ACT_DELETE = "delete"
+    const val ACT_UNDONE = "undone"
     /** Long: id della cosa da fare o dell'impegno. */
     const val EXTRA_ID = "id"
     /** Boolean: l'azione è riuscita. */

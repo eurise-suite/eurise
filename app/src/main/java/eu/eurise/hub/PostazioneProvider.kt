@@ -86,7 +86,13 @@ class PostazioneProvider : ContentProvider() {
         val data = EuriseData.create(context)
         val ok = runCatching {
             runBlocking {
-                val t = data.tasks.get(id)?.takeIf { !it.done && it.parentId == null } ?: return@runBlocking false
+                val t = data.tasks.get(id)?.takeIf { it.parentId == null } ?: return@runBlocking false
+                // Riaprire: solo una cosa chiusa oggi (quelle che la Postazione mostra barrate); il resto solo se aperta.
+                if (action == C.ACT_UNDONE) {
+                    val oggi = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                    return@runBlocking if (t.done && (t.completedAt ?: 0L) >= oggi) { data.tasks.setDone(id, false); true } else false
+                }
+                if (t.done) return@runBlocking false
                 when (action) {
                     C.ACT_DONE -> { data.tasks.setDone(id, true); true }
                     C.ACT_TOMORROW -> if (t.listId == TaskList.MEDICINES) false
@@ -338,6 +344,12 @@ class PostazioneProvider : ContentProvider() {
         val open = tasks.filter { !it.done }
         val doneToday = tasks.count { it.done && (it.completedAt ?: 0L) >= startOfDay }
         val shown = open.sortedWith(compareBy({ it.due }, { it.time })).take(C.MAX_TASKS)
+        val closed = tasks.filter { it.done && it.parentId == null && (it.completedAt ?: 0L) >= startOfDay }
+            .sortedByDescending { it.completedAt ?: 0L }.take(C.MAX_TASKS)
+        fun dueOf(t: eu.eurise.core.data.model.Task): Long {
+            val day = t.due ?: return 0L
+            return (t.time?.let { day.atTime(it) } ?: day.atStartOfDay()).atZone(zone).toInstant().toEpochMilli()
+        }
         return Bundle().apply {
             putBoolean(C.KEY_EV_PERM, data.calendar.hasPermission())
             putStringArray(C.KEY_EV_TITLE, events.map { it.first.title }.toTypedArray())
@@ -357,6 +369,9 @@ class PostazioneProvider : ContentProvider() {
             putBooleanArray(C.KEY_TASK_MED, shown.map { t -> t.listId == TaskList.MEDICINES }.toBooleanArray())
             putInt(C.KEY_TASK_OPEN, open.size)
             putInt(C.KEY_TASK_DONE, doneToday)
+            putLongArray(C.KEY_DONE_ID, closed.map { it.id }.toLongArray())
+            putStringArray(C.KEY_DONE_TITLE, closed.map { it.title }.toTypedArray())
+            putLongArray(C.KEY_DONE_DUE, closed.map { dueOf(it) }.toLongArray())
             // Il meteo già sul telefono (copia dell'app Eurise, al più di tre ore fa): questa chiamata non va in rete.
             val meteo = runCatching { runBlocking { MeteoRepository(context).cached() } }.getOrNull()
             val forecast = meteo?.forecast?.takeIf { meteo.updated > 0 && now - meteo.updated < 3 * 3_600_000L }
@@ -367,6 +382,7 @@ class PostazioneProvider : ContentProvider() {
                 val here = LocalDateTime.now(forecast.zone)
                 val rain = forecast.hours.firstOrNull { it.time.isAfter(here) && it.rainChance >= 50 }
                 putLong(C.KEY_W_RAIN, rain?.time?.atZone(forecast.zone)?.toInstant()?.toEpochMilli() ?: 0L)
+                forecast.days.firstOrNull { it.date == here.toLocalDate() }?.let { d -> putInt(C.KEY_W_MIN, d.min); putInt(C.KEY_W_MAX, d.max) }
             }
         }
     }

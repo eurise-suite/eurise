@@ -240,16 +240,20 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
     var testo by mutableStateOf<eu.eurise.postazione.data.Tempi.Testo?>(null); private set
     /** Il servizio «Testi delle canzoni» è spento nel centro privacy dell'app Eurise (la bolla lo dice, una riga). */
     var testoSpento by mutableStateOf(false); private set
+    /** L'app Eurise ha cercato ma il testo di questa canzone non c'è. */
+    var testoAssente by mutableStateOf(false); private set
     private var testoDi: String? = null
 
     private suspend fun leggiTesto(b: Brano) {
         testoDi = b.chiave
         testo = null
+        testoAssente = false
         val r = withContext(Dispatchers.IO) { LettoreGiornata.testo(contesto, BuildConfig.HUB_PACKAGE, b) }
         if (testoDi != b.chiave) return
         if (r == null) { testoSpento = false; testoDi = null; return }
         testoSpento = r.first == eu.eurise.core.suite.PostazioneContract.B_OFF
         testo = eu.eurise.postazione.data.Tempi.leggiLrc(r.second).takeIf { !it.vuoto }
+        testoAssente = !testoSpento && testo == null
     }
 
     /** Mentre la bolla della musica si vede: rilegge ogni pochi secondi (canzone nuova, pausa presa da fuori). */
@@ -340,22 +344,28 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
     // Linguette e bolle
 
     fun bolleDi(l: Linguetta): List<Bolla> = bolle[l.id] ?: Pagine.bolleIniziali(l.tipo)
-    private fun haBolla(t: TipoBolla) = bolleDi(attiva).any { it.tipo == t }
+    private fun haBolla(t: TipoBolla) = Pagine.contiene(bolleDi(attiva), t)
 
     private fun salvaBolle(l: Linguetta, b: List<Bolla>) {
         bolle = bolle + (l.id to b)
         prefs.edit().putString(K_BOLLE + l.id, Pagine.scriviBolle(b)).apply()
-        if (b.any { it.tipo == TipoBolla.Notizie || it.tipo == TipoBolla.Oroscopo }) viewModelScope.launch { leggiNotizie(); leggiOroscopo() }
+        if (Pagine.contiene(b, TipoBolla.Notizie) || Pagine.contiene(b, TipoBolla.Oroscopo)) viewModelScope.launch { leggiNotizie(); leggiOroscopo() }
     }
 
     fun aggiungiBolla(l: Linguetta, t: TipoBolla) {
-        if (bolleDi(l).none { it.tipo == t }) salvaBolle(l, bolleDi(l) + Bolla(t, if (t == TipoBolla.Meteo || t == TipoBolla.Ascolto || t == TipoBolla.Salute) Misura.Piccola else Misura.Larga))
+        if (!Pagine.contiene(bolleDi(l), t)) salvaBolle(l, bolleDi(l) + Bolla(t, if (t == TipoBolla.Meteo || t == TipoBolla.Ascolto || t == TipoBolla.Salute) Misura.Piccola else Misura.Larga))
         if (t.suite != null) viewModelScope.launch { lette.remove(t); leggiBolleSuite() }
     }
+    /** Toglie la bolla [t] (se è unita, tutte le sue parti). */
     fun togliBolla(l: Linguetta, t: TipoBolla) {
-        if (t == TipoBolla.Widget) eu.eurise.postazione.ui.Widget.togli(contesto, l.id)
+        val via = bolleDi(l).firstOrNull { it.tipo == t } ?: return
+        if (TipoBolla.Widget in via.parti) eu.eurise.postazione.ui.Widget.togli(contesto, l.id)
         salvaBolle(l, bolleDi(l).filter { it.tipo != t })
     }
+
+    /** Unisce la bolla [t] alla seguente: una bolla sola (si divide di nuovo con [dividiBolla]). */
+    fun unisciBolla(l: Linguetta, t: TipoBolla) = salvaBolle(l, Pagine.unisci(bolleDi(l), t))
+    fun dividiBolla(l: Linguetta, t: TipoBolla) = salvaBolle(l, Pagine.dividi(bolleDi(l), t))
     fun misuraBolla(l: Linguetta, t: TipoBolla) = salvaBolle(l, bolleDi(l).map { if (it.tipo == t) it.copy(misura = Pagine.prossimaMisura(it.misura)) else it })
     fun spostaBolla(l: Linguetta, t: TipoBolla, verso: Int) = salvaBolle(l, Pagine.sposta(bolleDi(l), t, verso))
 
@@ -761,7 +771,7 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
 
     private suspend fun leggiBolleSuite(forza: Boolean = false) {
         val ora = System.currentTimeMillis()
-        val tipi = linguette.flatMap { bolleDi(it) }.map { it.tipo }.distinct().filter { it.suite != null }
+        val tipi = linguette.flatMap { bolleDi(it) }.flatMap { it.parti }.distinct().filter { it.suite != null }
             .filter { forza || ora - (lette[it] ?: 0L) > 10 * 60_000L }
         tipi.forEach { t ->
             lette[t] = ora

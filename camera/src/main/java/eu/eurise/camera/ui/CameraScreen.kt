@@ -152,7 +152,7 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
         CameraEngine(context).also { if (setup.startFront) it.cameraSelector = CameraSelector.DEFAULT_FRONT_CAMERA }
     }
     DisposableEffect(owner) {
-        controller.bind(owner, video = !setup.capture)
+        controller.bind(owner, video = !setup.capture && mode == Mode.Video)
         onDispose { controller.unbind() }
     }
     val camera = controller.camera
@@ -170,6 +170,8 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
     // In Foto l'esposizione può allungarsi fino a 1/15 s invece di alzare gli ISO; in Video 30 fotogrammi fissi.
     LaunchedEffect(mode, camera) { controller.setStill(mode != Mode.Video) }
     LaunchedEffect(mode) { controller.setNight(mode == Mode.Night) }
+    // Il video si lega solo in Video: in Foto e Notte la foto resta alla risoluzione piena.
+    LaunchedEffect(mode) { if (!setup.capture) controller.setVideo(mode == Mode.Video) }
     var showExposure by remember { mutableStateOf(false) }
     var exposure by remember { mutableFloatStateOf(0f) }
     var recording by remember { mutableStateOf<Recording?>(null) }
@@ -255,6 +257,8 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
                     is VideoRecordEvent.Status -> recordedMs = event.recordingStats.recordedDurationNanos / 1_000_000
                     is VideoRecordEvent.Finalize -> {
                         recording = null
+                        // Il video tenuto premuto in Foto è finito: si torna alla foto a risoluzione piena.
+                        if (mode != Mode.Video) controller.setVideo(false)
                         if (!event.hasError()) model.onShot(event.outputResults.outputUri, true)
                         else if (event.outputResults.outputUri != Uri.EMPTY) model.onShot(event.outputResults.outputUri, true)
                     }
@@ -563,7 +567,7 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
                 video = mode == Mode.Video,
                 recording = recording != null,
                 onTap = { shutter() },
-                onHoldStart = { if (mode == Mode.Photo && !setup.capture) startVideo() },
+                onHoldStart = { if (mode == Mode.Photo && !setup.capture) { controller.setVideo(true); startVideo() } },
                 onHoldEnd = { if (mode == Mode.Photo) stopVideo() },
                 scope = scope,
             )

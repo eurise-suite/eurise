@@ -304,8 +304,8 @@ private fun DayNumber(day: Int, ours: Boolean, color: Color) {
     )
 }
 
-/** Nunito Bold con le sole dieci cifre (2,6 KB, licenza SIL OFL 1.1): il numero «arrotondato» della pagina d'agenda. */
-private val RoundDigits = androidx.compose.ui.text.font.FontFamily(androidx.compose.ui.text.font.Font(R.font.nunito_digits_bold, FontWeight.Bold))
+/** Il numero «arrotondato» della pagina d'agenda (in `core:designsystem`, lo usa anche la Postazione). */
+private val RoundDigits = eu.eurise.core.designsystem.theme.CifreTonde
 
 private fun skyIcon(sky: Sky): ImageVector = when (sky) {
     Sky.Clear, Sky.PartlyCloudy -> EuriseIcons.sun()

@@ -81,7 +81,7 @@ fun SchedaMusica(model: PostazioneModel, col: Colori, compatta: Boolean = false)
     val pos = Tempi.posizioneA(b.posizione, b.aggiornata, b.velocita, b.suona, b.durata, ora)
     var fila by remember(b.chiave) { mutableStateOf(false) }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(col.riquadro).animateContentSize()
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).animateContentSize()
             .padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 6.dp),
         verticalArrangement = Arrangement.spacedBy(if (compatta) 4.dp else 6.dp),
     ) {
@@ -99,16 +99,21 @@ fun SchedaMusica(model: PostazioneModel, col: Colori, compatta: Boolean = false)
                 if (!compatta && b.album.isNotBlank() && b.album != b.titolo) Text(b.album, color = col.sotto, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        if (b.durata > 0) BarraTempo(pos, b.durata, b.cerca, col) { model.vaiA(it) }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            if (b.indietro) TastoLettore(EuriseIcons.previous(), stringResource(R.string.indietro), col) { model.musica(Musica.Comando.Indietro) }
-            if (b.cerca && !compatta) TastoLettore(EuriseIcons.undo(), stringResource(R.string.mu_indietro10), col) { model.musica(Musica.Comando.Indietro10) }
-            Box(
-                Modifier.size(if (compatta) 40.dp else 48.dp).background(col.lente, CircleShape).clickable(onClickLabel = stringResource(R.string.suona)) { model.musica(Musica.Comando.SuonaPausa) },
-                contentAlignment = Alignment.Center,
-            ) { Icon(if (b.suona) EuriseIcons.pause() else EuriseIcons.play(), stringResource(R.string.suona), Modifier.size(if (compatta) 18.dp else 22.dp), tint = Color.White) }
-            if (b.cerca && !compatta) TastoLettore(EuriseIcons.redo(), stringResource(R.string.mu_avanti10), col) { model.musica(Musica.Comando.Avanti10) }
-            if (b.avanti) TastoLettore(EuriseIcons.next(), stringResource(R.string.avanti), col) { model.musica(Musica.Comando.Avanti) }
+        if (b.durata > 0) BarraTempo(pos, b.durata, true, col) { model.vaiA(it) }
+        // Sempre tutti i comandi, ognuno nel suo posto della stessa larghezza: il tasto grande resta al centro (prima i tasti
+        // che l'app non dichiarava sparivano e il resto si spostava di lato; Spotify ne dichiara pochi ma li accetta).
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            val posto = Modifier.weight(1f)
+            Box(posto, contentAlignment = Alignment.Center) { TastoLettore(EuriseIcons.previous(), stringResource(R.string.indietro), col) { model.musica(Musica.Comando.Indietro) } }
+            if (!compatta) Box(posto, contentAlignment = Alignment.Center) { TastoLettore(EuriseIcons.undo(), stringResource(R.string.mu_indietro10), col) { model.musica(Musica.Comando.Indietro10) } }
+            Box(posto, contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.size(if (compatta) 42.dp else 52.dp).background(col.lente, CircleShape).clickable(onClickLabel = stringResource(R.string.suona)) { model.musica(Musica.Comando.SuonaPausa) },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(if (b.suona) EuriseIcons.pause() else EuriseIcons.play(), stringResource(R.string.suona), Modifier.size(if (compatta) 18.dp else 22.dp), tint = Color.White) }
+            }
+            if (!compatta) Box(posto, contentAlignment = Alignment.Center) { TastoLettore(EuriseIcons.redo(), stringResource(R.string.mu_avanti10), col) { model.musica(Musica.Comando.Avanti10) } }
+            Box(posto, contentAlignment = Alignment.Center) { TastoLettore(EuriseIcons.next(), stringResource(R.string.avanti), col) { model.musica(Musica.Comando.Avanti) } }
         }
         if (!compatta) TestoCanzone(model, b, pos, col)
         // La fila: il prossimo in una riga, tutta la fila con la freccia.
@@ -194,10 +199,18 @@ private fun BarraTempo(pos: Long, durata: Long, cerca: Boolean, col: Colori, onV
 private fun TestoCanzone(model: PostazioneModel, b: Brano, pos: Long, col: Colori) {
     val t = model.testo
     if (t == null) {
-        if (model.testoSpento) Text(
-            stringResource(R.string.mu_testo_spento), color = col.accento, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { model.apriSezione("privacy") }.padding(horizontal = 4.dp, vertical = 4.dp),
-        )
+        // Sempre una riga: spento (si accende dal centro privacy), in cerca, o non trovato. Prima, senza testo, niente.
+        when {
+            !model.giornata.collegata -> Unit
+            model.testoSpento -> Text(
+                stringResource(R.string.mu_testo_spento), color = col.accento, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { model.apriSezione("privacy") }.padding(horizontal = 4.dp, vertical = 4.dp),
+            )
+            else -> Text(
+                stringResource(if (model.testoAssente) R.string.mu_testo_assente else R.string.mu_testo_cerco), color = col.sotto, fontSize = 12.sp,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            )
+        }
         return
     }
     val i = t.indice(pos)

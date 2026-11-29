@@ -130,10 +130,10 @@ fun FoglioBolle(
             item(key = "fine") { Box(Modifier.background(col.bolla, RoundedCornerShape(18.dp)).padding(6.dp)) { FineGiornata(model, col) } }
         }
         // Le bolle che non hanno niente da dire diventano una riga sola di icone (tavola del 27 novembre, sera).
-        val vuote = if (modifica) emptyList() else bolle.filter { vuota(model, it) }
+        val vuote = if (modifica) emptyList() else bolle.filter { b -> b.parti.all { vuota(model, Bolla(it, b.misura)) } }
         val piene = bolle - vuote.toSet()
         Pagine.righe(piene).forEach { riga ->
-            item(key = riga.joinToString { it.tipo.name }) {
+            item(key = riga.joinToString { b -> b.parti.joinToString("+") { it.name } }) {
                 if (riga.size == 2) {
                     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         riga.forEach { b -> BollaVista(model, l, b, col, modifica, onModifica, Modifier.weight(1f).fillMaxHeight()) }
@@ -205,7 +205,16 @@ private fun BollaVista(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             val titolo = Modifier.combinedClickable(onClick = {}, onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onModifica(true) })
-            ContenutoBolla(model, l, b, col, titolo)
+            // Una bolla unita: le sue parti una sotto l'altra con un filo in mezzo, come le sezioni della pagina dell'Agenda.
+            // Fuori dalla modifica le parti che non hanno niente da dire non si mostrano.
+            val parti = b.parti.filter { modifica || !b.unita || !vuota(model, Bolla(it, b.misura)) }
+            parti.forEachIndexed { i, t ->
+                if (i > 0) Box(Modifier.padding(vertical = 2.dp).fillMaxWidth().height(1.dp).background(col.riga))
+                androidx.compose.runtime.CompositionLocalProvider(LocalTipoBolla provides t) {
+                    ContenutoBolla(model, l, Bolla(t, b.misura), col, titolo)
+                }
+            }
+            if (modifica) Spacer(Modifier.height(30.dp))
         }
         if (modifica) {
             Box(Modifier.matchParentSize().background(col.accento.copy(alpha = 0.06f), RoundedCornerShape(18.dp)))
@@ -213,6 +222,15 @@ private fun BollaVista(
                 Modifier.align(Alignment.TopStart).offset((-6).dp, (-6).dp).size(26.dp).background(Color(0xFF1C1D20), CircleShape).clickable { model.togliBolla(l, b.tipo) },
                 contentAlignment = Alignment.Center,
             ) { Icon(EuriseIcons.close(), stringResource(R.string.b_togli, stringResource(nomeBolla(b.tipo))), Modifier.size(14.dp), tint = Color.White) }
+            // «Unisci» con la bolla seguente, «Dividi» una bolla unita: a sinistra, lontano dalle frecce.
+            Row(Modifier.align(Alignment.BottomStart).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                val ultima = model.bolleDi(l).lastOrNull()?.tipo == b.tipo
+                if (!ultima) PillolaModifica(EuriseIcons.link(), stringResource(R.string.b_unisci), col) { model.unisciBolla(l, b.tipo) }
+                if (b.unita) {
+                    if (!ultima) Spacer(Modifier.width(6.dp))
+                    PillolaModifica(EuriseIcons.scissors(), stringResource(R.string.b_dividi), col) { model.dividiBolla(l, b.tipo) }
+                }
+            }
             Row(Modifier.align(Alignment.BottomEnd).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(EuriseIcons.chevronUp(), stringResource(R.string.b_prima), Modifier.size(30.dp).background(Color.White, CircleShape).clickable { model.spostaBolla(l, b.tipo, -1) }.padding(6.dp), tint = col.accento)
                 Spacer(Modifier.width(6.dp))
@@ -227,10 +245,40 @@ private fun BollaVista(
     }
 }
 
+/** La parte di bolla che si sta disegnando: il titolo ne prende l'icona tonda e il colore, come le sezioni dell'Agenda. */
+private val LocalTipoBolla = androidx.compose.runtime.compositionLocalOf<TipoBolla?> { null }
+
 @Composable
-private fun TitoloBolla(testo: String, col: Colori, tocco: Modifier, link: String? = null, onLink: (() -> Unit)? = null) {
+private fun PillolaModifica(icona: ImageVector, testo: String, col: Colori, onClick: () -> Unit) {
+    Row(
+        Modifier.background(Color.White, RoundedCornerShape(14.dp)).clickable { onClick() }.padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icona, null, Modifier.size(14.dp), tint = col.accento)
+        Text(" $testo", color = col.accento, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+/** Il colore del cerchietto del titolo: Appuntamenti nell'accento, Cose da fare salvia (come nell'Agenda), gli altri per famiglia. */
+private fun tintaBolla(t: TipoBolla, col: Colori): Color = when (t) {
+    TipoBolla.Prossimo, TipoBolla.Calendario -> col.accento
+    TipoBolla.DaFare, TipoBolla.Promemoria -> Color(0xFF4F6B5A)
+    TipoBolla.Farmaci, TipoBolla.Salute -> Color(0xFF8C2F39)
+    TipoBolla.Cercato, TipoBolla.Rispondere, TipoBolla.Messaggi, TipoBolla.Codici -> Color(0xFF5B6FA8)
+    TipoBolla.Ascolto, TipoBolla.Video, TipoBolla.Meteo, TipoBolla.Ricetta -> Color(0xFFA8742A)
+    TipoBolla.Notizie, TipoBolla.Oroscopo, TipoBolla.Borsa, TipoBolla.Preferiti -> Color(0xFF85672B)
+    else -> Color(0xFF5C6B7A)
+}
+
+@Composable
+private fun TitoloBolla(testo: String, col: Colori, tocco: Modifier, link: String? = null, conta: String = "", onLink: (() -> Unit)? = null) {
+    val t = LocalTipoBolla.current
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(testo, color = col.inchiostro, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = tocco.weight(1f))
+        if (t != null) Box(Modifier.padding(end = 8.dp).size(24.dp).background(tintaBolla(t, col), CircleShape), contentAlignment = Alignment.Center) {
+            Icon(iconaBolla(t), null, Modifier.size(13.dp), tint = Color.White)
+        }
+        Text(testo, color = col.inchiostro, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = tocco.weight(1f))
+        if (conta.isNotEmpty()) Text(conta, color = col.sotto, fontSize = 12.sp, modifier = Modifier.padding(start = 6.dp))
         if (link != null && onLink != null) {
             Text(link, color = col.accento, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { onLink() }.padding(start = 8.dp, top = 2.dp, bottom = 2.dp))
         }
@@ -245,25 +293,21 @@ private fun ContenutoBolla(model: PostazioneModel, l: Linguetta, b: Bolla, col: 
     val tel = model.telefono
     when (b.tipo) {
         TipoBolla.Prossimo -> {
-            TitoloBolla(stringResource(R.string.b_prossimo), col, tocco, stringResource(R.string.calendario)) { model.apriSezione("calendar") }
+            // Come gli Appuntamenti dell'Agenda: orari a sinistra, barretta, titolo e luogo; tocco = apri, pressione lunga =
+            // Naviga, Ritardo, Elimina. Sotto il primo, se serve, Naviga e Ritardo a portata di pollice.
+            TitoloBolla(stringResource(R.string.b_prossimo), col, tocco, stringResource(R.string.calendario), if (g.impegni.isEmpty()) "" else g.impegni.size.toString()) { model.apriSezione("calendar") }
             when {
                 !g.collegata -> Text(stringResource(R.string.senza_eurise), color = col.sotto, fontSize = 13.sp)
                 !g.calendario -> Riga(stringResource(R.string.calendario_senza_permesso), stringResource(R.string.apri), col) { model.apriSezione("calendar") }
                 g.impegni.isEmpty() -> Text(stringResource(R.string.nessun_impegno), color = col.sotto, fontSize = 13.5.sp)
-                largo -> LazyRow(Modifier.restaNellaFila(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(g.impegni.size, key = { g.impegni[it].id.toString() + ":" + g.impegni[it].inizio }) { i ->
-                        val e = g.impegni[i]
-                        SchedaImpegno(e, i == 0, l.tipo == Tipo.Viaggio, model.adesso, col,
+                else -> Column {
+                    g.impegni.take(if (largo) maxOf(n, 3) else n).forEachIndexed { i, e ->
+                        if (i > 0) Box(Modifier.padding(start = 58.dp).fillMaxWidth().height(1.dp).background(col.riga))
+                        RigaImpegno(e, i == 0, l.tipo == Tipo.Viaggio, model.adesso, col,
                             onNaviga = { tel.avvia(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(e.luogo)))) },
                             onRitardo = { testo, titolo -> tel.avvia(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, testo), titolo)) },
                             onApri = { model.apriImpegno(e) },
                             onElimina = if (e.eliminabile) ({ model.eliminaImpegno(e) }) else null)
-                    }
-                }
-                else -> g.impegni.take(n).forEach { e ->
-                    Column(Modifier.fillMaxWidth().clickable { model.apriImpegno(e) }) {
-                        Text(e.titolo, color = col.inchiostro, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(giornoImpegno(e.inizio, model.adesso) + if (e.tuttoIlGiorno) stringResource(R.string.tutto_il_giorno) else orario(e.inizio) + "–" + orario(e.fine), color = col.sotto, fontSize = 12.5.sp, maxLines = 1)
                     }
                 }
             }
@@ -287,9 +331,9 @@ private fun ContenutoBolla(model: PostazioneModel, l: Linguetta, b: Bolla, col: 
             val visibili = g.cose.filter { it.id !in model.toccate && it.farmaco == farmaci }
             val totale = g.aperte + g.fatte
             TitoloBolla(
-                if (farmaci) stringResource(R.string.b_farmaci_n, visibili.size)
-                else if (g.fatte > 0) stringResource(R.string.da_fare_fatte, g.fatte, totale) else stringResource(R.string.da_fare_oggi, g.aperte),
+                if (farmaci) stringResource(R.string.b_farmaci_n, visibili.size) else stringResource(R.string.b_cose),
                 col, tocco, stringResource(if (farmaci) R.string.b_farmaci else R.string.attivita),
+                if (farmaci || totale == 0) "" else stringResource(R.string.b_fatte_di, g.fatte, totale),
             ) { model.apriSezione(if (farmaci) "medicines" else "tasks") }
             if (!g.collegata) { Text(stringResource(R.string.senza_eurise), color = col.sotto, fontSize = 13.sp); return }
             if (!farmaci && l.tipo == Tipo.Lavoro && largo) {
@@ -301,8 +345,12 @@ private fun ContenutoBolla(model: PostazioneModel, l: Linguetta, b: Bolla, col: 
                     SpazioLibero(spazio, spazio.inizio == ora, q, col, onMetti = if (q > 0) ({ model.mettiNelloSpazio(spazio) }) else null)
                 }
             }
-            if (visibili.isEmpty()) Text(stringResource(if (farmaci) R.string.b_nessun_farmaco else R.string.niente_da_fare), color = col.sotto, fontSize = 13.sp)
-            visibili.take(n).forEach { c -> RigaCosa(model, c, col) }
+            // Come nell'Agenda: prima le aperte, poi quelle chiuse oggi, barrate (il quadratino le riapre).
+            val chiuse = if (farmaci) emptyList() else g.chiuse.filter { it.id !in model.toccate }
+            if (visibili.isEmpty() && chiuse.isEmpty()) Text(stringResource(if (farmaci) R.string.b_nessun_farmaco else R.string.niente_da_fare), color = col.sotto, fontSize = 13.sp)
+            val quanteRighe = if (b.misura.alta) maxOf(n, 6) else maxOf(n, 3)
+            visibili.take(quanteRighe).forEach { c -> RigaCosa(model, c, col) }
+            chiuse.take((quanteRighe - visibili.size).coerceAtLeast(0)).forEach { c -> RigaChiusa(model, c, col) }
         }
         TipoBolla.Meteo -> {
             val m = g.meteo
@@ -384,7 +432,7 @@ private fun vuota(model: PostazioneModel, b: Bolla): Boolean {
         TipoBolla.Prossimo -> g.collegata && g.calendario && g.impegni.isEmpty()
         TipoBolla.Cercato -> model.avvisi.none { it.chiamata } && (model.ascolto || model.chiamateDallaSuite)
         TipoBolla.Rispondere -> model.avvisi.none { !it.chiamata } && model.ascolto
-        TipoBolla.DaFare -> g.collegata && g.aperte == 0 && g.cose.none { !it.farmaco && it.id !in model.toccate }
+        TipoBolla.DaFare -> g.collegata && g.aperte == 0 && g.cose.none { !it.farmaco && it.id !in model.toccate } && g.chiuse.isEmpty()
         TipoBolla.Farmaci -> g.collegata && g.cose.none { it.farmaco && it.id !in model.toccate }
         TipoBolla.Meteo -> g.meteo == null
         TipoBolla.Ascolto -> model.ascolto && model.brano == null
@@ -440,14 +488,14 @@ private fun StrisciaVuote(model: PostazioneModel, vuote: List<Bolla>, col: Color
         Modifier.fillMaxWidth().background(col.bolla, RoundedCornerShape(18.dp)).padding(horizontal = 4.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
-        vuote.forEach { b ->
+        vuote.flatMap { it.parti }.forEach { t ->
             Column(
-                Modifier.widthIn(min = 64.dp).clickable { apriCasa(model, b.tipo) }.padding(horizontal = 6.dp, vertical = 8.dp),
+                Modifier.widthIn(min = 64.dp).clickable { apriCasa(model, t) }.padding(horizontal = 6.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(iconaBolla(b.tipo), null, Modifier.size(20.dp), tint = col.sotto)
+                Icon(iconaBolla(t), null, Modifier.size(20.dp), tint = col.sotto)
                 Text(
-                    stringResource(nomeCorto(b.tipo)), color = col.sotto, fontSize = 10.5.sp, maxLines = 1,
+                    stringResource(nomeCorto(t)), color = col.sotto, fontSize = 10.5.sp, maxLines = 1,
                     overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp),
                 )
             }
@@ -502,7 +550,7 @@ private fun SimboloAvviso(a: Avviso, misura: androidx.compose.ui.unit.Dp, tinta:
 private fun RigaContatto(model: PostazioneModel, a: Avviso, col: Colori) {
     var aperta by remember(a.chiave) { mutableStateOf(false) }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(col.riquadro)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
             .animateContentSize(),
     ) {
         Row(
@@ -863,7 +911,7 @@ private fun TastoElimina(nome: String, col: Colori, onElimina: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AggiungiBolla(model: PostazioneModel, l: Linguetta, col: Colori, onChiudi: () -> Unit) {
-    val presenti = model.bolleDi(l).map { it.tipo }.toSet()
+    val presenti = model.bolleDi(l).flatMap { it.parti }.toSet()
     AlertDialog(
         onDismissRequest = onChiudi,
         title = { Text(stringResource(R.string.b_aggiungi)) },

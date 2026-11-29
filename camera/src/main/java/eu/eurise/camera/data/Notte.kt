@@ -50,6 +50,28 @@ class Notte(private val w: Int, private val h: Int) {
         if (last) frames++
     }
 
+    /**
+     * Un pezzo della riga y di un altro fotogramma (colonne da [x0] a [x1] escluso): [ref] e [src] sono righe dentro due
+     * fasce di pixel, a partire da [refAt] e [srcAt]; [dx] è lo spostamento di questo riquadro. Allineamento a riquadri
+     * (29 novembre 2026): ogni pezzo della foto segue la mano per conto suo, anche quando il telefono ruota un poco.
+     */
+    fun addSpan(y: Int, ref: IntArray, refAt: Int, src: IntArray, srcAt: Int, x0: Int, x1: Int, dx: Int, ghost: Int) {
+        val o = y * w
+        for (x in x0 until x1) {
+            val xs = x + dx
+            if (xs < 0 || xs >= w) continue
+            val c = src[srcAt + xs]; val r0 = ref[refAt + x]
+            if (abs(luma(c) - luma(r0)) > ghost) continue
+            sr[o + x] = (sr[o + x] + (c shr 16 and 0xFF)).toShort()
+            sg[o + x] = (sg[o + x] + (c shr 8 and 0xFF)).toShort()
+            sb[o + x] = (sb[o + x] + (c and 0xFF)).toShort()
+            count[o + x]++
+        }
+    }
+
+    /** Un fotogramma aggiunto a pezzi con [addSpan] è finito. */
+    fun endFrame() { frames++ }
+
     /** Quanti fotogrammi sono entrati in media in ogni pixel (1 = solo il primo). */
     fun meanCount(): Float {
         var sum = 0L
@@ -71,7 +93,7 @@ class Notte(private val w: Int, private val h: Int) {
         /** Differenza di luminosità (0-255) oltre la quale un pixel si considera mosso, con poco rumore. */
         const val GHOST = 28
         /** Con tanto rumore la soglia sale con la grana misurata, fino a qui. */
-        const val MAX_GHOST = 64
+        const val MAX_GHOST = 56
 
         /**
          * Soglia dei fantasmi per un fotogramma: tre volte la deviazione della differenza dal primo, stimata dalla
@@ -79,6 +101,16 @@ class Notte(private val w: Int, private val h: Int) {
          * Una soglia fissa di 28 a ISO 2000 scartava anche la grana, e la Notte non toglieva rumore.
          */
         fun ghostFor(meanAbs: Double): Int = (3.0 * meanAbs / 0.8).toInt().coerceIn(GHOST, MAX_GHOST)
+        /** Lato dei riquadri dell'allineamento a pezzi, in pixel, e quanto ogni riquadro può spostarsi in più. */
+        const val TILE = 128
+        const val LOCAL = 3
+
+        /**
+         * Un riquadro è da scartare (qualcosa si è mosso o non si allinea) se dopo l'allineamento la differenza media resta
+         * molto sopra quella di tutto il fotogramma.
+         */
+        fun tileRejected(tileMean: Double, frameMean: Double): Boolean = tileMean > 1.5 * frameMean + 6.0
+
         /** Al massimo 12 fotogrammi (12 × 255 sta largo in uno Short). */
         const val MAX_FRAMES = 12
 
