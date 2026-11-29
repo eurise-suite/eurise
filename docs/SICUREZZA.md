@@ -3,7 +3,7 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **GIRO** (29 novembre, pomeriggio: colori unici, tutte le bolle nella Postazione,
+- **Ultimo giro pubblicato**: **1198** (29 novembre, pomeriggio: colori unici, tutte le bolle nella Postazione,
   Chat, Email, Messaggi, Note, **Bilancio**; porte nuove `setAccent`, `bubble`, `addNote` provate sull'emulatore; vedi in
   fondo). Prima: **1190** (29 novembre: correzioni dopo la prova del Traduttore e della Galleria, foglio
   riconosciuto nella Fotocamera, modulo comune `core:pagina`; vedi in fondo). Prima: **1182** (28 novembre, pomeriggio: Traduttore in Leggi, modo Traduci della
@@ -933,7 +933,7 @@ né telemetria trovata.
 - Compila: il lavoro di Leggi stampa gli errori di Kotlin (prima si vedevano solo le ultime 30 righe).
 - Il pacchetto per il computer del giro 1190 è caduto per i server di Ubuntu irraggiungibili (apt), non per il codice.
 
-### Colori, bolle, Chat, Email, Messaggi, Note e Bilancio: 29 novembre 2026, pomeriggio (giro GIRO)
+### Colori, bolle, Chat, Email, Messaggi, Note e Bilancio: 29 novembre 2026, pomeriggio (giro 1198)
 - **Porte nuove, tutte solo suite** (controllo in cima a `call`, come le altre): `AppearanceProvider.setAccent` (la
   Postazione sceglie l'accento per tutta la suite; accetta solo un nome valido di tinta, ricontrollato con
   `Accent.decode(...).encode()`), `PostazioneProvider.bubble` (le bolle della Scrivania per la Postazione: stessi interruttori
