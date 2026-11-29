@@ -16,7 +16,7 @@ class CallActionReceiver : BroadcastReceiver() {
             if (number.isNotBlank() && context.checkSelfPermission(android.Manifest.permission.CALL_PHONE) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 runCatching {
                     context.getSystemService(android.telecom.TelecomManager::class.java)
-                        .placeCall(android.net.Uri.fromParts("tel", eu.eurise.core.contacts.Reach.digits(number), null), android.os.Bundle())
+                        .placeCall(eu.eurise.phone.data.Nascosto.uri(eu.eurise.phone.data.Nascosto.comeChiamare(context, number), eu.eurise.core.contacts.Reach::digits), android.os.Bundle())
                 }
             }
             return

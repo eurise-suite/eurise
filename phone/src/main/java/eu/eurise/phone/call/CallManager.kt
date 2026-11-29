@@ -51,7 +51,7 @@ object CallManager {
         _calls.value = tracked.filter { it.parent == null }.map { c ->
             Item(
                 call = c,
-                number = c.details?.handle?.schemeSpecificPart.orEmpty(),
+                number = eu.eurise.phone.data.Nascosto.senza(c.details?.handle?.schemeSpecificPart.orEmpty()),
                 state = stateOf(c),
                 connectedAt = c.details?.connectTimeMillis ?: 0L,
                 conference = c.children.isNotEmpty(),

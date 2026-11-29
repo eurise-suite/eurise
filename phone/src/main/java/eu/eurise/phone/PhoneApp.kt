@@ -187,6 +187,7 @@ fun PhoneApp(
     }
     unknown?.let { e ->
         NumberSheet(e, filteredLog.any { PhoneData.same(it.number, e.number) }, onDismiss = { unknown = null }, onCall = { unknown = null; onCall(e.number) },
+            onCallHidden = { unknown = null; onCall(eu.eurise.phone.data.Nascosto.nascondi(e.number)) },
             onTrust = { eu.eurise.phone.data.SpamFilter.trust(context, e.number); unknown = null; reload++ },
             onAdd = { unknown = null; push(Screen.Edit(ContactDraft(phones = listOf(e.number)))) },
             onBlock = { block -> scope.launch { PhoneData.setBlocked(context, e.number, block); unknown = null; reload++ } },
@@ -495,6 +496,24 @@ private fun PersonScreen(
                 c.emails.firstOrNull()?.let { e -> Action(EuriseIcons.mail(), stringResource(R.string.ph_email), Modifier.weight(1f)) { Reach.open(context, Reach.email(e.value)) } }
             }
         }
+        // Numero nascosto per questa persona (29 novembre 2026): i pazienti chiamati dal numero privato non lo vedono.
+        if (c.phones.isNotEmpty()) item(key = "hidden") {
+            val numeri = c.phones.map { it.value }
+            var sempre by remember(c.id) { mutableStateOf(numeri.any { eu.eurise.phone.data.Nascosto.sempre(context, it) }) }
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(16.dp))
+                    .clickable(role = Role.Switch) { sempre = !sempre; eu.eurise.phone.data.Nascosto.impostaSempre(context, numeri, sempre) }
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(EuriseIcons.eyeOff(), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.ph_hidden_always), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.ph_hidden_always_d), fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                androidx.compose.material3.Switch(sempre, onCheckedChange = { sempre = it; eu.eurise.phone.data.Nascosto.impostaSempre(context, numeri, it) })
+            }
+        }
         // Persone e ruoli (tavola InsRuoli): chi è per te; Chat ed Email lo usano per le proposte.
         item(key = "roles") {
             val matrix by androidx.compose.runtime.produceState(emptyList<String>(), c.id) {
@@ -700,8 +719,28 @@ private fun DialpadSheet(start: String, contacts: List<Contact>, numbers: Map<Lo
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Box(Modifier.size(68.dp).clip(CircleShape).background(Color(0xFF2F7D4F)).clickable(role = Role.Button, onClickLabel = stringResource(R.string.ph_call)) { if (typed.isNotBlank()) onCall(typed) },
-                contentAlignment = Alignment.Center) { Icon(EuriseIcons.phone(), stringResource(R.string.ph_call), tint = Color.White, modifier = Modifier.size(28.dp)) }
+            // Numero nascosto (29 novembre 2026): la pillola accanto alla cornetta; tenendo premuta la cornetta si chiama
+            // nascosti anche senza accenderla. Si ricorda finché il tastierino è aperto.
+            var nascosto by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Row(
+                    Modifier.align(Alignment.CenterStart).padding(start = 24.dp).clip(RoundedCornerShape(18.dp))
+                        .background(if (nascosto) Color(0xFF2F7D4F).copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceContainerLow)
+                        .clickable(role = Role.Switch, onClickLabel = stringResource(R.string.ph_hidden_call)) { nascosto = !nascosto }
+                        .heightIn(min = 40.dp).padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(if (nascosto) EuriseIcons.eyeOff() else EuriseIcons.eye(), null, Modifier.size(16.dp), tint = if (nascosto) Color(0xFF2F7D4F) else MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(if (nascosto) R.string.ph_hidden_on else R.string.ph_hidden_short), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold,
+                        color = if (nascosto) Color(0xFF2F7D4F) else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Box(Modifier.size(68.dp).clip(CircleShape).background(Color(0xFF2F7D4F))
+                    .combinedClickableCompat(
+                        onClick = { if (typed.isNotBlank()) onCall(if (nascosto) eu.eurise.phone.data.Nascosto.nascondi(typed) else typed) },
+                        onLongClick = { if (typed.isNotBlank()) onCall(eu.eurise.phone.data.Nascosto.nascondi(typed)) },
+                    ),
+                    contentAlignment = Alignment.Center) { Icon(if (nascosto) EuriseIcons.eyeOff() else EuriseIcons.phone(), stringResource(if (nascosto) R.string.ph_hidden_call else R.string.ph_call), tint = Color.White, modifier = Modifier.size(28.dp)) }
+            }
         }
     }
 }
@@ -732,13 +771,14 @@ private fun t9(name: String): String = name.lowercase().map { ch ->
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun NumberSheet(e: CallEntry, wasFiltered: Boolean, onDismiss: () -> Unit, onCall: () -> Unit, onTrust: () -> Unit, onAdd: () -> Unit, onBlock: (Boolean) -> Unit, onForget: () -> Unit) {
+private fun NumberSheet(e: CallEntry, wasFiltered: Boolean, onDismiss: () -> Unit, onCall: () -> Unit, onCallHidden: () -> Unit, onTrust: () -> Unit, onAdd: () -> Unit, onBlock: (Boolean) -> Unit, onForget: () -> Unit) {
     val context = LocalContext.current
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.background) {
         Column(Modifier.navigationBarsPadding().padding(start = 18.dp, end = 18.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(e.contact?.name ?: e.number.takeIf { it.isNotBlank() }?.let(Contacts::format) ?: stringResource(R.string.ph_private_number), fontSize = 22.sp, fontWeight = FontWeight.Bold)
             if (e.number.isNotBlank()) {
                 SheetRow(EuriseIcons.phone(), stringResource(R.string.ph_call), onCall)
+                SheetRow(EuriseIcons.eyeOff(), stringResource(R.string.ph_hidden_call)) { onCallHidden() }
                 SheetRow(EuriseIcons.message(), stringResource(R.string.ph_sms)) { Reach.open(context, Reach.sms(e.number)) }
                 Reach.whatsapp(context, e.number)?.let { i -> SheetRow(EuriseIcons.chat(), "WhatsApp") { Reach.open(context, i) } }
                 Reach.whatsappBusiness(context, e.number)?.let { i -> SheetRow(EuriseIcons.chat(), "WhatsApp Business") { Reach.open(context, i) } }

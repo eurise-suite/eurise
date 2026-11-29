@@ -45,7 +45,7 @@ object PhoneData {
             CallLog.Calls.CONTENT_URI,
             arrayOf(CallLog.Calls.NUMBER, CallLog.Calls.TYPE, CallLog.Calls.DATE, CallLog.Calls.DURATION),
             null, null, "${CallLog.Calls.DATE} DESC",
-        )?.use { c -> while (raw.size < 600 && c.moveToNext()) raw += Raw(c.getString(0).orEmpty(), c.getInt(1), c.getLong(2), c.getLong(3)) }
+        )?.use { c -> while (raw.size < 600 && c.moveToNext()) raw += Raw(Nascosto.senza(c.getString(0).orEmpty()), c.getInt(1), c.getLong(2), c.getLong(3)) }
         val grouped = ArrayList<Pair<Raw, Int>>()
         for (r in raw) {
             val last = grouped.lastOrNull()

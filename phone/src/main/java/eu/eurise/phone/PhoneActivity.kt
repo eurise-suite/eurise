@@ -168,14 +168,19 @@ class PhoneActivity : ComponentActivity() {
         runCatching { role.launch(intent) }
     }
 
-    /** Chiama: con il sistema delle chiamate se c'è il permesso, altrimenti apre il tastierino di sistema. */
-    private fun call(number: String) {
-        if (number.isBlank()) return
+    /**
+     * Chiama: con il sistema delle chiamate se c'è il permesso, altrimenti apre il tastierino di sistema. Con «#31#»
+     * davanti (o una persona segnata «sempre nascosto») il numero di chi chiama non si vede ([eu.eurise.phone.data.Nascosto]).
+     */
+    private fun call(number0: String) {
+        if (number0.isBlank()) return
+        val number = eu.eurise.phone.data.Nascosto.comeChiamare(this, number0)
+        val uri = eu.eurise.phone.data.Nascosto.uri(number, Reach::digits)
         if (checkSelfPermission(Manifest.permission.CALL_PHONE) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            runCatching { getSystemService(TelecomManager::class.java).placeCall(Uri.fromParts("tel", Reach.digits(number), null), Bundle()) }
-                .onFailure { Reach.open(this, Reach.call(number)) }
+            runCatching { getSystemService(TelecomManager::class.java).placeCall(uri, Bundle()) }
+                .onFailure { runCatching { startActivity(Intent(Intent.ACTION_CALL, uri)) }.onFailure { startActivity(Intent(Intent.ACTION_DIAL, uri)) } }
         } else {
-            Reach.open(this, Reach.dial(number))
+            runCatching { startActivity(Intent(Intent.ACTION_DIAL, uri)) }
         }
     }
 }

@@ -259,4 +259,9 @@
     <string name="rb_t_colleague">Collega</string>
     <string name="rb_t_friend">Amico o amica</string>
     <string name="rb_t_relative">Parente</string>
+    <string name="ph_hidden_call">Chiama con numero nascosto</string>
+    <string name="ph_hidden_short">Numero visibile</string>
+    <string name="ph_hidden_on">Numero nascosto</string>
+    <string name="ph_hidden_always">Chiama sempre con numero nascosto</string>
+    <string name="ph_hidden_always_d">Non vede il tuo numero e non può salvarlo né richiamarti (codice #31# dell\'operatore)</string>
 </resources>
