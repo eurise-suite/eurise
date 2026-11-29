@@ -14,27 +14,27 @@ aggiornato a ogni consegna: quando una voce è fatta si barra con il giro.
 | Fotocamera | Destinazioni verso Attività (pratica, cliente) e Drive; proposta dal Calendario («sei al cantiere Verdi») | FOTOCAMERA.md |
 | Fotocamera | Annotazioni sulla foto, misure con oggetto di riferimento; Ritratto e Pro | FOTOCAMERA.md |
 | Galleria | Usare `CleanMedia` della Fotocamera al posto della sua pulizia (un posto solo) | FOTOCAMERA.md |
-| Chat | Anteprime delle foto nella conversazione (oggi «tocca per aprire») | COMUNICAZIONE.md, punto 5 |
+| Chat | ~~Anteprime delle foto nella conversazione~~ (29 novembre) | COMUNICAZIONE.md, punto 5 |
 | Chat | Chiamate (ChatChiamata, poi ChatVideo con MatrixRTC e LiveKit); UnifiedPush al posto del controllo ogni 15 minuti | COMUNICAZIONE.md, punto 5 |
 | Chat | Gruppi di lavoro: ChatLavoro, ChatCondividi, commenti della squadra alle email | COMUNICAZIONE.md, punto 5 |
 | Chat / Email | Tavole da lavoro rimaste: LavNoteSpese, LavRiassunto, LavRapporto | COMUNICAZIONE.md, punto 1 |
-| Email | Rimandate; tono e modelli sul telefono; il punto del mattino come notifica | COMUNICAZIONE.md, punto 2 |
-| Email | «Da fare» e scadenze trovate (bolletta), In breve, ricerca sul server, inoltro con gli allegati, riassunto delle email importanti per «Oggi» | COMUNICAZIONE.md, punto 3 |
-| Messaggi | Ricerca in tutto il testo, doppia SIM, MMS di gruppo, Disponibilità e posizione nella barra | COMUNICAZIONE.md, punto 4 |
+| Email | ~~Rimandate~~ (29 novembre); tono e modelli sul telefono; il punto del mattino come notifica | COMUNICAZIONE.md, punto 2 |
+| Email | «Da fare» e scadenze trovate (bolletta), In breve, ~~ricerca sul server, inoltro con gli allegati~~ (29 novembre), riassunto delle email importanti per «Oggi» | COMUNICAZIONE.md, punto 3 |
+| Messaggi | ~~Ricerca in tutto il testo, doppia SIM~~ (29 novembre), MMS di gruppo, Disponibilità e posizione nella barra | COMUNICAZIONE.md, punto 4 |
 | Messaggi / Alfred | Contratto «leggi e rispondi» per Alfred; messaggi letti da Alfred segnati come letti | COMUNICAZIONE.md 4, ALFRED.md 4 |
 | Studio medico | NRE nel canale del paziente per email e SMS; appuntamenti; regole | COMUNICAZIONE.md, punto 0 |
 | Rubrica | Campi completi in `core/contacts` (titoli, etichette, PEC, indirizzi strutturati, azienda e ruolo, CF e P.IVA, date, relazioni), editor nell'APK Telefono, «Dove lo salvo?» | ORGANIZZAZIONE.md, punto 4 |
-| Note | Foto e scansioni dentro le note | ORGANIZZAZIONE.md, punto 6 |
+| Note | ~~Foto e scansioni dentro le note~~ (29 novembre) | ORGANIZZAZIONE.md, punto 6 |
 | Collaborazione | Nota della riunione scritta a più mani; «Affida a…» con il trasporto della Chat al posto dell'email a mano | ORGANIZZAZIONE.md, punto 3 |
 | Alfred | Azione utile proposta dalla risposta libera («Timer 9 min»); Alfred nel centro privacy | ALFRED.md, punti 3 e 5 |
 | Mappe | Tempo di strada e «parti alle…» dagli impegni; «Avvisa» per l'impegno vicino | MAPPE.md |
 | Office | «I miei dati» anche nei moduli aperti nel motore (oggi solo nel PDF nativo) | OFFICE.md, punto 5 |
 | Computer | Note su WebDAV, Email IMAP/SMTP, una sola ripetizione e promemoria in Calendario, icona nella barra e avvio con la sessione | COMPUTER.md |
-| Postazione | Spostare le bolle trascinandole; pagine anche con le bolle; tablet con le app delle schede | ORGANIZZAZIONE.md |
+| Postazione | ~~Tutte le bolle della Scrivania~~ (29 novembre); spostare le bolle trascinandole; pagine anche con le bolle; tablet | ORGANIZZAZIONE.md |
 
 ## 2. Aspettano una decisione del proprietario
 
-- **Bilancio personale e di famiglia** (richiesta del 29 novembre): proposta in `docs/proposte/BILANCIO.md`, tre scelte.
+- ~~**Bilancio**~~: tavole approvate e codice il 29 novembre (resta la parte della Chat di famiglia, Email e Scontrini).
 - **«Di' Alfred»**: quale modello di parole chiave (prove in `docs/stato/ALFRED.md`).
 - **Password Famiglia**: le tavole.
 - **Impostazioni Eurise** (ImpEurise): le tre scelte in fondo a `docs/IMPOSTAZIONI.md`.

@@ -3,7 +3,9 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1190** (29 novembre: correzioni dopo la prova del Traduttore e della Galleria, foglio
+- **Ultimo giro pubblicato**: **GIRO** (29 novembre, pomeriggio: colori unici, tutte le bolle nella Postazione,
+  Chat, Email, Messaggi, Note, **Bilancio**; porte nuove `setAccent`, `bubble`, `addNote` provate sull'emulatore; vedi in
+  fondo). Prima: **1190** (29 novembre: correzioni dopo la prova del Traduttore e della Galleria, foglio
   riconosciuto nella Fotocamera, modulo comune `core:pagina`; vedi in fondo). Prima: **1182** (28 novembre, pomeriggio: Traduttore in Leggi, modo Traduci della
   Fotocamera, porta `MSG_TRANSLATE_FRAME` provata sull'emulatore; vedi in fondo). Prima: **1175** (28 novembre, mattina: porta nuova `trash` di Eurise Email provata
   sull'emulatore, «Elimina» negli SMS; vedi in fondo). Prima: **1169** (28 novembre, notte: Postazione, «Da rispondere» con il simbolo dell'app e il
@@ -930,4 +932,31 @@ né telemetria trovata.
   Codice dello Scanner spostato in **`core:pagina`** (nessuna libreria, nessun permesso; la Fotocamera resta senza rete).
 - Compila: il lavoro di Leggi stampa gli errori di Kotlin (prima si vedevano solo le ultime 30 righe).
 - Il pacchetto per il computer del giro 1190 è caduto per i server di Ubuntu irraggiungibili (apt), non per il codice.
+
+### Colori, bolle, Chat, Email, Messaggi, Note e Bilancio: 29 novembre 2026, pomeriggio (giro GIRO)
+- **Porte nuove, tutte solo suite** (controllo in cima a `call`, come le altre): `AppearanceProvider.setAccent` (la
+  Postazione sceglie l'accento per tutta la suite; accetta solo un nome valido di tinta, ricontrollato con
+  `Accent.decode(...).encode()`), `PostazioneProvider.bubble` (le bolle della Scrivania per la Postazione: stessi interruttori
+  del centro privacy, note bloccate escluse, al massimo 8 righe) e `addNote` (nota dal «Promemoria», al massimo 4000
+  caratteri). **Provate sull'emulatore** (giro 1195, 51 controlli verdi): curiosa `accento`, `bolla`, `nota` CHIUSE; amica
+  APERTE. Nota: la prova parte insieme a Compila e installa l'ultimo giro *riuscito*: il primo giro di una porta nuova la vede
+  «vuota» per l'amica; vale il giro dopo.
+- **Postazione**: permesso nuovo **`SET_ALARM`** (normale, concesso all'installazione, nessun dato: serve ai timer della
+  bolla Orologio). Codici di verifica letti dalle notifiche già ricevute (accesso alle notifiche spento di base) e copiati
+  con `IS_SENSITIVE`. Widget delle altre app ospitati con `AppWidgetHost` (li disegna la loro app; la Postazione resta senza
+  rete). Si installa sopra.
+- **Chat**: anteprime delle foto **solo in memoria**; per le stanze cifrate miniatura o foto (fino a 8 MB) aperte con
+  l'impronta controllata (`Attachments.decrypt`), mai su disco; referti esclusi.
+- **Email**: l'inoltro scarica gli allegati dell'originale nella cache (`inoltro/`, svuotata a ogni inoltro); ricerca sul
+  server con IMAP SEARCH (solo verso il server della casella); Rimandate sul telefono (WorkManager, notifica, nulla sul server).
+- **Messaggi**: ricerca nel testo degli SMS con `LIKE` parametrico (caratteri speciali scappati); scelta della SIM con
+  `READ_PHONE_STATE` già presente.
+- **Note**: foto e scansioni copiate in `files/note-foto` (ridotte, JPEG senza EXIF), nel backup cifrato (`FILE_DIRS`);
+  nell'HTML solo nomi semplici: un percorso (`../`) si scarta (test).
+- **Bilancio** (`core:bilancio`, `feature:bilancio`): dati nelle preferenze `eurise_bilancio` (backup cifrato, mai fuori).
+  Il lettore delle notifiche della Scrivania passa al Bilancio solo le app di banche scelte e gli SMS, solo con la fonte
+  accesa (spenta di base, avviso prima); si tengono importo, negozio e data, non il testo. Notifica «Aggiungo al bilancio?»
+  con ricevitore **non esportato** e PendingIntent immutabili. Nessun permesso nuovo.
+- Ancora da fare (prossimo giro): bilancio di famiglia nella Chat (stato cifrato della stanza), fonti Email e Scontrini,
+  Rubrica completa.
 

@@ -110,7 +110,7 @@ object Conti {
 data class Letto(val centesimi: Long, val negozio: String, val categoria: Categoria)
 
 object Lettore {
-    private val importo = Regex("""(?:€|eur(?:o)?)\s*(\d{1,3}(?:[.\s]\d{3})*(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(\d{1,3}(?:[.\s]\d{3})*(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:€|eur(?:o)?)\b""", RegexOption.IGNORE_CASE)
+    private val importo = Regex("""(?:€|eur(?:o)?)\s*(\d{1,3}(?:[.\s]\d{3})*(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)|(\d{1,3}(?:[.\s]\d{3})*(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:€|eur(?:o)?\b)""", RegexOption.IGNORE_CASE)
     private val entrata = Regex("""(?i)accredit|ricevut|bonifico in entrata|hai ricevuto|stipendio|rimborso|ti ha inviato|incasso""")
     private val uscita = Regex("""(?i)pagament|addebit|acquist|prelievo|hai pagato|hai speso|transazione|spesa|bonifico (?:disposto|eseguito|inviato)|ricarica""")
     private val negozioDopo = Regex("""(?i)\b(?:presso|da|a favore di|at|a|per|merchant|esercente)[:\s]+([A-Za-z0-9&'.\- ]{2,40})""")
