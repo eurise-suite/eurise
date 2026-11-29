@@ -835,7 +835,7 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
   - **Bolla Calendario**: accanto al mese gli appuntamenti come nella bolla Appuntamenti (inizio e fine, barretta,
     titolo, giorno e luogo, una linea tra l'uno e l'altro); la bolla è alta quanto il mese e gli appuntamenti in più
     scorrono (fino a 20, nei prossimi 14 giorni).
-- 29 novembre, notte fonda (giro dopo il 1228), richieste del proprietario:
+- 29 novembre, notte fonda (giro 1233), richieste del proprietario:
   - **Meteo per intero nella testata della Postazione**: simbolo e gradi grandi, cielo, percepita; minima e massima con
     la probabilità di pioggia (e da che ora); vento con direzione e raffiche (se più forti di 10 km/h); pollini con le
     specie principali (o «pollini spenti nel centro privacy»). Tutto dalla copia già sul telefono, niente rete.

@@ -3,7 +3,8 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1228** (29 novembre, notte fonda: Postazione dopo la prova, testata senza ora, bolla
+- **Ultimo giro pubblicato**: **1233** (29 novembre, notte fonda: meteo per intero nella testata della Postazione, bolla
+  Salute disegnata, Salva ed Elimina in fondo nel Calendario; vedi in fondo). Prima: **1228** (29 novembre, notte fonda: Postazione dopo la prova, testata senza ora, bolla
   «Sveglia e timer», foto giusta e chiamate perse in «Da rispondere», Calendario come gli Appuntamenti; prova d'avvio di
   Leggi corretta; vedi in fondo). Prima: **1221** (29 novembre, notte: Postazione come la pagina dell'Agenda, bolle unibili,
   notifiche «viste» che non tornavano più; Fotocamera con poca luce; vedi in fondo). Prima: **1216** (29 novembre, notte: **stato della stanza della Chat sigillato** nelle stanze
@@ -1083,7 +1084,7 @@ né telemetria trovata.
   nuovo, nessuna rete. Testata senza ora, numero del giorno con il carattere del telefono.
 - Si installa sopra: nessun cambio di firma.
 
-### Meteo per intero nella Postazione, Salva ed Elimina in fondo: 29 novembre 2026, notte fonda (giro GIRO)
+### Meteo per intero nella Postazione, Salva ed Elimina in fondo: 29 novembre 2026, notte fonda (giro 1233)
 - **Porta `today` dell'app Eurise** (solo suite, già provata): in più percepita, vento, raffiche e direzione, probabilità
   di pioggia di oggi, e i pollini (livello 0–3 e al più tre specie) **solo con il servizio Pollini acceso** (spento di
   base: allora solo `KEY_W_POLLEN_OFF`). Sempre la copia del meteo già sul telefono (`MeteoRepository.cached`, nessuna
