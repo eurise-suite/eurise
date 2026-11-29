@@ -829,7 +829,9 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
     Postazione), Timer (5, 10, 25 minuti e «…» per un tempo a scelta, suonano nell'app dell'orologio; mentre va, il tempo
     che resta). Una volta sola entra larga in cima a ogni linguetta; poi si sposta o si toglie come le altre.
   - **Da rispondere**: la foto di una persona accanto al messaggio di un'altra (la riga ereditava l'immagine della
-    notifica che c'era prima al suo posto). Corretto anche il simbolo dell'app.
+    notifica che c'era prima al suo posto). Corretto anche il simbolo dell'app. In più ora comprende anche le **chiamate
+    perse**, dalla più recente; se nella stessa linguetta c'è già «Ti hanno cercato», le chiamate restano solo lì.
+  - **Simbolo del meteo** nella testata dello stesso colore del testo (prima ocra).
   - **Bolla Calendario**: accanto al mese gli appuntamenti come nella bolla Appuntamenti (inizio e fine, barretta,
     titolo, giorno e luogo, una linea tra l'uno e l'altro); la bolla è alta quanto il mese e gli appuntamenti in più
     scorrono (fino a 20, nei prossimi 14 giorni).

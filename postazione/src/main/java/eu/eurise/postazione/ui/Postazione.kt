@@ -326,7 +326,7 @@ private fun Testata(model: PostazioneModel, colore: Color, modifier: Modifier) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         val sera = model.cielo.fase.let { it == eu.eurise.postazione.data.Fase.Notte || it == eu.eurise.postazione.data.Fase.Sera }
-                        Icon(iconaCielo(meteo?.cielo, sera), null, Modifier.padding(end = 6.dp).size(22.dp), tint = if (scuro) Color(0xFFE6B866) else Color(0xFFA8742A))
+                        Icon(iconaCielo(meteo?.cielo, sera), null, Modifier.padding(end = 6.dp).size(22.dp), tint = colore)
                         Column {
                             Text(
                                 meteo?.let { testaMeteo(it) } ?: stringResource(R.string.apri_meteo),

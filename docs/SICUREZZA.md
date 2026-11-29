@@ -1071,7 +1071,8 @@ né telemetria trovata.
   si tenevano in uno stato che non si azzerava quando la riga passava a un'altra notifica (`produceState` ricorda il
   valore anche cambiando chiave): se la notifica nuova non aveva foto, restava quella della persona di prima. Ora
   l'immagine è legata alla chiave della notifica (`immagineAvviso`) e ogni riga alla sua notifica (`key`). Nessun dato in
-  più, sempre solo in memoria.
+  più, sempre solo in memoria. «Da rispondere» mostra anche le chiamate perse (le stesse di «Ti hanno cercato», stesso
+  accesso alle notifiche o porta del Telefono), tranne dove la linguetta ha già quella bolla.
 - **Porta `bubble` dell'app Eurise** (solo suite, già provata): per il Calendario in più fine, «tutto il giorno» e luogo
   di ogni riga (`KEY_B_END`, `KEY_B_ALLDAY`, `KEY_B_PLACE`: gli stessi impegni di prima, solo separati) e fino a 20 righe
   (`MAX_BUBBLE_CALENDAR`). Nessuna porta nuova; una Postazione più vecchia ignora le chiavi nuove.

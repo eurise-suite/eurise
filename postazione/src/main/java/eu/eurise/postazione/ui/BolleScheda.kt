@@ -130,7 +130,7 @@ fun FoglioBolle(
             item(key = "fine") { Box(Modifier.background(col.bolla, RoundedCornerShape(18.dp)).padding(6.dp)) { FineGiornata(model, col) } }
         }
         // Le bolle che non hanno niente da dire diventano una riga sola di icone (tavola del 27 novembre, sera).
-        val vuote = if (modifica) emptyList() else bolle.filter { b -> b.parti.all { vuota(model, Bolla(it, b.misura)) } }
+        val vuote = if (modifica) emptyList() else bolle.filter { b -> b.parti.all { vuota(model, l, Bolla(it, b.misura)) } }
         val piene = bolle - vuote.toSet()
         Pagine.righe(piene).forEach { riga ->
             item(key = riga.joinToString { b -> b.parti.joinToString("+") { it.name } }) {
@@ -207,7 +207,7 @@ private fun BollaVista(
             val titolo = Modifier.combinedClickable(onClick = {}, onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onModifica(true) })
             // Una bolla unita: le sue parti una sotto l'altra con un filo in mezzo, come le sezioni della pagina dell'Agenda.
             // Fuori dalla modifica le parti che non hanno niente da dire non si mostrano.
-            val parti = b.parti.filter { modifica || !b.unita || !vuota(model, Bolla(it, b.misura)) }
+            val parti = b.parti.filter { modifica || !b.unita || !vuota(model, l, Bolla(it, b.misura)) }
             parti.forEachIndexed { i, t ->
                 if (i > 0) Box(Modifier.padding(vertical = 2.dp).fillMaxWidth().height(1.dp).background(col.riga))
                 androidx.compose.runtime.CompositionLocalProvider(LocalTipoBolla provides t) {
@@ -314,7 +314,7 @@ private fun ContenutoBolla(model: PostazioneModel, l: Linguetta, b: Bolla, col: 
         }
         TipoBolla.Cercato, TipoBolla.Rispondere -> {
             val chiamate = b.tipo == TipoBolla.Cercato
-            val lista = model.avvisi.filter { it.chiamata == chiamate }
+            val lista = if (chiamate) model.avvisi.filter { it.chiamata } else model.daRispondere(l)
             TitoloBolla(
                 stringResource(if (chiamate) R.string.b_cercato_n else R.string.b_rispondere_n, lista.size), col, tocco,
                 stringResource(if (chiamate) R.string.b_telefono else R.string.b_comunica),
@@ -426,12 +426,12 @@ private fun ContenutoBolla(model: PostazioneModel, l: Linguetta, b: Bolla, col: 
 }
 
 /** Vero se la bolla non ha niente da dire adesso: allora è solo un'icona nella riga in fondo. */
-private fun vuota(model: PostazioneModel, b: Bolla): Boolean {
+private fun vuota(model: PostazioneModel, l: Linguetta, b: Bolla): Boolean {
     val g = model.giornata
     return when (b.tipo) {
         TipoBolla.Prossimo -> g.collegata && g.calendario && g.impegni.isEmpty()
         TipoBolla.Cercato -> model.avvisi.none { it.chiamata } && (model.ascolto || model.chiamateDallaSuite)
-        TipoBolla.Rispondere -> model.avvisi.none { !it.chiamata } && model.ascolto
+        TipoBolla.Rispondere -> model.daRispondere(l).isEmpty() && model.ascolto
         TipoBolla.DaFare -> g.collegata && g.aperte == 0 && g.cose.none { !it.farmaco && it.id !in model.toccate } && g.chiuse.isEmpty()
         TipoBolla.Farmaci -> g.collegata && g.cose.none { it.farmaco && it.id !in model.toccate }
         TipoBolla.Meteo -> g.meteo == null

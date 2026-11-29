@@ -354,6 +354,15 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
 
     // Linguette e bolle
 
+    /**
+     * «Da rispondere»: messaggi e mail e anche le chiamate perse (richiesta del proprietario, 29 novembre 2026), dalla
+     * più recente; le chiamate no se la linguetta ha già «Ti hanno cercato», per non vederle due volte.
+     */
+    fun daRispondere(l: Linguetta): List<Avviso> {
+        val conChiamate = !Pagine.contiene(bolleDi(l), TipoBolla.Cercato)
+        return avvisi.filter { !it.chiamata || conChiamate }.sortedByDescending { it.quando }
+    }
+
     fun bolleDi(l: Linguetta): List<Bolla> = bolle[l.id] ?: Pagine.bolleIniziali(l.tipo)
     private fun haBolla(t: TipoBolla) = Pagine.contiene(bolleDi(attiva), t)
 
