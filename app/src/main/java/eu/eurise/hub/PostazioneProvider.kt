@@ -129,9 +129,12 @@ class PostazioneProvider : ContentProvider() {
         val ids = ArrayList<Long>(); val begins = ArrayList<Long>(); val links = ArrayList<String>()
         var state = C.B_OK
         val busyDays = ArrayList<Long>()
-        fun row(t: String, s: String, k: String = C.B_NONE, id: Long = 0L, begin: Long = 0L, link: String = "") {
-            if (titles.size >= C.MAX_BUBBLE) return
+        val ends = ArrayList<Long>(); val allDays = ArrayList<Boolean>(); val places = ArrayList<String>()
+        val max = if (kind == C.BUBBLE_CALENDAR) C.MAX_BUBBLE_CALENDAR else C.MAX_BUBBLE
+        fun row(t: String, s: String, k: String = C.B_NONE, id: Long = 0L, begin: Long = 0L, link: String = ""): Boolean {
+            if (titles.size >= max) return false
             titles += t; subs += s; kinds += k; ids += id; begins += begin; links += link
+            return true
         }
         fun <T> wait(ms: Long, block: suspend () -> T): T? = runCatching { runBlocking { withTimeoutOrNull(ms) { block() } } }.getOrNull()
         val zone = ZoneId.systemDefault()
@@ -165,7 +168,9 @@ class PostazioneProvider : ContentProvider() {
                     all.filter { it.start.atZone(zone).toInstant().toEpochMilli() >= now || it.end.atZone(zone).toInstant().toEpochMilli() > now }
                         .filter { it.start.atZone(zone).toInstant().toEpochMilli() <= now + 14 * 86_400_000L }.forEach { e ->
                         val begin = e.start.atZone(zone).toInstant().toEpochMilli()
-                        row(e.title, (if (e.allDay) giorno.format(e.start) else ora.format(e.start)) + if (e.location.isNotBlank()) " · " + e.location else "", C.KIND_EVENT, e.eventId, begin)
+                        if (row(e.title, (if (e.allDay) giorno.format(e.start) else ora.format(e.start)) + if (e.location.isNotBlank()) " · " + e.location else "", C.KIND_EVENT, e.eventId, begin)) {
+                            ends += e.end.atZone(zone).toInstant().toEpochMilli(); allDays += e.allDay; places += e.location
+                        }
                     }
                 }
             }
@@ -205,6 +210,10 @@ class PostazioneProvider : ContentProvider() {
             putLongArray(C.KEY_B_BEGIN, begins.toLongArray())
             putStringArray(C.KEY_B_LINK, links.toTypedArray())
             if (busyDays.isNotEmpty()) putLongArray(C.KEY_B_DAYS, busyDays.toLongArray())
+            if (ends.isNotEmpty()) {
+                putLongArray(C.KEY_B_END, ends.toLongArray()); putBooleanArray(C.KEY_B_ALLDAY, allDays.toBooleanArray())
+                putStringArray(C.KEY_B_PLACE, places.toTypedArray())
+            }
         }
     }
 

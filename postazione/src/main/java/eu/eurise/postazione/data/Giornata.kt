@@ -41,7 +41,14 @@ data class Giornata(
 )
 
 /** Una riga di una bolla della Scrivania: [tipo] da riaprire nell'app Eurise, o "link" con [link], o "none". */
-data class RigaSuite(val titolo: String, val sotto: String, val tipo: String, val id: Long, val inizio: Long, val link: String)
+/**
+ * Una riga di una bolla della Scrivania. Per il Calendario anche [fine], [tutto] il giorno e [luogo] (dall'app Eurise
+ * del 29 novembre 2026 in poi; [fine] 0 da una più vecchia: allora si mostra [sotto]).
+ */
+data class RigaSuite(
+    val titolo: String, val sotto: String, val tipo: String, val id: Long, val inizio: Long, val link: String,
+    val fine: Long = 0L, val tutto: Boolean = false, val luogo: String = "",
+)
 
 /** Il contenuto di una bolla della Scrivania: [stato] "ok", "off" (spento nel centro privacy) o "perm" (manca un permesso). */
 data class BollaSuite(val stato: String, val righe: List<RigaSuite>, val giorni: Set<java.time.LocalDate> = emptySet())
@@ -54,9 +61,13 @@ object LettoreGiornata {
         val t = b.getStringArray(C.KEY_B_TITLE) ?: return BollaSuite(b.getString(C.KEY_B_STATE) ?: C.B_OK, emptyList())
         val s = b.getStringArray(C.KEY_B_SUB); val k = b.getStringArray(C.KEY_B_KIND); val l = b.getStringArray(C.KEY_B_LINK)
         val id = b.getLongArray(C.KEY_B_ID); val ini = b.getLongArray(C.KEY_B_BEGIN)
+        val fine = b.getLongArray(C.KEY_B_END); val tutti = b.getBooleanArray(C.KEY_B_ALLDAY); val luoghi = b.getStringArray(C.KEY_B_PLACE)
         val giorni = b.getLongArray(C.KEY_B_DAYS)?.take(31)?.map { java.time.LocalDate.ofEpochDay(it) }?.toSet().orEmpty()
         return BollaSuite(b.getString(C.KEY_B_STATE) ?: C.B_OK, t.indices.map { i ->
-            RigaSuite(t[i], s?.getOrNull(i).orEmpty(), k?.getOrNull(i) ?: C.B_NONE, id?.getOrNull(i) ?: 0L, ini?.getOrNull(i) ?: 0L, l?.getOrNull(i).orEmpty())
+            RigaSuite(
+                t[i], s?.getOrNull(i).orEmpty(), k?.getOrNull(i) ?: C.B_NONE, id?.getOrNull(i) ?: 0L, ini?.getOrNull(i) ?: 0L, l?.getOrNull(i).orEmpty(),
+                fine?.getOrNull(i) ?: 0L, tutti?.getOrNull(i) ?: false, luoghi?.getOrNull(i).orEmpty().take(120),
+            )
         }, giorni)
     }
 

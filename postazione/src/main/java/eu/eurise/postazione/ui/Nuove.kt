@@ -14,6 +14,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -31,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import eu.eurise.core.designsystem.icon.EuriseIcons
 import eu.eurise.postazione.PostazioneModel
 import eu.eurise.postazione.R
 import eu.eurise.postazione.data.Avviso
@@ -65,22 +69,68 @@ internal fun RigaSuiteVista(r: RigaSuite, col: Colori, onApri: () -> Unit) {
 
 /**
  * La bolla «Calendario» (richiesta del proprietario, 29 novembre 2026): il mese in sette colonne da lunedì, oggi
- * nell'accento e un puntino sui giorni con impegni, e accanto gli appuntamenti che vengono (larga); stretta, il mese sopra
- * e i primi appuntamenti sotto. Tocco sul mese: apre il Calendario.
+ * nell'accento e un puntino sui giorni con impegni, e accanto gli appuntamenti che vengono come nella bolla
+ * Appuntamenti (orari, barretta, titolo, giorno e luogo; una linea tra l'uno e l'altro). Larga, la bolla è alta quanto il
+ * mese e gli appuntamenti in più scorrono; stretta, il mese sopra e i primi appuntamenti sotto. Tocco sul mese: apre il
+ * Calendario; su un appuntamento: lo apre.
  */
 @Composable
 internal fun BollaCalendario(model: PostazioneModel, c: eu.eurise.postazione.data.BollaSuite, col: Colori, largo: Boolean, n: Int) {
     val oggi = model.adesso.toLocalDate()
-    val elenco: @Composable (Int) -> Unit = { quante ->
-        if (c.righe.isEmpty()) Text(stringResource(R.string.b_niente), color = col.sotto, fontSize = 13.sp)
-        else c.righe.take(quante).forEach { r -> RigaSuiteVista(r, col) { model.apriRigaSuite(r) } }
+    val elenco: @Composable (Modifier, Int) -> Unit = { modifier, quante ->
+        Column(modifier) {
+            if (c.righe.isEmpty()) Text(stringResource(R.string.b_niente), color = col.sotto, fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
+            else c.righe.take(quante).forEachIndexed { i, r ->
+                if (i > 0) Box(Modifier.padding(start = 50.dp).fillMaxWidth().height(1.dp).background(col.riga))
+                RigaAppuntamento(r, model.adesso, col) { model.apriRigaSuite(r) }
+            }
+        }
     }
-    if (largo) Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        MiniMese(oggi, c.giorni, col, Modifier.weight(1f).clickable { model.apriSezione("calendar") })
-        Column(Modifier.weight(1.1f), verticalArrangement = Arrangement.spacedBy(8.dp)) { elenco(maxOf(n, 4)) }
+    if (largo) {
+        val scorri = androidx.compose.foundation.rememberScrollState()
+        // Il mese decide l'altezza: gli appuntamenti hanno la stessa e, se sono di più, scorrono dentro la bolla.
+        androidx.compose.ui.layout.Layout(
+            content = {
+                MiniMese(oggi, c.giorni, col, Modifier.clickable { model.apriSezione("calendar") })
+                elenco(Modifier.verticalScroll(scorri), c.righe.size)
+            },
+        ) { misure, vincoli ->
+            val spazio = 14.dp.roundToPx()
+            val larga = vincoli.maxWidth
+            val wMese = ((larga - spazio) / 2.1f).toInt()
+            val wElenco = (larga - spazio - wMese).coerceAtLeast(0)
+            val mese = misure[0].measure(androidx.compose.ui.unit.Constraints.fixedWidth(wMese))
+            val lista = misure[1].measure(androidx.compose.ui.unit.Constraints.fixed(wElenco, mese.height))
+            layout(larga, mese.height) { mese.place(0, 0); lista.place(wMese + spazio, 0) }
+        }
     } else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         MiniMese(oggi, c.giorni, col, Modifier.fillMaxWidth().clickable { model.apriSezione("calendar") })
-        elenco(maxOf(n, 2))
+        elenco(Modifier.fillMaxWidth(), maxOf(n, 2))
+    }
+}
+
+/** Un appuntamento come nella bolla Appuntamenti, in piccolo: inizio e fine, la barretta, titolo e sotto giorno e luogo. */
+@Composable
+private fun RigaAppuntamento(r: RigaSuite, adesso: java.time.LocalDateTime, col: Colori, onApri: () -> Unit) {
+    val ora = System.currentTimeMillis()
+    val inCorso = !r.tutto && r.fine > 0 && ora >= r.inizio && ora < r.fine
+    Row(Modifier.fillMaxWidth().clickable(onClick = onApri).padding(vertical = 7.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.width(38.dp)) {
+            when {
+                r.tutto -> Text(stringResource(R.string.tutto_il_giorno), color = col.inchiostro, fontSize = 10.5.sp, lineHeight = 12.sp, fontWeight = FontWeight.Bold)
+                r.inizio > 0 -> {
+                    Text(orario(r.inizio), color = col.inchiostro, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    if (r.fine > r.inizio) Text(orario(r.fine), color = col.sotto, fontSize = 12.5.sp, maxLines = 1)
+                }
+            }
+        }
+        Box(Modifier.width(4.dp).height(32.dp).background(if (inCorso) col.accento else col.accento.copy(alpha = 0.45f), RoundedCornerShape(2.dp)))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(r.titolo, color = col.inchiostro, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            // Dall'app Eurise di prima mancano fine e luogo: allora la riga che dava lei.
+            val sotto = if (r.fine > 0) listOf(giornoImpegno(r.inizio, adesso).removeSuffix(" · "), r.luogo).filter { it.isNotBlank() }.joinToString(" · ") else r.sotto
+            if (sotto.isNotEmpty()) Text(sotto, color = col.sotto, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 
@@ -132,26 +182,124 @@ private fun Pastiglia(testo: String, col: Colori, onClick: () -> Unit) {
     )
 }
 
-/** «Orologio»: la prossima sveglia e i timer rapidi, con l'app dell'orologio del telefono (Eurise Orologio se c'è). */
+/**
+ * «Sveglia e timer» (richiesta del proprietario, 29 novembre 2026, al posto dell'ora nella testata): tre righe separate
+ * da una linea. Sveglia: la prossima (del telefono) e «+» per una nuova; Cronometro: gira qui, con Avvia, Pausa, Giro e
+ * Azzera; Timer: conti alla rovescia rapidi che suonano nell'app dell'orologio (Eurise Orologio se c'è), e il tempo che
+ * resta mentre va. Nessun permesso nuovo: SET_ALARM era già dichiarato.
+ */
 @Composable
-internal fun BollaOrologio(model: PostazioneModel, col: Colori) {
+internal fun BollaOrologio(model: PostazioneModel, col: Colori, largo: Boolean) {
     val context = LocalContext.current
-    val prossima = remember { (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).nextAlarmClock?.triggerTime }
-    Text(
-        prossima?.let { stringResource(R.string.b_sveglia_alle, DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(it))) } ?: stringResource(R.string.b_sveglia_nessuna),
-        color = col.inchiostro, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold,
-    )
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf(1, 5, 10, 25).forEach { minuti ->
-            Pastiglia(stringResource(R.string.b_timer_min, minuti), col) {
-                val ok = model.telefono.avvia(
-                    Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, minuti * 60)
-                        .putExtra(AlarmClock.EXTRA_SKIP_UI, true).putExtra(AlarmClock.EXTRA_MESSAGE, context.getString(R.string.b_orologio)),
-                )
-                Toast.makeText(context, if (ok) context.getString(R.string.b_timer_partito, minuti) else context.getString(R.string.b_timer_no), Toast.LENGTH_SHORT).show()
+    val adesso = model.adesso
+    val prossima = remember(adesso.minute) { (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).nextAlarmClock?.triggerTime }
+    val crono = model.cronometro
+    // Il tempo che scorre: un decimo di secondo mentre il cronometro va, un secondo per il timer, niente se è tutto fermo.
+    var ora by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val timer = model.timerFine
+    androidx.compose.runtime.LaunchedEffect(crono.va, timer) {
+        while (crono.va || timer > 0L) {
+            ora = System.currentTimeMillis()
+            if (timer in 1..ora) { model.timerFinito(); break }
+            kotlinx.coroutines.delay(if (crono.va) 100L else 1000L)
+        }
+        ora = System.currentTimeMillis()
+    }
+    Column {
+        // Sveglia
+        RigaOrologio(EuriseIcons.alarm(), stringResource(R.string.b_sveglia), col, onApri = { model.telefono.avvia(Intent(AlarmClock.ACTION_SHOW_ALARMS)) }, valore = {
+            if (prossima == null) Text(stringResource(R.string.b_sveglia_nessuna), color = col.sotto, fontSize = 14.sp)
+            else {
+                val quando = java.time.Instant.ofEpochMilli(prossima).atZone(java.time.ZoneId.systemDefault())
+                Text(orario(prossima), color = col.inchiostro, fontSize = 22.sp, fontWeight = FontWeight.Light)
+                Text(" " + giornoSveglia(quando.toLocalDate(), adesso.toLocalDate()), color = col.sotto, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }) {
+            Pastiglia("+", col) { model.telefono.avvia(Intent(AlarmClock.ACTION_SET_ALARM)) }
+        }
+        Linea(col)
+        // Cronometro
+        RigaOrologio(EuriseIcons.clock(), stringResource(R.string.b_cronometro), col, onApri = null, valore = {
+            Text(
+                eu.eurise.postazione.data.Cronometro.testo(crono.tempo(ora)), color = if (crono.vuoto) col.sotto else col.inchiostro,
+                fontSize = 22.sp, fontWeight = FontWeight.Light, style = TextStyle(fontFeatureSettings = "tnum"),
+            )
+            if (crono.giri.isNotEmpty()) Text(
+                " " + stringResource(R.string.b_giro_n, crono.giri.size, eu.eurise.postazione.data.Cronometro.testo(crono.giri.last() - crono.giri.getOrElse(crono.giri.size - 2) { 0L })),
+                color = col.sotto, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+        }) {
+            when {
+                crono.va -> {
+                    TastoTondo(EuriseIcons.flag(), stringResource(R.string.b_giro), col) { model.cronometro { it.giro(System.currentTimeMillis()) } }
+                    TastoTondo(EuriseIcons.pause(), stringResource(R.string.b_pausa), col) { model.cronometro { it.ferma(System.currentTimeMillis()) } }
+                }
+                crono.vuoto -> TastoTondo(EuriseIcons.play(), stringResource(R.string.b_avvia), col) { model.cronometro { it.avvia(System.currentTimeMillis()) } }
+                else -> {
+                    TastoTondo(EuriseIcons.refresh(), stringResource(R.string.b_azzera), col) { model.cronometro { eu.eurise.postazione.data.Cronometro() } }
+                    TastoTondo(EuriseIcons.play(), stringResource(R.string.b_riprendi), col) { model.cronometro { it.avvia(System.currentTimeMillis()) } }
+                }
             }
         }
+        Linea(col)
+        // Conto alla rovescia
+        RigaOrologio(EuriseIcons.bell(), stringResource(R.string.b_timer), col, onApri = { model.telefono.avvia(Intent(AlarmClock.ACTION_SHOW_TIMERS)) }, valore = {
+            if (timer > 0L) Text(
+                eu.eurise.postazione.data.Cronometro.resta(timer - ora), color = col.accento, fontSize = 22.sp, fontWeight = FontWeight.Light,
+                style = TextStyle(fontFeatureSettings = "tnum"),
+            )
+        }) {
+            (if (largo) listOf(5, 10, 25) else listOf(5)).forEach { minuti ->
+                Pastiglia(stringResource(R.string.b_timer_min, minuti), col) {
+                    val ok = model.contoAllaRovescia(minuti * 60, context.getString(R.string.b_timer))
+                    Toast.makeText(context, if (ok) context.getString(R.string.b_timer_partito, minuti) else context.getString(R.string.b_timer_no), Toast.LENGTH_SHORT).show()
+                }
+            }
+            // Un tempo a scelta: lo chiede l'app dell'orologio.
+            Pastiglia("…", col) { model.telefono.avvia(Intent(AlarmClock.ACTION_SET_TIMER)) }
+        }
     }
+}
+
+/** Una riga di «Sveglia e timer»: simbolo, nome piccolo e valore a sinistra (il tocco apre l'orologio), tasti dal lato della mano. */
+@Composable
+private fun RigaOrologio(
+    icona: androidx.compose.ui.graphics.vector.ImageVector, nome: String, col: Colori, onApri: (() -> Unit)?,
+    valore: @Composable () -> Unit, tasti: @Composable () -> Unit,
+) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.weight(1f).then(if (onApri != null) Modifier.clickable(onClick = onApri) else Modifier),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            androidx.compose.material3.Icon(icona, null, Modifier.padding(end = 10.dp).size(18.dp), tint = col.accento)
+            Column {
+                Text(nome, color = col.sotto, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Row(verticalAlignment = Alignment.Bottom) { valore() }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) { tasti() }
+    }
+}
+
+/** Un tasto tondo con un simbolo, tutti della stessa misura (Avvia, Pausa, Giro, Azzera). */
+@Composable
+private fun TastoTondo(icona: androidx.compose.ui.graphics.vector.ImageVector, descrizione: String, col: Colori, onClick: () -> Unit) {
+    Box(
+        Modifier.size(36.dp).background(col.riquadro, CircleShape).clickable(onClickLabel = descrizione, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { androidx.compose.material3.Icon(icona, descrizione, Modifier.size(17.dp), tint = col.accento) }
+}
+
+@Composable
+private fun Linea(col: Colori) = Box(Modifier.padding(start = 28.dp).fillMaxWidth().height(1.dp).background(col.riga))
+
+/** «oggi», «domani», «lun 30». */
+@Composable
+private fun giornoSveglia(giorno: java.time.LocalDate, oggi: java.time.LocalDate): String = when (giorno) {
+    oggi -> stringResource(R.string.b_oggi)
+    oggi.plusDays(1) -> stringResource(R.string.b_domani)
+    else -> giorno.format(java.time.format.DateTimeFormatter.ofPattern("EEE d", java.util.Locale.getDefault()))
 }
 
 /** «Promemoria»: scrivi e diventa una cosa da fare per oggi o una nota nell'app Eurise. */

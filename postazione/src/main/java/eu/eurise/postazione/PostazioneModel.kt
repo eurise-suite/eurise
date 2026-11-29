@@ -81,7 +81,18 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
     var gruppi by mutableStateOf<Map<String, List<String>>>(emptyMap()); private set
     /** Le linguette della Home (nome, quando si aprono da sole) e le bolle di ognuna. */
     var linguette by mutableStateOf(Pagine.leggiLinguette(prefs.getString(K_LINGUETTE, null))); private set
-    var bolle by mutableStateOf(linguette.associate { l -> l.id to Pagine.leggiBolle(prefs.getString(K_BOLLE + l.id, null), l.tipo) }); private set
+    var bolle by mutableStateOf(orologioInBolla(linguette.associate { l -> l.id to Pagine.leggiBolle(prefs.getString(K_BOLLE + l.id, null), l.tipo) })); private set
+
+    /**
+     * Una volta sola: l'ora è uscita dalla testata (29 novembre 2026) ed entra la bolla «Sveglia e timer», in cima a
+     * ogni linguetta che non l'ha già. Dopo si toglie, si sposta o si rimpicciolisce come ogni bolla.
+     */
+    private fun orologioInBolla(b: Map<String, List<Bolla>>): Map<String, List<Bolla>> {
+        if (prefs.getBoolean(K_OROLOGIO_IN_BOLLA, false)) return b
+        val nuove = b.mapValues { (_, l) -> if (Pagine.contiene(l, TipoBolla.Orologio)) l else listOf(Bolla(TipoBolla.Orologio, Misura.Larga)) + l }
+        prefs.edit().apply { nuove.forEach { (id, l) -> putString(K_BOLLE + id, Pagine.scriviBolle(l)) } }.putBoolean(K_OROLOGIO_IN_BOLLA, true).apply()
+        return nuove
+    }
     /** Le pagine a sinistra della Home, con le loro app. */
     var pagine by mutableStateOf(Pagine.leggiPagine(prefs.getString(K_PAGINE, null))); private set
     var appPagine by mutableStateOf<Map<String, List<String>>>(emptyMap()); private set
@@ -789,6 +800,29 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    // Sveglia e timer (29 novembre 2026): il cronometro gira qui; il conto alla rovescia suona nell'app dell'orologio,
+    // qui si ricorda solo quando finisce per mostrarne il tempo che resta. Tutto nelle preferenze private.
+
+    var cronometro by mutableStateOf(eu.eurise.postazione.data.Cronometro.leggi(prefs.getString(K_CRONO, null))); private set
+    fun cronometro(cambia: (eu.eurise.postazione.data.Cronometro) -> eu.eurise.postazione.data.Cronometro) {
+        cronometro = cambia(cronometro)
+        prefs.edit().putString(K_CRONO, cronometro.scrivi()).apply()
+    }
+
+    /** Quando finisce il conto alla rovescia partito dalla bolla (ms), 0 se non ce n'è. */
+    var timerFine by mutableStateOf(prefs.getLong(K_TIMER, 0L).takeIf { it > System.currentTimeMillis() } ?: 0L); private set
+
+    /** Fa partire nell'app dell'orologio un conto alla rovescia di [secondi]; vero se un'app l'ha preso. */
+    fun contoAllaRovescia(secondi: Int, etichetta: String): Boolean {
+        val ok = telefono.avvia(
+            Intent(android.provider.AlarmClock.ACTION_SET_TIMER).putExtra(android.provider.AlarmClock.EXTRA_LENGTH, secondi)
+                .putExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, true).putExtra(android.provider.AlarmClock.EXTRA_MESSAGE, etichetta),
+        )
+        if (ok) { timerFine = System.currentTimeMillis() + secondi * 1000L; prefs.edit().putLong(K_TIMER, timerFine).apply() }
+        return ok
+    }
+    fun timerFinito() { timerFine = 0L; prefs.edit().remove(K_TIMER).apply() }
+
     /** «Promemoria»: una cosa da fare per oggi o una nota nell'app Eurise. */
     fun promemoria(testo: String, nota: Boolean, fatto: (Boolean) -> Unit) {
         val t = testo.trim()
@@ -856,5 +890,8 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
         const val K_AUTO_LAT = "auto.lat"
         const val K_AUTO_LON = "auto.lon"
         const val K_AUTO_QUANDO = "auto.quando"
+        const val K_CRONO = "orologio.cronometro"
+        const val K_TIMER = "orologio.timer"
+        const val K_OROLOGIO_IN_BOLLA = "orologio.in.bolla"
     }
 }

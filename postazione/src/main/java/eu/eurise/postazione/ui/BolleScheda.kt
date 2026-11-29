@@ -323,7 +323,7 @@ private fun ContenutoBolla(model: PostazioneModel, l: Linguetta, b: Bolla, col: 
                 !model.ascolto -> AccendiAscolto(col) { model.aggiorna() }
                 lista.isEmpty() -> Text(stringResource(if (chiamate) R.string.b_nessuna_chiamata else R.string.niente_da_rispondere), color = col.sotto, fontSize = 13.sp)
                 // L'app si riconosce dal suo simbolo, senza scriverne il nome; il tocco apre la bolla (come nella Scrivania).
-                else -> lista.take(maxOf(n, 3)).forEach { a -> RigaContatto(model, a, col) }
+                else -> lista.take(maxOf(n, 3)).forEach { a -> androidx.compose.runtime.key(a.chiave) { RigaContatto(model, a, col) } }
             }
         }
         TipoBolla.DaFare, TipoBolla.Farmaci -> {
@@ -408,7 +408,7 @@ private fun ContenutoBolla(model: PostazioneModel, l: Linguetta, b: Bolla, col: 
         }
         TipoBolla.Orologio -> {
             TitoloBolla(stringResource(R.string.b_orologio), col, tocco, stringResource(R.string.b_sveglie)) { apriCasa(model, b.tipo) }
-            BollaOrologio(model, col)
+            BollaOrologio(model, col, largo)
         }
         TipoBolla.Promemoria -> { TitoloBolla(stringResource(R.string.b_promemoria), col, tocco); BollaPromemoria(model, col) }
         TipoBolla.Codici -> { TitoloBolla(stringResource(R.string.b_codici), col, tocco); BollaCodici(model, col, n) }
@@ -418,7 +418,7 @@ private fun ContenutoBolla(model: PostazioneModel, l: Linguetta, b: Bolla, col: 
             when {
                 !model.ascolto -> AccendiAscolto(col) { model.aggiorna() }
                 lista.isEmpty() -> Text(stringResource(R.string.niente_da_rispondere), color = col.sotto, fontSize = 13.sp)
-                else -> lista.take(maxOf(n, 3)).forEach { a -> RigaContatto(model, a, col) }
+                else -> lista.take(maxOf(n, 3)).forEach { a -> androidx.compose.runtime.key(a.chiave) { RigaContatto(model, a, col) } }
             }
         }
         TipoBolla.Widget -> { TitoloBolla(stringResource(R.string.b_widget), col, tocco); BollaWidget(l.id, b.misura, col) }
@@ -524,17 +524,7 @@ private fun iconaAvviso(a: Avviso): ImageVector = when {
 private fun SimboloAvviso(a: Avviso, misura: androidx.compose.ui.unit.Dp, tinta: Color) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val px = with(LocalDensity.current) { misura.roundToPx() }.coerceAtLeast(1)
-    val img by androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, a.chiave, px) {
-        val ic = a.simbolo ?: return@produceState
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching {
-                val d = ic.loadDrawable(context) ?: return@runCatching null
-                val bmp = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888)
-                d.setBounds(0, 0, px, px); d.draw(android.graphics.Canvas(bmp))
-                bmp.asImageBitmap()
-            }.getOrNull()
-        }
-    }
+    val img = immagineAvviso(a.chiave, a.simbolo, px)
     val i = img
     if (i != null) androidx.compose.foundation.Image(i, null, Modifier.size(misura), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(tinta))
     else Icon(iconaAvviso(a), null, Modifier.size(misura), tint = tinta)
@@ -612,17 +602,7 @@ private fun anteprima(a: Avviso): Pair<String?, String> {
 private fun Ritratto(a: Avviso, col: Colori, misura: androidx.compose.ui.unit.Dp) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val px = with(LocalDensity.current) { misura.roundToPx() }.coerceAtLeast(1)
-    val img by androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, a.chiave, px) {
-        val ic = a.ritratto ?: return@produceState
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching {
-                val d = ic.loadDrawable(context) ?: return@runCatching null
-                val bmp = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888)
-                d.setBounds(0, 0, px, px); d.draw(android.graphics.Canvas(bmp))
-                bmp.asImageBitmap()
-            }.getOrNull()
-        }
-    }
+    val img = immagineAvviso(a.chiave, a.ritratto, px)
     Box(Modifier.size(misura + 4.dp)) {
         val i = img
         if (i != null) androidx.compose.foundation.Image(
@@ -642,6 +622,28 @@ private fun Ritratto(a: Avviso, col: Colori, misura: androidx.compose.ui.unit.Dp
             contentAlignment = Alignment.Center,
         ) { SimboloAvviso(a, misura * 0.3f, col.inchiostro) }
     }
+}
+
+/**
+ * L'immagine di un'icona della notifica [chiave] alla misura [px]. Legata alla notifica: quando la riga passa a un'altra
+ * notifica riparte vuota, e se la notifica non ha più l'icona torna vuota (prima restava la foto della notifica di prima:
+ * la foto di una persona accanto al messaggio di un'altra, segnalato dal proprietario il 29 novembre 2026).
+ */
+@Composable
+private fun immagineAvviso(chiave: String, icona: android.graphics.drawable.Icon?, px: Int): androidx.compose.ui.graphics.ImageBitmap? {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val stato = remember(chiave, px) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    androidx.compose.runtime.LaunchedEffect(chiave, icona, px) {
+        stato.value = if (icona == null) null else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                val d = icona.loadDrawable(context) ?: return@runCatching null
+                val bmp = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888)
+                d.setBounds(0, 0, px, px); d.draw(android.graphics.Canvas(bmp))
+                bmp.asImageBitmap()
+            }.getOrNull()
+        }
+    }
+    return stato.value
 }
 
 /** «ora», «5 min», «2 h» come le notifiche; da ieri in poi il giorno. */

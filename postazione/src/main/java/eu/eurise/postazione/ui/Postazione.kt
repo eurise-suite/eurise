@@ -2,7 +2,6 @@ package eu.eurise.postazione.ui
 
 import android.content.Intent
 import android.net.Uri
-import android.provider.AlarmClock
 import android.provider.CalendarContract
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -267,8 +265,8 @@ internal suspend fun androidx.compose.ui.input.pointer.PointerInputScope.scorriS
 /**
  * La testata come la pagina dell'Agenda (richiesta del proprietario, 29 novembre 2026, sera): in alto il saluto e, piccoli,
  * anno, settimana e giorno dell'anno; sotto, a sinistra, il nome del giorno, il numero grande e il mese (amaranto nei
- * festivi, salvia nei prefestivi); a destra l'ora, il meteo con minima e massima e la massima del giorno (la stessa
- * dell'Agenda, da `core:suite`). Saluto → Agenda, data → Calendario, ora → sveglie, meteo → Meteo.
+ * festivi, salvia nei prefestivi); a destra il meteo con minima e massima e la massima del giorno (la stessa
+ * dell'Agenda, da `core:suite`). Saluto → Agenda, data → Calendario, meteo → Meteo.
  */
 @Composable
 private fun Testata(model: PostazioneModel, colore: Color, modifier: Modifier) {
@@ -318,12 +316,9 @@ private fun Testata(model: PostazioneModel, colore: Color, modifier: Modifier) {
             }
             Box(Modifier.padding(start = 14.dp).width(1.dp).fillMaxHeight().background(colore.copy(alpha = 0.22f)))
             Column(Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)) {
+                // Niente ora qui (tolta dal proprietario il 29 novembre 2026: c'è già nella barra del telefono; sveglie,
+                // cronometro e conto alla rovescia stanno nella bolla «Sveglia e timer»).
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        adesso.format(Ora), color = colore, fontSize = 40.sp, lineHeight = 42.sp, fontWeight = FontWeight.Light,
-                        modifier = Modifier.clickable { tel.avvia(Intent(AlarmClock.ACTION_SHOW_ALARMS)) },
-                    )
-                    Spacer(Modifier.width(12.dp))
                     // Il meteo apre la sezione Meteo dell'app Eurise; senza l'app Eurise, l'app che il telefono ha.
                     val meteo = model.giornata.meteo
                     Row(
@@ -362,21 +357,24 @@ private fun Spaziato(testo: String, colore: Color) {
     }
 }
 
-/** Il numero del giorno con le cifre tonde della suite, grande quanto serve perché due cifre riempiano la colonna. */
+/**
+ * Il numero del giorno con il carattere del telefono (quello della testata di prima: le cifre tonde dell'Agenda non sono
+ * piaciute al proprietario, 29 novembre 2026), grande quanto serve perché due cifre riempiano la colonna.
+ */
 @Composable
 private fun NumeroGiorno(giorno: Int, colore: Color) {
     val misura = androidx.compose.ui.text.rememberTextMeasurer()
     val densita = androidx.compose.ui.platform.LocalDensity.current
-    val famiglia = eu.eurise.core.designsystem.theme.CifreTonde
+    val famiglia = androidx.compose.ui.text.font.FontFamily.Default
     val grandezza = remember(densita) {
-        val prova = misura.measure("00", androidx.compose.ui.text.TextStyle(fontFamily = famiglia, fontWeight = FontWeight.Bold, fontSize = 100.sp)).size.width
+        val prova = misura.measure("00", androidx.compose.ui.text.TextStyle(fontFamily = famiglia, fontWeight = FontWeight.SemiBold, fontSize = 100.sp)).size.width
         val voluta = with(densita) { ColonnaData.toPx() }
         if (prova > 0) (100f * voluta / prova).sp else 68.sp
     }
     Text(
         giorno.toString(), maxLines = 1,
         style = androidx.compose.ui.text.TextStyle(
-            fontFamily = famiglia, fontWeight = FontWeight.Bold, fontSize = grandezza, lineHeight = grandezza, color = colore,
+            fontFamily = famiglia, fontWeight = FontWeight.SemiBold, fontSize = grandezza, lineHeight = grandezza, color = colore,
             lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
                 androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.Both,
             ),

@@ -1061,3 +1061,22 @@ né telemetria trovata.
   sempre con numero nascosto» (numeri nelle preferenze private del Telefono, vale anche per «Richiama» e per le chiamate
   dalla Postazione e dalla Chat). Il prefisso si toglie dal registro e dalla schermata della chiamata.
 
+### Postazione dopo la prova, prova d'avvio di Leggi: 29 novembre 2026, notte fonda (giro GIRO)
+- **Leggi «non parte» sull'emulatore** (dal giro 1182): non era Leggi. Con il Traduttore l'APK ha due icone nel cassetto e
+  `resolve-activity` restituiva la finestra di scelta di Android: la prova avviava il sistema e trovava Leggi «non viva».
+  `prova-avvio-emulatore.sh` ora prova Leggi e Traduttore per nome, ognuno con i suoi tempi, e una schermata d'avvio che
+  non è dell'app fa fallire la prova invece di passare inosservata. Sulle app del giro 1221: Leggi 488 ms, Traduttore
+  461 ms, tutte le app partono.
+- **Postazione, «Da rispondere» con la foto sbagliata** (segnalato dal proprietario). Il ritratto e il simbolo dell'app
+  si tenevano in uno stato che non si azzerava quando la riga passava a un'altra notifica (`produceState` ricorda il
+  valore anche cambiando chiave): se la notifica nuova non aveva foto, restava quella della persona di prima. Ora
+  l'immagine è legata alla chiave della notifica (`immagineAvviso`) e ogni riga alla sua notifica (`key`). Nessun dato in
+  più, sempre solo in memoria.
+- **Porta `bubble` dell'app Eurise** (solo suite, già provata): per il Calendario in più fine, «tutto il giorno» e luogo
+  di ogni riga (`KEY_B_END`, `KEY_B_ALLDAY`, `KEY_B_PLACE`: gli stessi impegni di prima, solo separati) e fino a 20 righe
+  (`MAX_BUBBLE_CALENDAR`). Nessuna porta nuova; una Postazione più vecchia ignora le chiavi nuove.
+- **Bolla «Sveglia e timer»**: cronometro e fine del conto alla rovescia nelle preferenze private della Postazione; il
+  timer parte con `ACTION_SET_TIMER` nell'app dell'orologio (permesso `SET_ALARM` già dichiarato). Nessun permesso
+  nuovo, nessuna rete. Testata senza ora, numero del giorno con il carattere del telefono.
+- Si installa sopra: nessun cambio di firma.
+

@@ -821,3 +821,15 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
     trovato, o il servizio spento).
   - **Da rispondere**: le chat «viste» una volta non sparivano più per sempre (dettagli in `docs/SICUREZZA.md`).
 
+- 29 novembre, notte fonda (giro in `docs/SICUREZZA.md`), correzioni del proprietario sulla Postazione:
+  - **Testata senza ora**: resta il meteo con minima e massima e la massima del giorno; il numero del giorno torna al
+    carattere del telefono (non più le cifre tonde dell'Agenda, che restano nell'Agenda).
+  - **Bolla «Sveglia e timer»** (era «Orologio»): tre righe separate da una linea. Sveglia (la prossima del telefono,
+    «+» per una nuova), Cronometro (gira nella Postazione, Avvia, Pausa, Giro, Azzera; resta anche chiudendo la
+    Postazione), Timer (5, 10, 25 minuti e «…» per un tempo a scelta, suonano nell'app dell'orologio; mentre va, il tempo
+    che resta). Una volta sola entra larga in cima a ogni linguetta; poi si sposta o si toglie come le altre.
+  - **Da rispondere**: la foto di una persona accanto al messaggio di un'altra (la riga ereditava l'immagine della
+    notifica che c'era prima al suo posto). Corretto anche il simbolo dell'app.
+  - **Bolla Calendario**: accanto al mese gli appuntamenti come nella bolla Appuntamenti (inizio e fine, barretta,
+    titolo, giorno e luogo, una linea tra l'uno e l'altro); la bolla è alta quanto il mese e gli appuntamenti in più
+    scorrono (fino a 20, nei prossimi 14 giorni).

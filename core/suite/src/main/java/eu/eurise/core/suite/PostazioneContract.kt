@@ -184,6 +184,15 @@ object PostazioneContract {
     const val KEY_B_LINK = "bLink"
     /** Solo per [BUBBLE_CALENDAR]: i giorni del mese corrente con almeno un impegno (`LocalDate.toEpochDay`). */
     const val KEY_B_DAYS = "bDays"
+    /**
+     * Solo per [BUBBLE_CALENDAR] (29 novembre 2026): per ogni riga la fine (ms), se dura tutto il giorno e il luogo, per
+     * disegnarla come negli Appuntamenti. Gli stessi impegni di [KEY_B_SUB], solo separati; una Postazione più vecchia
+     * li ignora. Il Calendario arriva fino a [MAX_BUBBLE_CALENDAR] righe (la bolla scorre).
+     */
+    const val KEY_B_END = "bEnd"
+    const val KEY_B_ALLDAY = "bAllDay"
+    const val KEY_B_PLACE = "bPlace"
+    const val MAX_BUBBLE_CALENDAR = 20
     const val B_OK = "ok"
     const val B_OFF = "off"
     const val B_PERM = "perm"
