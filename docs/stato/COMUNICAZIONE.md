@@ -791,3 +791,13 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
   cartella privata dell'app (`files/in_uscita`, con le copie degli allegati) e parte con WorkManager solo con la rete, dalla
   propria casella; in Aspetti «Manda ora» e «Annulla». Sicurezza: nessun servizio esterno, nessun permesso nuovo.
 - Logica senza Android in `MailWork.kt` con `MailWorkTest`; interfaccia in `MailWorkUi.kt`; invio in `MailOutbox.kt`.
+
+## Sicurezza, 29 novembre 2026, notte (giro 1208)
+- **Stato della stanza in chiaro**: tutto ciò che la Chat salva con `setState` (scadenze, menu, farmaci dei genitori,
+  elenchi, faccende, riunioni, decisioni, assenza, squadra, viaggio, regalo, orari, agenda, informazioni della posizione)
+  il server Matrix lo legge. Proposta di «sigillarlo» in `docs/SICUREZZA.md`: aspetta l'approvazione del proprietario.
+- **Bilancio di famiglia** nella Chat: scheda «Bilancio» dei gruppi, messaggi cifrati `eu.eurise.budget` (vedi
+  `docs/proposte/BILANCIO.md`), porta `BilancioFamProvider` per le Note.
+- **Email**: fonte «Email» del Bilancio (`MailBilancio`, `MailClient.peekText` in sola lettura).
+- **Telefono**: Rubrica completa (tavole RubNuovo e RubScheda), editor e scheda; vedi `docs/stato/ORGANIZZAZIONE.md`.
+

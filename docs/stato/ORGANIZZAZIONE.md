@@ -796,4 +796,10 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
     −10 s, suona/pausa, +10 s, avanti; testo della canzone riga per riga come in Mappe (servizio «Testi delle canzoni»
     dell'app Eurise); «Dopo» con la fila dei prossimi quando l'app la dà (NewPipe e molti lettori; **Spotify e YouTube non
     la danno alle altre app, e i video correlati non escono dalla loro app**).
+- 29 novembre, notte (giro 1208): **Rubrica completa** (tavole RubNuovo e RubScheda) nell'APK Telefono: foto, titolo a
+  pillole, nome, secondo nome, cognome, soprannome, numeri ed email con l'etichetta e la PEC a parte (riconosciuta
+  dall'indirizzo), indirizzi in campi, azienda/reparto/ruolo, codice fiscale e P.IVA controllati mentre si scrivono, date
+  con «tra 5 giorni», sito e profili, persone legate (quelle in rubrica si aprono), etichette, nota, suoneria, «Dove lo
+  salvo?» con le tacchette e la stellina; vCard 4 completa all'importazione. Restano: il CAP che riempie città e
+  provincia (serve l'elenco dei CAP sul telefono) e il biglietto da visita fotografato.
 

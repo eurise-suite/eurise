@@ -40,3 +40,12 @@ bilancio di famiglia è cifrato tra i membri, senza un server terzo che vede i c
   leggono. Si tengono importo, negozio, data e le ultime quattro cifre della carta, mai il testo intero.
 - Ogni fonte è un interruttore nel centro privacy (spenta di base, avviso prima di accenderla, 10 tacchette).
 - Nessun servizio esterno. Lo scontrino si legge con Tesseract e la foto non si conserva, salvo scelta dell'utente.
+
+## Fatto (giro 1208, 29 novembre 2026, notte)
+- Famiglia: **non** nello stato della stanza (che il server Matrix legge in chiaro) ma in **messaggi cifrati** della chat
+  di famiglia, uno per movimento; i tetti comuni come messaggio (vale l'ultimo). Nella Chat la scheda «Bilancio» dei gruppi
+  sceglie la chat (solo cifrata) e mostra il mese, chi ha speso, le categorie con i tetti e gli ultimi movimenti; nelle
+  Note la vista Famiglia legge il conto dalla Chat. Senza la Chat la vista Famiglia non c'è.
+- Fonti: Email (Eurise Email, bollette e ricevute, senza segnarle come lette) e Scontrini (foto letta da Eurise Leggi,
+  cancellata subito). Tutte spente di base.
+

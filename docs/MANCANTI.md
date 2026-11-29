@@ -23,7 +23,7 @@ aggiornato a ogni consegna: quando una voce è fatta si barra con il giro.
 | Messaggi | ~~Ricerca in tutto il testo, doppia SIM~~ (29 novembre), MMS di gruppo, Disponibilità e posizione nella barra | COMUNICAZIONE.md, punto 4 |
 | Messaggi / Alfred | Contratto «leggi e rispondi» per Alfred; messaggi letti da Alfred segnati come letti | COMUNICAZIONE.md 4, ALFRED.md 4 |
 | Studio medico | NRE nel canale del paziente per email e SMS; appuntamenti; regole | COMUNICAZIONE.md, punto 0 |
-| Rubrica | Campi completi in `core/contacts` (titoli, etichette, PEC, indirizzi strutturati, azienda e ruolo, CF e P.IVA, date, relazioni), editor nell'APK Telefono, «Dove lo salvo?» | ORGANIZZAZIONE.md, punto 4 |
+| Rubrica | ~~Campi completi in `core/contacts` (titoli, etichette, PEC, indirizzi strutturati, azienda e ruolo, CF e P.IVA, date, relazioni), editor nell'APK Telefono, «Dove lo salvo?»~~ (giro 1208); CAP che riempie città e provincia, biglietto da visita fotografato | ORGANIZZAZIONE.md, punto 4 |
 | Note | ~~Foto e scansioni dentro le note~~ (29 novembre) | ORGANIZZAZIONE.md, punto 6 |
 | Collaborazione | Nota della riunione scritta a più mani; «Affida a…» con il trasporto della Chat al posto dell'email a mano | ORGANIZZAZIONE.md, punto 3 |
 | Alfred | Azione utile proposta dalla risposta libera («Timer 9 min»); Alfred nel centro privacy | ALFRED.md, punti 3 e 5 |
@@ -34,7 +34,8 @@ aggiornato a ogni consegna: quando una voce è fatta si barra con il giro.
 
 ## 2. Aspettano una decisione del proprietario
 
-- ~~**Bilancio**~~: tavole approvate e codice il 29 novembre (resta la parte della Chat di famiglia, Email e Scontrini).
+- ~~**Bilancio**~~: tavole approvate e codice il 29 novembre; Chat di famiglia, Email e Scontrini nel giro 1208.
+- **Chat, stato della stanza in chiaro** (trovato il 29 novembre): approvare la «sigillatura» (`docs/SICUREZZA.md`, giro 1208).
 - **«Di' Alfred»**: quale modello di parole chiave (prove in `docs/stato/ALFRED.md`).
 - **Password Famiglia**: le tavole.
 - **Impostazioni Eurise** (ImpEurise): le tre scelte in fondo a `docs/IMPOSTAZIONI.md`.

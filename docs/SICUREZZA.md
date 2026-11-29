@@ -3,7 +3,9 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1203** (29 novembre, sera: notifiche come quelle di Android nella bolla Comunica,
+- **Ultimo giro pubblicato**: **1208** (29 novembre, notte: Rubrica completa, bilancio di famiglia nella Chat con
+  messaggi cifrati, fonti Email e Scontrini; porte nuove `bilancio` della Chat e `bilancio` dell'app Eurise provate
+  sull'emulatore; **trovato lo stato della stanza in chiaro nella Chat**, vedi in fondo). Prima: **1203** (29 novembre, sera: notifiche come quelle di Android nella bolla Comunica,
   lettore completo nella bolla della musica con il testo della canzone, porta nuova `lyrics` provata sull'emulatore;
   Galleria che restituisce più foto come le altre; vedi in fondo). Prima: **1198** (29 novembre, pomeriggio: colori unici, tutte le bolle nella Postazione,
   Chat, Email, Messaggi, Note, **Bilancio**; porte nuove `setAccent`, `bubble`, `addNote` provate sull'emulatore; vedi in
@@ -976,5 +978,36 @@ né telemetria trovata.
   l'accesso alle notifiche (spento di base). Nessun permesso nuovo.
 - **Galleria** (`PickActivity`): con più foto scelte gli indirizzi tornano solo nella ClipData (prima la prima foto anche nel
   campo dati: Vivaldi, Chromium e altri prendevano solo quella). Stesso permesso di sola lettura, nessuna altra modifica.
+- Si installa sopra: nessun cambio di firma.
+
+### Rubrica, bilancio di famiglia, fonti Email e Scontrini: 29 novembre 2026, notte (giro 1208)
+- **Trovato: lo «stato della stanza» della Chat non è cifrato.** In Matrix solo i messaggi sono cifrati end-to-end; lo
+  stato (`setState`) il server lo legge in chiaro. Oggi ci vanno: scadenze di casa e documenti, menu, **farmaci dei
+  genitori con chi li ha presi**, elenchi, faccende, riunioni e decisioni, stato di assenza, cartella di squadra, viaggio,
+  regalo, orari, agenda con l'assistente, informazioni della posizione condivisa (`ChatModel.putState` e le altre
+  chiamate a `setState`, `MedsWorker`, `PosizioneShare`). Il commento di `Casa.kt` («cifrato») era sbagliato.
+  **Proposta al proprietario** (da fare nel prossimo giro, se approvata): «sigillare» lo stato, cioè cifrarne il contenuto
+  con la sessione Megolm della stanza (come un messaggio) prima di mandarlo, e decifrarlo all'arrivo; il server vede solo
+  il cifrato; al primo salvataggio i dati in chiaro si riscrivono sigillati. Limite: chi entra dopo legge lo stato dal
+  salvataggio successivo.
+- **Bilancio di famiglia** (Chat): **messaggi cifrati** (`eu.eurise.budget`, `eu.eurise.budget.caps`), **mai lo stato
+  della stanza**; si sceglie una sola chat e solo se cifrata; se la chat non è cifrata la coda si svuota senza mandare
+  nulla. Vale l'ultima versione di chi ha scritto il movimento (un altro membro non può correggerlo né toglierlo).
+  Porta nuova solo suite `BilancioFamProvider` (`send`, `state`); i movimenti in coda partono dalla Chat aperta o da
+  `BilancioWorker` (con la sua sessione crittografica solo ad app chiusa, come i messaggi programmati). Prova delle porte:
+  la Chat entra nella prova; curiosa `bilancio` CHIUSA, amica APERTA.
+- **Fonti del Bilancio** (spente di base): porta nuova solo suite `FontiProvider` nell'app Eurise (`source`, `propose`:
+  importo, negozio al più 60 caratteri, data; mai il testo). **Eurise Email** apre solo le email candidate dall'oggetto,
+  al più 5 per giro, **in sola lettura** (`peekText`: la cartella aperta con EXAMINE, il server non le segna come lette),
+  e solo con la fonte accesa. In Email porta e ricevitore del Bilancio sono tolti dal manifesto (`tools:node="remove"`).
+  **Scontrini**: foto in un file della cache (`ScontrinoFiles`, non esportato, sola cartella `scontrini/`), letta da Leggi
+  con la porta già provata, cancellata subito; la fotocamera chiede il permesso CAMERA già dichiarato dallo Scanner.
+  Prova delle porte: curiosa `fonti` CHIUSA, amica APERTA.
+- **Rubrica completa** (Telefono, `core/contacts`): tutti i campi nei tipi standard di Android (CF e P.IVA nel tipo
+  `Identity` con gli spazi `IT:CF` e `IT:PIVA`); la modifica tocca un solo contatto «grezzo» (il primo scrivibile) e solo
+  i tipi che l'editor conosce: WhatsApp, Signal e gli altri account restano intatti. Un contatto che non si legge non
+  diventa mai un contatto nuovo. «Dove lo salvo?» legge gli account dalla rubrica stessa (nessun permesso
+  `GET_ACCOUNTS`) e mostra le tacchette; Google, Microsoft, Apple e Samsung in fondo con l'avviso prima di salvare. Foto
+  ridotta a 720 pixel e ricodificata (niente EXIF). Nessun permesso nuovo.
 - Si installa sopra: nessun cambio di firma.
 
