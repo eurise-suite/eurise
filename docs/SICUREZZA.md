@@ -3,7 +3,9 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1221** (29 novembre, notte: Postazione come la pagina dell'Agenda, bolle unibili,
+- **Ultimo giro pubblicato**: **1228** (29 novembre, notte fonda: Postazione dopo la prova, testata senza ora, bolla
+  «Sveglia e timer», foto giusta e chiamate perse in «Da rispondere», Calendario come gli Appuntamenti; prova d'avvio di
+  Leggi corretta; vedi in fondo). Prima: **1221** (29 novembre, notte: Postazione come la pagina dell'Agenda, bolle unibili,
   notifiche «viste» che non tornavano più; Fotocamera con poca luce; vedi in fondo). Prima: **1216** (29 novembre, notte: **stato della stanza della Chat sigillato** nelle stanze
   cifrate; bolla Calendario della Postazione con il mese). Prima: **1208** (29 novembre, notte: Rubrica completa, bilancio di famiglia nella Chat con
   messaggi cifrati, fonti Email e Scontrini; porte nuove `bilancio` della Chat e `bilancio` dell'app Eurise provate
@@ -1061,7 +1063,7 @@ né telemetria trovata.
   sempre con numero nascosto» (numeri nelle preferenze private del Telefono, vale anche per «Richiama» e per le chiamate
   dalla Postazione e dalla Chat). Il prefisso si toglie dal registro e dalla schermata della chiamata.
 
-### Postazione dopo la prova, prova d'avvio di Leggi: 29 novembre 2026, notte fonda (giro GIRO)
+### Postazione dopo la prova, prova d'avvio di Leggi: 29 novembre 2026, notte fonda (giro 1228)
 - **Leggi «non parte» sull'emulatore** (dal giro 1182): non era Leggi. Con il Traduttore l'APK ha due icone nel cassetto e
   `resolve-activity` restituiva la finestra di scelta di Android: la prova avviava il sistema e trovava Leggi «non viva».
   `prova-avvio-emulatore.sh` ora prova Leggi e Traduttore per nome, ognuno con i suoi tempi, e una schermata d'avvio che

@@ -821,7 +821,7 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
     trovato, o il servizio spento).
   - **Da rispondere**: le chat «viste» una volta non sparivano più per sempre (dettagli in `docs/SICUREZZA.md`).
 
-- 29 novembre, notte fonda (giro in `docs/SICUREZZA.md`), correzioni del proprietario sulla Postazione:
+- 29 novembre, notte fonda (giro 1228), correzioni del proprietario sulla Postazione:
   - **Testata senza ora**: resta il meteo con minima e massima e la massima del giorno; il numero del giorno torna al
     carattere del telefono (non più le cifre tonde dell'Agenda, che restano nell'Agenda).
   - **Bolla «Sveglia e timer»** (era «Orologio»): tre righe separate da una linea. Sveglia (la prossima del telefono,
