@@ -23,8 +23,8 @@ class CronometroTest {
     fun giriSoloInCorsaEAlPiuVenti() {
         var c = Cronometro()
         assertEquals(c, c.giro(5L))
-        c = c.avvia(0L)
-        repeat(25) { c = c.giro((it + 1) * 1000L) }
+        c = c.avvia(1L)
+        repeat(25) { c = c.giro((it + 1) * 1000L + 1L) }
         assertEquals(Cronometro.MAX_GIRI, c.giri.size)
         assertEquals(25_000L, c.giri.last())
     }
