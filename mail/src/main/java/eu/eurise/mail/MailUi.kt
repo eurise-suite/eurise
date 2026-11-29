@@ -140,6 +140,8 @@ fun MailApp(model: MailModel, actions: MailActions, startDraft: Draft?) {
                 body = MailText.quote(o.text, forwardHeader(context, o)),
                 from = o.summary.accountId,
             )
+            // Gli allegati dell'originale arrivano con l'inoltro (prima si perdevano), appena scaricati.
+            model.forwardAttachments(o) { uris -> draft = draft?.let { it.copy(attachments = it.attachments + uris) } }
         }, onReply = { o ->
             draft = Draft(
                 to = o.summary.fromAddress,
@@ -195,6 +197,10 @@ private fun Inbox(model: MailModel, actions: MailActions, onAccounts: () -> Unit
         MailView.Alerts -> model.messages.filter { it.kind == Kind.Alerts }
         MailView.Newsletters -> model.messages.filter { it.kind == Kind.Newsletters }
     }.filter { m -> space == null || spaceOf(m) == space }
+        // Le rimandate spariscono fino alla loro ora (tornano con una notifica).
+        .let { l -> val via = MailSnooze.hidden(model.snoozed); if (via.isEmpty()) l else l.filter { MailSnooze.key(it) !in via } }
+    var snoozeList by remember { mutableStateOf(false) }
+    if (snoozeList) SnoozedDialog(model) { snoozeList = false }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -249,11 +255,36 @@ private fun Inbox(model: MailModel, actions: MailActions, onAccounts: () -> Unit
                 items(shown, key = { "${it.accountId}/${it.uid}" }) { m ->
                     MessageRow(model, m, extra = if (view == MailView.ForYou && q.isEmpty()) ({ AskLine(model, m) }) else null) { model.open(m) }
                 }
+                // Ricerca sul server: anche le email più vecchie di quelle scaricate sul telefono.
+                if (q.length >= 2) {
+                    val dalServer = model.serverResults?.takeIf { model.serverQuery == query.trim() }
+                    val visti = shown.map { "${it.accountId}/${it.uid}" }.toSet()
+                    if (dalServer == null) item(key = "server") {
+                        Text(
+                            stringResource(if (model.serverSearching) R.string.ml_server_searching else R.string.ml_server_search),
+                            fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = scheme.primary,
+                            modifier = Modifier.padding(vertical = 10.dp).clip(RoundedCornerShape(12.dp))
+                                .clickable(enabled = !model.serverSearching, role = Role.Button) { model.searchServer(query.trim()) }.padding(8.dp),
+                        )
+                    } else {
+                        val nuovi = dalServer.filter { "${it.accountId}/${it.uid}" !in visti }
+                        item(key = "server-titolo") {
+                            Text(stringResource(R.string.ml_server_found, nuovi.size), fontSize = 12.5.sp, fontWeight = FontWeight.Bold,
+                                color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
+                        }
+                        items(nuovi, key = { "s/${it.accountId}/${it.uid}" }) { m -> MessageRow(model, m, extra = null) { model.open(m) } }
+                    }
+                }
                 item {
                     // Le palle passate per email (tavola InsPalla).
                     if (model.balls.isNotEmpty()) Text(stringResource(R.string.ml_balls_list, model.balls.count { !it.done && !it.taken }), fontSize = 13.sp,
                         fontWeight = FontWeight.Bold, color = scheme.primary,
                         modifier = Modifier.padding(top = 12.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { ballsOpen = true }.padding(8.dp))
+                    // Le rimandate: tornano da sole, o subito da qui.
+                    val rimandate = model.snoozed.filter { it.until > System.currentTimeMillis() }
+                    if (rimandate.isNotEmpty()) Text(stringResource(R.string.ml_snoozed_list, rimandate.size), fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold, color = scheme.primary,
+                        modifier = Modifier.padding(top = 12.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { snoozeList = true }.padding(8.dp))
                     // Le richieste di approvazione (tavola LavApprova).
                     if (model.approvals.isNotEmpty()) Text(stringResource(R.string.ml_ap_list_n, model.approvals.count { !it.confirmed }), fontSize = 13.sp,
                         fontWeight = FontWeight.Bold, color = scheme.primary,
@@ -360,6 +391,8 @@ private fun Reader(model: MailModel, actions: MailActions, onForward: (Opened) -
     val moved = stringResource(R.string.ml_moved)
     var folders by remember(o?.summary?.uid) { mutableStateOf<List<String>?>(null) }
     var ballSheet by remember(o?.summary?.uid) { mutableStateOf(false) }
+    var snoozeSheet by remember(o?.summary?.uid) { mutableStateOf(false) }
+    if (snoozeSheet && o != null) SnoozeDialog(onDismiss = { snoozeSheet = false }) { w -> snoozeSheet = false; model.snooze(o.summary, w) }
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().background(scheme.background).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -475,6 +508,8 @@ private fun Reader(model: MailModel, actions: MailActions, onForward: (Opened) -
                 PillAction(EuriseIcons.send(2.2f), stringResource(R.string.ml_forward)) { onForward(m) },
                 // Passa la palla (tavola InsPalla): a un collega, con una riga sul da farsi.
                 PillAction(EuriseIcons.ball(2.2f), stringResource(R.string.ml_ball)) { ballSheet = true },
+                // Rimanda: sparisce fino all'ora scelta e torna con una notifica.
+                PillAction(EuriseIcons.clock(2.2f), stringResource(R.string.ml_snooze)) { snoozeSheet = true },
                 PillAction(EuriseIcons.folder(2.2f), stringResource(R.string.ml_archive)) {
                     model.move(m.summary, MailClient.Target.Archive) { ok -> actions.toast(if (ok) archived else moveFailed) }
                 },
@@ -1008,4 +1043,54 @@ private fun ClosedWarning(onAccept: () -> Unit, onClose: () -> Unit) {
             }
         }
     }
+}
+
+/** Quando torna l'email: stasera, domani mattina, lunedì, tra una settimana. */
+@Composable
+private fun SnoozeDialog(onDismiss: () -> Unit, onPick: (MailSnooze.When) -> Unit) {
+    val fmt = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM, HH:mm", java.util.Locale.ITALIAN)
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.ml_snooze_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                MailSnooze.When.entries.forEach { w ->
+                    val label = stringResource(when (w) {
+                        MailSnooze.When.Evening -> R.string.ml_snooze_evening; MailSnooze.When.Tomorrow -> R.string.ml_snooze_tomorrow
+                        MailSnooze.When.Monday -> R.string.ml_snooze_monday; MailSnooze.When.NextWeek -> R.string.ml_snooze_week
+                    })
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { onPick(w) }.padding(horizontal = 8.dp, vertical = 12.dp)) {
+                        Text(label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Text(fmt.format(MailSnooze.at(w)), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton(onDismiss) { Text(stringResource(R.string.ml_cancel_short)) } },
+    )
+}
+
+/** Le email rimandate, con l'ora in cui tornano; «Riporta ora» le rimette subito tra le altre. */
+@Composable
+private fun SnoozedDialog(model: MailModel, onDismiss: () -> Unit) {
+    val fmt = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.ml_snoozed_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                model.snoozed.filter { it.until > System.currentTimeMillis() }.forEach { it ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(it.subject.ifBlank { it.from }, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(it.from + " · " + fmt.format(java.util.Date(it.until)), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        }
+                        Text(stringResource(R.string.ml_snooze_now), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { model.unsnooze(it.key) }.padding(8.dp))
+                    }
+                }
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton(onDismiss) { Text(stringResource(R.string.ml_close_short)) } },
+    )
 }

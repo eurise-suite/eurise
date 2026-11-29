@@ -120,6 +120,25 @@ class MailClient(private val account: Account) {
         msgs.map { m -> summary(f, m) }.sortedByDescending { it.date }
     }
 
+    /**
+     * Cerca sul server nella posta in arrivo (oggetto, mittente e testo), anche tra le email più vecchie di quelle sul
+     * telefono: la ricerca la fa il server IMAP della casella, nient'altro esce. Al massimo [max], dalla più recente.
+     */
+    fun search(query: String, max: Int = 40): List<Summary> = inbox(Folder.READ_ONLY) { f ->
+        val q = query.trim().take(100)
+        if (q.length < 2) return@inbox emptyList()
+        val term = javax.mail.search.OrTerm(arrayOf(
+            javax.mail.search.SubjectTerm(q), javax.mail.search.FromStringTerm(q), javax.mail.search.BodyTerm(q),
+        ))
+        val found = f.search(term).takeLast(max).toTypedArray()
+        val fp = FetchProfile().apply {
+            add(FetchProfile.Item.ENVELOPE); add(FetchProfile.Item.FLAGS); add(UIDFolder.FetchProfileItem.UID)
+            add("List-Unsubscribe"); add("List-Id"); add("Precedence")
+        }
+        f.fetch(found, fp)
+        found.map { m -> summary(f, m) }.sortedByDescending { it.date }
+    }
+
     /** Il numero più alto tra quelli dei messaggi (per sapere se ne sono arrivati di nuovi). */
     fun lastUid(): Long = inbox(Folder.READ_ONLY) { f ->
         val total = f.messageCount

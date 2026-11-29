@@ -2379,6 +2379,45 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
         }
     }
 
+    /**
+     * L'anteprima di una foto nella conversazione (29 novembre 2026: prima «tocca per aprire»). Solo in memoria, mai su
+     * disco: la miniatura del server per le stanze in chiaro, la miniatura cifrata (o la foto, fino a 8 MB) per quelle
+     * cifrate, aperta con l'impronta controllata come gli allegati. Ridotta a [PREVIEW_SIDE] pixel; i referti no.
+     */
+    private val previews = android.util.LruCache<String, android.graphics.Bitmap>(40)
+
+    suspend fun preview(e: Event): android.graphics.Bitmap? {
+        previews.get(e.id)?.let { return it }
+        val s = session ?: return null
+        val content = e.data?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        if (eu.eurise.core.studio.Bussola.isReport(content)) return null
+        val meta = content.optJSONObject("info")
+        val bytes = withContext(Dispatchers.IO) {
+            runCatching {
+                val c = ChatClient(s)
+                val thumbFile = meta?.optJSONObject("thumbnail_file")
+                val file = content.optJSONObject("file")
+                when {
+                    thumbFile != null -> Matrix.mediaUrl(s.homeserver, thumbFile.optString("url"), thumbnail = false)?.let { Attachments.decrypt(c.fetch(it), thumbFile) }
+                    file != null -> if ((meta?.optLong("size") ?: Long.MAX_VALUE) <= 8L * 1024 * 1024)
+                        Matrix.mediaUrl(s.homeserver, file.optString("url"), thumbnail = false)?.let { Attachments.decrypt(c.fetch(it), file) } else null
+                    else -> e.mediaUrl?.let { Matrix.mediaUrl(s.homeserver, it, thumbnail = true) }?.let { c.fetch(it) }
+                }
+            }.getOrNull()
+        } ?: return null
+        val bmp = withContext(Dispatchers.Default) {
+            runCatching {
+                val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
+                var step = 1
+                while (maxOf(o.outWidth, o.outHeight) / (step * 2) >= PREVIEW_SIDE) step *= 2
+                android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, android.graphics.BitmapFactory.Options().apply { inSampleSize = step })
+            }.getOrNull()
+        } ?: return null
+        previews.put(e.id, bmp)
+        return bmp
+    }
+
     /** I file aperti restano in cache al massimo un giorno (referti compresi): poi si tolgono. */
     private fun cleanCache() {
         scope.launch(Dispatchers.IO) {
@@ -2830,3 +2869,6 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
         @Volatile var active = false
     }
 }
+
+/** Lato lungo massimo dell'anteprima di una foto nella conversazione. */
+private const val PREVIEW_SIDE = 720

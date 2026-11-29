@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -1060,9 +1062,20 @@ private fun Bubble(model: ChatModel, roomId: String, e: Event, mine: Boolean, on
             ReplyQuote(model, roomId, e, if (mine) scheme.onPrimary else scheme.onSurface)
             when (e.kind) {
                 Event.Kind.Encrypted -> Text(stringResource(R.string.ch_encrypted_long), fontSize = 13.5.sp, fontStyle = FontStyle.Italic, color = fg.copy(alpha = 0.75f))
-                Event.Kind.Image -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(EuriseIcons.image(2f), null, tint = fg, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.ch_photo_open), fontSize = 14.sp, color = fg)
+                Event.Kind.Image -> {
+                    val anteprima by androidx.compose.runtime.produceState<android.graphics.Bitmap?>(null, e.id) { value = model.preview(e) }
+                    val b = anteprima
+                    if (b != null) androidx.compose.foundation.Image(
+                        b.asImageBitmap(), stringResource(R.string.ch_photo),
+                        Modifier.padding(vertical = 2.dp).width(260.dp).aspectRatio(b.width.toFloat() / b.height.coerceAtLeast(1))
+                            .heightIn(max = 360.dp).clip(RoundedCornerShape(12.dp)),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    ) else Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(EuriseIcons.image(2f), null, tint = fg, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.ch_photo_open), fontSize = 14.sp, color = fg)
+                    }
+                    // Una didascalia vera (non il nome del file) resta sotto la foto.
+                    if (e.text.isNotBlank() && !e.text.matches(Regex("(?i).+\\.(jpe?g|png|webp|heic|gif)"))) Text(e.text, fontSize = 14.5.sp, color = fg)
                 }
                 Event.Kind.File -> Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(EuriseIcons.attach(2f), null, tint = fg, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))

@@ -459,6 +459,50 @@ class MailModel(private val context: Context, private val scope: CoroutineScope)
         }
     }
 
+    /** Le email rimandate (tornano da sole all'ora scelta). */
+    var snoozed by androidx.compose.runtime.mutableStateOf(MailSnooze.all(context)); private set
+
+    fun snooze(s: Summary, w: MailSnooze.When) {
+        MailSnooze.snooze(context, s, MailSnooze.millis(MailSnooze.at(w)))
+        snoozed = MailSnooze.all(context)
+        close()
+    }
+
+    fun unsnooze(key: String) { MailSnooze.wake(context, key); snoozed = MailSnooze.all(context) }
+
+    /** Risultati della ricerca sul server (null = non cercato), per la parola [serverQuery]. */
+    var serverResults by androidx.compose.runtime.mutableStateOf<List<Summary>?>(null); private set
+    var serverQuery by androidx.compose.runtime.mutableStateOf(""); private set
+    var serverSearching by androidx.compose.runtime.mutableStateOf(false); private set
+
+    /** Cerca [q] sul server di ogni casella (posta in arrivo), anche tra le email non scaricate sul telefono. */
+    fun searchServer(q: String) {
+        serverQuery = q; serverSearching = true; serverResults = null
+        scope.launch {
+            val found = withContext(Dispatchers.IO) {
+                accounts.flatMap { a -> runCatching { MailClient(a).search(q) }.getOrDefault(emptyList()) }
+            }.sortedByDescending { it.date }
+            if (serverQuery == q) { serverResults = found; serverSearching = false }
+        }
+    }
+
+    /**
+     * Gli allegati dell'email da inoltrare, scaricati in una cartella della cache (si svuota a ogni inoltro): così
+     * l'inoltro li porta con sé come le altre app di posta.
+     */
+    fun forwardAttachments(o: Opened, done: (List<android.net.Uri>) -> Unit) {
+        if (o.attachments.isEmpty()) return
+        val a = account(o.summary.accountId) ?: return
+        scope.launch {
+            val files = withContext(Dispatchers.IO) {
+                val dir = File(context.cacheDir, "inoltro").apply { deleteRecursively(); mkdirs() }
+                val c = MailClient(a)
+                o.attachments.mapNotNull { at -> runCatching { c.attachment(o.summary.uid, at.index, dir) }.getOrNull() }
+            }
+            done(files.map { android.net.Uri.fromFile(it) })
+        }
+    }
+
     fun attachment(s: Summary, index: Int, done: (File?) -> Unit) {
         val a = account(s.accountId) ?: return
         scope.launch {
@@ -516,7 +560,7 @@ class MailModel(private val context: Context, private val scope: CoroutineScope)
         }
     }
 
-    private fun displayName(uri: android.net.Uri): String? = runCatching {
+    private fun displayName(uri: android.net.Uri): String? = if (uri.scheme == "file") uri.lastPathSegment else runCatching {
         context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
             if (c.moveToFirst()) c.getString(0) else null
         }

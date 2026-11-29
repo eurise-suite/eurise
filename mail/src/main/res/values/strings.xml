@@ -312,4 +312,20 @@
     <string name="ml_w_part2">la sera</string>
     <string name="ml_w_send_at">Programma</string>
     <string name="ml_w_scheduled">Partirà %1$s</string>
+    <string name="ml_server_search">Cerca anche sul server</string>
+    <string name="ml_server_searching">Cerco sul server…</string>
+    <string name="ml_server_found">Sul server: %1$d in più</string>
+    <string name="ml_snooze">Rimanda</string>
+    <string name="ml_snooze_title">Quando torna?</string>
+    <string name="ml_snooze_evening">Stasera</string>
+    <string name="ml_snooze_tomorrow">Domani mattina</string>
+    <string name="ml_snooze_monday">Lunedì mattina</string>
+    <string name="ml_snooze_week">Tra una settimana</string>
+    <string name="ml_snoozed_list">Rimandate · %1$d</string>
+    <string name="ml_snoozed_title">Rimandate</string>
+    <string name="ml_snooze_now">Riporta ora</string>
+    <string name="ml_snooze_channel">Email rimandate</string>
+    <string name="ml_snooze_back">Torna: %1$s</string>
+    <string name="ml_cancel_short">Annulla</string>
+    <string name="ml_close_short">Chiudi</string>
 </resources>
