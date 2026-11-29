@@ -61,7 +61,10 @@
     <string name="trd_audio_errore">Questo audio non si legge.</string>
     <string name="trd_leggo">Leggo e traduco…</string>
     <string name="trd_niente_testo">Nessun testo trovato nell\'immagine.</string>
-    <string name="trd_scegli_foto">Scegli una foto</string>
+    <string name="trd_scegli_foto">Scegli una o più foto</string>
+    <string name="trd_foto_prima">Foto precedente</string>
+    <string name="trd_foto_dopo">Foto successiva</string>
+    <string name="trd_foto_n">%1$d di %2$d</string>
     <string name="trd_riprendi">Torna al mirino</string>
     <string name="trd_traduci_inquadratura">Ferma la traduzione</string>
 </resources>

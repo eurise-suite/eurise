@@ -69,6 +69,12 @@
                 <data android:mimeType="application/ogg" />
                 <data android:mimeType="image/*" />
             </intent-filter>
+            <!-- Più foto insieme da Condividi: ognuna passa da SuiteAccess.isForeignUri, al massimo 20. -->
+            <intent-filter android:label="@string/trd_titolo">
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
         </activity>
         <activity
             android:name=".ScanCardActivity"
