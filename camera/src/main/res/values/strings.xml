@@ -69,6 +69,11 @@
     <string name="error_no_camera">Nessuna fotocamera disponibile</string>
     <string name="saved_capture">Foto pronta per l\'app che l\'ha chiesta</string>
     <!-- Codici QR (26 novembre 2026) -->
+    <string name="scan_found">Foglio trovato</string>
+    <string name="scan_do">Scansiona</string>
+    <string name="scan_working">Raddrizzo la pagina…</string>
+    <string name="scan_hide">Nascondi</string>
+    <string name="scan_failed">Pagina non riuscita: riprova con il foglio tutto nell\'inquadratura.</string>
     <string name="qr_link">Sito: %1$s</string>
     <string name="qr_wifi">Wi-Fi «%1$s»</string>
     <string name="qr_text">QR: %1$s</string>

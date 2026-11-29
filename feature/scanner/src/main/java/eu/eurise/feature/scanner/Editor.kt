@@ -1,5 +1,7 @@
 package eu.eurise.feature.scanner
 
+import eu.eurise.core.pagina.Pt
+import eu.eurise.core.pagina.Quad
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler

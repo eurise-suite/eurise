@@ -1,4 +1,4 @@
-package eu.eurise.feature.scanner
+package eu.eurise.core.pagina
 
 import kotlin.math.max
 import kotlin.math.min

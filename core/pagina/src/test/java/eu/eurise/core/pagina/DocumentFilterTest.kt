@@ -1,4 +1,4 @@
-package eu.eurise.feature.scanner
+package eu.eurise.core.pagina
 
 import org.junit.Assert.assertTrue
 import org.junit.Test

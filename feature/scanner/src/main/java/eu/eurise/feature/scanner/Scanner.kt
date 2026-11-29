@@ -1,5 +1,10 @@
 package eu.eurise.feature.scanner
 
+import eu.eurise.core.pagina.AutoShot
+import eu.eurise.core.pagina.EdgeDetector
+import eu.eurise.core.pagina.Pt
+import eu.eurise.core.pagina.Quad
+import eu.eurise.core.pagina.SideRefiner
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap

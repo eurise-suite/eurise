@@ -164,6 +164,26 @@ class CameraModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** La scansione dal mirino: pagina in piano e pulita, salvata come DOC_….jpg (senza posizione né dati dello scatto). */
+    val scanning = mutableStateOf(false)
+    fun onScan(jpeg: ByteArray, hint: eu.eurise.core.pagina.Quad?, dest: String?, failed: () -> Unit) {
+        scanning.value = true
+        viewModelScope.launch(Dispatchers.IO) {
+            val app = getApplication<Application>()
+            val uri = runCatching {
+                val page = checkNotNull(eu.eurise.camera.data.Foglio.pagina(jpeg, hint))
+                val target = app.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, MediaOut.scan(dest))!!
+                app.contentResolver.openOutputStream(target, "w")!!.use { page.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }
+                page.recycle()
+                target
+            }.getOrNull()
+            withContext(Dispatchers.Main) {
+                scanning.value = false
+                if (uri != null) onShot(uri, false, retouched = true, dest = dest) else failed()
+            }
+        }
+    }
+
     fun onShot(uri: Uri, isVideo: Boolean, retouched: Boolean = false, dest: String? = null) {
         val shot = Shot(uri, isVideo, null)
         session.add(0, shot)

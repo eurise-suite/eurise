@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -83,6 +84,7 @@ import eu.eurise.camera.CameraActivity
 import eu.eurise.camera.CameraModel
 import eu.eurise.camera.R
 import eu.eurise.camera.data.MediaOut
+import eu.eurise.camera.data.Foglio
 import eu.eurise.camera.data.Qr
 import eu.eurise.camera.data.Ritocco
 import eu.eurise.core.designsystem.component.Jurisdiction
@@ -281,19 +283,42 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
     var qrDismissed by remember { mutableStateOf<String?>(null) }
     val scanning = mode == Mode.Photo && recording == null && model.night.value == null && !review && confirm == null &&
         model.before.value == null
+    // Foglio da scansionare (29 novembre 2026): nella stessa occhiata si cerca anche un foglio; se resta fermo per due
+    // occhiate si disegnano i bordi e compare «Scansiona». Non c'è quando c'è un codice QR o un'altra app chiede la foto.
+    var foglio by remember { mutableStateOf<eu.eurise.core.pagina.Quad?>(null) }
+    var foglioScartato by remember { mutableStateOf(false) }
     LaunchedEffect(scanning, previewView) {
         qr = null
+        foglio = null
         val view = previewView
         if (!scanning || view == null) return@LaunchedEffect
         var seen = 0L
+        var prima: eu.eurise.core.pagina.Quad? = null
+        var foglioVisto = 0L
         while (true) {
             delay(700)
             val frame = view.bitmap ?: continue
-            val text = withContext(Dispatchers.Default) { readQr(frame) }
+            val cerca = !setup.capture && !foglioScartato
+            val (text, quad) = withContext(Dispatchers.Default) {
+                val q = if (cerca) runCatching { Foglio.cerca(frame) }.getOrNull() else null
+                readQr(frame) to q
+            }
             val now = System.currentTimeMillis()
             if (text != null && text != qrDismissed) { qr = text; seen = now }
             else if (now - seen > 3000) qr = null
+            // Il foglio vale se è quasi nello stesso posto dell'occhiata prima (mano ferma, non un riflesso).
+            if (quad != null && qr == null && prima?.let { it.distance(quad) < 0.06f } == true) { foglio = quad; foglioVisto = now }
+            else if (now - foglioVisto > 1500) foglio = null
+            prima = quad
         }
+    }
+    fun scansiona() {
+        val hint = foglio ?: return
+        if (model.scanning.value) return
+        blink = true
+        controller.takeBurst(1, zoom?.zoomRatio ?: 1f,
+            done = { frames -> model.onScan(frames[0], hint, dest) { toast(context, R.string.scan_failed) } },
+            failed = { toast(context, R.string.error_save) })
     }
 
     // Traduci (28 novembre 2026): l'inquadratura va a Eurise Leggi (servizio della suite, in memoria) e la traduzione
@@ -379,6 +404,25 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
                     onLingua = { traduciDa = it; model.setTranslateFrom(it); traduzione = null },
                     onScarica = { traduttore.apriLingue(context) },
                 )
+            }
+            foglio?.let { q ->
+                if (qr == null) {
+                    val linea = MaterialTheme.colorScheme.primary
+                    androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                        val path = androidx.compose.ui.graphics.Path().apply {
+                            q.points.forEachIndexed { i, p -> if (i == 0) moveTo(p.x * size.width, p.y * size.height) else lineTo(p.x * size.width, p.y * size.height) }
+                            close()
+                        }
+                        drawPath(path, linea.copy(alpha = 0.18f))
+                        drawPath(path, linea, style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx()))
+                    }
+                    ScanChip(
+                        working = model.scanning.value,
+                        modifier = Modifier.align(Alignment.Center).padding(horizontal = 24.dp),
+                        onScan = { scansiona() },
+                        onClose = { foglioScartato = true; foglio = null },
+                    )
+                }
             }
             qr?.let { text ->
                 QrChip(
@@ -777,6 +821,28 @@ private fun copy(context: Context, text: String, sensitive: Boolean) {
         putBoolean("android.content.extra.IS_SENSITIVE", true)
     }
     context.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(clip)
+}
+
+/** «Foglio trovato · Scansiona»: la pagina viene salvata in piano e pulita, come nello Scanner. La × la nasconde finché si resta qui. */
+@Composable
+private fun ScanChip(working: Boolean, modifier: Modifier, onScan: () -> Unit, onClose: () -> Unit) {
+    Row(
+        modifier.clip(RoundedCornerShape(24.dp)).background(Color.Black.copy(alpha = 0.72f)).padding(start = 6.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(if (working) R.string.scan_working else R.string.scan_found), color = Color.White, fontSize = 14.sp,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 12.dp),
+        )
+        if (!working) Text(
+            stringResource(R.string.scan_do), color = MaterialTheme.colorScheme.onPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.primary).clickable(onClick = onScan)
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+        )
+        Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
+            Icon(EuriseIcons.close(), stringResource(R.string.scan_hide), tint = Color.White, modifier = Modifier.size(18.dp))
+        }
+    }
 }
 
 /** Il codice trovato: cosa contiene (per un indirizzo, il dominio) e cosa fa il tocco. */

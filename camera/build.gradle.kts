@@ -80,6 +80,7 @@ android {
 
 dependencies {
     implementation(project(":core:designsystem"))
+    implementation(project(":core:pagina"))
     implementation(project(":core:suite"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

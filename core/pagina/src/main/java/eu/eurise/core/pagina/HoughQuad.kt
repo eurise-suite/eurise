@@ -1,4 +1,4 @@
-package eu.eurise.feature.scanner
+package eu.eurise.core.pagina
 
 import kotlin.math.abs
 import kotlin.math.atan2

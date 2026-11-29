@@ -25,6 +25,14 @@ object MediaOut {
         put(MediaStore.MediaColumns.DATE_TAKEN, now)
     }
 
+    /** Una pagina scansionata dal mirino: DOC_….jpg nella stessa cartella delle foto. */
+    fun scan(dest: String?, now: Long = System.currentTimeMillis()) = ContentValues().apply {
+        put(MediaStore.MediaColumns.DISPLAY_NAME, fileName("DOC", "jpg", now))
+        put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
+        put(MediaStore.MediaColumns.RELATIVE_PATH, Destinations.relativePath(dest))
+        put(MediaStore.MediaColumns.DATE_TAKEN, now)
+    }
+
     /** L'affiancata prima/dopo: PRIMADOPO_….jpg nella stessa cartella. */
     fun pair(dest: String?, now: Long = System.currentTimeMillis()) = ContentValues().apply {
         put(MediaStore.MediaColumns.DISPLAY_NAME, fileName("PRIMADOPO", "jpg", now))

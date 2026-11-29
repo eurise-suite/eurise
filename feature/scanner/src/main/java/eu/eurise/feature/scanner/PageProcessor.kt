@@ -2,15 +2,15 @@ package eu.eurise.feature.scanner
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.Paint
 import eu.eurise.core.data.docs.ReadPage
+import eu.eurise.core.pagina.DocumentFilter
+import eu.eurise.core.pagina.Pagina
+import eu.eurise.core.pagina.Quad
 import eu.eurise.core.data.docs.SearchablePdf
 import android.graphics.pdf.PdfDocument
 import java.io.File
-import kotlin.math.hypot
-import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Aspetti della pagina (tavole ScanPagine e ScanPagina): Foto, Perfetta (Document), Grigi, Bianco e nero, Colore. */
@@ -21,23 +21,8 @@ object PageProcessor {
     private const val MAX_SIDE = 2000
     private const val PDF_WIDTH = 595
 
-    /** Ritaglia [quad] e lo porta in piano; senza angoli tiene l'immagine intera. */
-    fun straighten(source: Bitmap, quad: Quad?): Bitmap {
-        if (quad == null) return source
-        val w = source.width.toFloat()
-        val h = source.height.toFloat()
-        val p = quad.points.flatMap { listOf(it.x * w, it.y * h) }.toFloatArray()
-        val outW = max(hypot(p[2] - p[0], p[3] - p[1]), hypot(p[4] - p[6], p[5] - p[7]))
-        val outH = max(hypot(p[6] - p[0], p[7] - p[1]), hypot(p[4] - p[2], p[5] - p[3]))
-        val scale = minOf(1f, MAX_SIDE / max(outW, outH))
-        val width = (outW * scale).roundToInt().coerceAtLeast(1)
-        val height = (outH * scale).roundToInt().coerceAtLeast(1)
-        val dst = floatArrayOf(0f, 0f, width.toFloat(), 0f, width.toFloat(), height.toFloat(), 0f, height.toFloat())
-        val matrix = Matrix().apply { setPolyToPoly(p, 0, dst, 0, 4) }
-        val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        Canvas(out).drawBitmap(source, matrix, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
-        return out
-    }
+    /** Ritaglia [quad] e lo porta in piano; senza angoli tiene l'immagine intera (in comune con la Fotocamera). */
+    fun straighten(source: Bitmap, quad: Quad?): Bitmap = Pagina.straighten(source, quad, MAX_SIDE)
 
     /** [strength] è «Carta più bianca» (0–1) per Perfetta, Grigi e Colore. */
     fun applyMode(page: Bitmap, mode: ScanMode, strength: Float = 1f): Bitmap = when (mode) {
@@ -57,13 +42,7 @@ object PageProcessor {
     }
 
     /** Luminosità ridotta a circa [columns] colonne, per [Sharpness]. */
-    fun luma(page: Bitmap, columns: Int = 600): Triple<IntArray, Int, Int> {
-        val w = minOf(columns, page.width)
-        val h = (page.height.toLong() * w / page.width).toInt().coerceAtLeast(1)
-        val small = Bitmap.createScaledBitmap(page, w, h, true)
-        val px = IntArray(w * h).also { small.getPixels(it, 0, w, 0, 0, w, h) }
-        return Triple(IntArray(w * h) { i -> val c = px[i]; (299 * ((c shr 16) and 0xFF) + 587 * ((c shr 8) and 0xFF) + 114 * (c and 0xFF)) / 1000 }, w, h)
-    }
+    fun luma(page: Bitmap, columns: Int = 600): Triple<IntArray, Int, Int> = Pagina.luma(page, columns)
 
     private fun filtered(page: Bitmap, filter: (IntArray, Int, Int) -> IntArray): Bitmap {
         val w = page.width

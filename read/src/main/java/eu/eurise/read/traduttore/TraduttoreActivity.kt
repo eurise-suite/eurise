@@ -270,7 +270,7 @@ private fun Traduttore(arrivo: MutableState<TraduttoreActivity.Arrivo?>) {
             if (pronta != null) { foto = b; riquadri = pronta; avviso = null } else traduciImmagine(b) { tradotte[u] = it }
         }
     }
-    fun apriFoto(uris: List<Uri>) {
+    fun apriCoda(uris: List<Uri>) {
         if (uris.isEmpty()) return
         scheda = Scheda.Foto
         coda = uris.take(MAX_FOTO)
@@ -299,7 +299,7 @@ private fun Traduttore(arrivo: MutableState<TraduttoreActivity.Arrivo?>) {
         when (val x = arrivo.value) {
             is TraduttoreActivity.Arrivo.Testo -> { scheda = Scheda.Testo; testo = x.testo }
             is TraduttoreActivity.Arrivo.Audio -> ascoltaAudio(x.uri)
-            is TraduttoreActivity.Arrivo.Immagini -> apriFoto(x.uri)
+            is TraduttoreActivity.Arrivo.Immagini -> apriCoda(x.uri)
             null -> Unit
         }
         arrivo.value = null
@@ -313,7 +313,7 @@ private fun Traduttore(arrivo: MutableState<TraduttoreActivity.Arrivo?>) {
 
     // Più foto insieme: GET_CONTENT con la scelta multipla, che la Galleria della suite (e le altre) rispetta. Prima la
     // scelta era di una foto sola e, scelte più foto, ne arrivava una (prova del proprietario, 29 novembre 2026).
-    val scegliFoto = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris -> apriFoto(uris) }
+    val scegliFoto = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris -> apriCoda(uris) }
     val scegliAudio = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) ascoltaAudio(uri) }
 
     // Mano dominante della suite (dalla Scrivania dell'app Eurise, solo se è della suite); senza, destra.

@@ -51,6 +51,7 @@ include(":core:files")
 include(":core:studio")
 include(":core:pdf")
 include(":core:insieme")
+include(":core:pagina")
 // Eurise per il computer (Linux): per ora il Ponte da riga di comando.
 include(":desktop:ponte")
 // App Eurise per il computer (Compose Desktop): solo nel suo lavoro, per non toccare la compilazione degli APK.
