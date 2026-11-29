@@ -442,4 +442,4 @@ Password con **R8 pieno** dal giro 1103: niente più «tieni tutto eu.eurise» (
 - **Filtri rifatti** («piuttosto brutti»): curve di tono per canale invece di spostamenti piatti di colore; Luce, Lisbona,
   Riviera, Perla, Pellicola, Notte, Nord, Vivace, Bianco e nero, Argento. Le miniature mostrano il filtro vero.
 - Più foto dalla Galleria: la scelta multipla funzionava; era il Traduttore a chiederne una sola (corretto). Giro 1190.
-
+- Più foto dalla Galleria a Vivaldi e al Browser (29 novembre, sera): la prima foto andava anche nel campo dati e quelle app prendevano solo lei; ora più foto tornano solo nell'elenco, come la Galleria di /e/OS. Giro 1203.

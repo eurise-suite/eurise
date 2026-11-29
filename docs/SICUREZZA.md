@@ -3,7 +3,9 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1198** (29 novembre, pomeriggio: colori unici, tutte le bolle nella Postazione,
+- **Ultimo giro pubblicato**: **1203** (29 novembre, sera: notifiche come quelle di Android nella bolla Comunica,
+  lettore completo nella bolla della musica con il testo della canzone, porta nuova `lyrics` provata sull'emulatore;
+  Galleria che restituisce più foto come le altre; vedi in fondo). Prima: **1198** (29 novembre, pomeriggio: colori unici, tutte le bolle nella Postazione,
   Chat, Email, Messaggi, Note, **Bilancio**; porte nuove `setAccent`, `bubble`, `addNote` provate sull'emulatore; vedi in
   fondo). Prima: **1190** (29 novembre: correzioni dopo la prova del Traduttore e della Galleria, foglio
   riconosciuto nella Fotocamera, modulo comune `core:pagina`; vedi in fondo). Prima: **1182** (28 novembre, pomeriggio: Traduttore in Leggi, modo Traduci della
@@ -959,4 +961,20 @@ né telemetria trovata.
   con ricevitore **non esportato** e PendingIntent immutabili. Nessun permesso nuovo.
 - Ancora da fare (prossimo giro): bilancio di famiglia nella Chat (stato cifrato della stanza), fonti Email e Scontrini,
   Rubrica completa.
+
+### Bolla Comunica, lettore della musica, Galleria: 29 novembre 2026, sera (giro 1203)
+- **Porta nuova solo suite** `PostazioneProvider.lyrics` (controllo in cima a `call`, come le altre): la Postazione chiede
+  il testo della canzone che suona; **va in rete l'app Eurise** (`Testi`, LRCLIB), solo con il servizio «Testi delle
+  canzoni» acceso nel centro privacy (lo stesso di Mappe, spento di base; descrizione aggiornata). Escono titolo, autore,
+  album e durata, ciascuno tagliato a 200 caratteri; la risposta al più 64 000 caratteri e 512 KB letti dalla rete; testi in
+  memoria per 40 canzoni. **La Postazione resta senza rete.** Prova delle porte: curiosa `testo` CHIUSA, amica APERTA.
+- **Postazione, bolla Comunica**: righe come le notifiche di Android (foto grande della notifica o di chi ha scritto
+  l'ultimo messaggio, simbolo dell'app), aperte sul posto con il campo per rispondere. Le immagini restano in memoria come
+  il resto della notifica; nessun permesso nuovo.
+- **Postazione, musica**: copertina ridotta a 320 pixel e tenuta in memoria (una sola), posizione, durata, fila dei
+  prossimi (solo se l'app la dà alle altre) e comandi `seekTo`/`skipToQueueItem` dalla sessione multimediale già letta con
+  l'accesso alle notifiche (spento di base). Nessun permesso nuovo.
+- **Galleria** (`PickActivity`): con più foto scelte gli indirizzi tornano solo nella ClipData (prima la prima foto anche nel
+  campo dati: Vivaldi, Chromium e altri prendevano solo quella). Stesso permesso di sola lettura, nessuna altra modifica.
+- Si installa sopra: nessun cambio di firma.
 

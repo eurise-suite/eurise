@@ -787,4 +787,13 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
 - Più foto insieme (dalla Galleria o da Condividi), sfogliate con «‹ 2 di 5 ›»; in orizzontale la Foto è a tutto schermo
   con lingue e schede di lato, dal lato della mano.
 - **Bilancio** (richiesta del proprietario): tavole sulla tela, pagina «Bilancio»; proposta in `docs/proposte/BILANCIO.md`.
+- 29 novembre, sera (giro 1203), correzioni del proprietario sulla Postazione:
+  - **Comunica / Da rispondere / Messaggi**: ogni riga è come la notifica di Android (foto di chi scrive o del gruppo con il
+    simbolo dell'app, chi · ora o «5 min», «chi: testo»); la freccia (o il tocco) la apre sul posto con tutti i messaggi,
+    il campo per rispondere e i comandi di prima (Apri, Letto/Togli, Elimina, Archivia, Più tardi, Da fare, Richiama).
+    Il foglio con la tastiera si accorcia, così il campo resta in vista.
+  - **In ascolto**: copertina, titolo che scorre, tempo trascorso e totale sulla barra (tocco o trascinamento), indietro,
+    −10 s, suona/pausa, +10 s, avanti; testo della canzone riga per riga come in Mappe (servizio «Testi delle canzoni»
+    dell'app Eurise); «Dopo» con la fila dei prossimi quando l'app la dà (NewPipe e molti lettori; **Spotify e YouTube non
+    la danno alle altre app, e i video correlati non escono dalla loro app**).
 
