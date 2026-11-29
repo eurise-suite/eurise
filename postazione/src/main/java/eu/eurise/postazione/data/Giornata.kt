@@ -21,7 +21,20 @@ data class Trovata(val tipo: String, val id: Long, val titolo: String, val detta
 data class Oroscopo(val acceso: Boolean, val segno: Int, val segni: List<String>, val testo: String, val fonte: String, val link: String)
 
 /** Il meteo già sul telefono (copia dell'app Eurise): gradi, cielo (nome di `Sky`) e prima ora di pioggia (0 = niente). */
-data class Meteo(val gradi: Int, val cielo: String, val pioggia: Long, val minima: Int? = null, val massima: Int? = null)
+/**
+ * Il meteo dall'app Eurise (copia già sul telefono). Dal 29 novembre 2026, notte, anche [percepita], [vento] e [raffiche]
+ * (km/h) con la direzione [daVento] (gradi), la probabilità di pioggia di oggi [pioggiaOggi] (%) e i pollini
+ * ([pollini] 0–3 con le specie [specie]; [polliniSpenti] se il servizio è spento). Null dove un'app Eurise più vecchia
+ * non li manda.
+ */
+data class Meteo(
+    val gradi: Int, val cielo: String, val pioggia: Long, val minima: Int? = null, val massima: Int? = null,
+    val percepita: Int? = null, val vento: Int? = null, val raffiche: Int? = null, val daVento: Int? = null,
+    val pioggiaOggi: Int? = null, val pollini: Int? = null, val specie: List<String> = emptyList(), val polliniSpenti: Boolean = false,
+)
+
+/** Da dove viene il vento, in otto punti: «N», «NE», «E», «SE», «S», «SO», «O», «NO». */
+fun puntoCardinale(gradi: Int): String = listOf("N", "NE", "E", "SE", "S", "SO", "O", "NO")[Math.floorMod(Math.round(gradi / 45f), 8)]
 
 /** Una notizia dalle fonti scelte nell'app Eurise. */
 data class Notizia(val titolo: String, val fonte: String, val link: String, val quando: Long)
@@ -52,6 +65,8 @@ data class RigaSuite(
 
 /** Il contenuto di una bolla della Scrivania: [stato] "ok", "off" (spento nel centro privacy) o "perm" (manca un permesso). */
 data class BollaSuite(val stato: String, val righe: List<RigaSuite>, val giorni: Set<java.time.LocalDate> = emptySet())
+
+private fun intero(b: android.os.Bundle, k: String): Int? = if (b.containsKey(k)) b.getInt(k) else null
 
 object LettoreGiornata {
     /** Una bolla della Scrivania dall'app Eurise (solo suite); null se l'app Eurise non risponde. */
@@ -118,6 +133,10 @@ object LettoreGiornata {
         val meteo = if (b.getBoolean(C.KEY_W_OK)) Meteo(
             b.getInt(C.KEY_W_TEMP), b.getString(C.KEY_W_SKY).orEmpty(), b.getLong(C.KEY_W_RAIN),
             if (b.containsKey(C.KEY_W_MIN)) b.getInt(C.KEY_W_MIN) else null, if (b.containsKey(C.KEY_W_MAX)) b.getInt(C.KEY_W_MAX) else null,
+            percepita = intero(b, C.KEY_W_FEELS), vento = intero(b, C.KEY_W_WIND)?.coerceAtLeast(0), raffiche = intero(b, C.KEY_W_GUST)?.coerceAtLeast(0),
+            daVento = intero(b, C.KEY_W_WIND_FROM), pioggiaOggi = intero(b, C.KEY_W_RAIN_CHANCE)?.coerceIn(0, 100),
+            pollini = intero(b, C.KEY_W_POLLEN)?.coerceIn(0, 3), specie = b.getStringArray(C.KEY_W_POLLEN_TOP)?.take(3)?.map { it.take(30) }.orEmpty(),
+            polliniSpenti = b.getBoolean(C.KEY_W_POLLEN_OFF),
         ) else null
         // Le chiuse oggi (app Eurise dal 29 novembre, sera): chiavi a parte; un'app Eurise più vecchia non le manda.
         val dId = b.getLongArray(C.KEY_DONE_ID) ?: LongArray(0)

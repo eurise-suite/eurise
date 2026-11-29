@@ -1083,3 +1083,12 @@ né telemetria trovata.
   nuovo, nessuna rete. Testata senza ora, numero del giorno con il carattere del telefono.
 - Si installa sopra: nessun cambio di firma.
 
+### Meteo per intero nella Postazione, Salva ed Elimina in fondo: 29 novembre 2026, notte fonda (giro GIRO)
+- **Porta `today` dell'app Eurise** (solo suite, già provata): in più percepita, vento, raffiche e direzione, probabilità
+  di pioggia di oggi, e i pollini (livello 0–3 e al più tre specie) **solo con il servizio Pollini acceso** (spento di
+  base: allora solo `KEY_W_POLLEN_OFF`). Sempre la copia del meteo già sul telefono (`MeteoRepository.cached`, nessuna
+  rete in questa chiamata). Nessuna porta nuova; una Postazione più vecchia ignora le chiavi nuove.
+- **Calendario**: nel modulo dell'appuntamento Salva ed Elimina in una barra in fondo; Elimina chiede sempre conferma
+  come prima. Nessun permesso nuovo.
+- Si installa sopra: nessun cambio di firma.
+

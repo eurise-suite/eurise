@@ -391,7 +391,14 @@ class PostazioneProvider : ContentProvider() {
                 val here = LocalDateTime.now(forecast.zone)
                 val rain = forecast.hours.firstOrNull { it.time.isAfter(here) && it.rainChance >= 50 }
                 putLong(C.KEY_W_RAIN, rain?.time?.atZone(forecast.zone)?.toInstant()?.toEpochMilli() ?: 0L)
-                forecast.days.firstOrNull { it.date == here.toLocalDate() }?.let { d -> putInt(C.KEY_W_MIN, d.min); putInt(C.KEY_W_MAX, d.max) }
+                forecast.days.firstOrNull { it.date == here.toLocalDate() }?.let { d ->
+                    putInt(C.KEY_W_MIN, d.min); putInt(C.KEY_W_MAX, d.max); putInt(C.KEY_W_RAIN_CHANCE, d.rainChance)
+                }
+                putInt(C.KEY_W_FEELS, forecast.now.feels)
+                putInt(C.KEY_W_WIND, forecast.now.windKmh); putInt(C.KEY_W_GUST, forecast.now.gustKmh); putInt(C.KEY_W_WIND_FROM, forecast.now.windFrom)
+                // Pollini solo con il loro servizio acceso (spento di base); la copia sul telefono, mai la rete.
+                if (!eu.eurise.core.suite.PrivacyCenter.allowed(eu.eurise.core.suite.PrivacyService.Pollen)) putBoolean(C.KEY_W_POLLEN_OFF, true)
+                else meteo?.pollen?.let { putInt(C.KEY_W_POLLEN, it.level.coerceIn(0, 3)); putStringArray(C.KEY_W_POLLEN_TOP, it.top.take(3).toTypedArray()) }
             }
         }
     }

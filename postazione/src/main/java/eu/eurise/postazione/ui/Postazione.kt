@@ -318,27 +318,36 @@ private fun Testata(model: PostazioneModel, colore: Color, modifier: Modifier) {
             Column(Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)) {
                 // Niente ora qui (tolta dal proprietario il 29 novembre 2026: c'è già nella barra del telefono; sveglie,
                 // cronometro e conto alla rovescia stanno nella bolla «Sveglia e timer»).
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // Il meteo apre la sezione Meteo dell'app Eurise; senza l'app Eurise, l'app che il telefono ha.
-                    val meteo = model.giornata.meteo
-                    Row(
-                        Modifier.weight(1f).clickable { if (!model.apriSezione("weather")) tel.avviaPacchetto(hub)?.let { tel.avvia(it) } },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        val sera = model.cielo.fase.let { it == eu.eurise.postazione.data.Fase.Notte || it == eu.eurise.postazione.data.Fase.Sera }
-                        Icon(iconaCielo(meteo?.cielo, sera), null, Modifier.padding(end = 6.dp).size(22.dp), tint = colore)
-                        Column {
-                            Text(
-                                meteo?.let { testaMeteo(it) } ?: stringResource(R.string.apri_meteo),
-                                color = colore, fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            )
-                            val coda = meteo?.let { codaMeteo(it, adesso) }.orEmpty()
-                            if (coda.isNotEmpty()) Text(coda, color = colore.copy(alpha = 0.75f), fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // Il meteo per intero (richiesta del proprietario, 29 novembre 2026): cielo e gradi, percepita, minima e
+                // massima con la pioggia, vento con raffiche, pollini. Tocco: la sezione Meteo dell'app Eurise; senza
+                // l'app Eurise, l'app che il telefono ha.
+                val meteo = model.giornata.meteo
+                val sera = model.cielo.fase.let { it == eu.eurise.postazione.data.Fase.Notte || it == eu.eurise.postazione.data.Fase.Sera }
+                Column(
+                    Modifier.fillMaxWidth().clickable { if (!model.apriSezione("weather")) tel.avviaPacchetto(hub)?.let { tel.avvia(it) } },
+                    verticalArrangement = Arrangement.spacedBy(1.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(iconaCielo(meteo?.cielo, sera), null, Modifier.size(if (meteo == null) 22.dp else 30.dp), tint = colore)
+                        if (meteo == null) Text(
+                            stringResource(R.string.apri_meteo), color = colore, fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp),
+                        ) else {
+                            Text("${meteo.gradi}°", color = colore, fontSize = 30.sp, lineHeight = 32.sp, fontWeight = FontWeight.Light, modifier = Modifier.padding(start = 8.dp))
+                            Column(Modifier.padding(start = 10.dp).weight(1f)) {
+                                Text(nomeCielo(meteo.cielo), color = colore, fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                meteo.percepita?.let {
+                                    Text(stringResource(R.string.meteo_percepita, it), color = piano, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
                         }
+                    }
+                    if (meteo != null) righeMeteo(meteo, adesso).forEach {
+                        Text(it, color = piano, fontSize = 12.sp, lineHeight = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    Text(massima.testo, color = colore, fontSize = 12.5.sp, lineHeight = 17.sp, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Text(massima.testo, color = colore, fontSize = 12.5.sp, lineHeight = 17.sp, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(massima.autore, color = colore.copy(alpha = 0.72f), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
@@ -397,6 +406,38 @@ internal fun codaMeteo(m: Meteo, adesso: LocalDateTime): String {
         parti += (if (quando.toLocalDate().isAfter(adesso.toLocalDate())) stringResource(R.string.meteo_pioggia_domani, ora) else stringResource(R.string.meteo_pioggia, ora)).removePrefix(" · ")
     }
     return parti.joinToString(" · ")
+}
+
+/**
+ * Le righe del meteo sotto cielo e gradi: «min 6° · max 10° · pioggia 40% dalle 15:00», «vento 12 km/h da NE · raffiche
+ * 30», «pollini moderati · graminacee, betulla» (o «pollini spenti» con il servizio spento). Solo quello che c'è.
+ */
+@Composable
+internal fun righeMeteo(m: Meteo, adesso: LocalDateTime): List<String> {
+    val righe = mutableListOf<String>()
+    val prima = mutableListOf<String>()
+    if (m.minima != null && m.massima != null) prima += stringResource(R.string.meteo_minmax_breve, m.minima, m.massima)
+    val piove = m.cielo in setOf("Drizzle", "Rain", "Showers", "Storm")
+    val quando = if (m.pioggia > 0L && !piove) Instant.ofEpochMilli(m.pioggia).atZone(ZoneId.systemDefault()) else null
+    when {
+        quando != null && quando.toLocalDate().isAfter(adesso.toLocalDate()) -> prima += stringResource(R.string.meteo_pioggia_domani_dalle, quando.toLocalTime().format(Ora))
+        quando != null -> prima += stringResource(R.string.meteo_pioggia_dalle, m.pioggiaOggi ?: 50, quando.toLocalTime().format(Ora))
+        m.pioggiaOggi != null && !piove -> prima += stringResource(R.string.meteo_pioggia_perc, m.pioggiaOggi)
+    }
+    if (prima.isNotEmpty()) righe += prima.joinToString(" · ")
+    m.vento?.let { v ->
+        val testa = if (v < 2) stringResource(R.string.meteo_vento_calmo)
+        else stringResource(R.string.meteo_vento, v, m.daVento?.let { stringResource(R.string.meteo_da, eu.eurise.postazione.data.puntoCardinale(it)) }.orEmpty()).trim()
+        righe += if (m.raffiche != null && m.raffiche >= v + 10) testa + " · " + stringResource(R.string.meteo_raffiche, m.raffiche) else testa
+    }
+    when {
+        m.polliniSpenti -> righe += stringResource(R.string.pollini_spenti)
+        m.pollini != null -> {
+            val livello = stringResource(when (m.pollini) { 0 -> R.string.pollini_0; 1 -> R.string.pollini_1; 2 -> R.string.pollini_2; else -> R.string.pollini_3 })
+            righe += if (m.specie.isEmpty() || m.pollini == 0) livello else livello + " · " + m.specie.joinToString(", ")
+        }
+    }
+    return righe
 }
 
 @Composable

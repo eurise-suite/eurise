@@ -61,6 +61,20 @@ object PostazioneContract {
     /** Int: minima e massima di oggi (solo con [KEY_W_OK]). */
     const val KEY_W_MIN = "wMin"
     const val KEY_W_MAX = "wMax"
+    /**
+     * Il meteo completo nella testata della Postazione (29 novembre 2026), sempre dalla copia sul telefono: Int
+     * percepita, vento e raffiche in km/h, direzione da cui viene (gradi), probabilità di pioggia di oggi (%).
+     * [KEY_W_POLLEN] Int 0 assenti, 1 bassi, 2 moderati, 3 alti, e [KEY_W_POLLEN_TOP] le specie principali (al più tre):
+     * solo con il servizio Pollini acceso; spento, [KEY_W_POLLEN_OFF] vero e nessun dato.
+     */
+    const val KEY_W_FEELS = "wFeels"
+    const val KEY_W_WIND = "wWind"
+    const val KEY_W_GUST = "wGust"
+    const val KEY_W_WIND_FROM = "wWindFrom"
+    const val KEY_W_RAIN_CHANCE = "wRainChance"
+    const val KEY_W_POLLEN = "wPollen"
+    const val KEY_W_POLLEN_TOP = "wPollenTop"
+    const val KEY_W_POLLEN_OFF = "wPollenOff"
 
     /**
      * «Chiudi la giornata»: le attività aperte con scadenza fino a oggi passano a domani. Risposta [KEY_MOVED].

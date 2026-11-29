@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -172,16 +173,39 @@ internal fun EventEditorScreen(
                         style = MaterialTheme.typography.titleMedium,
                     )
                 },
-                actions = {
-                    if (editable) {
-                        Button(
-                            onClick = onSave,
-                            enabled = state.loaded && !state.busy && state.calendarId != null,
-                            modifier = Modifier.padding(end = 8.dp),
-                        ) { Text(stringResource(R.string.cal_save)) }
-                    }
-                },
             )
+        },
+        // Salva ed Elimina in fondo, fermi e sempre a portata di pollice (richiesta del proprietario, 29 novembre 2026:
+        // Elimina stava in fondo al modulo, a sinistra, raggiungibile solo scorrendo tutto). Stessa larghezza; Salva dal
+        // lato della mano. Eliminare chiede sempre conferma.
+        bottomBar = {
+            if (editable) {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val leftHanded = remember { context.getSharedPreferences("eurise_launcher", android.content.Context.MODE_PRIVATE).getBoolean("left_handed", false) }
+                Surface(color = MaterialTheme.colorScheme.surface) {
+                    Row(
+                        Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        val save: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
+                            Button(
+                                onClick = onSave,
+                                enabled = state.loaded && !state.busy && state.calendarId != null,
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                            ) { Text(stringResource(R.string.cal_save)) }
+                        }
+                        val delete: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
+                            OutlinedButton(
+                                onClick = { confirmDelete = true },
+                                enabled = !state.busy,
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                            ) { Text(stringResource(R.string.cal_delete), color = MaterialTheme.colorScheme.error) }
+                        }
+                        val canDelete = state.loaded && !state.isNew
+                        if (leftHanded) { save(); if (canDelete) delete() } else { if (canDelete) delete(); save() }
+                    }
+                }
+            }
         },
     ) { padding ->
         if (!state.loaded) return@Scaffold
@@ -303,11 +327,6 @@ internal fun EventEditorScreen(
                 modifier = Modifier.padding(horizontal = 24.dp),
             )
 
-            if (!state.isNew && editable) {
-                TextButton(onClick = { confirmDelete = true }, modifier = Modifier.padding(horizontal = 12.dp)) {
-                    Text(stringResource(R.string.cal_delete), color = MaterialTheme.colorScheme.error)
-                }
-            }
         }
     }
 
