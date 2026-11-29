@@ -352,6 +352,8 @@ private fun ContenutoBolla(model: PostazioneModel, l: Linguetta, b: Bolla, col: 
                 c == null -> Text(stringResource(R.string.b_in_arrivo), color = col.sotto, fontSize = 13.sp)
                 c.stato == eu.eurise.core.suite.PostazioneContract.B_OFF -> Riga(stringResource(R.string.b_spento), stringResource(R.string.centro_privacy), col) { model.apriSezione("privacy") }
                 c.stato == eu.eurise.core.suite.PostazioneContract.B_PERM -> Riga(stringResource(R.string.b_permesso), stringResource(R.string.b_apri), col) { apriCasa(model, b.tipo) }
+                // Calendario: il mese con i puntini sui giorni impegnati e, accanto, gli appuntamenti (come la vecchia bolla).
+                b.tipo == TipoBolla.Calendario -> BollaCalendario(model, c, col, largo, n)
                 c.righe.isEmpty() -> Text(stringResource(R.string.b_niente), color = col.sotto, fontSize = 13.sp)
                 else -> c.righe.take(if (b.tipo == TipoBolla.Salute) 4 else maxOf(n, 1)).forEach { r -> RigaSuiteVista(r, col) { model.apriRigaSuite(r) } }
             }
@@ -391,7 +393,8 @@ private fun vuota(model: PostazioneModel, b: Bolla): Boolean {
         TipoBolla.Preferiti, TipoBolla.Auto, TipoBolla.Orologio, TipoBolla.Promemoria, TipoBolla.Widget -> false
         TipoBolla.Codici -> model.ascolto && codici(model.avvisi).isEmpty()
         TipoBolla.Messaggi -> model.ascolto && model.avvisi.isEmpty()
-        TipoBolla.Documenti, TipoBolla.NoteFissate, TipoBolla.Calendario, TipoBolla.Ricetta, TipoBolla.Video, TipoBolla.Borsa, TipoBolla.Salute ->
+        TipoBolla.Calendario -> false
+        TipoBolla.Documenti, TipoBolla.NoteFissate, TipoBolla.Ricetta, TipoBolla.Video, TipoBolla.Borsa, TipoBolla.Salute ->
             model.dallaScrivania[b.tipo]?.let { it.stato == eu.eurise.core.suite.PostazioneContract.B_OK && it.righe.isEmpty() } ?: false
     }
 }

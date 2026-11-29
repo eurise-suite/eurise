@@ -171,6 +171,8 @@ object PostazioneContract {
     const val KEY_B_ID = "bId"
     const val KEY_B_BEGIN = "bBegin"
     const val KEY_B_LINK = "bLink"
+    /** Solo per [BUBBLE_CALENDAR]: i giorni del mese corrente con almeno un impegno (`LocalDate.toEpochDay`). */
+    const val KEY_B_DAYS = "bDays"
     const val B_OK = "ok"
     const val B_OFF = "off"
     const val B_PERM = "perm"

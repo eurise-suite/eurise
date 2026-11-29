@@ -122,6 +122,7 @@ class PostazioneProvider : ContentProvider() {
         val titles = ArrayList<String>(); val subs = ArrayList<String>(); val kinds = ArrayList<String>()
         val ids = ArrayList<Long>(); val begins = ArrayList<Long>(); val links = ArrayList<String>()
         var state = C.B_OK
+        val busyDays = ArrayList<Long>()
         fun row(t: String, s: String, k: String = C.B_NONE, id: Long = 0L, begin: Long = 0L, link: String = "") {
             if (titles.size >= C.MAX_BUBBLE) return
             titles += t; subs += s; kinds += k; ids += id; begins += begin; links += link
@@ -149,7 +150,14 @@ class PostazioneProvider : ContentProvider() {
                 if (!data.calendar.hasPermission()) state = C.B_PERM
                 else {
                     val now = System.currentTimeMillis()
-                    wait(4_000L) { data.calendar.startingBetween(now, now + 14 * 86_400_000L) }.orEmpty().sortedBy { it.start }.forEach { e ->
+                    // Dal primo del mese (per i puntini del mese nella bolla) fino a fine mese o almeno due settimane avanti.
+                    val today = java.time.LocalDate.now(zone)
+                    val from = today.withDayOfMonth(1).atStartOfDay(zone).toInstant().toEpochMilli()
+                    val to = maxOf(today.plusMonths(1).withDayOfMonth(1).atStartOfDay(zone).toInstant().toEpochMilli(), now + 14 * 86_400_000L)
+                    val all = wait(4_000L) { data.calendar.startingBetween(from, to) }.orEmpty().sortedBy { it.start }
+                    all.map { it.firstDay }.filter { it.month == today.month && it.year == today.year }.distinct().forEach { busyDays += it.toEpochDay() }
+                    all.filter { it.start.atZone(zone).toInstant().toEpochMilli() >= now || it.end.atZone(zone).toInstant().toEpochMilli() > now }
+                        .filter { it.start.atZone(zone).toInstant().toEpochMilli() <= now + 14 * 86_400_000L }.forEach { e ->
                         val begin = e.start.atZone(zone).toInstant().toEpochMilli()
                         row(e.title, (if (e.allDay) giorno.format(e.start) else ora.format(e.start)) + if (e.location.isNotBlank()) " · " + e.location else "", C.KIND_EVENT, e.eventId, begin)
                     }
@@ -190,6 +198,7 @@ class PostazioneProvider : ContentProvider() {
             putLongArray(C.KEY_B_ID, ids.toLongArray())
             putLongArray(C.KEY_B_BEGIN, begins.toLongArray())
             putStringArray(C.KEY_B_LINK, links.toTypedArray())
+            if (busyDays.isNotEmpty()) putLongArray(C.KEY_B_DAYS, busyDays.toLongArray())
         }
     }
 

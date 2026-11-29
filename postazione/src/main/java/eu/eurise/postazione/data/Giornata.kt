@@ -42,7 +42,7 @@ data class Giornata(
 data class RigaSuite(val titolo: String, val sotto: String, val tipo: String, val id: Long, val inizio: Long, val link: String)
 
 /** Il contenuto di una bolla della Scrivania: [stato] "ok", "off" (spento nel centro privacy) o "perm" (manca un permesso). */
-data class BollaSuite(val stato: String, val righe: List<RigaSuite>)
+data class BollaSuite(val stato: String, val righe: List<RigaSuite>, val giorni: Set<java.time.LocalDate> = emptySet())
 
 object LettoreGiornata {
     /** Una bolla della Scrivania dall'app Eurise (solo suite); null se l'app Eurise non risponde. */
@@ -52,9 +52,10 @@ object LettoreGiornata {
         val t = b.getStringArray(C.KEY_B_TITLE) ?: return BollaSuite(b.getString(C.KEY_B_STATE) ?: C.B_OK, emptyList())
         val s = b.getStringArray(C.KEY_B_SUB); val k = b.getStringArray(C.KEY_B_KIND); val l = b.getStringArray(C.KEY_B_LINK)
         val id = b.getLongArray(C.KEY_B_ID); val ini = b.getLongArray(C.KEY_B_BEGIN)
+        val giorni = b.getLongArray(C.KEY_B_DAYS)?.take(31)?.map { java.time.LocalDate.ofEpochDay(it) }?.toSet().orEmpty()
         return BollaSuite(b.getString(C.KEY_B_STATE) ?: C.B_OK, t.indices.map { i ->
             RigaSuite(t[i], s?.getOrNull(i).orEmpty(), k?.getOrNull(i) ?: C.B_NONE, id?.getOrNull(i) ?: 0L, ini?.getOrNull(i) ?: 0L, l?.getOrNull(i).orEmpty())
-        })
+        }, giorni)
     }
 
     /**
