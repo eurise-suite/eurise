@@ -802,4 +802,4 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
   con «tra 5 giorni», sito e profili, persone legate (quelle in rubrica si aprono), etichette, nota, suoneria, «Dove lo
   salvo?» con le tacchette e la stellina; vCard 4 completa all'importazione. Restano: il CAP che riempie città e
   provincia (serve l'elenco dei CAP sul telefono) e il biglietto da visita fotografato.
-
+- 29 novembre, notte (giro 1216): Postazione, **bolla Calendario** con il mese (oggi nell'accento, puntini sui giorni con impegni) e gli appuntamenti accanto quando è larga, sotto quando è stretta; come la vecchia bolla della Scrivania.

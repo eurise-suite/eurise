@@ -35,7 +35,7 @@ aggiornato a ogni consegna: quando una voce è fatta si barra con il giro.
 ## 2. Aspettano una decisione del proprietario
 
 - ~~**Bilancio**~~: tavole approvate e codice il 29 novembre; Chat di famiglia, Email e Scontrini nel giro 1208.
-- **Chat, stato della stanza in chiaro** (trovato il 29 novembre): approvare la «sigillatura» (`docs/SICUREZZA.md`, giro 1208).
+- ~~**Chat, stato della stanza in chiaro**~~: sigillato nel giro 1216; da provare con due account sul telefono.
 - **«Di' Alfred»**: quale modello di parole chiave (prove in `docs/stato/ALFRED.md`).
 - **Password Famiglia**: le tavole.
 - **Impostazioni Eurise** (ImpEurise): le tre scelte in fondo a `docs/IMPOSTAZIONI.md`.

@@ -3,7 +3,8 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1208** (29 novembre, notte: Rubrica completa, bilancio di famiglia nella Chat con
+- **Ultimo giro pubblicato**: **1216** (29 novembre, notte: **stato della stanza della Chat sigillato** nelle stanze
+  cifrate; bolla Calendario della Postazione con il mese; vedi in fondo). Prima: **1208** (29 novembre, notte: Rubrica completa, bilancio di famiglia nella Chat con
   messaggi cifrati, fonti Email e Scontrini; porte nuove `bilancio` della Chat e `bilancio` dell'app Eurise provate
   sull'emulatore; **trovato lo stato della stanza in chiaro nella Chat**, vedi in fondo). Prima: **1203** (29 novembre, sera: notifiche come quelle di Android nella bolla Comunica,
   lettore completo nella bolla della musica con il testo della canzone, porta nuova `lyrics` provata sull'emulatore;
@@ -1013,4 +1014,22 @@ né telemetria trovata.
 - Pubblicazione: la prima, lanciata quando `brand` era ancora al commit di prima, ha tolto la release e poi non ha potuto
   ricrearla (HTTP 403 sulla creazione); rilanciata dopo l'avanti veloce di `brand`, è riuscita. **Da ricordare**: prima
   si porta avanti `brand`, poi si lancia `apk-prova.yml`.
+
+### Stato della stanza sigillato, bolla Calendario: 29 novembre 2026, notte (giro 1216)
+- **Chat, stato sigillato** (approvato dal proprietario): `Sigillo.kt`. Nelle stanze cifrate ogni stato di tipo
+  `eu.eurise.*` si cifra con la sessione Megolm della stanza (`ChatCrypto.encrypt`, come un messaggio) e parte come
+  `{"eu.eurise.sealed": <cifrato>}`; all'arrivo (`ChatModel.unsealState`, prima di applicare la tornata) si decifra come un
+  evento `m.room.encrypted` con lo stesso id, mittente e ora, e si accetta solo se il tipo cifrato è quello dello stato.
+  Senza chiave lo stato resta in attesa (si tiene quello di prima) e si riprova a ogni tornata. Se la cifratura non è
+  pronta **non parte nulla**: mai in chiaro in una stanza cifrata. Gli stati di Eurise trovati in chiaro si riscrivono
+  sigillati una volta per avvio (al più 20 per tornata; i propri o quelli senza chiave di persona; se i permessi della
+  stanza non lo consentono resta com'era fino al prossimo salvataggio). La dose presa per SMS (`MedsWorker`) passa da
+  `SigilloCoda`: la manda la Chat aperta o `SigilloWorker`, con la sua sessione crittografica solo ad app chiusa.
+  Restano in chiaro gli stati standard: nome, membri, cifratura, posizione dal vivo (`beacon_info`, senza posizioni),
+  messaggi fissati (solo id). Nelle stanze non cifrate non cambia nulla (lì anche i messaggi sono in chiaro).
+  **Da sapere**: un telefono con una Chat più vecchia non legge più gli stati sigillati (aggiornare tutti i telefoni della
+  famiglia); chi entra in una stanza dopo legge uno stato dal salvataggio successivo. Da provare sul telefono con due
+  account (l'emulatore non ha un server Matrix).
+- **Postazione, bolla Calendario**: la porta `bubble` dell'app Eurise dà anche i giorni del mese con impegni
+  (`KEY_B_DAYS`, solo giorni, nessun titolo in più); nessuna porta nuova.
 

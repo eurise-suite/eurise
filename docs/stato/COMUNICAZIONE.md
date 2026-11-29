@@ -800,4 +800,7 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
   `docs/proposte/BILANCIO.md`), porta `BilancioFamProvider` per le Note.
 - **Email**: fonte «Email» del Bilancio (`MailBilancio`, `MailClient.peekText` in sola lettura).
 - **Telefono**: Rubrica completa (tavole RubNuovo e RubScheda), editor e scheda; vedi `docs/stato/ORGANIZZAZIONE.md`.
+- Giro 1216: **stato della stanza sigillato** (`Sigillo.kt`): i tipi `eu.eurise.*` nelle stanze cifrate viaggiano cifrati
+  con la chiave della stanza; quelli già in chiaro si riscrivono sigillati. Una Chat più vecchia non li legge: aggiornare
+  tutti i telefoni. Dettagli in `docs/SICUREZZA.md`.
 
