@@ -172,9 +172,10 @@ fun PhoneApp(
             )
         }
         Screen.People -> PeopleScreen(contacts, numbers, onBack = { pop() }, onOpen = { push(Screen.Person(it.id)) }, onNew = { push(Screen.Edit(ContactDraft())) }, onCall = onCall)
-        is Screen.Person -> PersonScreen(s.id, onBack = ::pop, onCall = onCall, onEdit = { d -> push(Screen.Edit(d)) }, onDeleted = { pop(); reload++ }, onChanged = { reload++ })
+        is Screen.Person -> PersonScreen(s.id, onBack = ::pop, onCall = onCall, onEdit = { d -> push(Screen.Edit(d)) }, onDeleted = { pop(); reload++ }, onChanged = { reload++ },
+            persone = contacts, onOpenPerson = { push(Screen.Person(it)) })
         Screen.Filter -> FilterScreen(isDefault, onBecomeDefault, onBack = ::pop, onChanged = { reload++ })
-        is Screen.Edit -> EditScreen(s.draft, onBack = ::pop, onSaved = { id ->
+        is Screen.Edit -> EditLoader(s.draft, onBack = ::pop, onSaved = { id ->
             stack = stack.dropLast(1).let { rest -> if (s.draft.id == null && id != null) rest + Screen.Person(id) else rest }
             reload++
         })
@@ -430,7 +431,10 @@ private fun PeopleScreen(contacts: List<Contact>, numbers: Map<Long, String>, on
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun PersonScreen(id: Long, onBack: () -> Unit, onCall: (String) -> Unit, onEdit: (ContactDraft) -> Unit, onDeleted: () -> Unit, onChanged: () -> Unit) {
+private fun PersonScreen(
+    id: Long, onBack: () -> Unit, onCall: (String) -> Unit, onEdit: (ContactDraft) -> Unit, onDeleted: () -> Unit, onChanged: () -> Unit,
+    persone: List<Contact> = emptyList(), onOpenPerson: (Long) -> Unit = {},
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var contact by remember { mutableStateOf<Contact?>(null) }
@@ -439,8 +443,11 @@ private fun PersonScreen(id: Long, onBack: () -> Unit, onCall: (String) -> Unit,
     var engagements by remember { mutableStateOf<List<eu.eurise.phone.data.Engagement>>(emptyList()) }
     // «Invita sulla Chat» (tavola ChatInvita): solo se la Chat è collegata e il contatto non ci è già.
     var invite by remember { mutableStateOf(false) }
+    // Il contatto completo (tavola RubScheda): lavoro, indirizzi in campi, dati fiscali, date, siti, persone legate…
+    var full by remember { mutableStateOf<eu.eurise.core.contacts.ContactForm?>(null) }
     LaunchedEffect(id, version) {
         contact = Contacts.detail(context, id)
+        full = eu.eurise.core.contacts.ContactForms.load(context, id)
         engagements = contact?.let { PhoneData.engagements(context, it.name, it.emails.map { e -> e.value }) }.orEmpty()
         invite = contact?.let { c ->
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -461,14 +468,19 @@ private fun PersonScreen(id: Long, onBack: () -> Unit, onCall: (String) -> Unit,
                 IconCircle(EuriseIcons.star(), stringResource(if (c.starred) R.string.ph_unstar else R.string.ph_star), tint = if (c.starred) Color(0xFFB8913F) else null) {
                     scope.launch { Contacts.setStarred(context, c.id, !c.starred); version++; onChanged() }
                 }
-                IconCircle(EuriseIcons.pen(), stringResource(R.string.ph_edit)) { scope.launch { Contacts.draft(context, c.id)?.let(onEdit) } }
+                IconCircle(EuriseIcons.pen(), stringResource(R.string.ph_edit)) { onEdit(ContactDraft(id = c.id, name = c.name)) }
             }
         }
         item(key = "who") {
             Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Avatar(c.name, c.photo, 88.dp)
                 Text(c.name, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                c.company?.let { Text(it, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                val f = full
+                val sotto = listOfNotNull(
+                    f?.nickname?.takeIf { it.isNotBlank() }?.let { "«$it»" },
+                    listOf(f?.jobTitle.orEmpty(), c.company.orEmpty()).filter { it.isNotBlank() }.joinToString(", ").takeIf { it.isNotBlank() },
+                ).joinToString(" · ")
+                if (sotto.isNotBlank()) Text(sotto, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         item(key = "actions") {
@@ -516,19 +528,27 @@ private fun PersonScreen(id: Long, onBack: () -> Unit, onCall: (String) -> Unit,
                 Card {
                     val rows = c.phones.map { Triple(it, EuriseIcons.phone(), { onCall(it.value) }) } +
                         c.emails.map { Triple(it, EuriseIcons.mail(), { Reach.open(context, Reach.email(it.value)); Unit }) } +
-                        c.addresses.map { Triple(it, EuriseIcons.marker(), { Reach.open(context, Reach.map(it.value)); Unit }) }
+                        (if (full?.addresses.isNullOrEmpty()) c.addresses else emptyList()).map { Triple(it, EuriseIcons.marker(), { Reach.open(context, Reach.map(it.value)); Unit }) }
                     rows.forEachIndexed { i, (v, icon, action) ->
                         if (i > 0) CardDivider()
+                        val pec = v.label.equals(eu.eurise.core.contacts.ContactForm.PEC, true)
                         Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).combinedClickable(onClick = action, onLongClick = { copy(v.value) }),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Icon(icon, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(18.dp))
                             Column(Modifier.weight(1f).padding(end = 12.dp)) {
                                 Text(v.value, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                                Text(v.label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(if (pec) stringResource(R.string.rb_pec_label) else v.label, fontSize = 12.sp,
+                                    color = if (pec) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
                 }
+            }
+        }
+        full?.let { f ->
+            item(key = "full") {
+                SchedaCompleta(f, persone, onApri = onOpenPerson, onMappa = { a -> Reach.open(context, Reach.map(a)) },
+                    onSito = { u -> runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(if (u.contains("://")) u else "https://$u"))) } })
             }
         }
         c.note?.let { n ->
@@ -557,51 +577,28 @@ private fun PersonScreen(id: Long, onBack: () -> Unit, onCall: (String) -> Unit,
     )
 }
 
+/**
+ * L'editor completo della Rubrica: per un contatto che c'è già si legge tutto ([ContactForms.load]); per uno nuovo si
+ * parte da ciò che è arrivato (numero dal tastierino, «Aggiungi in rubrica» di un'altra app, vCard).
+ */
 @Composable
-private fun EditScreen(start: ContactDraft, onBack: () -> Unit, onSaved: (Long?) -> Unit) {
+private fun EditLoader(start: ContactDraft, onBack: () -> Unit, onSaved: (Long?) -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var d by remember(start) { mutableStateOf(start) }
-    var error by remember { mutableStateOf(false) }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 60.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item(key = "top") {
-            TopBar(stringResource(if (start.id == null) R.string.ph_new_contact else R.string.ph_edit_contact), onBack) {
-                Pill(stringResource(R.string.ph_save)) {
-                    if (d.name.isBlank() && d.phones.all { it.isBlank() }) return@Pill
-                    scope.launch {
-                        val id = runCatching { Contacts.save(context, d.copy(name = d.name.ifBlank { d.phones.first { it.isNotBlank() } })) }.getOrNull()
-                        if (id == null) error = true else onSaved(id)
-                    }
-                }
-            }
-        }
-        item(key = "name") { Field(stringResource(R.string.ph_f_name), d.name) { d = d.copy(name = it) } }
-        d.phones.forEachIndexed { i, p ->
-            item(key = "p$i") { Field(stringResource(R.string.ph_f_phone), p, phone = true) { v -> d = d.copy(phones = d.phones.toMutableList().also { it[i] = v }) } }
-        }
-        item(key = "addp") { TextButton(onClick = { d = d.copy(phones = d.phones + "") }, modifier = Modifier.padding(horizontal = 8.dp)) { Text(stringResource(R.string.ph_add_phone)) } }
-        d.emails.forEachIndexed { i, e ->
-            item(key = "e$i") { Field(stringResource(R.string.ph_f_email), e) { v -> d = d.copy(emails = d.emails.toMutableList().also { it[i] = v }) } }
-        }
-        item(key = "adde") { TextButton(onClick = { d = d.copy(emails = d.emails + "") }, modifier = Modifier.padding(horizontal = 8.dp)) { Text(stringResource(R.string.ph_add_email)) } }
-        item(key = "co") { Field(stringResource(R.string.ph_f_company), d.company) { d = d.copy(company = it) } }
-        item(key = "ad") { Field(stringResource(R.string.ph_f_address), d.address) { d = d.copy(address = it) } }
-        item(key = "no") { Field(stringResource(R.string.ph_f_note), d.note) { d = d.copy(note = it) } }
-        if (error) item(key = "err") { Text(stringResource(R.string.ph_save_failed), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 20.dp)) }
-        item(key = "where") {
-            Text(stringResource(R.string.ph_where_saved), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp))
-        }
+    var mancato by remember { mutableStateOf(false) }
+    val form by androidx.compose.runtime.produceState<eu.eurise.core.contacts.ContactForm?>(null, start) {
+        // Un contatto che c'è già e non si legge non diventa mai un contatto nuovo (sarebbe un doppione).
+        val sid = start.id
+        value = if (sid != null) eu.eurise.core.contacts.ContactForms.load(context, sid).also { if (it == null) mancato = true }
+        else eu.eurise.core.contacts.ContactForms.from(start)
     }
-}
-
-@Composable
-private fun Field(label: String, value: String, phone: Boolean = false, onChange: (String) -> Unit) {
-    OutlinedTextField(
-        value, onChange, label = { Text(label) }, singleLine = true, shape = RoundedCornerShape(16.dp),
-        keyboardOptions = if (phone) androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone)
-        else androidx.compose.foundation.text.KeyboardOptions.Default,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-    )
+    val f = form ?: run {
+        Column(Modifier.fillMaxSize()) {
+            TopBar("", onBack) {}
+            if (mancato) Text(stringResource(R.string.ph_save_failed), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(20.dp))
+        }
+        return
+    }
+    ContactEditor(f, onBack, onSaved)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -823,7 +820,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.searchResults(search:
 // Pezzi comuni
 
 @Composable
-private fun TopBar(title: String, onBack: () -> Unit, actions: @Composable () -> Unit) {
+internal fun TopBar(title: String, onBack: () -> Unit, actions: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         IconCircle(EuriseIcons.chevronLeft(), stringResource(R.string.ph_back), onClick = onBack)
         Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -832,12 +829,12 @@ private fun TopBar(title: String, onBack: () -> Unit, actions: @Composable () ->
 }
 
 @Composable
-private fun Card(content: @Composable () -> Unit) {
+internal fun Card(content: @Composable () -> Unit) {
     Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 14.dp)) { content() }
 }
 
 @Composable
-private fun Banner(text: String, action: String, onClick: () -> Unit) {
+internal fun Banner(text: String, action: String, onClick: () -> Unit) {
     Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.secondaryContainer).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(text, fontSize = 13.5.sp, lineHeight = 19.sp, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.weight(1f))
@@ -846,13 +843,13 @@ private fun Banner(text: String, action: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Pill(label: String, onClick: () -> Unit) {
+internal fun Pill(label: String, onClick: () -> Unit) {
     Text(label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary,
         modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.primary).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 9.dp))
 }
 
 @Composable
-private fun IconCircle(icon: ImageVector, label: String, tint: Color? = null, onClick: () -> Unit) {
+internal fun IconCircle(icon: ImageVector, label: String, tint: Color? = null, onClick: () -> Unit) {
     Box(Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerLow).clickable(role = Role.Button, onClickLabel = label, onClick = onClick), contentAlignment = Alignment.Center) {
         Icon(icon, label, tint = tint ?: MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp))
     }

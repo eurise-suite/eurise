@@ -46,6 +46,8 @@ data class ContactDraft(
     val company: String = "",
     val address: String = "",
     val note: String = "",
+    /** Il contatto completo, quando chi lo prepara ne sa di più (vCard con titolo, PEC, indirizzi in campi…). */
+    val full: ContactForm? = null,
 )
 
 /**
@@ -226,6 +228,8 @@ object Contacts {
      */
     suspend fun save(context: Context, d: ContactDraft): Long? = withContext(Dispatchers.IO) {
         if (!canWrite(context)) return@withContext null
+        // I contatti nuovi passano dal salvataggio completo (nome diviso, etichette, PEC; account di base del telefono).
+        if (d.id == null) return@withContext ContactForms.save(context, ContactForms.from(d))
         val ops = ArrayList<ContentProviderOperation>()
         val phones = d.phones.map { it.trim() }.filter { it.isNotEmpty() }
         val emails = d.emails.map { it.trim() }.filter { it.isNotEmpty() }
