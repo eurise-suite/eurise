@@ -110,10 +110,13 @@ class MedsWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
                 .any { it.kind == eu.eurise.core.suite.PeopleContract.Kind.SmsIn && it.time >= since && Casa.confirms(it.text) }
         }.getOrDefault(false)
 
-        /** La dose presa per SMS si segna nello stato della stanza, per tutti. */
+        /**
+         * La dose presa per SMS si segna nello stato della stanza, per tutti: sigillato nelle stanze cifrate ([Sigillo]),
+         * dalla Chat aperta o da [SigilloWorker].
+         */
         private fun saveRemote(context: Context, item: Item, m: Casa.Meds) {
-            val s = SessionStore(context, item.account).load() ?: return
-            ChatClient(s).setState(item.roomId, Casa.MEDS, Casa.encodeMeds(m))
+            SigilloCoda.metti(context, SigilloCoda.Voce(item.account, item.roomId, Casa.MEDS, "", Casa.encodeMeds(m)))
+            SigilloWorker.schedule(context)
         }
 
         private fun notify(context: Context, id: Int, title: String, text: String) {

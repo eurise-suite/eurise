@@ -6,7 +6,7 @@ import java.time.LocalDate
 
 /**
  * La casa nella Chat della famiglia (tavole FamScadenze, FamDocumenti, FamCena, FamGenitori), senza Android: si prova con i
- * test. Ogni cosa è uno stato della stanza, lo stesso per tutti e cifrato: le scadenze (bollette, bollo, revisione, contratti,
+ * test. Ogni cosa è uno stato della stanza, lo stesso per tutti e sigillato nelle stanze cifrate ([Sigillo]): le scadenze (bollette, bollo, revisione, contratti,
  * garanzie, documenti), il menu della settimana, i farmaci di un genitore con chi li ha presi.
  */
 object Casa {

@@ -107,6 +107,75 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
 
     private fun cryptoFor(s: Session): ChatCrypto? = crypto ?: runCatching { ChatCrypto(context, s) }.getOrNull().also { crypto = it }
 
+    /** Scrive uno stato della stanza: i tipi di Eurise, nelle stanze cifrate, sigillati ([Sigillo]). Su un thread di rete. */
+    private suspend fun setStato(c: ChatClient, roomId: String, type: String, content: JSONObject, key: String = ""): String {
+        val cifrata = data[roomId]?.encrypted == true
+        return Sigillo.scrivi(c, if (cifrata && Sigillo.daSigillare(type)) cryptoFor(c.session) else null, cifrata, roomId, type, content, key)
+    }
+
+    /** Stati sigillati arrivati prima della loro chiave («stanza|tipo|chiave» → evento): si riprovano a ogni tornata. */
+    private val sealedPending = HashMap<String, JSONObject>()
+    /** Stati di Eurise visti in chiaro in una stanza cifrata: si riscrivono sigillati una volta (scritti da prima del 29 novembre). */
+    private val plainSeen = LinkedHashMap<String, JSONObject>()
+    private val resealed = HashSet<String>()
+
+    /**
+     * Apre gli stati sigillati di una tornata (al loro posto, nel JSON della tornata); quelli senza chiave restano in attesa
+     * e, quando la chiave arriva, entrano nella tornata come stati nuovi.
+     */
+    private suspend fun unsealState(cr: ChatCrypto, json: JSONObject) {
+        val join = json.optJSONObject("rooms")?.optJSONObject("join")
+        join?.keys()?.forEach { roomId ->
+            val r = join.getJSONObject(roomId)
+            listOfNotNull(r.optJSONObject("state")?.optJSONArray("events"), r.optJSONObject("timeline")?.optJSONArray("events")).forEach { a ->
+                for (i in 0 until a.length()) {
+                    val e = a.getJSONObject(i)
+                    if (!e.has("state_key")) continue
+                    val k = roomId + "|" + e.optString("type") + "|" + e.optString("state_key")
+                    if (!Sigillo.sigillato(e.optJSONObject("content"))) { sealedPending.remove(k); continue }
+                    val open = Sigillo.apri(cr, roomId, e)
+                    if (open != null) { e.put("content", open); sealedPending.remove(k) } else sealedPending[k] = JSONObject(e.toString())
+                }
+            }
+        }
+        val it = sealedPending.entries.iterator()
+        while (it.hasNext()) {
+            val (k, e) = it.next()
+            val roomId = k.substringBefore('|')
+            val open = Sigillo.apri(cr, roomId, e) ?: continue
+            it.remove()
+            val rooms = json.optJSONObject("rooms") ?: JSONObject().also { json.put("rooms", it) }
+            val j = rooms.optJSONObject("join") ?: JSONObject().also { rooms.put("join", it) }
+            val room = j.optJSONObject(roomId) ?: JSONObject().also { j.put(roomId, it) }
+            val st = room.optJSONObject("state") ?: JSONObject().also { room.put("state", it) }
+            val events = st.optJSONArray("events") ?: org.json.JSONArray().also { st.put("events", it) }
+            // In testa: un evento più nuovo della stessa tornata vince comunque.
+            val nuovo = org.json.JSONArray().put(e.put("content", open))
+            for (x in 0 until events.length()) nuovo.put(events.get(x))
+            st.put("events", nuovo)
+        }
+    }
+
+    /**
+     * Dopo una tornata: gli stati della coda (dalla dose presa per SMS) partono da qui, e gli stati di Eurise ancora in
+     * chiaro nelle stanze cifrate si riscrivono sigillati (i propri, o quelli di tutti senza chiave di persona), una volta.
+     */
+    private fun afterSyncSeal() {
+        val c = client ?: return
+        val me = session?.userId ?: return
+        val coda = if (SigilloCoda.vuota(context, account)) emptyList() else SigilloCoda.prendi(context, account)
+        val daRifare = plainSeen.filterKeys { it !in resealed }.toList().take(20)
+        if (coda.isEmpty() && daRifare.isEmpty()) return
+        daRifare.forEach { (k, _) -> resealed += k; plainSeen.remove(k) }
+        scope.launch(Dispatchers.IO) {
+            coda.forEach { v -> runCatching { setStato(c, v.roomId, v.type, v.content, v.key) }.onFailure { SigilloCoda.metti(context, v) } }
+            daRifare.forEach { (k, content) ->
+                val (roomId, type, key) = k.split('|', limit = 3)
+                if (key.isEmpty() || key == me) runCatching { setStato(c, roomId, type, content, key) }
+            }
+        }
+    }
+
     /**
      * Sul thread di rete, prima di mostrare una tornata: chiavi e dispositivi al modulo crittografico, messaggi cifrati
      * decifrati al loro posto, quelli rimasti in attesa riprovati, richieste del modulo mandate al server.
@@ -114,6 +183,8 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
     private suspend fun prepare(c: ChatClient, json: JSONObject): List<Pair<String, JSONObject>> {
         val cr = cryptoFor(c.session) ?: return emptyList()
         runCatching { cr.receiveSync(json) }
+        // Lo stato sigillato delle stanze cifrate (sicurezza, 29 novembre 2026).
+        runCatching { unsealState(cr, json) }
         json.optJSONObject("rooms")?.optJSONObject("join")?.let { join ->
             join.keys().forEach { roomId ->
                 val a = join.getJSONObject(roomId).optJSONObject("timeline")?.optJSONArray("events") ?: return@forEach
@@ -237,7 +308,7 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
         val content = if (shareHours) Orari.encode(offRules.hours) else JSONObject()
         val rooms = data.values.filter { it.direct && !it.invite && (all || (shareHours && !it.state.containsKey(Orari.TYPE + "|" + me))) }.map { it.id }
         if (rooms.isEmpty()) return
-        scope.launch(Dispatchers.IO) { rooms.forEach { id -> runCatching { c.setState(id, Orari.TYPE, content, me) } } }
+        scope.launch(Dispatchers.IO) { rooms.forEach { id -> runCatching { setStato(c, id, Orari.TYPE, content, me) } } }
     }
 
     // --- Passa la palla (tavole InsPalla e InsPallaChat) ---
@@ -624,7 +695,7 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
                     .filter { it.busy && !it.allDay }.map { it.calendar to eu.eurise.core.insieme.Disponibilita.Busy(it.start, it.end, it.title) }
                 Assistente.encode(Assistente.Shared(now, now, now + Assistente.DAYS * 86_400_000L, Assistente.blocks(items, modes)))
             }
-            runCatching { c.setState(roomId, Assistente.TYPE, content, me) }
+            runCatching { setStato(c, roomId, Assistente.TYPE, content, me) }
         }
     }
 
@@ -665,7 +736,7 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
         s?.state?.set(Elenchi.TYPE, content)
         relationsTick++
         scope.launch {
-            val ok = withContext(Dispatchers.IO) { runCatching { c.setState(roomId, Elenchi.TYPE, content) }.isSuccess }
+            val ok = withContext(Dispatchers.IO) { runCatching { setStato(c, roomId, Elenchi.TYPE, content) }.isSuccess }
             if (!ok) { if (before != null) s?.state?.set(Elenchi.TYPE, before) else s?.state?.remove(Elenchi.TYPE); relationsTick++; failed() }
         }
     }
@@ -697,7 +768,7 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
         val content = JSONObject().put("title", title.trim()).put("text", text).put("by", me).put("at", System.currentTimeMillis())
         data[roomId]?.state?.set(MEETING, content)
         relationsTick++
-        scope.launch { if (withContext(Dispatchers.IO) { runCatching { c.setState(roomId, MEETING, content) }.isFailure }) failed() }
+        scope.launch { if (withContext(Dispatchers.IO) { runCatching { setStato(c, roomId, MEETING, content) }.isFailure }) failed() }
     }
 
     /** «Assegna tutte»: ogni cosa trovata nella nota diventa «Affida a…» nel gruppo, rivolta alla sua persona, con la scadenza. */
@@ -741,7 +812,7 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
         val content = JSONObject().put("url", url.trim())
         data[roomId]?.state?.set(TEAM, content)
         relationsTick++
-        scope.launch { if (withContext(Dispatchers.IO) { runCatching { c.setState(roomId, TEAM, content) }.isFailure }) failed() }
+        scope.launch { if (withContext(Dispatchers.IO) { runCatching { setStato(c, roomId, TEAM, content) }.isFailure }) failed() }
     }
 
     // --- La casa (tavole FamScadenze, FamDocumenti, FamCena, FamGenitori) ---
@@ -754,7 +825,7 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
         s?.state?.set(type, content)
         relationsTick++
         scope.launch {
-            val ok = withContext(Dispatchers.IO) { runCatching { c.setState(roomId, type, content) }.isSuccess }
+            val ok = withContext(Dispatchers.IO) { runCatching { setStato(c, roomId, type, content) }.isSuccess }
             if (!ok) { if (before != null) s?.state?.set(type, before) else s?.state?.remove(type); relationsTick++; failed() }
         }
     }
@@ -862,7 +933,7 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
         Arrivo.save(context, rest + listOfNotNull(rule))
         val c = client ?: return
         val content = if (rule == null) JSONObject() else JSONObject().put("on", true).put("places", org.json.JSONArray(rule.places.map { it.name })).put("when", rule.whenever.name)
-        scope.launch(Dispatchers.IO) { runCatching { c.setState(roomId, Arrivo.STATE, content, me) } }
+        scope.launch(Dispatchers.IO) { runCatching { setStato(c, roomId, Arrivo.STATE, content, me) } }
     }
 
     /** Chi ha l'avviso di arrivo acceso in questa chat (e per quali posti). */
@@ -1027,7 +1098,7 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
         val content = st?.let { eu.eurise.core.insieme.Assenza.encode(it) } ?: JSONObject()
         val ids = rooms.filter { !it.invite }.take(60).map { it.id }
         scope.launch(Dispatchers.IO) {
-            ids.forEach { id -> runCatching { c.setState(id, STATUS, content, me) } }
+            ids.forEach { id -> runCatching { setStato(c, id, STATUS, content, me) } }
             runCatching { eu.eurise.core.insieme.SchedaContract.setAbsence(context, st?.takeIf { it.email && it.from > 0 }) }
         }
     }
@@ -1093,7 +1164,7 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
         val content = JSONObject().put("people", org.json.JSONArray(list))
         data[roomId]?.state?.set(EXPENSE_PEOPLE, content)
         relationsTick++
-        scope.launch { if (withContext(Dispatchers.IO) { runCatching { c.setState(roomId, EXPENSE_PEOPLE, content) }.isFailure }) failed() }
+        scope.launch { if (withContext(Dispatchers.IO) { runCatching { setStato(c, roomId, EXPENSE_PEOPLE, content) }.isFailure }) failed() }
     }
 
     private val expenseMailPrefs get() = context.getSharedPreferences("chat_expense_mail", Context.MODE_PRIVATE)
@@ -1218,7 +1289,7 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
         relationsTick++
         saveChoresSnapshot()
         scope.launch {
-            val ok = withContext(Dispatchers.IO) { runCatching { c.setState(roomId, Faccende.TYPE, content) }.isSuccess }
+            val ok = withContext(Dispatchers.IO) { runCatching { setStato(c, roomId, Faccende.TYPE, content) }.isSuccess }
             if (!ok) { if (before != null) s.state?.set(Faccende.TYPE, before) else s?.state?.remove(Faccende.TYPE); relationsTick++; failed() }
         }
     }
@@ -1304,7 +1375,7 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
         s?.state?.set(Tempo.TYPE, content)
         relationsTick++
         scope.launch {
-            val ok = withContext(Dispatchers.IO) { runCatching { c.setState(roomId, Tempo.TYPE, content) }.isSuccess }
+            val ok = withContext(Dispatchers.IO) { runCatching { setStato(c, roomId, Tempo.TYPE, content) }.isSuccess }
             if (!ok) { if (before != null) s.state?.set(Tempo.TYPE, before) else s?.state?.remove(Tempo.TYPE); relationsTick++; failed() }
         }
     }
@@ -1420,7 +1491,7 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
         if (live != null) LiveShare.stop(context)
         scope.launch {
             val id = withContext(Dispatchers.IO) {
-                runCatching { c.setState(roomId, Posizione.INFO, Posizione.infoContent(myName, now, duration, true), me) }.getOrNull()
+                runCatching { setStato(c, roomId, Posizione.INFO, Posizione.infoContent(myName, now, duration, true), me) }.getOrNull()
             }
             if (id.isNullOrEmpty()) { failed(); return@launch }
             LiveShare.start(context, LiveShare.Active(account.name, roomId, name, id, now + duration, until == Posizione.Until.Arrival,
@@ -1864,12 +1935,22 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
                 val stateEvents = r.optJSONObject("state")?.optJSONArray("events")
                 val tl = r.optJSONObject("timeline")
                 val tlEvents = tl?.optJSONArray("events")
+                // Prima di tutto: la stanza è cifrata? (serve a riconoscere gli stati di Eurise rimasti in chiaro)
+                listOfNotNull(stateEvents, tlEvents).forEach { a ->
+                    for (i in 0 until a.length()) if (a.getJSONObject(i).optString("type") == "m.room.encryption") s.encrypted = true
+                }
                 listOfNotNull(stateEvents, tlEvents).forEach { a ->
                     for (i in 0 until a.length()) {
                         val e = a.getJSONObject(i)
                         if (!e.has("state_key")) continue
                         val type = e.optString("type")
                         val content = e.optJSONObject("content") ?: JSONObject()
+                        // Ancora sigillato (la chiave non è arrivata): si tiene quello di prima.
+                        if (Sigillo.sigillato(content)) continue
+                        if (s.encrypted && Sigillo.daSigillare(type) && content.length() > 0) {
+                            val k = id + "|" + type + "|" + e.optString("state_key")
+                            if (k !in resealed) plainSeen[k] = content
+                        }
                         when (type) {
                             "m.room.member" -> {
                                 val user = e.optString("state_key")
@@ -1920,6 +2001,7 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
         roomsJson.optJSONObject("leave")?.keys()?.forEach { id -> data.remove(id); timelines.remove(id) }
         publish()
         flushBilancio()
+        afterSyncSeal()
     }
 
     // --- Bilancio di famiglia (tavola BilancioFamiglia) ---
@@ -2316,7 +2398,7 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
         s.state[Relations.PIN_STATE] = Relations.pinnedState(after)
         relationsTick++
         scope.launch {
-            val ok = withContext(Dispatchers.IO) { runCatching { c.setState(roomId, Relations.PIN_STATE, Relations.pinnedState(after)) }.isSuccess }
+            val ok = withContext(Dispatchers.IO) { runCatching { setStato(c, roomId, Relations.PIN_STATE, Relations.pinnedState(after)) }.isSuccess }
             if (!ok) { s.state[Relations.PIN_STATE] = Relations.pinnedState(before); relationsTick++; failed() }
         }
     }
