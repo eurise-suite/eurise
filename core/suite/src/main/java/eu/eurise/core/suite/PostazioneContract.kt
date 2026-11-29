@@ -149,6 +149,38 @@ object PostazioneContract {
     const val KIND_FILE = "file"
     const val KIND_MEDICINES = "medicines"
 
+    /**
+     * Le bolle della Scrivania anche nella Postazione (29 novembre 2026): arg uno dei `BUBBLE_*`. Risposta [KEY_B_STATE]
+     * ([B_OK], [B_OFF] se il servizio è spento nel centro privacy, [B_PERM] se manca un permesso nell'app Eurise) e righe
+     * parallele [KEY_B_TITLE], [KEY_B_SUB], [KEY_B_KIND] (un `KIND_*` da riaprire con [OPEN_ACTIVITY], [B_LINK] per un
+     * indirizzo web in [KEY_B_LINK], [B_NONE] per una riga da leggere), [KEY_B_ID], [KEY_B_BEGIN]. Le note bloccate non
+     * ci sono mai. Solo app della suite.
+     */
+    const val METHOD_BUBBLE = "bubble"
+    const val BUBBLE_FILES = "files"
+    const val BUBBLE_NOTES = "notes"
+    const val BUBBLE_CALENDAR = "calendar"
+    const val BUBBLE_RECIPE = "recipe"
+    const val BUBBLE_VIDEOS = "videos"
+    const val BUBBLE_STOCKS = "stocks"
+    const val BUBBLE_HEALTH = "health"
+    const val KEY_B_STATE = "bState"
+    const val KEY_B_TITLE = "bTitle"
+    const val KEY_B_SUB = "bSub"
+    const val KEY_B_KIND = "bKind"
+    const val KEY_B_ID = "bId"
+    const val KEY_B_BEGIN = "bBegin"
+    const val KEY_B_LINK = "bLink"
+    const val B_OK = "ok"
+    const val B_OFF = "off"
+    const val B_PERM = "perm"
+    const val B_LINK = "link"
+    const val B_NONE = "none"
+    const val MAX_BUBBLE = 8
+    /** Una nota nuova dal testo in arg (bolla «Promemoria»): la prima riga fa da titolo. Risposta [KEY_OK]. Solo suite. */
+    const val METHOD_ADD_NOTE = "addNote"
+    const val MAX_NOTE = 4000
+
     const val MAX_EVENTS = 5
     const val MAX_TASKS = 8
     const val HOURS = 36

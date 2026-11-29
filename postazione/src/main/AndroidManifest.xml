@@ -12,6 +12,8 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- Le altre app della suite: solo quelle firmate con la stessa chiave. -->
     <uses-permission android:name="${suitePermission}" />
+    <!-- Bolla «Orologio» (29 novembre 2026): timer rapidi con l'app dell'orologio. Permesso normale, senza dati. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <permission android:name="${suitePermission}" android:protectionLevel="signature" />
 
     <!-- Una schermata iniziale deve vedere le app che si possono aprire (non tutte le app: niente QUERY_ALL_PACKAGES). -->

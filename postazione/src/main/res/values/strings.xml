@@ -180,6 +180,7 @@
     <string name="auto_indietro">«Dimentica» cancella il punto; spegni «Posizione» nelle impostazioni della Postazione o nel centro privacy dell\'app Eurise.</string>
 
     <string name="imp_accento">Accento</string>
+    <string name="imp_accento_suite">Lo stesso per tutta la suite: sceglierlo qui lo cambia anche nella Scrivania e nelle altre app.</string>
     <string name="acc_ceruleo">Ceruleo</string>
     <string name="acc_petrolio">Petrolio</string>
     <string name="acc_ottone">Ottone</string>
@@ -388,4 +389,37 @@
     <string name="av_elimina_ancora">Tocca di nuovo per eliminare</string>
     <string name="b_aggiungi_a">Aggiungi una bolla a «%1$s»</string>
     <string name="impegno_domani">Domani</string>
+    <string name="b_documenti">Documenti</string>
+    <string name="b_note">Note fissate</string>
+    <string name="b_calendario">Calendario</string>
+    <string name="b_ricetta">Ricetta del giorno</string>
+    <string name="b_video">Video</string>
+    <string name="b_borsa">Borsa</string>
+    <string name="b_salute">Salute</string>
+    <string name="b_orologio">Orologio</string>
+    <string name="b_promemoria">Promemoria</string>
+    <string name="b_codici">Codici</string>
+    <string name="b_messaggi">Messaggi</string>
+    <string name="b_widget">Widget</string>
+    <string name="b_apri">Apri</string>
+    <string name="b_sveglie">Sveglie</string>
+    <string name="b_spento">Spento nel centro privacy: lo accendi lì e arriva anche qui.</string>
+    <string name="b_permesso">Manca un permesso nell\'app Eurise.</string>
+    <string name="b_niente">Per ora niente.</string>
+    <string name="b_sveglia_alle">Prossima sveglia alle %1$s</string>
+    <string name="b_sveglia_nessuna">Nessuna sveglia</string>
+    <string name="b_timer_min">%1$d min</string>
+    <string name="b_timer_partito">Timer di %1$d minuti partito</string>
+    <string name="b_timer_no">Nessuna app dell\'orologio per il timer</string>
+    <string name="b_promemoria_scrivi">Scrivi un promemoria…</string>
+    <string name="b_come_nota">Nota</string>
+    <string name="b_come_cosa">Da fare oggi</string>
+    <string name="b_nota_salvata">Salvata nelle Note</string>
+    <string name="b_cosa_salvata">Aggiunta alle cose da fare di oggi</string>
+    <string name="b_senza_eurise_breve">Serve l\'app Eurise</string>
+    <string name="b_codici_nessuno">Nessun codice negli ultimi 15 minuti.</string>
+    <string name="b_copia">Copia</string>
+    <string name="b_codice_copiato">Codice copiato</string>
+    <string name="b_widget_vuoto">Un widget di un\'altra app, qui.</string>
+    <string name="b_widget_scegli">Scegli</string>
 </resources>

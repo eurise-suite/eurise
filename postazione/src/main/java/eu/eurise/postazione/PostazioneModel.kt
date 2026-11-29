@@ -20,6 +20,8 @@ import eu.eurise.postazione.data.AscoltoService
 import eu.eurise.core.suite.PeopleContract
 import eu.eurise.postazione.data.Avviso
 import eu.eurise.postazione.data.DallaSuite
+import eu.eurise.postazione.data.RigaSuite
+import eu.eurise.postazione.data.BollaSuite
 import eu.eurise.postazione.data.Brano
 import eu.eurise.postazione.data.Giornata
 import eu.eurise.postazione.data.Ai
@@ -113,6 +115,9 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
     var recenti by mutableStateOf(prefs.getString(K_RECENTI, null).orEmpty().lines().filter { it.isNotBlank() }); private set
     private var chiusa by mutableStateOf(prefs.getString(K_CHIUSA, null))
     var accento by mutableStateOf(runCatching { Accento.valueOf(prefs.getString(K_ACCENTO, null).orEmpty()) }.getOrDefault(Accento.Ceruleo)); private set
+    /** L'accento della suite (lo stesso della Scrivania e delle altre app); null senza l'app Eurise: vale [accento]. */
+    var accentoSuite by mutableStateOf<eu.eurise.postazione.data.TintaSuite?>(null); private set
+    var tavolozza by mutableStateOf<List<eu.eurise.postazione.data.TintaSuite>>(emptyList()); private set
 
     /** Le notizie dall'app Eurise: null finché non le ha chieste (o se l'app Eurise manca). */
     var notizie by mutableStateOf<List<Notizia>?>(null); private set
@@ -169,6 +174,8 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
             giornata = withContext(Dispatchers.IO) { LettoreGiornata.leggi(contesto, BuildConfig.HUB_PACKAGE) }
             preferiti = withContext(Dispatchers.IO) { Preferiti.leggi(contesto) }
             leggiSuite()
+            leggiAccento()
+            leggiBolleSuite()
             leggiMusica()
             leggiNotizie()
             leggiOroscopo()
@@ -305,9 +312,13 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun aggiungiBolla(l: Linguetta, t: TipoBolla) {
-        if (bolleDi(l).none { it.tipo == t }) salvaBolle(l, bolleDi(l) + Bolla(t, if (t == TipoBolla.Meteo || t == TipoBolla.Ascolto) Misura.Piccola else Misura.Larga))
+        if (bolleDi(l).none { it.tipo == t }) salvaBolle(l, bolleDi(l) + Bolla(t, if (t == TipoBolla.Meteo || t == TipoBolla.Ascolto || t == TipoBolla.Salute) Misura.Piccola else Misura.Larga))
+        if (t.suite != null) viewModelScope.launch { lette.remove(t); leggiBolleSuite() }
     }
-    fun togliBolla(l: Linguetta, t: TipoBolla) = salvaBolle(l, bolleDi(l).filter { it.tipo != t })
+    fun togliBolla(l: Linguetta, t: TipoBolla) {
+        if (t == TipoBolla.Widget) eu.eurise.postazione.ui.Widget.togli(contesto, l.id)
+        salvaBolle(l, bolleDi(l).filter { it.tipo != t })
+    }
     fun misuraBolla(l: Linguetta, t: TipoBolla) = salvaBolle(l, bolleDi(l).map { if (it.tipo == t) it.copy(misura = Pagine.prossimaMisura(it.misura)) else it })
     fun spostaBolla(l: Linguetta, t: TipoBolla, verso: Int) = salvaBolle(l, Pagine.sposta(bolleDi(l), t, verso))
 
@@ -705,6 +716,59 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
     fun dimenticaAuto() {
         prefs.edit().remove(K_AUTO_LAT).remove(K_AUTO_LON).remove(K_AUTO_QUANDO).apply()
         auto = null
+    }
+
+    /** Le bolle della Scrivania lette dall'app Eurise, e quando (si rileggono al più ogni 10 minuti). */
+    var dallaScrivania by mutableStateOf<Map<TipoBolla, BollaSuite>>(emptyMap()); private set
+    private val lette = mutableMapOf<TipoBolla, Long>()
+
+    private suspend fun leggiBolleSuite(forza: Boolean = false) {
+        val ora = System.currentTimeMillis()
+        val tipi = linguette.flatMap { bolleDi(it) }.map { it.tipo }.distinct().filter { it.suite != null }
+            .filter { forza || ora - (lette[it] ?: 0L) > 10 * 60_000L }
+        tipi.forEach { t ->
+            lette[t] = ora
+            val b = withContext(Dispatchers.IO) { LettoreGiornata.bolla(contesto, BuildConfig.HUB_PACKAGE, t.suite!!) } ?: return@forEach
+            dallaScrivania = dallaScrivania + (t to b)
+        }
+    }
+
+    /** Una riga di una bolla della Scrivania: un indirizzo web nel browser, il resto nell'app Eurise. */
+    fun apriRigaSuite(r: RigaSuite) {
+        when (r.tipo) {
+            PostazioneContract.B_LINK -> eu.eurise.postazione.data.Siti.normalizza(r.link)?.let { telefono.apriSito(it) }
+            PostazioneContract.B_NONE -> Unit
+            else -> apriNellApp(r.tipo, r.id, r.inizio)
+        }
+    }
+
+    /** «Promemoria»: una cosa da fare per oggi o una nota nell'app Eurise. */
+    fun promemoria(testo: String, nota: Boolean, fatto: (Boolean) -> Unit) {
+        val t = testo.trim()
+        if (t.isEmpty()) return
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                if (nota) LettoreGiornata.aggiungiNota(contesto, BuildConfig.HUB_PACKAGE, t)
+                else LettoreGiornata.aggiungiCosa(contesto, BuildConfig.HUB_PACKAGE, t)
+            }
+            if (ok && !nota) giornata = withContext(Dispatchers.IO) { LettoreGiornata.leggi(contesto, BuildConfig.HUB_PACKAGE) }
+            fatto(ok)
+        }
+    }
+
+    private suspend fun leggiAccento() {
+        val (a, t) = withContext(Dispatchers.IO) {
+            eu.eurise.postazione.data.AccentoSuite.leggi(contesto, BuildConfig.HUB_PACKAGE) to
+                eu.eurise.postazione.data.AccentoSuite.tavolozza(contesto, BuildConfig.HUB_PACKAGE)
+        }
+        accentoSuite = a; tavolozza = t
+    }
+
+    /** Sceglie l'accento per tutta la suite: lo vedono subito anche la Scrivania e le altre app. */
+    fun scegliAccentoSuite(nome: String) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { eu.eurise.postazione.data.AccentoSuite.scegli(contesto, BuildConfig.HUB_PACKAGE, nome) }?.let { accentoSuite = it }
+        }
     }
 
     fun impostaAccento(a: Accento) { accento = a; prefs.edit().putString(K_ACCENTO, a.name).apply() }

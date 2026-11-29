@@ -29,6 +29,7 @@ class AppearanceProvider : ContentProvider() {
         return when (method) {
             C.METHOD_ACCENT -> accent(context)
             C.METHOD_PALETTE -> palette()
+            C.METHOD_SET_ACCENT -> setAccent(context, arg)
             C.METHOD_HAND -> Bundle().apply {
                 putBoolean(C.KEY_LEFT, context.getSharedPreferences("eurise_launcher", Context.MODE_PRIVATE).getBoolean("left_handed", false))
             }
@@ -43,7 +44,18 @@ class AppearanceProvider : ContentProvider() {
             putInt(C.KEY_LIGHT, accent.color(false).toArgb())
             putInt(C.KEY_DARK, accent.color(true).toArgb())
             putString(C.KEY_NAME, accent.encode())
+            accent.gradient(false)?.let { g -> putIntArray(C.KEY_GRADIENT_LIGHT, g.map { it.toArgb() }.toIntArray()) }
+            accent.gradient(true)?.let { g -> putIntArray(C.KEY_GRADIENT_DARK, g.map { it.toArgb() }.toIntArray()) }
         }
+    }
+
+    /** Salva l'accento solo se il nome è valido (una tinta della suite, una in più o un colore): nient'altro si scrive. */
+    private fun setAccent(context: Context, raw: String?): Bundle? {
+        val name = raw?.takeIf { it.length < 40 } ?: return null
+        val accent = Accent.decode(name)
+        if (accent.encode() != name) return null
+        context.getSharedPreferences("eurise_launcher", Context.MODE_PRIVATE).edit().putString("accent", name).apply()
+        return accent(context)
     }
 
     private fun palette(): Bundle {
@@ -55,6 +67,10 @@ class AppearanceProvider : ContentProvider() {
             putStringArray(C.KEY_LABELS, all.map { label(it.second) }.toTypedArray())
             putIntArray(C.KEY_LIGHTS, all.map { it.first.color(false).toArgb() }.toIntArray())
             putIntArray(C.KEY_DARKS, all.map { it.first.color(true).toArgb() }.toIntArray())
+            // Tre colori per tinta, uno dopo l'altro (0, 0, 0 = colore pieno, senza sfumatura).
+            fun sfumature(dark: Boolean) = all.flatMap { (a, _) -> a.gradient(dark)?.take(3)?.map { it.toArgb() } ?: listOf(0, 0, 0) }.toIntArray()
+            putIntArray(C.KEY_GRADIENT_LIGHT, sfumature(false))
+            putIntArray(C.KEY_GRADIENT_DARK, sfumature(true))
         }
     }
 

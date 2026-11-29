@@ -452,6 +452,8 @@ private fun extraName(tint: ExtraTint) = when (tint) {
     ExtraTint.VerdeInglese -> R.string.tint_verde_inglese
     ExtraTint.AzzurroCostiera -> R.string.tint_azzurro_costiera
     ExtraTint.Ceruleo -> R.string.tint_ceruleo
+    ExtraTint.PetrolioCangiante -> R.string.tint_petrolio_cangiante
+    ExtraTint.OttoneCangiante -> R.string.tint_ottone_cangiante
 }
 
 private fun hueOf(c: Color): Float {

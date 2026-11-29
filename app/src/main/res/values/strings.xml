@@ -38,4 +38,8 @@
     <string name="share_note_label">Note</string>
     <string name="share_note_done">Salvata in Note</string>
     <string name="share_note_failed">Non sono riuscito a salvare la nota</string>
+    <string name="pz_passi">%1$d passi</string>
+    <string name="pz_battito">Battito %1$d</string>
+    <string name="pz_sonno">Sonno %1$d h %2$02d min</string>
+    <string name="pz_kcal">%1$d kcal</string>
 </resources>

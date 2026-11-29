@@ -62,6 +62,24 @@ enum class ExtraTint(
         gradientDark = listOf(Color(0xFF7CC8F0), Color(0xFF5EB9E9), Color(0xFF4F7FEA)),
         inPalette = false,
     ),
+
+    /**
+     * I due cangianti della Postazione (29 novembre 2026, «uniforma conservandoli entrambi»): petrolio e ottone con la
+     * loro sfumatura, ora scelte della suite come il Ceruleo, così Scrivania, Postazione e le altre app hanno lo stesso
+     * accento qualunque sia il punto da cui lo si sceglie.
+     */
+    PetrolioCangiante(
+        Color(0xFF0E6E74), Color(0xFF8CC3C0),
+        gradientLight = listOf(Color(0xFF2BA3A0), Color(0xFF13858A), Color(0xFF0B4F6C)),
+        gradientDark = listOf(Color(0xFF5E9E9C), Color(0xFF3F7F84), Color(0xFF2B5A6A)),
+        inPalette = false,
+    ),
+    OttoneCangiante(
+        Color(0xFF8A6420), Color(0xFFD6B572),
+        gradientLight = listOf(Color(0xFFD9A441), Color(0xFFB98429), Color(0xFF8A6420)),
+        gradientDark = listOf(Color(0xFFC9A35A), Color(0xFFA8843F), Color(0xFF7C6130)),
+        inPalette = false,
+    ),
 }
 
 /** Colori per i simboli delle icone quando si sceglie "Vario": tutte le tinte tranne la Grafite. */
@@ -206,6 +224,17 @@ data class LauncherSettings(
 class SettingsStore(context: Context) {
     private val prefs = context.getSharedPreferences("eurise_launcher", Context.MODE_PRIVATE)
     private val _settings = MutableStateFlow(migrate(load()))
+
+    // L'accento si sceglie anche dalla Postazione (AppearanceProvider, metodo «setAccent», solo suite): la Scrivania lo
+    // segue subito. Il riferimento resta qui perché le preferenze tengono gli ascoltatori solo debolmente.
+    private val accentListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { p, key ->
+        if (key == "accent") {
+            val a = Accent.decode(p.getString("accent", null))
+            if (a != _settings.value.accent) _settings.value = _settings.value.copy(accent = a)
+        }
+    }
+
+    init { prefs.registerOnSharedPreferenceChangeListener(accentListener) }
 
     /** Con l'accoglienza la home ospita due righe di preferiti con icone un poco più piccole (una volta sola). */
     private fun migrate(s: LauncherSettings): LauncherSettings {

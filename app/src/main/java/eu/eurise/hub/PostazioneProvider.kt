@@ -48,6 +48,8 @@ class PostazioneProvider : ContentProvider() {
             C.METHOD_EVENT -> event(context, arg, extras)
             C.METHOD_SEARCH -> search(context, arg)
             C.METHOD_HOROSCOPE -> horoscope(context, extras)
+            C.METHOD_BUBBLE -> bubble(context, arg)
+            C.METHOD_ADD_NOTE -> addNote(context, arg)
             else -> null
         }
     }
@@ -101,6 +103,93 @@ class PostazioneProvider : ContentProvider() {
         val t = title.orEmpty().lineSequence().firstOrNull().orEmpty().trim().take(C.MAX_TITLE)
         val ok = t.isNotEmpty() && runCatching { runBlocking { EuriseData.create(context).tasks.add(t, due = LocalDate.now()) > 0 } }.getOrDefault(false)
         return Bundle().apply { putBoolean(C.KEY_OK, ok) }
+    }
+
+    private fun addNote(context: android.content.Context, text: String?): Bundle {
+        val body = text.orEmpty().trim().take(C.MAX_NOTE)
+        val title = body.lineSequence().firstOrNull().orEmpty().take(C.MAX_TITLE)
+        val ok = body.isNotEmpty() && runCatching { runBlocking { EuriseData.create(context).notes.save(null, title, body) > 0 } }.getOrDefault(false)
+        return Bundle().apply { putBoolean(C.KEY_OK, ok) }
+    }
+
+    /**
+     * Le bolle della Scrivania per la Postazione: gli stessi dati e gli stessi interruttori del centro privacy (spento,
+     * la bolla lo dice e non si contatta nulla). Ogni risposta ha al massimo [C.MAX_BUBBLE] righe.
+     */
+    private fun bubble(context: android.content.Context, kind: String?): Bundle {
+        val app = context.applicationContext
+        val titles = ArrayList<String>(); val subs = ArrayList<String>(); val kinds = ArrayList<String>()
+        val ids = ArrayList<Long>(); val begins = ArrayList<Long>(); val links = ArrayList<String>()
+        var state = C.B_OK
+        fun row(t: String, s: String, k: String = C.B_NONE, id: Long = 0L, begin: Long = 0L, link: String = "") {
+            if (titles.size >= C.MAX_BUBBLE) return
+            titles += t; subs += s; kinds += k; ids += id; begins += begin; links += link
+        }
+        fun <T> wait(ms: Long, block: suspend () -> T): T? = runCatching { runBlocking { withTimeoutOrNull(ms) { block() } } }.getOrNull()
+        val zone = ZoneId.systemDefault()
+        val ora = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM HH:mm", java.util.Locale.ITALIAN)
+        val giorno = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", java.util.Locale.ITALIAN)
+        when (kind) {
+            C.BUBBLE_FILES -> {
+                val files = RecentFilesRepository(app)
+                if (!files.hasAccess()) state = C.B_PERM
+                else wait(4_000L) { files.recent(C.MAX_BUBBLE) }.orEmpty().forEach { f ->
+                    row(f.name, f.folder, C.KIND_FILE, android.content.ContentUris.parseId(f.uri))
+                }
+            }
+            C.BUBBLE_NOTES -> {
+                val data = EuriseData.create(context)
+                wait(3_000L) { data.notes.observeRecent(200).first() }.orEmpty()
+                    .filter { it.pinned && it.trashedAt == null && !NoteLock.isLocked(it) }
+                    .forEach { n -> row(n.title.ifBlank { n.body.lineSequence().firstOrNull().orEmpty().take(80) }, n.body.lineSequence().drop(if (n.title.isBlank()) 1 else 0).firstOrNull().orEmpty().take(100), C.KIND_NOTE, n.id) }
+            }
+            C.BUBBLE_CALENDAR -> {
+                val data = EuriseData.create(context)
+                if (!data.calendar.hasPermission()) state = C.B_PERM
+                else {
+                    val now = System.currentTimeMillis()
+                    wait(4_000L) { data.calendar.startingBetween(now, now + 14 * 86_400_000L) }.orEmpty().sortedBy { it.start }.forEach { e ->
+                        val begin = e.start.atZone(zone).toInstant().toEpochMilli()
+                        row(e.title, (if (e.allDay) giorno.format(e.start) else ora.format(e.start)) + if (e.location.isNotBlank()) " · " + e.location else "", C.KIND_EVENT, e.eventId, begin)
+                    }
+                }
+            }
+            C.BUBBLE_RECIPE -> {
+                if (!PrivacyCenter.allowed(PrivacyService.News)) state = C.B_OFF
+                else wait(15_000L) { DailyRepository(app).recipesOfDay() }.orEmpty().forEach { r -> row(r.title, r.source, C.B_LINK, link = r.link) }
+            }
+            C.BUBBLE_VIDEOS -> {
+                if (!PrivacyCenter.allowed(PrivacyService.Videos)) state = C.B_OFF
+                else wait(15_000L) { eu.eurise.feature.launcher.videos.VideosRepository(app).latest() }.orEmpty().forEach { v -> row(v.title, v.channel, C.B_LINK, link = v.link) }
+            }
+            C.BUBBLE_STOCKS -> {
+                if (!PrivacyCenter.allowed(PrivacyService.Markets)) state = C.B_OFF
+                else wait(15_000L) { eu.eurise.feature.launcher.markets.MarketsRepository(app).quotes() }.orEmpty().forEach { q ->
+                    row(q.name.ifBlank { q.symbol }, String.format(java.util.Locale.ITALIAN, "%.2f %s · %+.2f%%", q.price, q.currency, q.changePercent))
+                }
+            }
+            C.BUBBLE_HEALTH -> {
+                val health = eu.eurise.feature.launcher.health.HealthRepository(app)
+                val ready = wait(4_000L) { health.state() } == eu.eurise.feature.launcher.health.HealthState.Ready
+                if (!ready) state = C.B_PERM
+                else wait(6_000L) { health.today() }?.let { h ->
+                    h.steps?.let { row(app.getString(R.string.pz_passi, it), "") }
+                    h.heartRate?.let { row(app.getString(R.string.pz_battito, it), "") }
+                    h.sleep?.let { row(app.getString(R.string.pz_sonno, it.toHours(), it.toMinutes() % 60), "") }
+                    h.kcal?.let { row(app.getString(R.string.pz_kcal, it.toInt()), "") }
+                }
+            }
+            else -> return Bundle()
+        }
+        return Bundle().apply {
+            putString(C.KEY_B_STATE, state)
+            putStringArray(C.KEY_B_TITLE, titles.toTypedArray())
+            putStringArray(C.KEY_B_SUB, subs.toTypedArray())
+            putStringArray(C.KEY_B_KIND, kinds.toTypedArray())
+            putLongArray(C.KEY_B_ID, ids.toLongArray())
+            putLongArray(C.KEY_B_BEGIN, begins.toLongArray())
+            putStringArray(C.KEY_B_LINK, links.toTypedArray())
+        }
     }
 
     /** Elimina un impegno solo se si poteva già dalla Postazione: calendario scrivibile ed evento non ricorrente. */

@@ -51,8 +51,8 @@ class Colori(
 )
 
 /** I colori della Postazione: carta e inchiostro uguali per tutti, l'accento a scelta; di sera l'accento si spegne. */
-fun colori(notte: Boolean, accento: Accento = Accento.Ceruleo): Colori {
-    val (lente, tinta, prossimo) = when (accento) {
+fun colori(notte: Boolean, accento: Accento = Accento.Ceruleo, suite: eu.eurise.postazione.data.TintaSuite? = null): Colori {
+    val (lente, tinta, prossimo) = if (suite != null) daSuite(suite, notte) else when (accento) {
         Accento.Ceruleo -> if (notte) Triple(sfuma(0xFF6E9AD3, 0xFF4F7CC0, 0xFF34579A), Color(0xFF9DB6DE), Color(0xFF212A38))
             else Triple(Lente, Color(0xFF0A5BD0), Color(0xFFEAF2FB))
         Accento.Petrolio -> if (notte) Triple(sfuma(0xFF5E9E9C, 0xFF3F7F84, 0xFF2B5A6A), Color(0xFF8CC3C0), Color(0xFF1F2B2E))
@@ -68,6 +68,18 @@ fun colori(notte: Boolean, accento: Accento = Accento.Ceruleo): Colori {
         false, Color(0xFFF2F0EB), Color(0x57FBFAF7), Color(0x14000000), prossimo.copy(alpha = 0.80f),
         Color(0xFF1C1D20), Color(0xFF5C5B56), Color(0x121C1D20), tinta, Color(0xB8FBFAF7), lente, Color(0xBDFFFFFF),
     )
+}
+
+/**
+ * I colori dall'accento della suite: la sfumatura se la tinta ne ha una (Ceruleo e i cangianti), altrimenti una ricavata
+ * dal colore (più chiaro in alto, più scuro in basso); il «Prossimo» è la tinta appena accennata sul fondo.
+ */
+private fun daSuite(t: eu.eurise.postazione.data.TintaSuite, notte: Boolean): Triple<Brush, Color, Color> {
+    val base = Color(if (notte) t.scuro else t.chiaro)
+    val sfuma = (if (notte) t.sfumaScuro else t.sfumaChiaro)?.map { Color(it) }
+        ?: listOf(androidx.compose.ui.graphics.lerp(base, Color.White, 0.25f), base, androidx.compose.ui.graphics.lerp(base, Color.Black, 0.3f))
+    val fondo = if (notte) Color(0xFF12161D) else Color(0xFFFBFAF7)
+    return Triple(Brush.linearGradient(sfuma), base, androidx.compose.ui.graphics.lerp(fondo, base, if (notte) 0.16f else 0.09f))
 }
 
 /** La lente della barra con la stellina della suite al centro: il rimando al segno di Eurise. */

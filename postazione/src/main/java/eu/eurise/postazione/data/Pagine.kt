@@ -9,8 +9,16 @@ enum class Tipo { Lavoro, Personale, Viaggio, Libera }
 /** Una linguetta della Home: [nome] vuoto vuol dire il nome di partenza del suo [tipo]. */
 data class Linguetta(val id: String, val nome: String, val tipo: Tipo)
 
-/** I tipi di bolla di una linguetta (tavola «Bolle», 27 novembre 2026). */
-enum class TipoBolla { Prossimo, Cercato, Rispondere, DaFare, Farmaci, Meteo, Ascolto, Notizie, Oroscopo, Preferiti, Auto }
+/**
+ * I tipi di bolla di una linguetta (tavola «Bolle», 27 novembre 2026). Dal 29 novembre anche tutte quelle della
+ * Scrivania: Documenti, Note fissate, Calendario, Ricetta, Video, Borsa e Salute arrivano dall'app Eurise
+ * ([TipoBolla.suite]); Orologio, Promemoria, Codici, Messaggi e Widget si fanno qui.
+ */
+enum class TipoBolla(val suite: String? = null) {
+    Prossimo, Cercato, Rispondere, DaFare, Farmaci, Meteo, Ascolto, Notizie, Oroscopo, Preferiti, Auto,
+    Documenti("files"), NoteFissate("notes"), Calendario("calendar"), Ricetta("recipe"), Video("videos"), Borsa("stocks"), Salute("health"),
+    Orologio, Promemoria, Codici, Messaggi, Widget,
+}
 
 /**
  * Le misure delle bolle, come nella Scrivania: Piccola e Media occupano mezza riga (Media è più alta, mostra di più),

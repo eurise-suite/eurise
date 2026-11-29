@@ -99,7 +99,7 @@ private val Giorno = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ITALIAN)
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PostazioneScreen(model: PostazioneModel, home: Flow<Unit>) {
-    val col = colori(isSystemInDarkTheme(), model.accento)
+    val col = colori(isSystemInDarkTheme(), model.accento, model.accentoSuite)
     var ventaglio by remember { mutableStateOf<String?>(null) }
     var editor by remember { mutableStateOf<String?>(null) }
     var cassetto by remember { mutableStateOf(false) }

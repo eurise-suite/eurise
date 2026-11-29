@@ -191,6 +191,8 @@
     <string name="tint_verde_inglese">Verde inglese</string>
     <string name="tint_azzurro_costiera">Azzurro costiera</string>
     <string name="tint_ceruleo">Ceruleo</string>
+    <string name="tint_petrolio_cangiante">Petrolio cangiante</string>
+    <string name="tint_ottone_cangiante">Ottone cangiante</string>
     <string name="appearance_icon_colors">Colore dei simboli</string>
     <string name="appearance_icon_theme">Tema delle icone</string>
     <string name="appearance_icon_theme_bubble_glass">Sfondo delle bolle</string>

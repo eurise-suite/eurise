@@ -45,6 +45,8 @@ public class Prova extends Activity {
             call("tastiera", "content://eu.eurise.keyboard" + suffix + ".eurise.backup", "apply", null);
             apri("backup", "content://eu.eurise.password" + suffix + ".eurise.backup/export");
             call("aspetto", "content://eu.eurise.hub" + suffix + ".appearance", "hand", null);
+            // 29 novembre 2026: l'accento della suite si sceglie anche dalla Postazione (solo suite).
+            call("accento", "content://eu.eurise.hub" + suffix + ".appearance", "setAccent", "extra:Viola");
             call("giornata", "content://eu.eurise.hub" + suffix + ".postazione", "today", null);
             call("rimanda", "content://eu.eurise.hub" + suffix + ".postazione", "postpone", null);
             call("orari", "content://eu.eurise.hub" + suffix + ".postazione", "schedule", null);
@@ -54,6 +56,9 @@ public class Prova extends Activity {
             call("elimina", "content://eu.eurise.hub" + suffix + ".postazione", "event", "delete");
             call("oroscopo", "content://eu.eurise.hub" + suffix + ".postazione", "horoscope", null);
             call("aggiungi", "content://eu.eurise.hub" + suffix + ".postazione", "addTask", "prova");
+            // 29 novembre 2026: le bolle della Scrivania nella Postazione e la nota dal «Promemoria».
+            call("bolla", "content://eu.eurise.hub" + suffix + ".postazione", "bubble", "notes");
+            call("nota", "content://eu.eurise.hub" + suffix + ".postazione", "addNote", "prova");
             avvia("trovata", "eu.eurise.hub" + suffix, "eu.eurise.hub.OpenFoundActivity");
             // Gli interruttori della Postazione: solo l'app Eurise li legge (nemmeno l'amica).
             call("interruttori", "content://eu.eurise.postazione" + suffix + ".hub", "privacy", null);

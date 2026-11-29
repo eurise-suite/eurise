@@ -17,6 +17,14 @@ object AppearanceContract {
     /** La mano dominante scelta sulla Scrivania: risposta [KEY_LEFT] (true per i mancini). La usa il Browser per le barre. */
     const val METHOD_HAND = "hand"
     const val KEY_LEFT = "left"
+    /**
+     * Sceglie l'accento della suite (29 novembre 2026: la Postazione lo sceglie per tutti, come la Scrivania). [arg] è il
+     * nome come in [KEY_NAME] o [KEY_NAMES]; risposta [KEY_NAME] con l'accento salvato. Solo app della suite.
+     */
+    const val METHOD_SET_ACCENT = "setAccent"
+    /** Con [METHOD_ACCENT] e [METHOD_PALETTE]: la sfumatura dell'accento (ARGB), se ne ha una (Ceruleo e i cangianti). */
+    const val KEY_GRADIENT_LIGHT = "gradientLight"
+    const val KEY_GRADIENT_DARK = "gradientDark"
 
     const val KEY_LIGHT = "light"
     const val KEY_DARK = "dark"

@@ -38,7 +38,30 @@ data class Giornata(
     val calendario: Boolean = true,
 )
 
+/** Una riga di una bolla della Scrivania: [tipo] da riaprire nell'app Eurise, o "link" con [link], o "none". */
+data class RigaSuite(val titolo: String, val sotto: String, val tipo: String, val id: Long, val inizio: Long, val link: String)
+
+/** Il contenuto di una bolla della Scrivania: [stato] "ok", "off" (spento nel centro privacy) o "perm" (manca un permesso). */
+data class BollaSuite(val stato: String, val righe: List<RigaSuite>)
+
 object LettoreGiornata {
+    /** Una bolla della Scrivania dall'app Eurise (solo suite); null se l'app Eurise non risponde. */
+    fun bolla(context: Context, hub: String, tipo: String): BollaSuite? {
+        val uri = Uri.parse("content://" + C.authority(hub))
+        val b = runCatching { SuiteAccess.call(context, uri, C.METHOD_BUBBLE, tipo, null) }.getOrNull() ?: return null
+        val t = b.getStringArray(C.KEY_B_TITLE) ?: return BollaSuite(b.getString(C.KEY_B_STATE) ?: C.B_OK, emptyList())
+        val s = b.getStringArray(C.KEY_B_SUB); val k = b.getStringArray(C.KEY_B_KIND); val l = b.getStringArray(C.KEY_B_LINK)
+        val id = b.getLongArray(C.KEY_B_ID); val ini = b.getLongArray(C.KEY_B_BEGIN)
+        return BollaSuite(b.getString(C.KEY_B_STATE) ?: C.B_OK, t.indices.map { i ->
+            RigaSuite(t[i], s?.getOrNull(i).orEmpty(), k?.getOrNull(i) ?: C.B_NONE, id?.getOrNull(i) ?: 0L, ini?.getOrNull(i) ?: 0L, l?.getOrNull(i).orEmpty())
+        })
+    }
+
+    fun aggiungiNota(context: Context, hub: String, testo: String): Boolean {
+        val uri = Uri.parse("content://" + C.authority(hub))
+        return runCatching { SuiteAccess.call(context, uri, C.METHOD_ADD_NOTE, testo.take(C.MAX_NOTE), null)?.getBoolean(C.KEY_OK) == true }.getOrDefault(false)
+    }
+
     /** Da chiamare fuori dal thread principale. */
     fun leggi(context: Context, hub: String): Giornata {
         val uri = Uri.parse("content://" + C.authority(hub))

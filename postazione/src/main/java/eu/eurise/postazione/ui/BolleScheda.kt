@@ -88,6 +88,10 @@ internal fun nomeBolla(t: TipoBolla): Int = when (t) {
     TipoBolla.DaFare -> R.string.b_dafare; TipoBolla.Farmaci -> R.string.b_farmaci; TipoBolla.Meteo -> R.string.b_meteo
     TipoBolla.Ascolto -> R.string.b_ascolto; TipoBolla.Notizie -> R.string.b_notizie; TipoBolla.Oroscopo -> R.string.b_oroscopo
     TipoBolla.Preferiti -> R.string.b_preferiti; TipoBolla.Auto -> R.string.b_auto
+    TipoBolla.Documenti -> R.string.b_documenti; TipoBolla.NoteFissate -> R.string.b_note; TipoBolla.Calendario -> R.string.b_calendario
+    TipoBolla.Ricetta -> R.string.b_ricetta; TipoBolla.Video -> R.string.b_video; TipoBolla.Borsa -> R.string.b_borsa
+    TipoBolla.Salute -> R.string.b_salute; TipoBolla.Orologio -> R.string.b_orologio; TipoBolla.Promemoria -> R.string.b_promemoria
+    TipoBolla.Codici -> R.string.b_codici; TipoBolla.Messaggi -> R.string.b_messaggi; TipoBolla.Widget -> R.string.b_widget
 }
 
 @androidx.annotation.StringRes
@@ -167,7 +171,7 @@ fun FoglioBolle(
             }
         }
     }
-    if (aggiungi) AggiungiBolla(model, l, onChiudi = { aggiungi = false })
+    if (aggiungi) AggiungiBolla(model, l, col, onChiudi = { aggiungi = false })
 }
 
 /** In alto, al posto della testata, mentre modifichi le bolle. */
@@ -346,6 +350,35 @@ private fun ContenutoBolla(model: PostazioneModel, l: Linguetta, b: Bolla, col: 
         }
         TipoBolla.Preferiti -> { TitoloBolla(stringResource(R.string.b_preferiti), col, tocco); BollaPreferiti(model, col) }
         TipoBolla.Auto -> { TitoloBolla(stringResource(R.string.b_auto), col, tocco); BollaAuto(model, col) }
+        // Le bolle della Scrivania che arrivano dall'app Eurise (29 novembre 2026): stessi dati, stessi interruttori.
+        TipoBolla.Documenti, TipoBolla.NoteFissate, TipoBolla.Calendario, TipoBolla.Ricetta, TipoBolla.Video, TipoBolla.Borsa, TipoBolla.Salute -> {
+            TitoloBolla(stringResource(nomeBolla(b.tipo)), col, tocco, stringResource(R.string.b_apri)) { apriCasa(model, b.tipo) }
+            val c = model.dallaScrivania[b.tipo]
+            when {
+                !g.collegata -> Text(stringResource(R.string.senza_eurise), color = col.sotto, fontSize = 13.sp)
+                c == null -> Text(stringResource(R.string.b_in_arrivo), color = col.sotto, fontSize = 13.sp)
+                c.stato == eu.eurise.core.suite.PostazioneContract.B_OFF -> Riga(stringResource(R.string.b_spento), stringResource(R.string.centro_privacy), col) { model.apriSezione("privacy") }
+                c.stato == eu.eurise.core.suite.PostazioneContract.B_PERM -> Riga(stringResource(R.string.b_permesso), stringResource(R.string.b_apri), col) { apriCasa(model, b.tipo) }
+                c.righe.isEmpty() -> Text(stringResource(R.string.b_niente), color = col.sotto, fontSize = 13.sp)
+                else -> c.righe.take(if (b.tipo == TipoBolla.Salute) 4 else maxOf(n, 1)).forEach { r -> RigaSuiteVista(r, col) { model.apriRigaSuite(r) } }
+            }
+        }
+        TipoBolla.Orologio -> {
+            TitoloBolla(stringResource(R.string.b_orologio), col, tocco, stringResource(R.string.b_sveglie)) { apriCasa(model, b.tipo) }
+            BollaOrologio(model, col)
+        }
+        TipoBolla.Promemoria -> { TitoloBolla(stringResource(R.string.b_promemoria), col, tocco); BollaPromemoria(model, col) }
+        TipoBolla.Codici -> { TitoloBolla(stringResource(R.string.b_codici), col, tocco); BollaCodici(model, col, n) }
+        TipoBolla.Messaggi -> {
+            val lista = model.avvisi.sortedByDescending { it.quando }
+            TitoloBolla(stringResource(R.string.b_messaggi), col, tocco, stringResource(R.string.b_comunica)) { model.apriComunica() }
+            when {
+                !model.ascolto -> AccendiAscolto(col) { model.aggiorna() }
+                lista.isEmpty() -> Text(stringResource(R.string.niente_da_rispondere), color = col.sotto, fontSize = 13.sp)
+                else -> lista.take(maxOf(n, 3)).forEach { a -> RigaContatto(model, a, col) }
+            }
+        }
+        TipoBolla.Widget -> { TitoloBolla(stringResource(R.string.b_widget), col, tocco); BollaWidget(l.id, b.misura, col) }
     }
 }
 
@@ -362,7 +395,11 @@ private fun vuota(model: PostazioneModel, b: Bolla): Boolean {
         TipoBolla.Ascolto -> model.ascolto && model.brano == null
         TipoBolla.Notizie -> g.collegata && model.notizie.isNullOrEmpty()
         TipoBolla.Oroscopo -> model.oroscopo == null
-        TipoBolla.Preferiti, TipoBolla.Auto -> false
+        TipoBolla.Preferiti, TipoBolla.Auto, TipoBolla.Orologio, TipoBolla.Promemoria, TipoBolla.Widget -> false
+        TipoBolla.Codici -> model.ascolto && codici(model.avvisi).isEmpty()
+        TipoBolla.Messaggi -> model.ascolto && model.avvisi.isEmpty()
+        TipoBolla.Documenti, TipoBolla.NoteFissate, TipoBolla.Calendario, TipoBolla.Ricetta, TipoBolla.Video, TipoBolla.Borsa, TipoBolla.Salute ->
+            model.dallaScrivania[b.tipo]?.let { it.stato == eu.eurise.core.suite.PostazioneContract.B_OK && it.righe.isEmpty() } ?: false
     }
 }
 
@@ -371,6 +408,10 @@ private fun iconaBolla(t: TipoBolla): ImageVector = when (t) {
     TipoBolla.DaFare -> EuriseIcons.task(); TipoBolla.Farmaci -> EuriseIcons.clock(); TipoBolla.Meteo -> EuriseIcons.sun()
     TipoBolla.Ascolto -> EuriseIcons.music(); TipoBolla.Notizie -> EuriseIcons.news(); TipoBolla.Oroscopo -> EuriseIcons.star()
     TipoBolla.Preferiti -> EuriseIcons.star(); TipoBolla.Auto -> EuriseIcons.car()
+    TipoBolla.Documenti -> EuriseIcons.folder(); TipoBolla.NoteFissate -> EuriseIcons.note(); TipoBolla.Calendario -> EuriseIcons.calendar()
+    TipoBolla.Ricetta -> EuriseIcons.spoon(); TipoBolla.Video -> EuriseIcons.play2(); TipoBolla.Borsa -> EuriseIcons.chart()
+    TipoBolla.Salute -> EuriseIcons.heart(); TipoBolla.Orologio -> EuriseIcons.alarm(); TipoBolla.Promemoria -> EuriseIcons.pen()
+    TipoBolla.Codici -> EuriseIcons.key(); TipoBolla.Messaggi -> EuriseIcons.chat(); TipoBolla.Widget -> EuriseIcons.grid()
 }
 
 /** Dove porta l'icona di una bolla vuota: l'app o la sezione che le fa da casa. */
@@ -385,6 +426,12 @@ private fun apriCasa(model: PostazioneModel, t: TipoBolla) {
         TipoBolla.Ascolto -> model.apriGruppo(eu.eurise.postazione.data.Gruppo.Musica.name)
         TipoBolla.Notizie -> model.apriSezione("today")
         TipoBolla.Oroscopo -> model.apriSezione("today")
+        TipoBolla.Documenti -> model.apriSezione("files")
+        TipoBolla.NoteFissate, TipoBolla.Promemoria -> model.apriSezione("notes")
+        TipoBolla.Calendario -> model.apriSezione("calendar")
+        TipoBolla.Ricetta, TipoBolla.Video, TipoBolla.Borsa, TipoBolla.Salute -> model.apriSezione("today")
+        TipoBolla.Orologio -> model.telefono.avvia(Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS))
+        TipoBolla.Messaggi -> model.apriComunica()
         else -> Unit
     }
 }
@@ -752,7 +799,7 @@ private fun TastoElimina(nome: String, col: Colori, onElimina: () -> Unit) {
 /** Le bolle che si possono aggiungere alla linguetta (quelle che non ha). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AggiungiBolla(model: PostazioneModel, l: Linguetta, onChiudi: () -> Unit) {
+private fun AggiungiBolla(model: PostazioneModel, l: Linguetta, col: Colori, onChiudi: () -> Unit) {
     val presenti = model.bolleDi(l).map { it.tipo }.toSet()
     AlertDialog(
         onDismissRequest = onChiudi,
@@ -765,8 +812,9 @@ private fun AggiungiBolla(model: PostazioneModel, l: Linguetta, onChiudi: () -> 
                         val c = t in presenti
                         Text(
                             (if (c) "✓ " else "+ ") + stringResource(nomeBolla(t)), fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold,
-                            color = if (c) Color(0xFF0A5BD0) else Color(0xFF1C1D20),
-                            modifier = Modifier.background(if (c) Color(0x1F0A5BD0) else Color(0xFFEFEDE8), RoundedCornerShape(17.dp))
+                            // L'accento della suite, come nel resto della Postazione (prima era il ceruleo fisso).
+                            color = if (c) col.accento else Color(0xFF1C1D20),
+                            modifier = Modifier.background(if (c) col.accento.copy(alpha = 0.12f) else Color(0xFFEFEDE8), RoundedCornerShape(17.dp))
                                 .clickable(enabled = !c) { model.aggiungiBolla(l, t) }.padding(horizontal = 12.dp, vertical = 8.dp),
                         )
                     }

@@ -5,6 +5,10 @@ import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -460,7 +464,27 @@ fun Impostazioni(model: PostazioneModel, onChiudi: () -> Unit, onPagine: () -> U
                     RadioButton(mancino, { mancino = true }); Text(stringResource(R.string.imp_sinistra))
                 }
                 Text(stringResource(R.string.imp_accento), fontWeight = FontWeight.SemiBold)
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                // Con l'app Eurise: le tinte della suite (anche i tre cangianti della Postazione), scelte per tutte le app.
+                if (model.tavolozza.isNotEmpty()) {
+                    val notte = androidx.compose.foundation.isSystemInDarkTheme()
+                    Text(stringResource(R.string.imp_accento_suite), fontSize = 12.sp)
+                    model.tavolozza.chunked(7).forEach { fila ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            fila.forEach { t ->
+                                val scelta = model.accentoSuite?.nome == t.nome
+                                val sfuma = (if (notte) t.sfumaScuro else t.sfumaChiaro)?.map { Color(it) }
+                                val forma = androidx.compose.foundation.shape.CircleShape
+                                Box(
+                                    Modifier.size(34.dp).clip(forma)
+                                        .then(if (sfuma != null) Modifier.background(androidx.compose.ui.graphics.Brush.linearGradient(sfuma)) else Modifier.background(Color(if (notte) t.scuro else t.chiaro)))
+                                        .then(if (scelta) Modifier.border(3.dp, if (notte) Color.White else Color.Black, forma) else Modifier)
+                                        .clickable(onClickLabel = t.etichetta) { model.scegliAccentoSuite(t.nome) }
+                                        .semantics { contentDescription = t.etichetta },
+                                )
+                            }
+                        }
+                    }
+                } else Row(verticalAlignment = Alignment.CenterVertically) {
                     Accento.entries.forEach { a ->
                         RadioButton(model.accento == a, { model.impostaAccento(a) })
                         Text(stringResource(when (a) { Accento.Ceruleo -> R.string.acc_ceruleo; Accento.Petrolio -> R.string.acc_petrolio; Accento.Ottone -> R.string.acc_ottone }), fontSize = 13.sp)
@@ -522,4 +546,4 @@ fun Impostazioni(model: PostazioneModel, onChiudi: () -> Unit, onPagine: () -> U
 }
 
 @Composable
-private fun col(model: PostazioneModel) = colori(androidx.compose.foundation.isSystemInDarkTheme(), model.accento)
+private fun col(model: PostazioneModel) = colori(androidx.compose.foundation.isSystemInDarkTheme(), model.accento, model.accentoSuite)
