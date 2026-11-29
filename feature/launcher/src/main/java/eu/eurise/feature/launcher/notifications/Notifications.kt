@@ -398,6 +398,8 @@ class EuriseNotificationListener : NotificationListenerService() {
         NotificationStore.update(this)
         if (sbn != null) eu.eurise.feature.launcher.aod.AodController.onNotification(this, sbn)
         if (sbn != null) runCatching { eu.eurise.feature.launcher.sounds.SoundRouter.onPosted(this, sbn) }
+        // Bilancio: una spesa o un'entrata notificata da una banca (solo le app scelte, solo con la fonte accesa).
+        if (sbn != null) runCatching { eu.eurise.core.bilancio.Cattura.daNotifica(this, sbn.packageName, sbn.notification) }
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) = NotificationStore.update(this)

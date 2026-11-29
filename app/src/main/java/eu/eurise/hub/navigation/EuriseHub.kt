@@ -164,6 +164,9 @@ fun EuriseHub(data: EuriseData, request: HubRequest? = null) {
             section == "privacy" -> navController.navigate("privacy") { launchSingleTop = true }
             section == "ponte" -> ponteContext.startActivity(android.content.Intent(ponteContext, eu.eurise.feature.ponte.PonteActivity::class.java))
             section == "notes" -> goTo(Section.Notes)
+            // Il Bilancio (tavole approvate il 29 novembre 2026); «bilancio:attesa» dalla notifica «Aggiungo al bilancio?».
+            section == "bilancio" -> navController.navigate("bilancio") { launchSingleTop = true }
+            section == eu.eurise.core.bilancio.Cattura.SEZIONE -> navController.navigate("bilancio/attesa") { launchSingleTop = true }
             section == "tasks" -> goTo(Section.Tasks)
             section == "new_event" -> navController.openEvent(null, null, null)
             section == "new_note" -> navController.openNote(null)
@@ -246,8 +249,11 @@ fun EuriseHub(data: EuriseData, request: HubRequest? = null) {
                         onOpenNote = { id, notebook -> navController.openNote(id, notebook) },
                         onOrganize = { navController.navigate("notes/organize") },
                         onVoiceNote = { notebook -> navController.openNote(null, notebook, voice = true) },
+                        onBilancio = { navController.navigate("bilancio") { launchSingleTop = true } },
                     )
                 }
+                composable("bilancio") { eu.eurise.feature.bilancio.BilancioRoute(onBack = { navController.closeIfOn("bilancio") }) }
+                composable("bilancio/attesa") { eu.eurise.feature.bilancio.BilancioRoute(onBack = { navController.closeIfOn("bilancio/attesa") }, attesa = true) }
                 composable("notes/organize") {
                     OrganizeRoute(
                         notes = data.notes,

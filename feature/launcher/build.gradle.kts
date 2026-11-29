@@ -17,6 +17,7 @@ android {
 
 dependencies {
     implementation(project(":core:designsystem"))
+    implementation(project(":core:bilancio"))
     implementation(project(":core:data"))
     implementation(project(":core:links"))
     implementation(project(":core:suite"))

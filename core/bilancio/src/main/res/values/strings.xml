@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bil_canale">Bilancio</string>
+    <string name="bil_chiedi">Aggiungo al bilancio %1$s?</string>
+    <string name="bil_aggiungi">Aggiungi</string>
+    <string name="bil_no">No</string>
+    <string name="bil_k_casa">Casa e mutuo</string>
+    <string name="bil_k_spesa">Spesa</string>
+    <string name="bil_k_auto">Auto</string>
+    <string name="bil_k_bollette">Bollette</string>
+    <string name="bil_k_tasse">Tasse</string>
+    <string name="bil_k_assicurazioni">Assicurazioni</string>
+    <string name="bil_k_salute">Salute</string>
+    <string name="bil_k_svago">Svago</string>
+    <string name="bil_k_altre_uscite">Altre uscite</string>
+    <string name="bil_k_stipendio">Stipendio</string>
+    <string name="bil_k_rimborsi">Rimborsi</string>
+    <string name="bil_k_altre_entrate">Altre entrate</string>
+</resources>

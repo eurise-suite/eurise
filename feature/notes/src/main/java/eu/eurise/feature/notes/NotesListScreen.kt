@@ -101,6 +101,8 @@ fun NotesListRoute(
     onOrganize: () -> Unit,
     /** Nota vocale nuova (microfono sopra il +), nel taccuino aperto. */
     onVoiceNote: (Long?) -> Unit = {},
+    /** Il Bilancio, in cima alle Note (tavole approvate il 29 novembre 2026). */
+    onBilancio: () -> Unit = {},
 ) {
     val viewModel = viewModel { NotesListViewModel(repository, notebooks) }
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -116,6 +118,7 @@ fun NotesListRoute(
         onOpenNote = { onOpenNote(it, (state.filter as? NotesFilter.Notebook)?.id) },
         onOrganize = onOrganize,
         onVoiceNote = { onVoiceNote((state.filter as? NotesFilter.Notebook)?.id) },
+        onBilancio = onBilancio,
         onTrash = { viewModel.trash(it, synced) },
         onPin = { ids, pinned -> viewModel.setPinned(ids, pinned, synced) },
         onMove = { ids, notebook -> viewModel.moveToNotebook(ids, notebook, synced) },
@@ -137,6 +140,7 @@ private fun NotesListScreen(
     onOpenNote: (Long?) -> Unit,
     onOrganize: () -> Unit,
     onVoiceNote: () -> Unit,
+    onBilancio: () -> Unit,
     onTrash: (Set<Long>) -> Unit,
     onPin: (Set<Long>, Boolean) -> Unit,
     onMove: (Set<Long>, Long?) -> Unit,
@@ -287,7 +291,7 @@ private fun NotesListScreen(
                     }
                 }
             }
-            FilterChips(state.filter, state.notebooks, onFilter)
+            FilterChips(state.filter, state.notebooks, onFilter, onBilancio)
         }
 
         // Microfono sopra il + della barra (tavola NoteVocaleEntra): tocco breve registra nel posto preferito, tenuto
@@ -360,12 +364,13 @@ private fun Modifier.noteCard(shape: RoundedCornerShape, selected: Boolean, onCl
 }
 
 @Composable
-private fun FilterChips(filter: NotesFilter, notebooks: List<NotebookSummary>, onFilter: (NotesFilter) -> Unit) {
+private fun FilterChips(filter: NotesFilter, notebooks: List<NotebookSummary>, onFilter: (NotesFilter) -> Unit, onBilancio: () -> Unit) {
     val ink = inkColors()
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        item(key = "bilancio") { FilterPill("€ " + stringResource(R.string.notes_bilancio), null, false) { onBilancio() } }
         item(key = "all") { FilterPill(stringResource(R.string.notes_filter_all), null, filter == NotesFilter.All) { onFilter(NotesFilter.All) } }
         if (filter == NotesFilter.Pinned) {
             item(key = "pinned") { FilterPill(stringResource(R.string.notes_section_pinned), null, true, closable = true) { onFilter(NotesFilter.All) } }

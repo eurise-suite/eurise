@@ -96,6 +96,8 @@ dependencies {
     implementation(project(":feature:cloud"))
     implementation(project(":feature:today"))
     implementation(project(":feature:notes"))
+    implementation(project(":feature:bilancio"))
+    implementation(project(":core:bilancio"))
     implementation(project(":feature:tasks"))
     implementation(project(":feature:calendar"))
     implementation(project(":feature:launcher"))
