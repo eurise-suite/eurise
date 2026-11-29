@@ -15,6 +15,13 @@
     <string name="bl_tocca_tetto">Tocca una categoria per darle un tetto al mese.</string>
     <string name="bl_ultimi">ULTIMI MOVIMENTI</string>
     <string name="bl_famiglia_nota">I movimenti segnati «Famiglia». Con la Chat di famiglia arriveranno anche quelli degli altri.</string>
+    <string name="bl_famiglia_scegli">I tuoi movimenti «Famiglia». Per vedere anche quelli degli altri, nella Chat apri la chat di famiglia, scheda «Bilancio», e sceglila.</string>
+    <string name="bl_fam_mese">FAMIGLIA · %1$s · %2$s</string>
+    <string name="bl_fam_resta">Restano %1$s sul tetto di %2$s</string>
+    <string name="bl_fam_oltre">%1$s oltre il tetto di %2$s</string>
+    <string name="bl_fam_chi">CHI HA SPESO</string>
+    <string name="bl_fam_tetti">I tetti comuni si scrivono nella Chat, scheda «Bilancio».</string>
+    <string name="bl_fam_privacy">Dalla Chat di Eurise: messaggi cifrati end-to-end nella chat di famiglia. Il server non vede importi né negozi.</string>
     <string name="bl_togli_titolo">Togliere questo movimento?</string>
     <string name="bl_togli">Togli</string>
     <string name="bl_annulla">Annulla</string>

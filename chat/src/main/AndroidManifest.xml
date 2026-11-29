@@ -89,6 +89,11 @@
             android:name=".ChatPeopleProvider"
             android:authorities="${applicationId}.persone"
             android:exported="true" />
+        <!-- Bilancio di famiglia (tavola BilancioFamiglia): solo le app della suite, controllo in call (SuiteAccess). -->
+        <provider
+            android:name=".BilancioFamProvider"
+            android:authorities="${applicationId}.bilancio"
+            android:exported="true" />
         <provider
             android:name=".StudioProvider"
             android:authorities="${applicationId}.studio"

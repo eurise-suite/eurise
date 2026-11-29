@@ -126,6 +126,8 @@ object Matrix {
                     Uscita.ANSWER -> Event(id, sender, body, time, Event.Kind.Notice, data = content.toString())
                     Expenses.EXPENSE -> Event(id, sender, body, time, Event.Kind.Expense, data = content.toString())
                     Expenses.SETTLEMENT -> Event(id, sender, body, time, Event.Kind.Settlement, data = content.toString())
+                    // Bilancio di famiglia: una riga discreta in chat; i conti li fa BilancioFamStore.
+                    BilancioFam.MOVE, BilancioFam.CAPS -> Event(id, sender, body, time, Event.Kind.Notice, data = content.toString())
                     // Turni del gruppo: piano, disponibilità, cambi e risposte (vedi Shifts).
                     in Shifts.TYPES -> Event(id, sender, body, time, Event.Kind.Shift, data = content.toString())
                     // La richiesta di verifica di una persona: una riga al centro, non un messaggio.

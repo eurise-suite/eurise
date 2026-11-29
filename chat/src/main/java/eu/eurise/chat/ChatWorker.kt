@@ -56,6 +56,12 @@ class ChatWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
             }
             runCatching { crypto.flush(client) }
         }
+        // Bilancio di famiglia: i movimenti degli altri arrivati ad app chiusa (già decifrati qui sopra).
+        json.optJSONObject("rooms")?.optJSONObject("join")?.let { join ->
+            join.keys().forEach { id ->
+                runCatching { BilancioFamStore.raccogli(ctx, account, id, Matrix.events(join.getJSONObject(id).optJSONObject("timeline")?.optJSONArray("events"))) }
+            }
+        }
         // Tavola ChatProgramma: conferme di lettura per i messaggi a scomparsa, programmati arrivati all'ora, cancellazioni.
         runCatching { ProgrammaStore.receipts(ctx, account, s.userId, json) }
         runCatching { ProgrammaStore.work(ctx, account, client, crypto) }

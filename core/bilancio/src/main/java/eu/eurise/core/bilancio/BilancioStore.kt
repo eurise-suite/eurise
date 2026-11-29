@@ -11,6 +11,7 @@ import java.util.UUID
  * fuori dal telefono. Movimenti, tetti per categoria, negozi già categorizzati, fonti accese e mittenti riconosciuti.
  */
 class BilancioStore(context: Context) {
+    private val app = context.applicationContext
     private val prefs = context.applicationContext.getSharedPreferences("eurise_bilancio", Context.MODE_PRIVATE)
 
     fun movimenti(): List<Movimento> = runCatching {
@@ -35,16 +36,26 @@ class BilancioStore(context: Context) {
         prefs.edit().putString("movimenti", a.toString()).apply()
     }
 
+    /**
+     * Aggiunge (o corregge) un movimento. Se è «Famiglia» va anche alla Chat (bilancio di famiglia, cifrato); se prima lo
+     * era e adesso non più, dalla famiglia si toglie.
+     */
     @Synchronized
     fun aggiungi(m: Movimento): Movimento {
         val nuovo = if (m.id.isBlank()) m.copy(id = UUID.randomUUID().toString()) else m
+        val prima = movimenti().firstOrNull { it.id == nuovo.id }
         scrivi(movimenti().filter { it.id != nuovo.id } + nuovo)
         if (nuovo.descrizione.isNotBlank()) ricorda(nuovo.descrizione, nuovo.categoria)
+        if (nuovo.famiglia) Famiglia.manda(app, nuovo) else if (prima?.famiglia == true) Famiglia.manda(app, prima, tolto = true)
         return nuovo
     }
 
     @Synchronized
-    fun togli(id: String) = scrivi(movimenti().filter { it.id != id })
+    fun togli(id: String) {
+        val prima = movimenti().firstOrNull { it.id == id }
+        scrivi(movimenti().filter { it.id != id })
+        if (prima?.famiglia == true) Famiglia.manda(app, prima, tolto = true)
+    }
 
     /** I tetti del mese per categoria, in centesimi (0 = nessun tetto). */
     fun tetti(): Map<Categoria, Long> = Categoria.entries.associateWith { prefs.getLong("tetto_" + it.name, 0L) }.filterValues { it > 0 }

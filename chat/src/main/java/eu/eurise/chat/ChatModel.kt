@@ -1897,6 +1897,8 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
                 list.addAll(fresh)
                 studio(id, fresh)
                 bussolaSeen(id, fresh)
+                // Bilancio di famiglia: i movimenti e i tetti nei messaggi cifrati della chat scelta.
+                runCatching { BilancioFamStore.raccogli(context, account, id, fresh) }
             }
         }
         roomsJson.optJSONObject("invite")?.let { inv ->
@@ -1917,6 +1919,39 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
         }
         roomsJson.optJSONObject("leave")?.keys()?.forEach { id -> data.remove(id); timelines.remove(id) }
         publish()
+        flushBilancio()
+    }
+
+    // --- Bilancio di famiglia (tavola BilancioFamiglia) ---
+
+    /** La chat di famiglia scelta per il bilancio (di questo account), o null. */
+    fun bilancioRoom(): String? = BilancioFamStore.stanza(context)?.takeIf { it.account == account }?.roomId
+
+    /** Solo una chat cifrata può tenere il bilancio: gli importi non escono mai in chiaro. */
+    fun canHoldBudget(roomId: String): Boolean = data[roomId]?.encrypted == true
+
+    fun chooseBudgetRoom(roomId: String?) {
+        val name = roomId?.let { id -> rooms.firstOrNull { it.id == id }?.name }.orEmpty()
+        BilancioFamStore.scegli(context, roomId?.takeIf { canHoldBudget(it) }?.let { BilancioFamStore.Stanza(account, it, name) })
+        roomId?.let { id -> BilancioFamStore.raccogli(context, account, id, timeline(id)) }
+        relationsTick++
+    }
+
+    fun budgetCaps(roomId: String, t: BilancioFam.Tetti, failed: () -> Unit) {
+        if (!canHoldBudget(roomId)) { failed(); return }
+        val content = BilancioFam.content(t, context.getString(R.string.bf_caps_body, BilancioFam.euro(t.mese)))
+        BilancioFamStore.tetti(context, t.copy(time = System.currentTimeMillis()))
+        relationsTick++
+        sendEvent(roomId, "m.room.message", content, failed)
+    }
+
+    /** I movimenti in coda (dalle Note) partono da qui quando la Chat è aperta su quell'account: cifrati, o niente. */
+    private fun flushBilancio() {
+        val s = BilancioFamStore.stanza(context) ?: return
+        if (s.account != account) return
+        data[s.roomId]?.names?.let { n -> runCatching { BilancioFamStore.nomi(context, HashMap(n)) } }
+        if (!canHoldBudget(s.roomId) || BilancioFamStore.uscita(context).isEmpty()) return
+        BilancioFamStore.prendi(context).forEach { c -> sendEvent(s.roomId, "m.room.message", c) { BilancioFamStore.metti(context, c) } }
     }
 
     /** Rifà l'elenco delle stanze dallo stato, dalla più recente. */
@@ -1991,6 +2026,7 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
         val chunk = Matrix.events(r.optJSONArray("chunk"), s.names).reversed().filter { !relations.redacted(it.id) }
         val list = timeline(roomId)
         list.addAll(0, chunk.filter { e -> list.none { it.id == e.id } })
+        runCatching { BilancioFamStore.raccogli(context, account, roomId, chunk) }
         s.prevBatch = r.optString("end").ifEmpty { null }
         return s.prevBatch != null
     }

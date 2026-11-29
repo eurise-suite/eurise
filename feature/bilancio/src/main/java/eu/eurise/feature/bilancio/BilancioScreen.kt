@@ -35,6 +35,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -96,6 +97,14 @@ fun BilancioRoute(onBack: () -> Unit, attesa: Boolean = false) {
     val tutti = remember(giro) { store.movimenti() }
     var famiglia by remember { mutableStateOf(false) }
     val movimenti = if (famiglia) tutti.filter { it.famiglia } else tutti
+    // Il conto di famiglia dalla Chat (cifrato nella chat di famiglia); senza la Chat la vista Famiglia non c'è.
+    var statoFam by remember { mutableStateOf<eu.eurise.core.bilancio.Famiglia.Stato?>(null) }
+    LaunchedEffect(famiglia, giro) {
+        statoFam = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            eu.eurise.core.bilancio.Famiglia.stato(context, YearMonth.now())
+        }
+    }
+    val conChat = statoFam != null && statoFam !is eu.eurise.core.bilancio.Famiglia.Stato.SenzaChat
     var vista by remember { mutableStateOf(Vista.Home) }
     var nuovo by remember { mutableStateOf(if (attesa) store.inAttesa() else null) }
     var tettoDi by remember { mutableStateOf<Categoria?>(null) }
@@ -109,11 +118,16 @@ fun BilancioRoute(onBack: () -> Unit, attesa: Boolean = false) {
                 Icon(EuriseIcons.chevronLeft(), stringResource(R.string.bl_indietro), Modifier.size(22.dp))
             }
             Text(stringResource(titolo(vista)), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-            if (vista == Vista.Home) Seg(listOf(stringResource(R.string.bl_mio), stringResource(R.string.bl_famiglia)), if (famiglia) 1 else 0) { famiglia = it == 1 }
+            if (vista == Vista.Home && (conChat || famiglia)) Seg(listOf(stringResource(R.string.bl_mio), stringResource(R.string.bl_famiglia)), if (famiglia) 1 else 0) { famiglia = it == 1 }
         }
         Box(Modifier.weight(1f)) {
             when (vista) {
-                Vista.Home -> Home(store, movimenti, mese, famiglia, onVista = { vista = it }, onTetto = { tettoDi = it }, onTogli = { store.togli(it.id); giro++ })
+                Vista.Home -> {
+                    val f = statoFam
+                    if (famiglia && f is eu.eurise.core.bilancio.Famiglia.Stato.Pronto) FamigliaHome(f.conto)
+                    else Home(store, movimenti, mese, famiglia, onVista = { vista = it }, onTetto = { tettoDi = it }, onTogli = { store.togli(it.id); giro++ },
+                        senzaStanza = famiglia && f is eu.eurise.core.bilancio.Famiglia.Stato.SenzaStanza)
+                }
                 Vista.Grafici -> GraficiVista(store, movimenti)
                 Vista.Andamento -> AndamentoVista(movimenti)
                 Vista.Ricorrenti -> RicorrentiVista(movimenti)
@@ -153,7 +167,7 @@ private fun titolo(v: Vista) = when (v) {
 @Composable
 private fun Home(
     store: BilancioStore, movimenti: List<Movimento>, mese: Mese, famiglia: Boolean,
-    onVista: (Vista) -> Unit, onTetto: (Categoria) -> Unit, onTogli: (Movimento) -> Unit,
+    onVista: (Vista) -> Unit, onTetto: (Categoria) -> Unit, onTogli: (Movimento) -> Unit, senzaStanza: Boolean = false,
 ) {
     val oggi = LocalDate.now()
     val tetti = remember(movimenti) { store.tetti() }
@@ -166,7 +180,7 @@ private fun Home(
                     Cifra(stringResource(R.string.bl_entrate), euro(mese.entrate), Verde, Modifier.weight(1f))
                     Cifra(stringResource(R.string.bl_uscite), euro(mese.uscite), Rosso, Modifier.weight(1f))
                 }
-                if (famiglia) Text(stringResource(R.string.bl_famiglia_nota), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (famiglia) Text(stringResource(if (senzaStanza) R.string.bl_famiglia_scegli else R.string.bl_famiglia_nota), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         item {
@@ -204,6 +218,88 @@ private fun Home(
         val ultimi = movimenti.sortedByDescending { it.giorno }.take(30)
         if (ultimi.isNotEmpty()) item { Text(stringResource(R.string.bl_ultimi), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         items(ultimi, key = { it.id }) { m -> RigaMovimento(m, onTogli) }
+    }
+}
+
+/**
+ * La famiglia (tavola BilancioFamiglia): il mese di tutti dalla Chat, cifrato nella chat di famiglia: quanto speso sul
+ * tetto, chi ha speso quanto, dove vanno i soldi con i tetti comuni, dodici mesi e gli ultimi movimenti con chi li ha fatti.
+ * I tetti comuni si cambiano nella Chat (scheda Bilancio).
+ */
+@Composable
+private fun FamigliaHome(c: eu.eurise.core.bilancio.Famiglia.Conto) {
+    val oggi = LocalDate.now()
+    fun cat(n: String) = Categoria.entries.firstOrNull { it.name == n }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            Scheda {
+                Text(stringResource(R.string.bl_fam_mese, oggi.month.getDisplayName(TextStyle.FULL, Locale.ITALIAN).uppercase(), c.stanza), fontSize = 11.5.sp,
+                    fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(euro(c.uscite), fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = if (c.tetto in 1 until c.uscite) Rosso else MaterialTheme.colorScheme.onSurface)
+                if (c.tetto > 0) {
+                    Barra(c.uscite.toFloat() / c.tetto, if (c.uscite > c.tetto) Rosso else Verde)
+                    Text(if (c.uscite <= c.tetto) stringResource(R.string.bl_fam_resta, euro(c.tetto - c.uscite), euro(c.tetto))
+                        else stringResource(R.string.bl_fam_oltre, euro(c.uscite - c.tetto), euro(c.tetto)), fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (c.entrate > 0) Cifra(stringResource(R.string.bl_entrate), euro(c.entrate), Verde, Modifier.fillMaxWidth())
+            }
+        }
+        if (c.chi.isNotEmpty()) item {
+            Scheda {
+                Text(stringResource(R.string.bl_fam_chi), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                c.chi.forEach { (chi, v) ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        Text(chi, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        Text(euro(v), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+        item {
+            Scheda {
+                Text(stringResource(R.string.bl_12_mesi), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val m = YearMonth.from(oggi)
+                Linee(c.anno.mapIndexed { i, (u, e) -> Mese(m.minusMonths((c.anno.size - 1 - i).toLong()), e, u, emptyMap()) })
+            }
+        }
+        if (c.categorie.isNotEmpty()) item {
+            Scheda {
+                Text(stringResource(R.string.bl_dove_vanno), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                c.categorie.forEach { (n, v, tetto) ->
+                    val k = cat(n)
+                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(9.dp).clip(CircleShape).background(k?.let { tinta(it) } ?: Color.Gray))
+                        Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+                            Text(k?.let { stringResource(Cattura.nomeCategoria(it)) } ?: n, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
+                            if (tetto > 0) Barra(v.toFloat() / tetto, if (v > tetto) Rosso else (k?.let { tinta(it) } ?: Color.Gray))
+                        }
+                        Text(euro(v) + if (tetto > 0) " / " + Conti.euro(tetto) else "", fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                            color = if (tetto in 1 until v) Rosso else MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+                Text(stringResource(R.string.bl_fam_tetti), fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (c.ultimi.isNotEmpty()) item { Text(stringResource(R.string.bl_ultimi), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        items(c.ultimi.size) { i ->
+            val v = c.ultimi[i]
+            val k = cat(v.categoria)
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(9.dp).clip(CircleShape).background(k?.let { tinta(it) } ?: Color.Gray))
+                Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+                    val nome = k?.let { stringResource(Cattura.nomeCategoria(it)) } ?: v.categoria
+                    Text(v.descrizione.ifBlank { nome }, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val g = runCatching { LocalDate.parse(v.giorno).format(DateTimeFormatter.ofPattern("d MMM", Locale.ITALIAN)) }.getOrDefault(v.giorno)
+                    Text(listOf(v.chi, nome, g).filter { it.isNotBlank() }.joinToString(" · "), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(euro(v.centesimi, true), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (v.centesimi >= 0) Verde else Rosso)
+            }
+        }
+        item { Text(stringResource(R.string.bl_fam_privacy), fontSize = 11.sp, lineHeight = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
 

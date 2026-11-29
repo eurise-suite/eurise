@@ -777,6 +777,8 @@ private fun Conversation(model: ChatModel, actions: ChatActions, roomId: String,
             // Viaggio e regalo (tavole AmiViaggio, AmiRegalo): si vedono quando ci sono (o dalla graffetta).
             if (tab == 8 || model.timebox(roomId) != null || model.trip(roomId).isNotEmpty()) Chip(stringResource(R.string.vi_tab), selected = tab == 8) { tab = 8 }
             if (tab == 9 || model.gift(roomId) != null) Chip(stringResource(R.string.rg_tab), selected = tab == 9) { tab = 9 }
+            // Bilancio di famiglia (tavola BilancioFamiglia): nella chat scelta, o per sceglierla.
+            Chip(stringResource(R.string.bf_tab), selected = tab == 10) { tab = 10 }
             // Gruppo a tempo (tavola ChatGruppoTempo).
             Chip(stringResource(R.string.tb_chip), selected = false) { timeboxSheet = true }
         }
@@ -798,6 +800,8 @@ private fun Conversation(model: ChatModel, actions: ChatActions, roomId: String,
             Box(Modifier.weight(1f).fillMaxWidth()) { TripPane(model, actions, roomId, onExpenses = { tab = 1 }, onLists = { tab = 4 }) }
         } else if (group && tab == 9) {
             Box(Modifier.weight(1f).fillMaxWidth()) { GiftPane(model, actions, roomId) }
+        } else if (group && tab == 10) {
+            Box(Modifier.weight(1f).fillMaxWidth()) { BudgetPane(model, actions, roomId) }
         } else {
             val roomPlanned = if (thread == null) model.planned.filter { it.roomId == roomId } else emptyList()
             // I messaggi fissati: tocco per andarci.

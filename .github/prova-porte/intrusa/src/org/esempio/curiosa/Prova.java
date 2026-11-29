@@ -61,6 +61,8 @@ public class Prova extends Activity {
             call("nota", "content://eu.eurise.hub" + suffix + ".postazione", "addNote", "prova");
             // 29 novembre 2026, sera: il testo della canzone per la bolla della musica (va in rete solo dall'app Eurise).
             call("testo", "content://eu.eurise.hub" + suffix + ".postazione", "lyrics", null);
+            // Il bilancio di famiglia della Chat (movimenti e conto): solo le Note dell'app Eurise.
+            call("bilancio", "content://eu.eurise.chat" + suffix + ".bilancio", "state", null);
             avvia("trovata", "eu.eurise.hub" + suffix, "eu.eurise.hub.OpenFoundActivity");
             // Gli interruttori della Postazione: solo l'app Eurise li legge (nemmeno l'amica).
             call("interruttori", "content://eu.eurise.postazione" + suffix + ".hub", "privacy", null);

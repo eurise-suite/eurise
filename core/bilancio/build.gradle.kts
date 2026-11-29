@@ -17,6 +17,8 @@ android {
 // lettura delle notifiche di banche e pagamenti. Senza interfaccia: la usano le Note (feature:bilancio) e il lettore delle
 // notifiche della Scrivania. Tutto sul telefono.
 dependencies {
+    // Il bilancio di famiglia passa dalla Chat con la porta solo suite (BilancioFamContract).
+    implementation(project(":core:suite"))
     testImplementation(libs.junit)
 }
 

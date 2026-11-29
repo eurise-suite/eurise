@@ -16,6 +16,7 @@
         <package android:name="eu.eurise.phone.debug" />
         <package android:name="eu.eurise.mail.debug" />
         <package android:name="eu.eurise.read.debug" />
+        <package android:name="eu.eurise.chat.debug" />
     </queries>
     <application android:label="Curiosa">
         <activity android:name=".Prova" android:exported="true" />

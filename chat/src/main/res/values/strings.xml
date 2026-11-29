@@ -939,4 +939,28 @@
     <string name="ls_team">Ferie della squadra</string>
     <string name="ls_team_two">Il %1$s siete fuori in %2$d</string>
     <string name="ps_mark_all_read">Segna tutte come lette</string>
+    <!-- Bilancio di famiglia (tavola BilancioFamiglia, 29 novembre 2026) -->
+    <string name="bf_tab">Bilancio</string>
+    <string name="bf_title">Bilancio di famiglia</string>
+    <string name="bf_intro">Ognuno tiene il suo bilancio nelle Note; le spese segnate «Famiglia» arrivano qui come messaggi cifrati, e qui vedete insieme il mese, il tetto e chi ha speso quanto. Una sola chat per il bilancio.</string>
+    <string name="bf_use">Usa questa chat per il bilancio di famiglia</string>
+    <string name="bf_move">Sposta qui il bilancio di famiglia</string>
+    <string name="bf_not_encrypted">Il bilancio sta solo nelle chat cifrate: in questa il server leggerebbe gli importi.</string>
+    <string name="bf_cap_set">Tetti</string>
+    <string name="bf_spent">Spesi %1$s</string>
+    <string name="bf_left">Restano %1$s su %2$s</string>
+    <string name="bf_over">%1$s oltre il tetto di %2$s</string>
+    <string name="bf_income">Entrate del mese: %1$s</string>
+    <string name="bf_who">CHI HA SPESO</string>
+    <string name="bf_categories">DOVE VANNO</string>
+    <string name="bf_moves">ULTIMI MOVIMENTI</string>
+    <string name="bf_empty">Ancora niente questo mese. Nelle Note, accendi «Anche nel bilancio di famiglia» su una spesa.</string>
+    <string name="bf_open_notes">Apri il Bilancio</string>
+    <string name="bf_stop">Non usare più questa chat</string>
+    <string name="bf_privacy">Messaggi cifrati end-to-end: il server non vede importi né negozi. I conti si fanno sul telefono di ognuno.</string>
+    <string name="bf_cap_title">Tetti del mese</string>
+    <string name="bf_cap_month">Tetto del mese, euro</string>
+    <string name="bf_save">Salva</string>
+    <string name="bf_cancel">Annulla</string>
+    <string name="bf_caps_body">Bilancio di famiglia: tetto del mese %1$s</string>
 </resources>
