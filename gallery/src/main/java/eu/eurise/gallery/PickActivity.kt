@@ -142,10 +142,15 @@ class PickActivity : ComponentActivity() {
         }
     }
 
-    /** All'app che ha chiesto tornano gli indirizzi scelti con il solo permesso di lettura. */
+    /**
+     * All'app che ha chiesto tornano gli indirizzi scelti con il solo permesso di lettura. Una foto: nel campo dati (e
+     * nella ClipData). Più foto: **solo** nella ClipData, come fanno la Galleria di /e/OS e le altre. Con la prima anche
+     * nel campo dati, Vivaldi, Chromium e altri prendevano quella sola (prova del proprietario, 29 novembre 2026).
+     */
     private fun give(items: List<MediaItem>) {
         val uris = items.map { Uri.parse(it.uri) }
-        val back = Intent().setData(uris.first()).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        val back = Intent().addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        if (uris.size == 1) back.data = uris.first()
         val clip = ClipData.newRawUri(null, uris.first())
         uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) }
         back.clipData = clip
