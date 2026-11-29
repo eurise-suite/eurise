@@ -173,7 +173,7 @@ class NotteTest {
     @Test
     fun ghostThresholdFollowsTheGrain() {
         assertEquals(eu.eurise.camera.data.Notte.GHOST, eu.eurise.camera.data.Notte.ghostFor(2.0))
-        assertEquals(60, eu.eurise.camera.data.Notte.ghostFor(16.0))
+        assertEquals(52, eu.eurise.camera.data.Notte.ghostFor(14.0))
         assertEquals(eu.eurise.camera.data.Notte.MAX_GHOST, eu.eurise.camera.data.Notte.ghostFor(40.0))
     }
 

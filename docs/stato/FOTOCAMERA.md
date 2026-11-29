@@ -87,4 +87,15 @@ rifiuta un indirizzo verso i nostri file, il fornitore delle copie non si apre d
   foto, si porta in piano, si pulisce come «Perfetta» dello Scanner e si salva come DOC_….jpg (`Foglio`, `core:pagina`).
   Il Traduci c'era già dal giro 1182 (modo «Traduci» accanto a Foto, se c'è Eurise Leggi); ora i foglietti non si
   accavallano. Giro 1190 in `apk-prova`.
+- 29 novembre, notte (giro 1219; foto del proprietario in casa: mossa, con i fantasmi degli scaffali, grana a macchie, 2576 ×
+  1932). Tre cause: **foto a 5 MP** perché mirino, foto e video erano legati insieme (Android non garantisce la foto alla
+  massima misura con il video: ora il video si lega solo in Video o tenendo premuto lo scatto, e la foto chiede la
+  risoluzione più alta in 4:3); **pose lunghe**: i fotogrammi della Notte prendevano fino a 1/20 s, ora al più 1/40 s con
+  lo stabilizzatore (1/50 s senza, metà da 2×) e gli ISO salgono, tanto la grana la toglie la fusione; lo scatto singolo al
+  più 1/30 s; **raffica lunga e allineamento solo globale**: 10 fotogrammi (circa 3 s) e uno spostamento unico per tutta
+  la foto, quindi con la mano che ruota gli angoli non combaciavano e la soglia alta (64) li sommava lo stesso. Ora 8
+  fotogrammi dietro e 10 davanti, **allineamento a riquadri** di 128 pixel (ognuno si affina di ±3 pixel attorno allo
+  spostamento di tutta la foto) e **riquadri scartati** se dopo l'allineamento restano diversi (lì resta il primo
+  fotogramma); soglia dei fantasmi al più 56. In «Software» della foto anche i riquadri scartati. Test in
+  `NotteRiquadriTest`. Da guardare sul telefono: tempo della raffica, memoria (12-50 MP, `largeHeap`), grana.
 

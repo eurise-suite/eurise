@@ -803,3 +803,21 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
   salvo?» con le tacchette e la stellina; vCard 4 completa all'importazione. Restano: il CAP che riempie città e
   provincia (serve l'elenco dei CAP sul telefono) e il biglietto da visita fotografato.
 - 29 novembre, notte (giro 1216): Postazione, **bolla Calendario** con il mese (oggi nell'accento, puntini sui giorni con impegni) e gli appuntamenti accanto quando è larga, sotto quando è stretta; come la vecchia bolla della Scrivania.
+- 29 novembre, notte (giro 1219), richieste del proprietario sulla Postazione:
+  - **Testata come la pagina dell'Agenda**: saluto, «2026 · settimana 48 · 333° giorno», a sinistra giorno, numero grande
+    (cifre tonde, amaranto nei festivi, salvia nei prefestivi) e mese, a destra l'ora, il meteo con minima e massima e
+    la massima del giorno (la stessa dell'Agenda). Sotto le schede.
+  - **Bolle come le sezioni dell'Agenda**: titolo con il cerchietto colorato e il conteggio a destra. **Appuntamenti**
+    (prima «Prossimi impegni») in elenco con inizio e fine, barretta, titolo e luogo; sotto il primo Naviga e Ritardo;
+    pressione lunga o ⋯ per Apri, Naviga, Elimina. **Cose da fare** con le aperte e poi quelle chiuse oggi barrate (il
+    quadratino le riapre), «2 di 5» a destra.
+  - **Bolle unite**: in modifica «Unisci» unisce una bolla alla seguente (una bolla sola con le parti divise da un filo,
+    come la pagina dell'Agenda), «Dividi» la separa; le parti vuote non si mostrano. Restano aggiungi, togli, sposta,
+    misura.
+  - **Un solo livello di colore**: niente più riquadri grigi dentro le bolle (righe di Da rispondere, lettore, oroscopo,
+    righe da accendere).
+  - **Lettore**: sempre indietro, −10 s, suona, +10 s, avanti, ognuno al suo posto (prima sparivano i tasti che l'app non
+    dichiarava e il resto si spostava); la barra si tocca sempre; sotto, sempre una riga del testo (in cerca, non
+    trovato, o il servizio spento).
+  - **Da rispondere**: le chat «viste» una volta non sparivano più per sempre (dettagli in `docs/SICUREZZA.md`).
+

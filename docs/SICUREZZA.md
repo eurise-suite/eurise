@@ -3,8 +3,9 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1216** (29 novembre, notte: **stato della stanza della Chat sigillato** nelle stanze
-  cifrate; bolla Calendario della Postazione con il mese; vedi in fondo). Prima: **1208** (29 novembre, notte: Rubrica completa, bilancio di famiglia nella Chat con
+- **Ultimo giro pubblicato**: **1219** (29 novembre, notte: Postazione come la pagina dell'Agenda, bolle unibili,
+  notifiche «viste» che non tornavano più; Fotocamera con poca luce; vedi in fondo). Prima: **1216** (29 novembre, notte: **stato della stanza della Chat sigillato** nelle stanze
+  cifrate; bolla Calendario della Postazione con il mese). Prima: **1208** (29 novembre, notte: Rubrica completa, bilancio di famiglia nella Chat con
   messaggi cifrati, fonti Email e Scontrini; porte nuove `bilancio` della Chat e `bilancio` dell'app Eurise provate
   sull'emulatore; **trovato lo stato della stanza in chiaro nella Chat**, vedi in fondo). Prima: **1203** (29 novembre, sera: notifiche come quelle di Android nella bolla Comunica,
   lettore completo nella bolla della musica con il testo della canzone, porta nuova `lyrics` provata sull'emulatore;
@@ -1032,4 +1033,26 @@ né telemetria trovata.
   account (l'emulatore non ha un server Matrix).
 - **Postazione, bolla Calendario**: la porta `bubble` dell'app Eurise dà anche i giorni del mese con impegni
   (`KEY_B_DAYS`, solo giorni, nessun titolo in più); nessuna porta nuova.
+
+### Postazione come l'Agenda, Fotocamera con poca luce: 29 novembre 2026, notte (giro 1219)
+- **Postazione, notifiche che sparivano** (segnalato dal proprietario: in «Da rispondere» una sola chat di WhatsApp su
+  due). Una notifica «vista» (Vista, Letto, Elimina, Da fare) finiva in un elenco di chiavi nascoste mai svuotato; WhatsApp,
+  Telegram e altri riusano la stessa chiave per tutta la conversazione, quindi i messaggi nuovi di quella chat non
+  comparivano più fino al riavvio. Ora si ricorda la chiave con l'ora della notifica vista: un messaggio nuovo (ora più
+  recente) torna, e le chiavi delle notifiche sparite si dimenticano. Si leggono anche i gruppi che hanno solo il
+  riassunto. Sempre solo in memoria, stesso accesso alle notifiche (spento di base); nessun permesso nuovo.
+- **Porta `today` dell'app Eurise** (solo suite, già provata): in più le cose chiuse oggi (chiavi `doneId`, `doneTitle`,
+  `doneDue`, a parte, così una Postazione più vecchia non le scambia per aperte; senza farmaci), minima e massima di oggi
+  dal meteo già sul telefono (nessuna rete) e l'azione `undone` di `task`, che riapre **solo una cosa chiusa oggi**.
+  Nessuna porta nuova.
+- **Postazione**: testata come la pagina dell'Agenda, bolle con il titolo a cerchietto, Appuntamenti e Cose da fare come
+  nell'Agenda, bolle che si uniscono e si dividono (salvate nelle preferenze della Postazione), un solo livello di colore,
+  lettore con tutti i comandi. Per cercare il testo della canzone l'autore e il titolo si ripuliscono («Il Volo •
+  Consigliati per te» → «Il Volo»): esce meno, non di più.
+- **Parti comuni**: massime e festivi in `core:suite` (`Giorno`, con test), usati da Agenda e Postazione; il carattere
+  delle cifre (Nunito, OFL, 2,6 KB) da `feature/today` a `core:designsystem` (`CifreTonde`). Nessuna libreria nuova.
+- **Fotocamera**: foto alla risoluzione piena (il video si lega solo in Video o tenendo premuto lo scatto: con mirino,
+  foto e video insieme il Fairphone dava foto a 5 MP); `largeHeap` per la Notte a piena risoluzione. Nessun permesso
+  nuovo, nessuna rete.
+- Si installa sopra: nessun cambio di firma.
 
