@@ -979,6 +979,9 @@ né telemetria trovata.
 - **Galleria** (`PickActivity`): con più foto scelte gli indirizzi tornano solo nella ClipData (prima la prima foto anche nel
   campo dati: Vivaldi, Chromium e altri prendevano solo quella). Stesso permesso di sola lettura, nessuna altra modifica.
 - Si installa sopra: nessun cambio di firma.
+- Pubblicazione: la prima, lanciata quando `brand` era ancora al commit di prima, ha tolto la release e poi non ha potuto
+  ricrearla (HTTP 403 sulla creazione); rilanciata dopo l'avanti veloce di `brand`, è riuscita. **Da ricordare**: prima
+  si porta avanti `brand`, poi si lancia `apk-prova.yml`.
 
 ### Rubrica, bilancio di famiglia, fonti Email e Scontrini: 29 novembre 2026, notte (giro 1208)
 - **Trovato: lo «stato della stanza» della Chat non è cifrato.** In Matrix solo i messaggi sono cifrati end-to-end; lo
@@ -1010,4 +1013,7 @@ né telemetria trovata.
   `GET_ACCOUNTS`) e mostra le tacchette; Google, Microsoft, Apple e Samsung in fondo con l'avviso prima di salvare. Foto
   ridotta a 720 pixel e ricodificata (niente EXIF). Nessun permesso nuovo.
 - Si installa sopra: nessun cambio di firma.
+- Pubblicazione: la prima, lanciata quando `brand` era ancora al commit di prima, ha tolto la release e poi non ha potuto
+  ricrearla (HTTP 403 sulla creazione); rilanciata dopo l'avanti veloce di `brand`, è riuscita. **Da ricordare**: prima
+  si porta avanti `brand`, poi si lancia `apk-prova.yml`.
 
