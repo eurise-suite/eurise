@@ -435,3 +435,11 @@ Password con **R8 pieno** dal giro 1103: niente più «tieni tutto eu.eurise» (
   puntava all'elenco sbagliato.
 - **Prove**: `AttachmentsTest` (4: cifrate e uguali dopo scrittura e lettura, nessuna traccia dopo averle tolte, eliminate
   per sempre, unione tra due copie). Tavola non fatta: richiesta diretta del proprietario, nello stile della scheda.
+
+## 29 novembre 2026 (progetto Eurise Sicurezza): Galleria dopo la prova del proprietario
+- **Ritaglio**: si prendono anche i lati (maniglie a metà dei lati), non solo gli angoli; col formato fisso il riquadro si
+  ferma al bordo invece di bloccarsi (`cropHandleAt`, `dragCropRatio`, test in `GalleryLogicTest`).
+- **Filtri rifatti** («piuttosto brutti»): curve di tono per canale invece di spostamenti piatti di colore; Luce, Lisbona,
+  Riviera, Perla, Pellicola, Notte, Nord, Vivace, Bianco e nero, Argento. Le miniature mostrano il filtro vero.
+- Più foto dalla Galleria: la scelta multipla funzionava; era il Traduttore a chiederne una sola (corretto). Giro 1190.
+

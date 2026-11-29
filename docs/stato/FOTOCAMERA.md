@@ -82,4 +82,9 @@ rifiuta un indirizzo verso i nostri file, il fornitore delle copie non si apre d
   ferma l'inquadratura con i foglietti, un tocco copia (dal blocco schermo dopo lo sblocco). Nessun permesso nuovo,
   ancora senza rete; `<queries>` per Leggi. Prova della Fotocamera sull'emulatore riuscita. Giro 1182 in `apk-prova`.
   Da guardare sul telefono: velocità (Tesseract ~1 s per fotogramma), stabilità dei foglietti quando la mano si muove.
+- 29 novembre (progetto Sicurezza, richiesta del proprietario): **foglio riconosciuto da solo** in Foto (stessa occhiata
+  dei QR, ogni 0,7 s): se il foglio resta fermo ne disegna i bordi e propone «Scansiona»; la pagina si cerca di nuovo sulla
+  foto, si porta in piano, si pulisce come «Perfetta» dello Scanner e si salva come DOC_….jpg (`Foglio`, `core:pagina`).
+  Il Traduci c'era già dal giro 1182 (modo «Traduci» accanto a Foto, se c'è Eurise Leggi); ora i foglietti non si
+  accavallano. Giro 1190 in `apk-prova`.
 

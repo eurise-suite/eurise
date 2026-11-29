@@ -3,7 +3,8 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1182** (28 novembre, pomeriggio: Traduttore in Leggi, modo Traduci della
+- **Ultimo giro pubblicato**: **1190** (29 novembre: correzioni dopo la prova del Traduttore e della Galleria, foglio
+  riconosciuto nella Fotocamera, modulo comune `core:pagina`; vedi in fondo). Prima: **1182** (28 novembre, pomeriggio: Traduttore in Leggi, modo Traduci della
   Fotocamera, porta `MSG_TRANSLATE_FRAME` provata sull'emulatore; vedi in fondo). Prima: **1175** (28 novembre, mattina: porta nuova `trash` di Eurise Email provata
   sull'emulatore, «Elimina» negli SMS; vedi in fondo). Prima: **1169** (28 novembre, notte: Postazione, «Da rispondere» con il simbolo dell'app e il
   pop-up al tocco, file che non trascinano le pagine; nessun permesso nuovo; vedi in fondo). Prima: **1165** (27 novembre, notte: porte `dismissCallBack`, `markSeen`, `markRead` provate
@@ -916,4 +917,17 @@ né telemetria trovata.
   dal blocco schermo la traduzione si copia solo dopo lo sblocco.
 - **Postazione e Alfred**: Euria (Infomaniak, 7 tacchette) e Ricerca AI di Google (1 tacchetta, chiusa, in fondo con
   l'avviso) tra le AI; si aprono solo al tocco nel browser.
+
+### Traduttore, Galleria e Fotocamera: 29 novembre 2026 (giro 1190)
+- **Traduttore** (Leggi): i foglietti non si accavallano più (paragrafi di Tesseract uniti quando si toccano o spezzano la
+  stessa riga, `ParagrafiTest`; il testo non esce dal foglietto). Più foto insieme: GET_CONTENT con scelta multipla e
+  **`SEND_MULTIPLE` nuovo** sull'attività già esportata: ogni indirizzo passa da `SuiteAccess.isForeignUri`, al massimo 20,
+  lette in memoria come prima. In orizzontale la Foto va a tutto schermo. La mano dominante si chiede all'app Eurise con
+  `SuiteAccess.call` (solo suite). Nessun permesso nuovo.
+- **Galleria**: ritaglio con i lati e formato fisso che si ferma al bordo (`cropHandleAt`, test), filtri rifatti con curve per
+  canale e miniature vere. Nessun permesso, nessuna porta.
+- **Fotocamera**: riconosce da sola un foglio nel mirino e propone «Scansiona» (pagina in piano e pulita, `DOC_….jpg`).
+  Codice dello Scanner spostato in **`core:pagina`** (nessuna libreria, nessun permesso; la Fotocamera resta senza rete).
+- Compila: il lavoro di Leggi stampa gli errori di Kotlin (prima si vedevano solo le ultime 30 righe).
+- Il pacchetto per il computer del giro 1190 è caduto per i server di Ubuntu irraggiungibili (apt), non per il codice.
 

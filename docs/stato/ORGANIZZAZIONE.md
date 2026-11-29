@@ -782,3 +782,9 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
 - Da fare: tavole del Traduttore sulla tela (questa volta il proprietario ha chiesto il codice subito); Chat potrebbe
   usare la stessa decodifica e trascrizione dei vocali (oggi ha la sua copia in `VoiceAudio.kt`).
 
+## 29 novembre 2026: Traduttore dopo la prova sul telefono (dalla chat di Sicurezza, giro 1190)
+- Foglietti che non si sovrappongono (blocchi uniti, frase intera tradotta), testo sempre dentro il foglietto.
+- Più foto insieme (dalla Galleria o da Condividi), sfogliate con «‹ 2 di 5 ›»; in orizzontale la Foto è a tutto schermo
+  con lingue e schede di lato, dal lato della mano.
+- **Bilancio** (richiesta del proprietario): tavole sulla tela, pagina «Bilancio»; proposta in `docs/proposte/BILANCIO.md`.
+
