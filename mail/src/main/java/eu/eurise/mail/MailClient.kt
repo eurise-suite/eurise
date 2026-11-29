@@ -192,6 +192,17 @@ class MailClient(private val account: Account) {
         )
     }
 
+    /**
+     * Il testo di un messaggio **senza segnarlo come letto** (cartella aperta in sola lettura: il server non mette il
+     * segno «letto»), al più [max] caratteri. Per il Bilancio (fonte «Email»): si legge sul telefono e non esce.
+     */
+    fun peekText(uid: Long, max: Int = 20_000): String? = inbox(Folder.READ_ONLY) { f ->
+        val m = f.getMessageByUID(uid) ?: return@inbox null
+        val parts = Parts()
+        parts.walk(m)
+        (parts.text ?: parts.html?.let(MailText::htmlToText))?.take(max)
+    }
+
     /** Salva l'allegato numero [index] in [dir]; restituisce il file. */
     fun attachment(uid: Long, index: Int, dir: File): File? = inbox(Folder.READ_ONLY) { f ->
         val m = f.getMessageByUID(uid) ?: return@inbox null

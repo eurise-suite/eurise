@@ -20,6 +20,9 @@ android {
 dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:bilancio"))
+    // Scontrini fotografati: il testo lo legge Eurise Leggi sul telefono (ReadClient, porta solo suite).
+    implementation(project(":core:data"))
+    implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
 }

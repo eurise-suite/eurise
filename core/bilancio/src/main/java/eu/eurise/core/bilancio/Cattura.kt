@@ -50,10 +50,10 @@ object Cattura {
     }
 
     /** Propone il movimento: se per quel negozio si è scelto «sempre, senza chiedere», lo aggiunge subito. */
-    fun proponi(context: Context, letto: Letto, fonte: String) {
+    fun proponi(context: Context, letto: Letto, fonte: String, giorno: LocalDate = LocalDate.now()) {
         val store = BilancioStore(context)
         val categoria = store.categoriaDi(letto.negozio) ?: letto.categoria
-        val m = Movimento("", LocalDate.now(), letto.centesimi, categoria, letto.negozio, fonte)
+        val m = Movimento("", giorno, letto.centesimi, categoria, letto.negozio, fonte)
         if (letto.negozio.isNotBlank() && store.automatico(letto.negozio)) { store.aggiungi(m); return }
         store.inAttesa(m)
         val nm = context.getSystemService(NotificationManager::class.java) ?: return

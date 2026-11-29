@@ -63,6 +63,8 @@ public class Prova extends Activity {
             call("testo", "content://eu.eurise.hub" + suffix + ".postazione", "lyrics", null);
             // Il bilancio di famiglia della Chat (movimenti e conto): solo le Note dell'app Eurise.
             call("bilancio", "content://eu.eurise.chat" + suffix + ".bilancio", "state", null);
+            // Le fonti del Bilancio nell'app Eurise (Eurise Email propone bollette e ricevute).
+            call("fonti", "content://eu.eurise.hub" + suffix + ".bilancio", "source", "email");
             avvia("trovata", "eu.eurise.hub" + suffix, "eu.eurise.hub.OpenFoundActivity");
             // Gli interruttori della Postazione: solo l'app Eurise li legge (nemmeno l'amica).
             call("interruttori", "content://eu.eurise.postazione" + suffix + ".hub", "privacy", null);

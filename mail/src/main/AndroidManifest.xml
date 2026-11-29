@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -37,6 +38,9 @@
         android:label="@string/ml_app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.EuriseMail">
+        <!-- Del Bilancio serve qui solo il lettore delle email: porta e ricevitore stanno nell'app Eurise. -->
+        <provider android:name="eu.eurise.core.bilancio.FontiProvider" tools:node="remove" />
+        <receiver android:name="eu.eurise.core.bilancio.AzioneBilancio" tools:node="remove" />
         <activity
             android:name=".MailActivity"
             android:exported="true"

@@ -3,5 +3,10 @@
     <application>
         <!-- Le azioni della notifica «Aggiungo al bilancio?»: solo dall'app stessa (PendingIntent esplicito, immutabile). -->
         <receiver android:name="eu.eurise.core.bilancio.AzioneBilancio" android:exported="false" />
+        <!-- Le fonti del Bilancio nelle altre app (Eurise Email): solo app della suite, controllo in call (SuiteAccess). -->
+        <provider
+            android:name="eu.eurise.core.bilancio.FontiProvider"
+            android:authorities="${applicationId}.bilancio"
+            android:exported="true" />
     </application>
 </manifest>

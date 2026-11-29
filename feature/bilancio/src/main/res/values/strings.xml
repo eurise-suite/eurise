@@ -70,4 +70,14 @@
     <string name="bl_f_avviso">L\'app Eurise legge le notifiche di queste app (o gli SMS) solo per trovare importo, negozio e data di una spesa o di un\'entrata; il resto del testo non si tiene. Tutto resta sul telefono e ti chiede sempre prima di aggiungere. Si spegne qui con un tocco.</string>
     <string name="bl_accendi">Accendi</string>
     <string name="bl_mittenti">APP DI CUI SI LEGGONO LE NOTIFICHE</string>
+    <string name="bl_f_email_d">Le bollette, le fatture e le ricevute che arrivano in Eurise Email: si leggono sul telefono, senza segnarle come lette, e ti chiede «Aggiungo al bilancio?». Si tengono importo, negozio e data.</string>
+    <string name="bl_f_scontrini_d">Fotografi lo scontrino: Eurise Leggi ne legge totale, negozio e data sul telefono, e la foto si cancella subito.</string>
+    <string name="bl_scontrino">Scontrino</string>
+    <string name="bl_sc_leggo">Leggo…</string>
+    <string name="bl_sc_aiuto">Fotografa lo scontrino in piano, con il totale ben visibile, o sceglilo dalla galleria. La foto non si conserva.</string>
+    <string name="bl_sc_foto">Fotografa</string>
+    <string name="bl_sc_galleria">Dalla galleria</string>
+    <string name="bl_sc_senza_leggi">Per leggere gli scontrini serve Eurise Leggi.</string>
+    <string name="bl_sc_lingua">Scarica l\'italiano in Eurise Leggi, poi riprova.</string>
+    <string name="bl_sc_non_letto">Non ho trovato il totale: riprova con più luce, o scrivilo a mano.</string>
 </resources>

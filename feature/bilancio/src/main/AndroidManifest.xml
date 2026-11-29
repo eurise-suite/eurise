@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Scontrini: la foto scattata va in un file della cache, letto da Leggi e poi cancellato (non esportato). -->
+        <provider
+            android:name="eu.eurise.feature.bilancio.ScontrinoFiles"
+            android:authorities="${applicationId}.scontrini"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/scontrini_paths" />
+        </provider>
+    </application>
+</manifest>

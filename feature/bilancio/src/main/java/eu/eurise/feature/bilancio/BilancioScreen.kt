@@ -67,6 +67,7 @@ import eu.eurise.core.bilancio.Mese
 import eu.eurise.core.bilancio.Movimento
 import eu.eurise.core.designsystem.icon.EuriseIcons
 import eu.eurise.core.designsystem.theme.CalendarTint
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -110,6 +111,42 @@ fun BilancioRoute(onBack: () -> Unit, attesa: Boolean = false) {
     var tettoDi by remember { mutableStateOf<Categoria?>(null) }
     BackHandler { if (vista != Vista.Home) vista = Vista.Home else onBack() }
     val oggi = LocalDate.now()
+    // Scontrini fotografati (fonte «Scontrini»): la foto la legge Eurise Leggi e poi si cancella.
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var leggendo by remember { mutableStateOf(false) }
+    var sceltaScontrino by remember { mutableStateOf(false) }
+    var scatto by remember { mutableStateOf<android.net.Uri?>(null) }
+    fun dopoScontrino(uri: android.net.Uri?) {
+        if (uri == null) return
+        leggendo = true
+        scope.launch {
+            when (val e = Scontrino.leggi(context, uri)) {
+                is Scontrino.Esito.Letto -> nuovo = e.m.copy(famiglia = famiglia)
+                Scontrino.Esito.SenzaLeggi -> android.widget.Toast.makeText(context, R.string.bl_sc_senza_leggi, android.widget.Toast.LENGTH_LONG).show()
+                Scontrino.Esito.SenzaLingua -> {
+                    android.widget.Toast.makeText(context, R.string.bl_sc_lingua, android.widget.Toast.LENGTH_LONG).show()
+                    eu.eurise.core.data.docs.ReadClient.setupIntent(context)?.let { runCatching { context.startActivity(it) } }
+                }
+                Scontrino.Esito.NonLetto -> android.widget.Toast.makeText(context, R.string.bl_sc_non_letto, android.widget.Toast.LENGTH_LONG).show()
+            }
+            leggendo = false
+        }
+    }
+    val fotocamera = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.TakePicture()) { ok ->
+        dopoScontrino(if (ok) scatto else null)
+    }
+    // L'app Eurise dichiara la fotocamera (Scanner): senza il permesso Android non la lascerebbe aprire per lo scontrino.
+    fun scatta() {
+        val (_, uri) = Scontrino.nuovo(context)
+        scatto = uri
+        runCatching { fotocamera.launch(uri) }
+    }
+    val permesso = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) scatta()
+    }
+    val galleria = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
+        dopoScontrino(uri)
+    }
     val mese = Conti.mese(movimenti, YearMonth.from(oggi))
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
@@ -141,6 +178,9 @@ fun BilancioRoute(onBack: () -> Unit, attesa: Boolean = false) {
             Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
         ) {
+            if (store.accesa(BilancioStore.Fonte.Scontrini)) Bottone(stringResource(if (leggendo) R.string.bl_sc_leggo else R.string.bl_scontrino), pieno = false) {
+                if (!leggendo) sceltaScontrino = true
+            }
             Bottone(stringResource(R.string.bl_entrata), pieno = false) { nuovo = Movimento("", oggi, 1, Categoria.Stipendio, "", famiglia = famiglia) }
             Bottone(stringResource(R.string.bl_spesa), pieno = true) { nuovo = Movimento("", oggi, -1, Categoria.Spesa, "", famiglia = famiglia) }
         }
@@ -154,6 +194,24 @@ fun BilancioRoute(onBack: () -> Unit, attesa: Boolean = false) {
             nuovo = null; giro++
         }
     }
+    if (sceltaScontrino) AlertDialog(
+        onDismissRequest = { sceltaScontrino = false },
+        title = { Text(stringResource(R.string.bl_scontrino)) },
+        text = { Text(stringResource(R.string.bl_sc_aiuto)) },
+        confirmButton = {
+            TextButton({
+                sceltaScontrino = false
+                if (context.checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) scatta()
+                else permesso.launch(android.Manifest.permission.CAMERA)
+            }) { Text(stringResource(R.string.bl_sc_foto)) }
+        },
+        dismissButton = {
+            TextButton({
+                sceltaScontrino = false
+                galleria.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }) { Text(stringResource(R.string.bl_sc_galleria)) }
+        },
+    )
     tettoDi?.let { c ->
         Tetto(c, store.tetti()[c] ?: 0L, onChiudi = { tettoDi = null }) { store.tetto(c, it); tettoDi = null; giro++ }
     }
@@ -528,7 +586,7 @@ private fun FontiVista(store: BilancioStore) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Text(stringResource(R.string.bl_fonti_aiuto), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         items(BilancioStore.Fonte.entries.toList(), key = { it.name }) { f ->
-            val pronta = f == BilancioStore.Fonte.Notifiche || f == BilancioStore.Fonte.Sms
+            val pronta = true
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(nomeFonte(f)), fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold)
@@ -563,7 +621,8 @@ private fun nomeFonte(f: BilancioStore.Fonte) = when (f) {
 }
 
 private fun descrFonte(f: BilancioStore.Fonte) = when (f) {
-    BilancioStore.Fonte.Notifiche -> R.string.bl_f_notifiche_d; else -> R.string.bl_f_sms_d
+    BilancioStore.Fonte.Notifiche -> R.string.bl_f_notifiche_d; BilancioStore.Fonte.Sms -> R.string.bl_f_sms_d
+    BilancioStore.Fonte.Email -> R.string.bl_f_email_d; BilancioStore.Fonte.Scontrini -> R.string.bl_f_scontrini_d
 }
 
 // --- Pezzi comuni ---

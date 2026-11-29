@@ -92,6 +92,9 @@ dependencies {
     // Integrazione con la suite: Note e Attività (HubBridge), Salva in/Apri da di File, Calendario e Rubrica (Reach),
     // date, attività e truffe capite sul telefono (MessageInsights, lo stesso di Messaggi).
     implementation(project(":core:suite"))
+    // Bilancio, fonte «Email»: solo il lettore delle bollette e delle ricevute (LettoreEmail); ricevitore e porta del
+    // Bilancio restano nell'app Eurise (tolti dal manifesto qui sotto).
+    implementation(project(":core:bilancio"))
     // Le richieste dei pazienti vanno nella coda dello Studio (nella Chat), solo sul telefono.
     implementation(project(":core:studio"))
     // La stessa scheda in Chat e in Email (tavola InsStessaScheda): Affida, Faccende, Uscite per email, con le risposte.
