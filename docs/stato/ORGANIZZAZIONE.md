@@ -854,7 +854,7 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
   prima quelle del gruppo Musica della dock, poi le note (Spotify, LibreTube, NewPipe, YouTube Music, Deezer, Tidal,
   Qobuz, VLC, Auxio, SoundCloud, AntennaPod, Pocket Casts, RadioDroid…), poi ogni app che si dichiara lettore ad Android.
   La preferita sta sotto il pollice; la fila scorre se sono tante.
-- 30 novembre, correzioni del proprietario sulla Postazione (da compilare: giro non ancora pubblicato):
+- 30 novembre, correzioni del proprietario sulla Postazione (giro 1247):
   - **Dock delle categorie** (pagina a destra della Home): nove posti di base, tutti visibili senza scorrere; il primo a
     sinistra è «A–Z» (tutte le app), poi le otto categorie. I posti si dividono la larghezza (anche con dieci categorie).
     Il «+» per una categoria nuova sale nella testata, accanto alla matita. Per i mancini la fila si specchia.

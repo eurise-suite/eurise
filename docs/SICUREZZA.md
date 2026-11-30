@@ -3,8 +3,9 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1243** (30 novembre: Postazione, doppio tocco sulle comunicazioni e app musicali
-  nella bolla Ascolto; vedi in fondo). Prima: **1238** (30 novembre: Telefono, niente arresto aprendo un contatto su Fairphone 6 /
+- **Ultimo giro pubblicato**: **1247** (30 novembre, sera: Postazione, dock delle categorie a nove posti con A–Z a
+  sinistra, griglia della pagina a sinistra con misure e cartelle; vedi in fondo). Prima: **1243** (30 novembre: Postazione,
+  doppio tocco sulle comunicazioni e app musicali nella bolla Ascolto; vedi in fondo). Prima: **1238** (30 novembre: Telefono, niente arresto aprendo un contatto su Fairphone 6 /
   Android 16; vedi in fondo). Prima: **1233** (29 novembre, notte fonda: meteo per intero nella testata della Postazione, bolla
   Salute disegnata, Salva ed Elimina in fondo nel Calendario; vedi in fondo). Prima: **1228** (29 novembre, notte fonda: Postazione dopo la prova, testata senza ora, bolla
   «Sveglia e timer», foto giusta e chiamate perse in «Da rispondere», Calendario come gli Appuntamenti; prova d'avvio di
@@ -1115,11 +1116,11 @@ né telemetria trovata.
   `MediaSessionService`): danno solo i nomi dei pacchetti di quei lettori, non tutte le app (sempre niente
   `QUERY_ALL_PACKAGES`). Nessun permesso nuovo.
 
-### Postazione, dock a nove posti e griglia della pagina a sinistra: 30 novembre 2026 (da compilare)
+### Postazione, dock a nove posti e griglia della pagina a sinistra: 30 novembre 2026 (giro 1247)
 - Correzioni del proprietario dopo la prova: dock delle categorie con «A–Z» a sinistra e nove posti tutti visibili;
   pagina a sinistra con griglia personalizzabile (colonne, righe, icone, nomi) e cartelle (`data/Griglia.kt`, test in
   `GrigliaTest`). Dettagli in `docs/stato/ORGANIZZAZIONE.md`.
 - Nessun permesso nuovo, nessuna porta nuova, nessuna rete. Griglia, cartelle e misure stanno nelle preferenze private
   della Postazione (`pagina.app.<id>`, `pagina.griglia.<id>`); i siti nelle cartelle passano sempre da `Siti.normalizza`
   (solo http e https). Le pagine salvate prima si leggono uguali (una chiave per riga).
-- Si installa sopra: nessun cambio di firma. Giro da compilare e pubblicare.
+- Prova delle porte verde. Cambia solo l'APK della Postazione. Si installa sopra: nessun cambio di firma.
