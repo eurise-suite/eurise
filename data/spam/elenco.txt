@@ -11,6 +11,9 @@
 +375	wangiri	Bielorussia: squillo per farsi richiamare
 +383	wangiri	Kosovo: squillo per farsi richiamare
 +255	wangiri	Tanzania: squillo per farsi richiamare
++218	wangiri	Libia: squillo per farsi richiamare (MDC FVG nov. 2025; Webnews nov. 2026)
++53	wangiri	Cuba: squillo per farsi richiamare (MDC FVG nov. 2025; Webnews nov. 2026)
++678	wangiri	Vanuatu: squillo per farsi richiamare (MDC FVG nov. 2025; Webnews nov. 2026)
 
 # Call center con i prefissi AGCOM (delibera 156/18/CIR): il Telefono li segna già da sé; qui per chi usa solo l'elenco.
 +390843	callcenter	Sondaggi e statistiche (AGCOM)
