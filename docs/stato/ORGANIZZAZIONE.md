@@ -850,3 +850,7 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
 - 30 novembre (giro in `docs/SICUREZZA.md`): nelle bolle «Da rispondere» e «Ti hanno cercato» il **doppio tocco** su una
   comunicazione apre la conversazione nella sua app (WhatsApp, Signal, Posta, Telefono…); tolto il tasto «Apri» tra i
   comandi della riga aperta. Il tocco singolo continua ad aprirla sul posto.
+- 30 novembre: nella bolla **Ascolto (musica)** una fila di iconcine per aprire subito le app musicali installate:
+  prima quelle del gruppo Musica della dock, poi le note (Spotify, LibreTube, NewPipe, YouTube Music, Deezer, Tidal,
+  Qobuz, VLC, Auxio, SoundCloud, AntennaPod, Pocket Casts, RadioDroid…), poi ogni app che si dichiara lettore ad Android.
+  La preferita sta sotto il pollice; la fila scorre se sono tante.

@@ -39,6 +39,7 @@ import eu.eurise.postazione.data.TipoBolla
 import eu.eurise.postazione.data.Cosa
 import eu.eurise.postazione.data.Gruppi
 import eu.eurise.postazione.data.Gruppo
+import eu.eurise.postazione.data.AppMusica
 import eu.eurise.postazione.data.Impegno
 import eu.eurise.postazione.data.Oroscopo
 import eu.eurise.postazione.data.Persona
@@ -298,7 +299,24 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
         val chiavi = app.map { it.chiave }
         val insieme = chiavi.toSet()
         gruppi = dock.associate { c -> c.id to appDi(c, chiavi, insieme) }
+        ricalcolaMusica(chiavi)
         appPagine = pagine.associate { p -> p.id to (Gruppi.leggi(prefs.getString(K_PAGINA_APP + p.id, null), insieme) ?: emptyList()) }
+    }
+
+    /** Le app musicali per la fila della bolla Ascolto ([AppMusica]). */
+    var appMusica by mutableStateOf<List<String>>(emptyList()); private set
+
+    private fun ricalcolaMusica(chiavi: List<String>) {
+        val gruppo = gruppi[Gruppo.Musica.name] ?: Gruppi.risolvi(Gruppo.Musica.predefinite, chiavi, ruoli)
+        viewModelScope.launch {
+            val lettori = withContext(Dispatchers.Default) {
+                runCatching {
+                    val pm = contesto.packageManager
+                    AppMusica.SERVIZI.flatMap { azione -> pm.queryIntentServices(Intent(azione), 0).map { it.serviceInfo.packageName } }.toSet()
+                }.getOrDefault(emptySet())
+            }
+            appMusica = AppMusica.scegli(chiavi, gruppo, lettori)
+        }
     }
 
     private fun appDi(c: Categoria, chiavi: List<String>, insieme: Set<String>): List<String> =

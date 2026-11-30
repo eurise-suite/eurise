@@ -8,6 +8,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -373,6 +374,7 @@ private fun ContenutoBolla(model: PostazioneModel, l: Linguetta, b: Bolla, col: 
                 model.brano == null -> Text(stringResource(R.string.b_niente_musica), color = col.sotto, fontSize = 13.sp)
                 else -> SchedaMusica(model, col, compatta = !largo)
             }
+            FilaAppMusica(model, col, largo)
         }
         TipoBolla.Notizie -> {
             TitoloBolla(stringResource(R.string.notizie), col, tocco)
@@ -942,4 +944,29 @@ private fun AggiungiBolla(model: PostazioneModel, l: Linguetta, col: Colori, onC
         },
         confirmButton = { TextButton(onChiudi) { Text(stringResource(R.string.imp_fatto)) } },
     )
+}
+
+/**
+ * La fila delle app musicali sotto il lettore (Spotify, LibreTube, NewPipe…): un tocco la apre. Dal lato della mano,
+ * scorre se sono tante. Niente se non ce n'è nessuna.
+ */
+@Composable
+private fun FilaAppMusica(model: PostazioneModel, col: Colori, largo: Boolean) {
+    val lista = model.appMusica
+    if (lista.isEmpty()) return
+    val misura = if (largo) 34.dp else 30.dp
+    // La preferita (la prima) sta sotto il pollice: a destra per i destrimani, e la fila parte già da lì se scorre.
+    Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = if (model.mancino) Alignment.CenterStart else Alignment.CenterEnd) {
+        Row(
+            Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState(), reverseScrolling = !model.mancino),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            (if (model.mancino) lista else lista.reversed()).forEach { chiave ->
+                Box(Modifier.clip(CircleShape).clickable(onClickLabel = model.nomeDi(chiave)) { model.apri(chiave) }.padding(2.dp)) {
+                    IconaApp(model.telefono, chiave, misura, col.notte)
+                }
+            }
+        }
+    }
 }

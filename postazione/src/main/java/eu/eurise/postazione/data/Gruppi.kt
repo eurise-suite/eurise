@@ -208,3 +208,37 @@ object Contesto {
         return (fisse + altre).distinct().take(QUANTE)
     }
 }
+
+/**
+ * Le app che fanno musica, per la fila della bolla Ascolto (richiesta del proprietario, 30 novembre 2026): quelle note
+ * (musica, video musicali, podcast e radio) e quelle che si dichiarano lettori ad Android (MediaBrowserService o le
+ * sessioni di Media3). Si vedono solo le app installate che si possono aprire.
+ */
+object AppMusica {
+    val NOTE = setOf(
+        "com.spotify.music", "com.github.libretube", "org.schabi.newpipe", "org.polymorphicshade.tubular",
+        "com.google.android.apps.youtube.music", "app.revanced.android.apps.youtube.music", "com.google.android.youtube",
+        "deezer.android.app", "com.aspiro.tidal", "com.qobuz.music", "com.amazon.mp3", "com.apple.android.music",
+        "com.soundcloud.android", "com.bandcamp.android", "org.videolan.vlc", "org.oxycblt.auxio", "com.maxrave.simpmusic",
+        "com.zionhuang.music", "it.vfsfitvnm.vimusic", "de.danoeh.antennapod", "au.com.shiftyjelly.pocketcasts",
+        "net.programmierecke.radiodroid2", "com.audible.application",
+    )
+
+    /** I servizi con cui un'app si dichiara lettore (dichiarati anche in `<queries>` del manifesto). */
+    val SERVIZI = listOf(
+        "android.media.browse.MediaBrowserService", "androidx.media3.session.MediaLibraryService", "androidx.media3.session.MediaSessionService",
+    )
+
+    /**
+     * L'ordine: prima le app del gruppo Musica della dock (come le hai messe), poi le note, poi gli altri lettori; una
+     * per pacchetto, solo tra le [chiavi] che si possono aprire.
+     */
+    fun scegli(chiavi: List<String>, gruppo: List<String>, lettori: Set<String>): List<String> {
+        val apribili = chiavi.toSet()
+        return (gruppo.filter { it in apribili && !Siti.eSito(it) } +
+            chiavi.filter { it.substringBefore('/') in NOTE } +
+            chiavi.filter { it.substringBefore('/') in lettori })
+            .distinctBy { it.substringBefore('/') }
+    }
+}
+

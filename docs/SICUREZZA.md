@@ -1109,4 +1109,8 @@ né telemetria trovata.
 ### Postazione, doppio tocco sulle comunicazioni: 30 novembre 2026 (giro GIRO)
 - Il doppio tocco su una riga di «Da rispondere» o «Ti hanno cercato» fa quello che faceva il tasto «Apri» (tolto):
   l'azione della notifica stessa, l'email in Eurise Posta o il Telefono. Nessun permesso nuovo, nessun dato in più.
+- **Bolla Ascolto, app musicali**: nel manifesto della Postazione tre voci `<queries>` per le app che si dichiarano
+  lettori (`android.media.browse.MediaBrowserService`, `androidx.media3.session.MediaLibraryService` e
+  `MediaSessionService`): danno solo i nomi dei pacchetti di quei lettori, non tutte le app (sempre niente
+  `QUERY_ALL_PACKAGES`). Nessun permesso nuovo.
 
