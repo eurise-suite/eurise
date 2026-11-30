@@ -63,6 +63,7 @@ import eu.eurise.postazione.R
 import eu.eurise.postazione.data.Gruppi
 import eu.eurise.postazione.data.Pagina
 import eu.eurise.postazione.data.Siti
+import eu.eurise.postazione.data.Webapp
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -168,7 +169,7 @@ fun PaginaUtente(
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(bottom = if (largo) 14.dp else 124.dp)) {
         Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 10.dp, top = 14.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(pagina.nome, color = suCielo, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Icon(EuriseIcons.grid(), stringResource(R.string.pg_griglia), Modifier.size(44.dp).clickable { misure = true }.padding(12.dp), tint = suCielo.copy(alpha = 0.8f))
+            Icon(EuriseIcons.sliders(), stringResource(R.string.pg_griglia), Modifier.size(44.dp).clickable { misure = true }.padding(12.dp), tint = suCielo.copy(alpha = 0.8f))
             Icon(EuriseIcons.pencil(), stringResource(R.string.pg_titolo), Modifier.size(44.dp).clickable { onModifica() }.padding(12.dp), tint = suCielo.copy(alpha = 0.8f))
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 10.dp).background(col.foglio, RoundedCornerShape(28.dp))) {
@@ -430,15 +431,24 @@ fun CassettoCategorie(model: PostazioneModel, col: Colori, giri: Int, onModifica
                                 model.spostaApp(scelte, categoria?.id, c.id, copia = true); scelte = emptyList(); destinazione = null
                             })
                         }
+                        // Anche nelle pagine a sinistra della Home.
+                        model.pagine.forEach { p ->
+                            DropdownMenuItem(text = { Text(p.nome) }, leadingIcon = { Icon(EuriseIcons.chevronLeft(), null) }, onClick = {
+                                scelte.forEach { model.aggiungiAPagina(p.id, it) }; scelte = emptyList(); destinazione = null
+                            })
+                        }
                     }
                 }
                 if (categoria != null) Box(Modifier.weight(1f)) {
                     Box { azione(R.string.togli) { model.togliApp(scelte, attiva); scelte = emptyList() } }
+                } else if (scelte.all { Webapp.eWebapp(it) }) Box(Modifier.weight(1f)) {
+                    // In A–Z si tolgono solo le webapp: restano nel browser che le ha create.
+                    Box { azione(R.string.webapp_togli) { model.togliWebapp(scelte); scelte = emptyList() } }
                 }
             }
         }
         // La dock delle categorie (richiesta del proprietario, 30 novembre 2026): nove posti di base, tutti visibili senza
-        // scorrere; il primo a sinistra è «A–Z», tutte le app. I posti si dividono la larghezza, anche con dieci categorie.
+        // scorrere; il primo a sinistra (icona a griglia) apre tutte le app dalla A alla Z. I posti si dividono la larghezza, anche con dieci categorie.
         val voci = listOf(TUTTE) + model.dock.map { it.id }
         val tutteNome = stringResource(R.string.cat_tutte)
         val direzione = if (model.mancino) androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr
@@ -459,14 +469,14 @@ fun CassettoCategorie(model: PostazioneModel, col: Colori, giri: Int, onModifica
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    // Solo icone, senza scritte (28 novembre): il nome lo legge TalkBack; «Tutte» è «A–Z».
+                    // Solo icone, senza scritte (28 novembre): il nome lo legge TalkBack.
                     Box(Modifier.height(30.dp), contentAlignment = Alignment.Center) {
                         if (c != null) {
                             val a = aspetto(c)
                             Icon(a.icona, a.nome, Modifier.size(if (sel) 26.dp else 24.dp), tint = if (col.notte) Color(0xFFE9EBEE) else a.tinta)
                         } else {
-                            Text("A–Z", color = if (sel) col.inchiostro else col.sotto, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
-                                modifier = Modifier.semantics { contentDescription = tutteNome })
+                            // Tutte le app: un'icona, non più la scritta «A–Z» (richiesta del proprietario, 30 novembre 2026).
+                            Icon(EuriseIcons.grid(), tutteNome, Modifier.size(if (sel) 26.dp else 24.dp), tint = if (sel) col.inchiostro else col.sotto)
                         }
                     }
                     Box(Modifier.padding(top = 3.dp).width(16.dp).height(2.5.dp).background(if (sel) col.accento else Color.Transparent, RoundedCornerShape(2.dp)))

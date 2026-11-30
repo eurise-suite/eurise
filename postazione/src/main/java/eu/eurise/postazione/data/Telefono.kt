@@ -3,7 +3,10 @@ package eu.eurise.postazione.data
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
+import android.content.pm.ShortcutInfo
+import android.os.Process
 import android.net.Uri
 import android.provider.MediaStore
 import android.util.LruCache
@@ -17,7 +20,10 @@ import eu.eurise.core.designsystem.icon.SuiteKeys
 import java.text.Collator
 import java.util.Locale
 
-/** Un'app che si può aprire: [chiave] è `pacchetto/attività`, come la salvano i gruppi. */
+/**
+ * Un'app che si può aprire: [chiave] è `pacchetto/attività`, come la salvano i gruppi; per una webapp installata da un
+ * browser è `pin:pacchetto/id` ([Webapp]).
+ */
 data class App(val chiave: String, val nome: String) {
     val pacchetto get() = chiave.substringBefore('/')
     val attivita get() = chiave.substringAfter('/')
@@ -40,14 +46,43 @@ class Telefono(private val context: Context) {
     private val pm: PackageManager = context.packageManager
     private val icone = LruCache<String, Icona>(160)
 
+    private val lanciatore: LauncherApps? = context.getSystemService(LauncherApps::class.java)
+
+    /** Le app del telefono e le webapp installate, in ordine alfabetico: è l'elenco A–Z. */
     fun app(): List<App> {
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         val collator = Collator.getInstance(Locale.ITALIAN).apply { strength = Collator.PRIMARY }
-        return pm.queryIntentActivities(intent, 0)
+        return (pm.queryIntentActivities(intent, 0)
             .filter { it.activityInfo.packageName != context.packageName }
-            .map { App("${it.activityInfo.packageName}/${it.activityInfo.name}", it.loadLabel(pm).toString()) }
+            .map { App("${it.activityInfo.packageName}/${it.activityInfo.name}", it.loadLabel(pm).toString()) } + webapp())
             .distinctBy { it.chiave }
             .sortedWith { a, b -> collator.compare(a.nome, b.nome) }
+    }
+
+    /**
+     * Le webapp installate da un browser (Eurise Browser «In home», Firefox «Installa», «Aggiungi a schermata Home»):
+     * Android le dà come scorciatoie fissate, leggibili solo dalla schermata Home predefinita.
+     */
+    private fun webapp(): List<App> = fissate(null).map { App(Webapp.chiave(it.`package`, it.id), nomeWebapp(it)) }
+
+    private fun fissate(chiave: String?): List<ShortcutInfo> {
+        val la = lanciatore ?: return emptyList()
+        if (!runCatching { la.hasShortcutHostPermission() }.getOrDefault(false)) return emptyList()
+        val q = LauncherApps.ShortcutQuery().setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED)
+        if (chiave != null) {
+            val (pkg, id) = Webapp.parti(chiave) ?: return emptyList()
+            q.setPackage(pkg).setShortcutIds(listOf(id))
+        }
+        return runCatching { la.getShortcuts(q, Process.myUserHandle()) }.getOrNull().orEmpty().filter { it.isEnabled }
+    }
+
+    /** Toglie la webapp dalla Postazione: resta nel browser che l'ha creata, con i dati del sito. */
+    fun togliWebapp(chiave: String): Boolean {
+        val la = lanciatore ?: return false
+        val (pkg, id) = Webapp.parti(chiave) ?: return false
+        val q = LauncherApps.ShortcutQuery().setPackage(pkg).setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED)
+        val resto = runCatching { la.getShortcuts(q, Process.myUserHandle()) }.getOrNull().orEmpty().map { it.id } - id
+        return runCatching { la.pinShortcuts(pkg, resto, Process.myUserHandle()) }.isSuccess
     }
 
     /** Il pacchetto che il telefono usa per ogni compito, per i gruppi quando l'app della suite manca. */
@@ -71,6 +106,12 @@ class Telefono(private val context: Context) {
     /** Da chiamare fuori dal thread principale: legge l'icona che Android già mostra e ne ricava simbolo e colore. */
     fun icona(chiave: String, px: Int): Icona? {
         icone.get("$chiave@$px")?.let { return it }
+        if (Webapp.eWebapp(chiave)) {
+            val info = fissate(chiave).firstOrNull() ?: return null
+            val d = runCatching { lanciatore?.getShortcutIconDrawable(info, context.resources.displayMetrics.densityDpi) }.getOrNull() ?: return null
+            val o = runCatching { AppSymbols.original(d, px) }.getOrNull() ?: return null
+            return Icona.Originale(o.bitmap, o.fill, o.fullBleed).also { icone.put("$chiave@$px", it) }
+        }
         val cn = ComponentName.unflattenFromString(chiave) ?: return null
         val letta = SuiteKeys.drawing(cn.packageName, cn.className)?.let { Icona.Nostra(it) } ?: runCatching {
             // Le app non nostre restano come sono (fondo, disegno, colori): prendono solo la forma della bolla.
@@ -82,6 +123,10 @@ class Telefono(private val context: Context) {
     }
 
     fun apri(chiave: String): Boolean {
+        if (Webapp.eWebapp(chiave)) {
+            val (pkg, id) = Webapp.parti(chiave) ?: return false
+            return runCatching { lanciatore?.startShortcut(pkg, id, null, null, Process.myUserHandle()) ?: error("") }.isSuccess
+        }
         val cn = ComponentName.unflattenFromString(chiave) ?: return false
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(cn)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
@@ -110,3 +155,7 @@ class Telefono(private val context: Context) {
         return riserva != null && avvia(riserva)
     }
 }
+
+/** Il nome di una webapp: quello lungo se è corto abbastanza, se no quello breve. */
+fun nomeWebapp(info: ShortcutInfo): String =
+    (info.longLabel?.takeIf { it.length <= 30 } ?: info.shortLabel ?: info.id).toString()

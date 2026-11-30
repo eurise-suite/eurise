@@ -90,6 +90,13 @@ attesa "$r" interruttori CHIUSA "la curiosa non legge né spegne gli interruttor
 attesa "$r" codici CHIUSA "la curiosa non legge i codici 2FA"
 attesa "$r" ponte CHIUSA "la curiosa non collega un suo computer al Ponte"
 attesa "$r" backup CHIUSA "la curiosa non legge il backup di Password"
+# Webapp della Postazione: l'attività è aperta perché la chiama Android, ma una richiesta finta (senza la richiesta vera
+# che crea solo Android) non deve aggiungere nulla né far cadere la Postazione.
+adb logcat -c
+adb shell am start -W -a android.content.pm.action.CONFIRM_PIN_SHORTCUT -n eu.eurise.postazione.debug/eu.eurise.postazione.WebappActivity >/dev/null 2>&1
+sleep 2
+if adb logcat -d -b crash 2>/dev/null | grep -q "eu.eurise.postazione"; then ko "una richiesta di webapp finta fa cadere la Postazione"
+else ok "una richiesta di webapp finta non fa nulla nella Postazione"; fi
 
 adb install -r amica.apk >/dev/null
 # Un segreto nel vecchio file in chiaro (com'era fino al 21 novembre 2026): l'app Eurise deve sigillarlo e cancellare il file.

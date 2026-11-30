@@ -12,6 +12,7 @@ import androidx.lifecycle.viewModelScope
 import eu.eurise.postazione.data.Casella
 import eu.eurise.postazione.data.Disposizione
 import eu.eurise.postazione.data.Griglia
+import eu.eurise.postazione.data.Webapp
 import eu.eurise.postazione.data.App
 import eu.eurise.postazione.data.Auto
 import eu.eurise.postazione.data.Intervallo
@@ -399,6 +400,15 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun togliApp(chiavi: List<String>, da: String) = salva(da, gruppi[da].orEmpty().filter { it !in chiavi })
+
+    /** Toglie le webapp dalla Postazione (restano nel browser che le ha create) e rilegge l'elenco delle app. */
+    fun togliWebapp(chiavi: List<String>) {
+        viewModelScope.launch {
+            withContext(Dispatchers.Default) { chiavi.filter { Webapp.eWebapp(it) }.forEach { telefono.togliWebapp(it) } }
+            app = withContext(Dispatchers.Default) { telefono.app() }
+            ricalcolaGruppi()
+        }
+    }
 
     // Linguette e bolle
 

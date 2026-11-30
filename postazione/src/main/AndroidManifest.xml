@@ -78,6 +78,21 @@
             </intent-filter>
         </activity>
 
+        <!--
+          Webapp installate dai browser: Android le manda alla schermata Home come scorciatoie fissate. Aperta perché la
+          chiama Android; la richiesta vera non si può fingere, e quelle di app fuori dalla suite chiedono conferma.
+        -->
+        <activity
+            android:name=".WebappActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT" />
+            </intent-filter>
+        </activity>
+
         <!-- Il centro privacy dell'app Eurise apre qui le impostazioni della Postazione: solo app con la stessa firma. -->
         <activity-alias
             android:name=".DaEurise"

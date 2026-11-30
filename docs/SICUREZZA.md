@@ -1124,3 +1124,15 @@ né telemetria trovata.
   della Postazione (`pagina.app.<id>`, `pagina.griglia.<id>`); i siti nelle cartelle passano sempre da `Siti.normalizza`
   (solo http e https). Le pagine salvate prima si leggono uguali (una chiave per riga).
 - Prova delle porte verde. Cambia solo l'APK della Postazione. Si installa sopra: nessun cambio di firma.
+
+### Postazione, webapp tra tutte le app: 30 novembre 2026, notte (giro in compilazione)
+- Nuova porta aperta, necessaria: `WebappActivity` con `CONFIRM_PIN_SHORTCUT`, esportata perché la chiama Android quando
+  un browser installa una webapp. La richiesta vera la crea solo Android (`LauncherApps.getPinItemRequest`): un intento
+  finto non porta nessuna richiesta valida e l'attività si chiude senza fare nulla.
+- Le webapp chieste da app della suite (permesso di firma, `SuiteAccess.isSuitePackage`) entrano subito: la persona ha
+  appena toccato «In home». Quelle chieste da **altre app** passano da una conferma con il nome di chi chiede, perché
+  un'app qualunque potrebbe provare a mettere un'icona falsa («Password», «Banca») senza che nessuno l'abbia chiesto.
+- Le scorciatoie si leggono solo come schermata Home predefinita (`hasShortcutHostPermission`), solo quelle fissate e
+  attive del profilo principale; aprirle passa da `LauncherApps.startShortcut` (Android controlla che siano fissate).
+  Nessun permesso nuovo, nessuna rete.
+- Prova delle porte: nuovo controllo, una richiesta di webapp finta non fa nulla e non fa cadere la Postazione.
