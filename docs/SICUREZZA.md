@@ -3,7 +3,8 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1238** (30 novembre: Telefono, niente arresto aprendo un contatto su Fairphone 6 /
+- **Ultimo giro pubblicato**: **1243** (30 novembre: Postazione, doppio tocco sulle comunicazioni e app musicali
+  nella bolla Ascolto; vedi in fondo). Prima: **1238** (30 novembre: Telefono, niente arresto aprendo un contatto su Fairphone 6 /
   Android 16; vedi in fondo). Prima: **1233** (29 novembre, notte fonda: meteo per intero nella testata della Postazione, bolla
   Salute disegnata, Salva ed Elimina in fondo nel Calendario; vedi in fondo). Prima: **1228** (29 novembre, notte fonda: Postazione dopo la prova, testata senza ora, bolla
   «Sveglia e timer», foto giusta e chiamate perse in «Da rispondere», Calendario come gli Appuntamenti; prova d'avvio di
@@ -1106,7 +1107,7 @@ né telemetria trovata.
   lettura non riesce, il contatto non si apre in modifica invece di chiudere l'app. Nessun permesso nuovo.
 - Si installa sopra: nessun cambio di firma.
 
-### Postazione, doppio tocco sulle comunicazioni: 30 novembre 2026 (giro GIRO)
+### Postazione, doppio tocco sulle comunicazioni, app musicali: 30 novembre 2026 (giro 1243)
 - Il doppio tocco su una riga di «Da rispondere» o «Ti hanno cercato» fa quello che faceva il tasto «Apri» (tolto):
   l'azione della notifica stessa, l'email in Eurise Posta o il Telefono. Nessun permesso nuovo, nessun dato in più.
 - **Bolla Ascolto, app musicali**: nel manifesto della Postazione tre voci `<queries>` per le app che si dichiarano
