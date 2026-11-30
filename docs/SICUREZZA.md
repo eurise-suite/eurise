@@ -3,7 +3,8 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1233** (29 novembre, notte fonda: meteo per intero nella testata della Postazione, bolla
+- **Ultimo giro pubblicato**: **1238** (30 novembre: Telefono, niente arresto aprendo un contatto su Fairphone 6 /
+  Android 16; vedi in fondo). Prima: **1233** (29 novembre, notte fonda: meteo per intero nella testata della Postazione, bolla
   Salute disegnata, Salva ed Elimina in fondo nel Calendario; vedi in fondo). Prima: **1228** (29 novembre, notte fonda: Postazione dopo la prova, testata senza ora, bolla
   «Sveglia e timer», foto giusta e chiamate perse in «Da rispondere», Calendario come gli Appuntamenti; prova d'avvio di
   Leggi corretta; vedi in fondo). Prima: **1221** (29 novembre, notte: Postazione come la pagina dell'Agenda, bolle unibili,
@@ -1097,7 +1098,7 @@ né telemetria trovata.
   come prima. Nessun permesso nuovo.
 - Si installa sopra: nessun cambio di firma.
 
-### Telefono, arresto aprendo un contatto: 30 novembre 2026 (giro GIRO)
+### Telefono, arresto aprendo un contatto: 30 novembre 2026 (giro 1238)
 - **Segnalato dal proprietario** (Fairphone 6, Android 16): `IllegalArgumentException: Invalid column
   raw_contact_is_read_only` in `ContactForms.load`. La rubrica di quel telefono non accetta la colonna «sola lettura»
   sulla tavola dei contatti grezzi. Ora si chiede con la colonna e, se la rubrica la rifiuta, senza: decide l'account
