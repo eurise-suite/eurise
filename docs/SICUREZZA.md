@@ -3,7 +3,8 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1247** (30 novembre, sera: Postazione, dock delle categorie a nove posti con A–Z a
+- **Ultimo giro pubblicato**: **1251** (30 novembre, notte: Postazione, webapp dei browser tra tutte le app, con
+  conferma per le app fuori dalla suite; icona per «tutte le app» nella dock; vedi in fondo). Prima: **1247** (30 novembre, sera: Postazione, dock delle categorie a nove posti con A–Z a
   sinistra, griglia della pagina a sinistra con misure e cartelle; vedi in fondo). Prima: **1243** (30 novembre: Postazione,
   doppio tocco sulle comunicazioni e app musicali nella bolla Ascolto; vedi in fondo). Prima: **1238** (30 novembre: Telefono, niente arresto aprendo un contatto su Fairphone 6 /
   Android 16; vedi in fondo). Prima: **1233** (29 novembre, notte fonda: meteo per intero nella testata della Postazione, bolla
@@ -1125,7 +1126,7 @@ né telemetria trovata.
   (solo http e https). Le pagine salvate prima si leggono uguali (una chiave per riga).
 - Prova delle porte verde. Cambia solo l'APK della Postazione. Si installa sopra: nessun cambio di firma.
 
-### Postazione, webapp tra tutte le app: 30 novembre 2026, notte (giro in compilazione)
+### Postazione, webapp tra tutte le app: 30 novembre 2026, notte (giro 1251)
 - Nuova porta aperta, necessaria: `WebappActivity` con `CONFIRM_PIN_SHORTCUT`, esportata perché la chiama Android quando
   un browser installa una webapp. La richiesta vera la crea solo Android (`LauncherApps.getPinItemRequest`): un intento
   finto non porta nessuna richiesta valida e l'attività si chiude senza fare nulla.

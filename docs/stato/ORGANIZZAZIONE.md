@@ -865,7 +865,7 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
     prime quattro app; il tocco la apre (app, +, rinomina; pressione lunga per spostarle, farle uscire o toglierle), la
     pressione lunga la rinomina o la scioglie. Il + della pagina e delle cartelle apre il cassetto sulle più usate.
   - Prossimo: spostare app e cartelle trascinandole (oggi con il menu), trascinare un'app su un'altra per fare la cartella.
-- 30 novembre, notte, correzioni del proprietario sulla Postazione (giro in compilazione):
+- 30 novembre, notte, correzioni del proprietario sulla Postazione (giro 1251):
   - **Webapp**: con la Postazione come schermata Home le webapp installate dai browser non arrivavano da nessuna parte
     (la Postazione non riceveva le richieste e non leggeva le scorciatoie fissate). Ora arrivano tra **tutte le app, dalla
     A alla Z** (`WebappActivity`, `Telefono.app()`), con la loro icona; si aprono nella loro finestra, si spostano o copiano
