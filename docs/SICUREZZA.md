@@ -1106,3 +1106,7 @@ né telemetria trovata.
   lettura non riesce, il contatto non si apre in modifica invece di chiudere l'app. Nessun permesso nuovo.
 - Si installa sopra: nessun cambio di firma.
 
+### Postazione, doppio tocco sulle comunicazioni: 30 novembre 2026 (giro GIRO)
+- Il doppio tocco su una riga di «Da rispondere» o «Ti hanno cercato» fa quello che faceva il tasto «Apri» (tolto):
+  l'azione della notifica stessa, l'email in Eurise Posta o il Telefono. Nessun permesso nuovo, nessun dato in più.
+

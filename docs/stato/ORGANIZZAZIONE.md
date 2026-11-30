@@ -847,3 +847,6 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
     massimo di oggi); sotto i passi dei sette giorni con la linea dell'obiettivo e la media. Stretta: anello e in breve
     sonno e battito. Obiettivi fissi per ora (8.000 passi, 8 ore): da rendere regolabili.
 
+- 30 novembre (giro in `docs/SICUREZZA.md`): nelle bolle «Da rispondere» e «Ti hanno cercato» il **doppio tocco** su una
+  comunicazione apre la conversazione nella sua app (WhatsApp, Signal, Posta, Telefono…); tolto il tasto «Apri» tra i
+  comandi della riga aperta. Il tocco singolo continua ad aprirla sul posto.

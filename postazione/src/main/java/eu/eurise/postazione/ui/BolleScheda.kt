@@ -536,7 +536,7 @@ private fun SimboloAvviso(a: Avviso, misura: androidx.compose.ui.unit.Dp, tinta:
  * Una chiamata da richiamare o un messaggio, come le notifiche di Android (richiesta del proprietario, 29 novembre 2026):
  * a sinistra la foto di chi scrive (o del gruppo) con il simbolo dell'app, poi chi, l'app e quando, e sotto «chi: testo»
  * in una riga; la freccia a destra (o il tocco sulla riga) la apre sul posto con tutti i messaggi, il campo per rispondere
- * e i comandi di sempre. Per le chiamate il telefono per richiamare subito.
+ * e i comandi di sempre; il doppio tocco apre la conversazione nella sua app. Per le chiamate il telefono per richiamare subito.
  */
 @Composable
 private fun RigaContatto(model: PostazioneModel, a: Avviso, col: Colori) {
@@ -546,7 +546,12 @@ private fun RigaContatto(model: PostazioneModel, a: Avviso, col: Colori) {
             .animateContentSize(),
     ) {
         Row(
-            Modifier.fillMaxWidth().clickable(onClickLabel = stringResource(if (aperta) R.string.av_chiudi else R.string.av_espandi)) { aperta = !aperta }
+            // Tocco: la apre sul posto; doppio tocco: la conversazione nella sua app (richiesta del proprietario, 30 novembre
+            // 2026, al posto del tasto «Apri» tra i comandi).
+            Modifier.fillMaxWidth().combinedClickable(
+                onClickLabel = stringResource(if (aperta) R.string.av_chiudi else R.string.av_espandi),
+                onDoubleClick = { model.apriAvviso(a); aperta = false },
+            ) { aperta = !aperta }
                 .padding(start = 10.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -777,7 +782,6 @@ private fun CorpoAvviso(model: PostazioneModel, a: Avviso, col: Colori, onChiudi
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             val comandi = buildList<@Composable () -> Unit> {
-                add { Tasto(EuriseIcons.external(), stringResource(R.string.sw_apri), col) { model.apriAvviso(a); onChiudi() } }
                 if (!a.chiamata && (a.letto != null || a.rifMail.isNotEmpty())) {
                     add { Tasto(EuriseIcons.check(), stringResource(R.string.av_letto), col) { model.vista(a); onChiudi() } }
                 } else {
