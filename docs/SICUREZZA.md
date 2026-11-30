@@ -1097,3 +1097,11 @@ né telemetria trovata.
   come prima. Nessun permesso nuovo.
 - Si installa sopra: nessun cambio di firma.
 
+### Telefono, arresto aprendo un contatto: 30 novembre 2026 (giro GIRO)
+- **Segnalato dal proprietario** (Fairphone 6, Android 16): `IllegalArgumentException: Invalid column
+  raw_contact_is_read_only` in `ContactForms.load`. La rubrica di quel telefono non accetta la colonna «sola lettura»
+  sulla tavola dei contatti grezzi. Ora si chiede con la colonna e, se la rubrica la rifiuta, senza: decide l'account
+  (sola lettura quello di un adattatore che non carica modifiche, la stessa regola di «Dove lo salvo?»). Se anche così la
+  lettura non riesce, il contatto non si apre in modifica invece di chiudere l'app. Nessun permesso nuovo.
+- Si installa sopra: nessun cambio di firma.
+

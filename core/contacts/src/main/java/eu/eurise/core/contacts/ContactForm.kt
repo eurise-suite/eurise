@@ -162,13 +162,26 @@ object ContactForms {
         if (!Contacts.canRead(context)) return@withContext null
         val cr = context.contentResolver
         data class Raw(val id: Long, val type: String?, val name: String?, val readOnly: Boolean)
-        val raws = cr.query(
-            ContactsContract.RawContacts.CONTENT_URI,
-            arrayOf(ContactsContract.RawContacts._ID, ContactsContract.RawContacts.ACCOUNT_TYPE, ContactsContract.RawContacts.ACCOUNT_NAME,
-                ContactsContract.RawContacts.RAW_CONTACT_IS_READ_ONLY),
-            "${ContactsContract.RawContacts.CONTACT_ID} = ? AND ${ContactsContract.RawContacts.DELETED} = 0", arrayOf(contactId.toString()), null,
-        )?.use { c -> buildList { while (c.moveToNext()) add(Raw(c.getLong(0), c.getString(1), c.getString(2), c.getInt(3) == 1)) } }.orEmpty()
         val writable = writableTypes()
+        // Alcune rubriche (Fairphone 6 con Android 16, 30 novembre 2026) non accettano la colonna «sola lettura» sulla
+        // tavola dei contatti grezzi: si chiede con, e se la rubrica la rifiuta, senza; allora decide l'account (sola
+        // lettura quello di un'app che non carica modifiche: WhatsApp, Signal, Telegram…).
+        val sincroSoloLettura = readOnlyTypes()
+        fun leggi(conColonna: Boolean): List<Raw> = cr.query(
+            ContactsContract.RawContacts.CONTENT_URI,
+            if (conColonna) arrayOf(ContactsContract.RawContacts._ID, ContactsContract.RawContacts.ACCOUNT_TYPE, ContactsContract.RawContacts.ACCOUNT_NAME,
+                ContactsContract.RawContacts.RAW_CONTACT_IS_READ_ONLY)
+            else arrayOf(ContactsContract.RawContacts._ID, ContactsContract.RawContacts.ACCOUNT_TYPE, ContactsContract.RawContacts.ACCOUNT_NAME),
+            "${ContactsContract.RawContacts.CONTACT_ID} = ? AND ${ContactsContract.RawContacts.DELETED} = 0", arrayOf(contactId.toString()), null,
+        )?.use { c ->
+            buildList {
+                while (c.moveToNext()) {
+                    val tipo = c.getString(1)
+                    add(Raw(c.getLong(0), tipo, c.getString(2), if (conColonna) c.getInt(3) == 1 else tipo != null && tipo in sincroSoloLettura))
+                }
+            }
+        }.orEmpty()
+        val raws = try { leggi(true) } catch (_: IllegalArgumentException) { runCatching { leggi(false) }.getOrDefault(emptyList()) }
         val raw = raws.firstOrNull { !it.readOnly && (it.type.isNullOrEmpty() || it.type in writable) } ?: raws.firstOrNull { !it.readOnly } ?: return@withContext null
         var f = ContactForm(id = contactId, rawId = raw.id, account = ContactAccount(raw.type, raw.name), phones = emptyList())
         val groups = groupTitles(cr, ContactAccount(raw.type, raw.name))
@@ -357,6 +370,12 @@ object ContactForms {
     )?.use { if (it.moveToFirst()) it.getLong(0) else null }
 
     /** I tipi di account che sincronizzano la rubrica e accettano contatti nuovi (Murena, DAVx⁵, Google…). */
+    /** Gli account con un adattatore della rubrica che non carica modifiche (in sola lettura per noi). */
+    private fun readOnlyTypes(): Set<String> = runCatching {
+        ContentResolver.getSyncAdapterTypes().filter { it.authority == ContactsContract.AUTHORITY && !it.supportsUploading() }.map { it.accountType }.toSet() -
+            writableTypes()
+    }.getOrDefault(emptySet())
+
     private fun writableTypes(): Set<String> = runCatching {
         ContentResolver.getSyncAdapterTypes().filter { it.authority == ContactsContract.AUTHORITY && it.supportsUploading() }.map { it.accountType }.toSet()
     }.getOrDefault(emptySet())

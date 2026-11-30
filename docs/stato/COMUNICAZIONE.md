@@ -811,3 +811,5 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
   pazienti; vale anche da «Richiama», dalla Postazione e dalla Chat). `phone/.../data/Nascosto.kt`. Da provare sul
   telefono con il proprio operatore (quasi tutti gli italiani accettano #31#).
 
+- 30 novembre (Sicurezza): Telefono, arresto aprendo un contatto in modifica su Fairphone 6 / Android 16 (colonna
+  `raw_contact_is_read_only` rifiutata dalla rubrica): `ContactForms.load` ora riprova senza quella colonna e decide dall'account.
