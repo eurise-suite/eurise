@@ -854,3 +854,14 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
   prima quelle del gruppo Musica della dock, poi le note (Spotify, LibreTube, NewPipe, YouTube Music, Deezer, Tidal,
   Qobuz, VLC, Auxio, SoundCloud, AntennaPod, Pocket Casts, RadioDroid…), poi ogni app che si dichiara lettore ad Android.
   La preferita sta sotto il pollice; la fila scorre se sono tante.
+- 30 novembre, correzioni del proprietario sulla Postazione (da compilare: giro non ancora pubblicato):
+  - **Dock delle categorie** (pagina a destra della Home): nove posti di base, tutti visibili senza scorrere; il primo a
+    sinistra è «A–Z» (tutte le app), poi le otto categorie. I posti si dividono la larghezza (anche con dieci categorie).
+    Il «+» per una categoria nuova sale nella testata, accanto alla matita. Per i mancini la fila si specchia.
+  - **Pagina a sinistra**: griglia di app scelte dall'utente. Se non c'erano pagine ne nasce una, «App», riempita una
+    volta con le più usate (quante stanno in uno schermo). Icona «griglia» in alto: colonne 3–7, righe per schermo 3–9,
+    icone 36–72 dp, nomi sì o no, «Aggiungi le più usate», «Misure di partenza»; la griglia cambia mentre si sceglie.
+    Pressione lunga su un'app: sposta prima/dopo, nuova cartella, metti in una cartella, togli. Cartelle: riquadro con le
+    prime quattro app; il tocco la apre (app, +, rinomina; pressione lunga per spostarle, farle uscire o toglierle), la
+    pressione lunga la rinomina o la scioglie. Il + della pagina e delle cartelle apre il cassetto sulle più usate.
+  - Prossimo: spostare app e cartelle trascinandole (oggi con il menu), trascinare un'app su un'altra per fare la cartella.

@@ -171,7 +171,7 @@ fun PostazioneScreen(model: PostazioneModel, home: Flow<Unit>) {
                 when {
                     i < homeIndex -> PaginaUtente(
                         model, model.pagine[i], col, suCielo, largo,
-                        onAggiungi = { scegliPer = "pagina:" + model.pagine[i].id; cercaSubito = false; cassetto = true },
+                        onAggiungi = { cartella -> scegliPer = if (cartella == null) "pagina:" + model.pagine[i].id else "cartella:" + model.pagine[i].id + "|" + cartella; cercaSubito = false; cassetto = true },
                         onModifica = { pagineAperte = true },
                     )
                     i == homeIndex -> Column(
@@ -222,7 +222,7 @@ fun PostazioneScreen(model: PostazioneModel, home: Flow<Unit>) {
                     val g = scegliPer
                     when {
                         g == null -> if (model.apri(chiave)) cassetto = false
-                        g.startsWith("pagina:") -> { model.aggiungiAPagina(g.removePrefix("pagina:"), chiave); cassetto = false; scegliPer = null }
+                        g.startsWith("pagina:") || g.startsWith("cartella:") -> { model.aggiungiPer(g, chiave); cassetto = false; scegliPer = null }
                         g.startsWith("gesto:") -> {
                             Gesto.entries.firstOrNull { it.name == g.removePrefix("gesto:") }?.let { model.impostaGesto(it, Azioni.app(chiave)) }
                             cassetto = false; scegliPer = null; gestiAperti = true
@@ -239,7 +239,7 @@ fun PostazioneScreen(model: PostazioneModel, home: Flow<Unit>) {
             NuovoSito(
                 onAggiungi = { indirizzo, nome ->
                     model.aggiungiSito(g, indirizzo, nome).also { ok ->
-                        if (ok) { sitoPer = null; cassetto = false; scegliPer = null; if (!g.startsWith("pagina:")) ventaglio = g }
+                        if (ok) { sitoPer = null; cassetto = false; scegliPer = null; if (!g.startsWith("pagina:") && !g.startsWith("cartella:")) ventaglio = g }
                     }
                 },
                 onChiudi = { sitoPer = null },

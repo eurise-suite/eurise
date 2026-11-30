@@ -9,6 +9,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import eu.eurise.postazione.data.Casella
+import eu.eurise.postazione.data.Disposizione
+import eu.eurise.postazione.data.Griglia
 import eu.eurise.postazione.data.App
 import eu.eurise.postazione.data.Auto
 import eu.eurise.postazione.data.Intervallo
@@ -95,8 +98,24 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
         return nuove
     }
     /** Le pagine a sinistra della Home, con le loro app. */
-    var pagine by mutableStateOf(Pagine.leggiPagine(prefs.getString(K_PAGINE, null))); private set
-    var appPagine by mutableStateOf<Map<String, List<String>>>(emptyMap()); private set
+    var pagine by mutableStateOf(pagineIniziali()); private set
+    /** Le caselle (app e cartelle) di ogni pagina, per id della pagina. */
+    var appPagine by mutableStateOf<Map<String, List<Casella>>>(emptyMap()); private set
+    /** Colonne, righe, icone e nomi della griglia di ogni pagina. */
+    var disposizioni by mutableStateOf<Map<String, Disposizione>>(emptyMap()); private set
+
+    /**
+     * Una volta sola (richiesta del proprietario, 30 novembre 2026): se non ci sono pagine a sinistra della Home ne nasce
+     * una, «App», che si riempie con le app più usate appena il telefono le ha elencate. Se poi la togli, non torna.
+     */
+    private fun pagineIniziali(): List<Pagina> {
+        val salvate = Pagine.leggiPagine(prefs.getString(K_PAGINE, null))
+        if (salvate.isNotEmpty() || prefs.getBoolean(K_PAGINA_APP_PRONTA, false)) return salvate
+        val p = Pagina("pApp", contesto.getString(R.string.pg_app), Ai.da(prefs.getString(K_AI, null)))
+        prefs.edit().putString(K_PAGINE, Pagine.scriviPagine(listOf(p))).putBoolean(K_PAGINA_APP_PRONTA, true)
+            .putString(K_PAGINA_RIEMPI, p.id).apply()
+        return listOf(p)
+    }
     /** I gesti a due e tre dita. */
     var gesti by mutableStateOf(Gesto.entries.associateWith { g -> prefs.getString(K_GESTO + g.name, null)?.takeIf { Azioni.valida(it) } ?: Azioni.iniziale(g) }); private set
     var torcia by mutableStateOf(false); private set
@@ -300,7 +319,18 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
         val insieme = chiavi.toSet()
         gruppi = dock.associate { c -> c.id to appDi(c, chiavi, insieme) }
         ricalcolaMusica(chiavi)
-        appPagine = pagine.associate { p -> p.id to (Gruppi.leggi(prefs.getString(K_PAGINA_APP + p.id, null), insieme) ?: emptyList()) }
+        disposizioni = pagine.associate { p -> p.id to Disposizione.leggi(prefs.getString(K_PAGINA_GRIGLIA + p.id, null)) }
+        val riempi = prefs.getString(K_PAGINA_RIEMPI, null)
+        appPagine = pagine.associate { p ->
+            val lette = Griglia.leggi(prefs.getString(K_PAGINA_APP + p.id, null), insieme) ?: emptyList()
+            // La pagina «App» di partenza: le più usate, quante ne stanno in uno schermo, appena l'elenco delle app c'è.
+            if (p.id == riempi && chiavi.isNotEmpty()) {
+                val d = disposizioni[p.id] ?: Disposizione()
+                val piene = Griglia.riempi(lette, piuUsate(d.colonne * d.righe))
+                prefs.edit().putString(K_PAGINA_APP + p.id, Griglia.scrivi(piene)).remove(K_PAGINA_RIEMPI).apply()
+                p.id to piene
+            } else p.id to lette
+        }
     }
 
     /** Le app musicali per la fila della bolla Ascolto ([AppMusica]). */
@@ -452,20 +482,62 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
     fun spostaPagina(p: Pagina, verso: Int) = salvaPagine(Pagine.sposta(pagine, pagine.indexOfFirst { it.id == p.id }, verso))
 
     fun togliPagina(p: Pagina) {
-        prefs.edit().remove(K_PAGINA_APP + p.id).apply()
+        prefs.edit().remove(K_PAGINA_APP + p.id).remove(K_PAGINA_GRIGLIA + p.id).apply()
         salvaPagine(pagine.filter { it.id != p.id })
     }
 
-    fun aggiungiAPagina(id: String, chiave: String) {
-        val l = Gruppi.aggiungi(appPagine[id].orEmpty(), chiave)
+    /** Cambia le caselle della pagina [id] e le salva. */
+    private fun griglia(id: String, cambia: (List<Casella>) -> List<Casella>) {
+        val l = cambia(appPagine[id].orEmpty())
         appPagine = appPagine + (id to l)
-        prefs.edit().putString(K_PAGINA_APP + id, Gruppi.scrivi(l)).apply()
+        prefs.edit().putString(K_PAGINA_APP + id, Griglia.scrivi(l)).apply()
     }
 
-    fun togliDaPagina(id: String, chiave: String) {
-        val l = Gruppi.togli(appPagine[id].orEmpty(), chiave)
-        appPagine = appPagine + (id to l)
-        prefs.edit().putString(K_PAGINA_APP + id, Gruppi.scrivi(l)).apply()
+    fun aggiungiAPagina(id: String, chiave: String) = griglia(id) { Griglia.aggiungi(it, chiave) }
+    fun togliDaPagina(id: String, chiave: String) = griglia(id) { Griglia.togli(it, chiave) }
+    fun spostaInPagina(id: String, casella: String, verso: Int) = griglia(id) { Griglia.sposta(it, casella, verso) }
+    fun nuovaCartella(id: String, chiave: String, nome: String) = griglia(id) { Griglia.nuovaCartella(it, chiave, nome, Griglia.CARTELLA + System.currentTimeMillis()) }
+    fun inCartella(id: String, chiave: String, cartella: String) = griglia(id) { Griglia.inCartella(it, chiave, cartella) }
+    fun fuoriDaCartella(id: String, cartella: String, chiave: String) = griglia(id) { Griglia.fuori(it, cartella, chiave) }
+    fun spostaInCartella(id: String, cartella: String, chiave: String, verso: Int) = griglia(id) { Griglia.spostaDentro(it, cartella, chiave, verso) }
+    fun sciogliCartella(id: String, cartella: String) = griglia(id) { Griglia.sciogli(it, cartella) }
+    fun rinominaCartella(id: String, cartella: String, nome: String) = griglia(id) { Griglia.rinomina(it, cartella, nome) }
+
+    /** Aggiunge in fondo alla pagina le più usate che mancano, quante ne stanno in uno schermo. */
+    fun riempiConPiuUsate(id: String) {
+        val d = disposizioni[id] ?: Disposizione()
+        griglia(id) { Griglia.riempi(it, piuUsate(d.colonne * d.righe)) }
+    }
+
+    /** Le app già sulla pagina di `pagina:<id>` o `cartella:<pagina>|<cartella>`: non si ripropongono. */
+    fun giaSullaPagina(g: String): Set<String> =
+        Griglia.tutte(appPagine[g.removePrefix("pagina:").removePrefix("cartella:").substringBefore('|')].orEmpty()).toSet()
+
+    /** Il nome della cartella di `<pagina>|<cartella>`. */
+    fun nomeCartella(g: String): String {
+        val pagina = g.substringBefore('|')
+        val cartella = g.substringAfter('|', "")
+        return (appPagine[pagina].orEmpty().firstOrNull { it.id == cartella } as? Casella.Cartella)?.nome.orEmpty()
+    }
+
+    fun disponi(id: String, d: Disposizione) {
+        disposizioni = disposizioni + (id to d)
+        prefs.edit().putString(K_PAGINA_GRIGLIA + id, Disposizione.scrivi(d)).apply()
+    }
+
+    /**
+     * Dove finisce un'app scelta nel cassetto per una pagina: `pagina:<id>` sulla pagina, `cartella:<pagina>|<cartella>`
+     * dentro una cartella.
+     */
+    fun aggiungiPer(g: String, chiave: String) {
+        when {
+            g.startsWith("pagina:") -> aggiungiAPagina(g.removePrefix("pagina:"), chiave)
+            g.startsWith("cartella:") -> {
+                val (pagina, cartella) = g.removePrefix("cartella:").split('|', limit = 2).let { it[0] to it.getOrElse(1) { "" } }
+                griglia(pagina) { l -> Griglia.inCartella(Griglia.aggiungi(l, chiave), chiave, cartella) }
+            }
+            else -> aggiungi(g, chiave)
+        }
     }
 
     /** L'AI dello swipe dal basso: quella della pagina, o la preferita sulla Home. */
@@ -622,7 +694,7 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
         val pulito = Siti.normalizza(indirizzo) ?: return false
         val chiave = Siti.chiave(pulito)
         prefs.edit().putString(K_SITO + chiave, nomeSito.trim().ifEmpty { Siti.nomeDa(pulito) }).apply()
-        if (g.startsWith("pagina:")) aggiungiAPagina(g.removePrefix("pagina:"), chiave) else aggiungi(g, chiave)
+        aggiungiPer(g, chiave)
         return true
     }
 
@@ -904,6 +976,9 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
         const val K_BOLLE = "bolle."
         const val K_PAGINE = "pagine"
         const val K_PAGINA_APP = "pagina.app."
+        const val K_PAGINA_GRIGLIA = "pagina.griglia."
+        const val K_PAGINA_APP_PRONTA = "pagina.app.pronta"
+        const val K_PAGINA_RIEMPI = "pagina.riempi"
         const val K_GESTO = "gesto."
         const val K_AUTO = "scheda.auto"
         const val K_GRUPPO = "gruppo."

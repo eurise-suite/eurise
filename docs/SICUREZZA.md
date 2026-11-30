@@ -1115,3 +1115,11 @@ né telemetria trovata.
   `MediaSessionService`): danno solo i nomi dei pacchetti di quei lettori, non tutte le app (sempre niente
   `QUERY_ALL_PACKAGES`). Nessun permesso nuovo.
 
+### Postazione, dock a nove posti e griglia della pagina a sinistra: 30 novembre 2026 (da compilare)
+- Correzioni del proprietario dopo la prova: dock delle categorie con «A–Z» a sinistra e nove posti tutti visibili;
+  pagina a sinistra con griglia personalizzabile (colonne, righe, icone, nomi) e cartelle (`data/Griglia.kt`, test in
+  `GrigliaTest`). Dettagli in `docs/stato/ORGANIZZAZIONE.md`.
+- Nessun permesso nuovo, nessuna porta nuova, nessuna rete. Griglia, cartelle e misure stanno nelle preferenze private
+  della Postazione (`pagina.app.<id>`, `pagina.griglia.<id>`); i siti nelle cartelle passano sempre da `Siti.normalizza`
+  (solo http e https). Le pagine salvate prima si leggono uguali (una chiave per riga).
+- Si installa sopra: nessun cambio di firma. Giro da compilare e pubblicare.

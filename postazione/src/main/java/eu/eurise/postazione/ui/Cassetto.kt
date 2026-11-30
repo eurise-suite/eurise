@@ -102,8 +102,10 @@ fun Cassetto(
     model: PostazioneModel, col: Colori, cercaSubito: Boolean, scegliPer: String?,
     onScelta: (String) -> Unit, onSito: () -> Unit, onImpostazioni: () -> Unit, onChiudi: () -> Unit,
 ) {
-    var tutteAperte by remember { mutableStateOf(scegliPer != null) }
-    BackHandler { if (tutteAperte && scegliPer == null) tutteAperte = false else onChiudi() }
+    // Per una pagina o una cartella si parte dalle più usate (richiesta del proprietario, 30 novembre 2026); «Tutte» sotto.
+    var tutteAperte by remember { mutableStateOf(scegliPer != null && !scegliPer.startsWith("pagina:") && !scegliPer.startsWith("cartella:")) }
+    val perPagina = scegliPer != null && (scegliPer.startsWith("pagina:") || scegliPer.startsWith("cartella:"))
+    BackHandler { if (tutteAperte && (scegliPer == null || perPagina)) tutteAperte = false else onChiudi() }
     var testo by remember { mutableStateOf("") }
     val fuoco = remember { FocusRequester() }
     val griglia = rememberLazyGridState()
@@ -123,6 +125,7 @@ fun Cassetto(
     val titoloScelta = scegliPer?.let { id ->
         when {
             id.startsWith("pagina:") -> stringResource(R.string.aggiungi_a, model.pagine.firstOrNull { it.id == id.removePrefix("pagina:") }?.nome.orEmpty())
+            id.startsWith("cartella:") -> stringResource(R.string.aggiungi_a, model.nomeCartella(id.removePrefix("cartella:")))
             id.startsWith("gesto:") -> stringResource(R.string.gs_scegli)
             else -> stringResource(R.string.aggiungi_a, model.categoria(id)?.let { aspetto(it).nome }.orEmpty())
         }
@@ -182,7 +185,11 @@ fun Cassetto(
                     }
                     if (rapido) {
                         sezione("adesso", R.string.rapido_adesso, model.perAdesso(4).mapNotNull { perChiave[it] }, model, col, onScelta)
-                        sezione("usate", R.string.rapido_usate, model.piuUsate(8).mapNotNull { perChiave[it] }, model, col, onScelta)
+                        sezione(
+                            "usate", R.string.rapido_usate,
+                            (if (perPagina) model.piuUsate(24).filter { it !in model.giaSullaPagina(scegliPer!!) }.take(16) else model.piuUsate(8)).mapNotNull { perChiave[it] },
+                            model, col, onScelta,
+                        )
                         sezione("recenti", R.string.rapido_recenti, model.recenti.mapNotNull { perChiave[it] }.take(4), model, col, onScelta)
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             Box(

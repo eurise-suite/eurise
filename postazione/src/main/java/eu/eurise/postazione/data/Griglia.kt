@@ -1,0 +1,141 @@
+package eu.eurise.postazione.data
+
+/**
+ * Come si vede la griglia di una pagina a sinistra della Home (richiesta del proprietario, 30 novembre 2026: «massima
+ * personalizzazione»): quante colonne, quante righe stanno in uno schermo, quanto sono grandi le icone, se si leggono i
+ * nomi. Oltre le righe la griglia scorre.
+ */
+data class Disposizione(
+    val colonne: Int = 4,
+    val righe: Int = 6,
+    val icona: Int = 52,
+    val nomi: Boolean = true,
+) {
+    companion object {
+        val COLONNE = 3..7
+        val RIGHE = 3..9
+        /** Dimensione dell'icona in dp. */
+        val ICONA = 36..72
+
+        fun leggi(testo: String?): Disposizione {
+            val p = testo.orEmpty().split('\t')
+            val d = Disposizione()
+            return Disposizione(
+                colonne = (p.getOrNull(0)?.toIntOrNull() ?: d.colonne).coerceIn(COLONNE),
+                righe = (p.getOrNull(1)?.toIntOrNull() ?: d.righe).coerceIn(RIGHE),
+                icona = (p.getOrNull(2)?.toIntOrNull() ?: d.icona).coerceIn(ICONA),
+                nomi = p.getOrNull(3)?.let { it != "0" } ?: d.nomi,
+            )
+        }
+
+        fun scrivi(d: Disposizione): String = listOf(d.colonne, d.righe, d.icona, if (d.nomi) 1 else 0).joinToString("\t")
+    }
+}
+
+/** Una casella della griglia: un'app (o un sito) oppure una cartella con dentro altre app. */
+sealed interface Casella {
+    val id: String
+
+    data class App(val chiave: String) : Casella {
+        override val id: String get() = chiave
+    }
+
+    /** [id] comincia sempre con [Griglia.CARTELLA]. */
+    data class Cartella(override val id: String, val nome: String, val chiavi: List<String>) : Casella
+}
+
+/**
+ * La griglia di una pagina, salvata una casella per riga: la chiave dell'app, oppure `dir:` più un numero, il nome e le
+ * chiavi dentro, separati da tabulazioni (le chiavi non hanno spazi: [Siti.normalizza] li rifiuta). Le pagine salvate
+ * prima delle cartelle (una chiave per riga) si leggono uguali.
+ */
+object Griglia {
+    const val CARTELLA = "dir:"
+
+    fun eCartella(id: String) = id.startsWith(CARTELLA)
+
+    /** Le caselle salvate; tiene solo le app ancora installate e i siti; le cartelle rimaste vuote spariscono. */
+    fun leggi(testo: String?, installate: Collection<String>): List<Casella>? {
+        if (testo == null) return null
+        val vale = { k: String -> k.isNotEmpty() && (k in installate || Siti.eSito(k)) }
+        val visti = HashSet<String>()
+        return testo.lines().mapNotNull { riga ->
+            val r = riga.trim()
+            if (eCartella(r)) {
+                val p = r.split('\t')
+                val chiavi = p.drop(2).map { it.trim() }.filter { vale(it) && visti.add(it) }
+                if (chiavi.isEmpty() || !visti.add(p[0])) null else Casella.Cartella(p[0], p.getOrNull(1).orEmpty().trim().take(24), chiavi)
+            } else if (vale(r) && visti.add(r)) Casella.App(r) else null
+        }
+    }
+
+    fun scrivi(l: List<Casella>): String = l.joinToString("\n") { c ->
+        when (c) {
+            is Casella.App -> c.chiave
+            is Casella.Cartella -> (listOf(c.id, c.nome.replace('\t', ' ').replace('\n', ' ')) + c.chiavi).joinToString("\t")
+        }
+    }
+
+    /** Tutte le app della pagina, anche quelle nelle cartelle. */
+    fun tutte(l: List<Casella>): List<String> = l.flatMap { c -> if (c is Casella.Cartella) c.chiavi else listOf((c as Casella.App).chiave) }
+
+    /** L'app in fondo, se non c'è già (nemmeno in una cartella). */
+    fun aggiungi(l: List<Casella>, chiave: String): List<Casella> = if (chiave in tutte(l)) l else l + Casella.App(chiave)
+
+    /** Le app che mancano tra [chiavi], in fondo e nell'ordine. */
+    fun riempi(l: List<Casella>, chiavi: List<String>): List<Casella> = chiavi.fold(l) { acc, k -> aggiungi(acc, k) }
+
+    /** Toglie l'app dalla pagina, anche da dentro una cartella; la cartella rimasta vuota sparisce. */
+    fun togli(l: List<Casella>, chiave: String): List<Casella> = l.mapNotNull { c ->
+        when (c) {
+            is Casella.App -> c.takeIf { it.chiave != chiave }
+            is Casella.Cartella -> c.copy(chiavi = c.chiavi - chiave).takeIf { it.chiavi.isNotEmpty() }
+        }
+    }
+
+    /** Sposta la casella [id] di [verso] posti. */
+    fun sposta(l: List<Casella>, id: String, verso: Int): List<Casella> {
+        val i = l.indexOfFirst { it.id == id }
+        return Pagine.sposta(l, i, verso)
+    }
+
+    /** Una cartella nuova al posto dell'app [chiave], con dentro quell'app. */
+    fun nuovaCartella(l: List<Casella>, chiave: String, nome: String, id: String): List<Casella> {
+        val i = l.indexOfFirst { it is Casella.App && it.chiave == chiave }
+        if (i < 0) return l
+        return l.toMutableList().apply { this[i] = Casella.Cartella(id, nome.trim().take(24), listOf(chiave)) }
+    }
+
+    /** L'app [chiave] (della pagina o di un'altra cartella) va in fondo alla cartella [cartella]. */
+    fun inCartella(l: List<Casella>, chiave: String, cartella: String): List<Casella> {
+        if (l.none { it.id == cartella }) return l
+        return togli(l, chiave).let { senza ->
+            if (senza.none { it.id == cartella }) l // era l'ultima app della stessa cartella
+            else senza.map { c -> if (c is Casella.Cartella && c.id == cartella) c.copy(chiavi = c.chiavi + chiave) else c }
+        }
+    }
+
+    /** L'app esce dalla cartella e va subito dopo; la cartella rimasta vuota sparisce. */
+    fun fuori(l: List<Casella>, cartella: String, chiave: String): List<Casella> {
+        val i = l.indexOfFirst { it.id == cartella }
+        val c = l.getOrNull(i) as? Casella.Cartella ?: return l
+        if (chiave !in c.chiavi) return l
+        val resto = c.chiavi - chiave
+        return l.toMutableList().apply {
+            if (resto.isEmpty()) this[i] = Casella.App(chiave)
+            else { this[i] = c.copy(chiavi = resto); add(i + 1, Casella.App(chiave)) }
+        }
+    }
+
+    /** Sposta l'app [chiave] di [verso] posti dentro la cartella. */
+    fun spostaDentro(l: List<Casella>, cartella: String, chiave: String, verso: Int): List<Casella> = l.map { c ->
+        if (c is Casella.Cartella && c.id == cartella) c.copy(chiavi = Pagine.sposta(c.chiavi, c.chiavi.indexOf(chiave), verso)) else c
+    }
+
+    /** Scioglie la cartella: le sue app tornano sulla pagina, al suo posto. */
+    fun sciogli(l: List<Casella>, cartella: String): List<Casella> =
+        l.flatMap { c -> if (c is Casella.Cartella && c.id == cartella) c.chiavi.map { Casella.App(it) } else listOf(c) }
+
+    fun rinomina(l: List<Casella>, cartella: String, nome: String): List<Casella> =
+        l.map { c -> if (c is Casella.Cartella && c.id == cartella) c.copy(nome = nome.trim().take(24)) else c }
+}

@@ -1,0 +1,63 @@
+package eu.eurise.postazione
+
+import eu.eurise.postazione.data.Casella
+import eu.eurise.postazione.data.Disposizione
+import eu.eurise.postazione.data.Griglia
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class GrigliaTest {
+    private val inst = setOf("a/A", "b/B", "c/C", "d/D")
+    private fun app(k: String) = Casella.App(k)
+
+    @Test fun leggePagineVecchieERiscrive() {
+        val l = Griglia.leggi("a/A\nb/B\nx/X\nweb:https://eurise.eu\na/A", inst)!!
+        assertEquals(listOf(app("a/A"), app("b/B"), app("web:https://eurise.eu")), l)
+        assertEquals(l, Griglia.leggi(Griglia.scrivi(l), inst))
+        assertNull(Griglia.leggi(null, inst))
+    }
+
+    @Test fun cartelleSalvateEFiltrate() {
+        val l = Griglia.leggi("a/A\ndir:1\tLavoro\tb/B\tx/X\tc/C\ndir:2\tVuota\tx/X", inst)!!
+        assertEquals(listOf(app("a/A"), Casella.Cartella("dir:1", "Lavoro", listOf("b/B", "c/C"))), l)
+        assertEquals(l, Griglia.leggi(Griglia.scrivi(l), inst))
+    }
+
+    @Test fun cartellaNuovaDentroFuoriSciogli() {
+        var l: List<Casella> = listOf(app("a/A"), app("b/B"), app("c/C"))
+        l = Griglia.nuovaCartella(l, "b/B", "Foto", "dir:9")
+        assertEquals(listOf(app("a/A"), Casella.Cartella("dir:9", "Foto", listOf("b/B")), app("c/C")), l)
+        l = Griglia.inCartella(l, "a/A", "dir:9")
+        l = Griglia.inCartella(l, "c/C", "dir:9")
+        assertEquals(listOf(Casella.Cartella("dir:9", "Foto", listOf("b/B", "a/A", "c/C"))), l)
+        assertEquals(listOf("b/B", "a/A", "c/C"), Griglia.tutte(l))
+        l = Griglia.spostaDentro(l, "dir:9", "c/C", -1)
+        assertEquals(listOf("b/B", "c/C", "a/A"), Griglia.tutte(l))
+        l = Griglia.fuori(l, "dir:9", "b/B")
+        assertEquals(listOf(Casella.Cartella("dir:9", "Foto", listOf("c/C", "a/A")), app("b/B")), l)
+        assertEquals(listOf(app("c/C"), app("a/A"), app("b/B")), Griglia.sciogli(l, "dir:9"))
+        // L'ultima app che esce prende il posto della cartella.
+        val sola = listOf(Casella.Cartella("dir:1", "X", listOf("d/D")))
+        assertEquals(listOf(app("d/D")), Griglia.fuori(sola, "dir:1", "d/D"))
+        assertEquals(sola, Griglia.inCartella(sola, "d/D", "dir:1"))
+    }
+
+    @Test fun aggiungiTogliRiempi() {
+        var l: List<Casella> = listOf(Casella.Cartella("dir:1", "X", listOf("a/A")))
+        l = Griglia.aggiungi(l, "a/A")
+        assertEquals(1, l.size)
+        l = Griglia.riempi(l, listOf("b/B", "a/A", "c/C"))
+        assertEquals(listOf("a/A", "b/B", "c/C"), Griglia.tutte(l))
+        l = Griglia.togli(l, "a/A")
+        assertEquals(listOf(app("b/B"), app("c/C")), l)
+        assertEquals(listOf(app("c/C"), app("b/B")), Griglia.sposta(l, "c/C", -1))
+    }
+
+    @Test fun disposizioneNeiLimiti() {
+        assertEquals(Disposizione(), Disposizione.leggi(null))
+        assertEquals(Disposizione(7, 3, 36, false), Disposizione.leggi("12\t1\t10\t0"))
+        val d = Disposizione(5, 7, 60, true)
+        assertEquals(d, Disposizione.leggi(Disposizione.scrivi(d)))
+    }
+}
