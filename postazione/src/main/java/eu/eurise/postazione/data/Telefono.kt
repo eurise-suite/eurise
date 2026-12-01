@@ -8,7 +8,6 @@ import android.content.pm.PackageManager
 import android.content.pm.ShortcutInfo
 import android.os.Process
 import android.util.Log
-import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.provider.MediaStore
 import android.util.LruCache
@@ -50,8 +49,11 @@ class Telefono(private val context: Context) {
 
     private val lanciatore: LauncherApps? = context.getSystemService(LauncherApps::class.java)
 
-    /** Solo le versioni di prova scrivono nel log quante webapp leggono (per la prova delle porte). */
-    private val prova = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    /**
+     * Solo le versioni di prova scrivono nel log quante webapp leggono (per la prova delle porte). La variante si legge
+     * dal nome del pacchetto: gli APK di prova non sono «debuggable» e BuildConfig.DEBUG è falso anche lì.
+     */
+    private val prova = context.packageName.endsWith(".debug")
 
     /** Le app del telefono e le webapp installate, in ordine alfabetico: è l'elenco A–Z. */
     fun app(): List<App> {
