@@ -813,3 +813,7 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
 
 - 30 novembre (Sicurezza): Telefono, arresto aprendo un contatto in modifica su Fairphone 6 / Android 16 (colonna
   `raw_contact_is_read_only` rifiutata dalla rubrica): `ContactForms.load` ora riprova senza quella colonna e decide dall'account.
+- 1 dicembre 2026, correzione della Sicurezza: Messaggi si chiudeva aprendo un link `sms:`/`smsto:` con il testo
+  (`sms:123?body=…`, indirizzo opaco su cui `Uri.getQueryParameter` lancia un'eccezione; segnalato dal Fairphone 6,
+  Android 16). Ora lo legge `data/SmsLink.kt` (test `SmsLinkTest`): destinatari e testo, al massimo 20 destinatari e
+  5000 caratteri; un indirizzo storto dà solo meno dati, uno che non è un SMS si ignora.

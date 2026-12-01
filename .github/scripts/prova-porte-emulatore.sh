@@ -135,6 +135,16 @@ else
 fi
 adb logcat -d 2>/dev/null | grep -iE "ShortcutService|PinItem|CONFIRM_PIN|WebappActivity|postazione" | tail -15 | sed 's/^/  log: /'
 
+# Messaggi e i link sms: con il testo (1 dicembre 2026): indirizzi opachi che facevano chiudere l'app.
+adb logcat -c
+for u in "sms:123?body=ciao" "smsto:+39%20333,456?body=a%zz" "sms:?body=" "mmsto:"; do
+  adb shell am start -W -a android.intent.action.VIEW -d "'$u'" -p eu.eurise.messages.debug >/dev/null 2>&1; sleep 2
+  adb shell am start -W -a android.intent.action.SENDTO -d "'$u'" -p eu.eurise.messages.debug >/dev/null 2>&1; sleep 2
+done
+if adb logcat -d -b crash 2>/dev/null | grep -q "eu.eurise.messages"; then ko "un link sms: con il testo fa chiudere Messaggi"
+else ok "i link sms: e smsto: con il testo non fanno chiudere Messaggi"; fi
+adb shell input keyevent KEYCODE_HOME
+
 # Webapp della Postazione: l'attività è aperta perché la chiama Android, ma una richiesta finta (senza la richiesta vera
 # che crea solo Android) non deve aggiungere nulla né far cadere la Postazione.
 adb logcat -c

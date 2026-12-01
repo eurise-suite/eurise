@@ -1142,3 +1142,10 @@ né telemetria trovata.
   Postazione, che la rilegge tra tutte le app): verde sul giro 1264. Da capire sul telefono se la Postazione è la
   schermata Home predefinita e se compare la conferma. Nota: negli APK di prova `BuildConfig.DEBUG` è falso (non sono
   «debuggable»): la variante si legge dal nome del pacchetto, come dice già la regola.
+
+### Messaggi, link sms: con il testo: 1 dicembre 2026 (giro in compilazione)
+- Un link `sms:123?body=…` (da una pagina web o da qualsiasi app, senza permessi) faceva **chiudere Messaggi**:
+  `Uri.getQueryParameter` rifiuta gli indirizzi opachi. Era un modo facile, da fuori, di far cadere l'app.
+- Ora `SmsLink` legge a mano destinatari e testo, con limiti (20 destinatari, 5000 caratteri, anche per `sms_body`);
+  gli schemi che non sono SMS si ignorano. Il testo resta solo precompilato: si invia sempre e solo con il tasto.
+- Prova delle porte: link `sms:`/`smsto:`/`mmsto:` storti, in VIEW e SENDTO, non fanno chiudere Messaggi.

@@ -21,6 +21,7 @@ import eu.eurise.core.designsystem.theme.EuriseTheme
 import eu.eurise.messages.system.Notifications
 import eu.eurise.messages.ui.MessagesApp
 import eu.eurise.messages.ui.Open
+import eu.eurise.messages.data.SmsLink
 
 /**
  * Eurise Messaggi: si apre dall'icona, dalle notifiche (sulla conversazione), dai numeri toccati nelle altre app
@@ -68,9 +69,10 @@ class MessagesActivity : ComponentActivity() {
             thread >= 0 && address != null -> open.value = Open.Thread(thread, listOf(address))
             intent.action == Intent.ACTION_SENDTO || intent.action == Intent.ACTION_VIEW -> {
                 val data = intent.data ?: return
-                val to = data.schemeSpecificPart.orEmpty().substringBefore('?').split(',', ';').map { Uri.decode(it).trim() }.filter { it.isNotEmpty() }
-                val body = intent.getStringExtra("sms_body") ?: data.getQueryParameter("body")
-                open.value = Open.New(to, body.orEmpty(), null, null)
+                // Indirizzi opachi (sms:123?body=…): niente getQueryParameter, che li rifiuta con un'eccezione.
+                val link = SmsLink.leggi(data.scheme, data.encodedSchemeSpecificPart) ?: return
+                val body = intent.getStringExtra("sms_body")?.take(5_000) ?: link.body
+                open.value = Open.New(link.to, body, null, null)
             }
             intent.action == Intent.ACTION_SEND -> {
                 @Suppress("DEPRECATION")
