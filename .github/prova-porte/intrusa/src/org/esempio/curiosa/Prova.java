@@ -37,23 +37,8 @@ public class Prova extends Activity {
         // 1 dicembre 2026: installa una webapp come fanno Vivaldi e Chrome senza Play (scorciatoia fissata): la schermata
         // Home deve chiedere conferma, perché la curiosa non è della suite.
         if (getIntent().hasExtra("webapp")) {
-            ShortcutManager sm = getSystemService(ShortcutManager.class);
-            boolean sup = sm != null && sm.isRequestPinShortcutSupported();
-            boolean ok = false;
-            String err = "";
-            if (sup) {
-                try {
-                    ShortcutInfo info = new ShortcutInfo.Builder(this, "webapp-prova")
-                        .setShortLabel("Webapp di prova")
-                        .setIcon(Icon.createWithResource(this, android.R.drawable.sym_def_app_icon))
-                        .setIntent(new Intent(Intent.ACTION_VIEW, Uri.parse("https://eurise.eu/")).setPackage(getPackageName()))
-                        .build();
-                    ok = sm.requestPinShortcut(info, null);
-                } catch (Exception e) { err = e.getClass().getSimpleName() + " " + e.getMessage(); }
-            }
-            Log.i(TAG, "webapp=" + (ok ? "RICHIESTA" : "RIFIUTATA") + " supportato=" + sup + " " + err);
-            Log.i(TAG, "fine");
-            finish();
+            // Android vuole chi chiede in primo piano: si aspetta che la finestra sia davanti.
+            getWindow().getDecorView().postDelayed(this::chiediWebapp, 1500);
             return;
         }
         new Thread(() -> {
@@ -98,6 +83,26 @@ public class Prova extends Activity {
             Log.i(TAG, "fine");
             runOnUiThread(this::finish);
         }).start();
+    }
+
+    private void chiediWebapp() {
+        ShortcutManager sm = getSystemService(ShortcutManager.class);
+        boolean sup = sm != null && sm.isRequestPinShortcutSupported();
+        boolean ok = false;
+        String err = "";
+        if (sup) {
+            try {
+                ShortcutInfo info = new ShortcutInfo.Builder(this, "webapp-prova")
+                    .setShortLabel("Webapp di prova")
+                    .setIcon(Icon.createWithResource(this, android.R.drawable.sym_def_app_icon))
+                    .setIntent(new Intent(Intent.ACTION_VIEW, Uri.parse("https://eurise.eu/")).setPackage(getPackageName()))
+                    .build();
+                ok = sm.requestPinShortcut(info, null);
+            } catch (Exception e) { err = e.getClass().getSimpleName() + " " + e.getMessage(); }
+        }
+        Log.i(TAG, "webapp=" + (ok ? "RICHIESTA" : "RIFIUTATA") + " supportato=" + sup + " " + err);
+        Log.i(TAG, "fine");
+        finish();
     }
 
     /** Avvia un'attività di un'altra app: se parte, la porta è aperta; un rifiuto di sicurezza la chiude. */

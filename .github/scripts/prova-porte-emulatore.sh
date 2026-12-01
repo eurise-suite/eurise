@@ -96,7 +96,7 @@ adb shell cmd package set-home-activity eu.eurise.postazione.debug/eu.eurise.pos
 adb shell input keyevent KEYCODE_HOME; sleep 3
 adb logcat -c
 adb shell am start -W -n org.esempio.curiosa/org.esempio.curiosa.Prova --es webapp 1 >/dev/null 2>&1
-sleep 4
+sleep 6
 w=$(adb logcat -d -s EURISE-PROVA:I | sed -n 's/.*EURISE-PROVA: //p' | grep "^webapp=")
 echo "  curiosa: $w"
 adb shell uiautomator dump /sdcard/finestra.xml >/dev/null 2>&1
