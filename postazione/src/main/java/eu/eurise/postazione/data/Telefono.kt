@@ -8,7 +8,7 @@ import android.content.pm.PackageManager
 import android.content.pm.ShortcutInfo
 import android.os.Process
 import android.util.Log
-import eu.eurise.postazione.BuildConfig
+import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.provider.MediaStore
 import android.util.LruCache
@@ -50,6 +50,9 @@ class Telefono(private val context: Context) {
 
     private val lanciatore: LauncherApps? = context.getSystemService(LauncherApps::class.java)
 
+    /** Solo le versioni di prova scrivono nel log quante webapp leggono (per la prova delle porte). */
+    private val prova = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
     /** Le app del telefono e le webapp installate, in ordine alfabetico: è l'elenco A–Z. */
     fun app(): List<App> {
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
@@ -66,13 +69,13 @@ class Telefono(private val context: Context) {
      * Android le dà come scorciatoie fissate, leggibili solo dalla schermata Home predefinita.
      */
     private fun webapp(): List<App> = fissate(null).map { App(Webapp.chiave(it.`package`, it.id), nomeWebapp(it)) }
-        .also { if (BuildConfig.DEBUG) Log.i("EURISE-POSTAZIONE", "webapp=${it.size} da=${it.map { a -> a.pacchetto }.distinct()}") }
+        .also { if (prova) Log.i("EURISE-POSTAZIONE", "webapp=${it.size} da=${it.map { a -> a.pacchetto }.distinct()}") }
 
     private fun fissate(chiave: String?): List<ShortcutInfo> {
         val la = lanciatore ?: return emptyList()
         val ospite = runCatching { la.hasShortcutHostPermission() }.getOrDefault(false)
         if (!ospite) {
-            if (BuildConfig.DEBUG) Log.i("EURISE-POSTAZIONE", "webapp: non sono la schermata Home predefinita")
+            if (prova) Log.i("EURISE-POSTAZIONE", "webapp: non sono la schermata Home predefinita")
             return emptyList()
         }
         val q = LauncherApps.ShortcutQuery().setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED)
