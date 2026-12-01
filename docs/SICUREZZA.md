@@ -1137,3 +1137,8 @@ né telemetria trovata.
   attive del profilo principale; aprirle passa da `LauncherApps.startShortcut` (Android controlla che siano fissate).
   Nessun permesso nuovo, nessuna rete.
 - Prova delle porte: nuovo controllo, una richiesta di webapp finta non fa nulla e non fa cadere la Postazione.
+- 1 dicembre 2026: il proprietario non vede arrivare una webapp di Vivaldi. La prova delle porte ora fa il percorso vero
+  (Postazione come Home, un'app fuori dalla suite chiede la webapp, conferma, «Aggiungi», scorciatoia fissata alla
+  Postazione, che la rilegge tra tutte le app): verde sul giro 1264. Da capire sul telefono se la Postazione è la
+  schermata Home predefinita e se compare la conferma. Nota: negli APK di prova `BuildConfig.DEBUG` è falso (non sono
+  «debuggable»): la variante si legge dal nome del pacchetto, come dice già la regola.
