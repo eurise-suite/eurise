@@ -3,6 +3,9 @@ package org.esempio.curiosa;
 import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
+import android.graphics.drawable.Icon;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
@@ -31,6 +34,28 @@ public class Prova extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         final String suffix = getIntent().hasExtra("suffisso") ? getIntent().getStringExtra("suffisso") : ".debug";
+        // 1 dicembre 2026: installa una webapp come fanno Vivaldi e Chrome senza Play (scorciatoia fissata): la schermata
+        // Home deve chiedere conferma, perché la curiosa non è della suite.
+        if (getIntent().hasExtra("webapp")) {
+            ShortcutManager sm = getSystemService(ShortcutManager.class);
+            boolean sup = sm != null && sm.isRequestPinShortcutSupported();
+            boolean ok = false;
+            String err = "";
+            if (sup) {
+                try {
+                    ShortcutInfo info = new ShortcutInfo.Builder(this, "webapp-prova")
+                        .setShortLabel("Webapp di prova")
+                        .setIcon(Icon.createWithResource(this, android.R.drawable.sym_def_app_icon))
+                        .setIntent(new Intent(Intent.ACTION_VIEW, Uri.parse("https://eurise.eu/")).setPackage(getPackageName()))
+                        .build();
+                    ok = sm.requestPinShortcut(info, null);
+                } catch (Exception e) { err = e.getClass().getSimpleName() + " " + e.getMessage(); }
+            }
+            Log.i(TAG, "webapp=" + (ok ? "RICHIESTA" : "RIFIUTATA") + " supportato=" + sup + " " + err);
+            Log.i(TAG, "fine");
+            finish();
+            return;
+        }
         new Thread(() -> {
             call("segreti", "content://eu.eurise.hub" + suffix + ".secrets", "get", "chat-recovery");
             secrets(suffix);

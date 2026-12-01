@@ -90,6 +90,33 @@ attesa "$r" interruttori CHIUSA "la curiosa non legge né spegne gli interruttor
 attesa "$r" codici CHIUSA "la curiosa non legge i codici 2FA"
 attesa "$r" ponte CHIUSA "la curiosa non collega un suo computer al Ponte"
 attesa "$r" backup CHIUSA "la curiosa non legge il backup di Password"
+# Webapp vere (1 dicembre 2026): la Postazione come schermata Home, la curiosa installa una webapp come Vivaldi; deve
+# comparire la conferma, e dopo «Aggiungi» la scorciatoia deve risultare fissata alla Postazione.
+adb shell cmd package set-home-activity eu.eurise.postazione.debug/eu.eurise.postazione.PostazioneActivity >/dev/null 2>&1
+adb shell input keyevent KEYCODE_HOME; sleep 3
+adb logcat -c
+adb shell am start -W -n org.esempio.curiosa/org.esempio.curiosa.Prova --es webapp 1 >/dev/null 2>&1
+sleep 4
+w=$(adb logcat -d -s EURISE-PROVA:I | sed -n 's/.*EURISE-PROVA: //p' | grep "^webapp=")
+echo "  curiosa: $w"
+adb shell uiautomator dump /sdcard/finestra.xml >/dev/null 2>&1
+finestra=$(adb shell cat /sdcard/finestra.xml 2>/dev/null)
+if echo "$finestra" | grep -q "vuole aggiungere una webapp"; then
+  ok "installare una webapp da un'app fuori dalla suite chiede conferma alla Postazione"
+  b=$(echo "$finestra" | tr '>' '\n' | grep -m1 'text="Aggiungi"' | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/')
+  set -- $b
+  [ $# -eq 4 ] && adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+  sleep 3
+  if adb shell dumpsys shortcut 2>/dev/null | grep -A30 "Package: org.esempio.curiosa" | grep -q "webapp-prova"; then
+    adb shell dumpsys shortcut 2>/dev/null | grep -B2 -A12 "webapp-prova" | grep -iE "flags|pinned|launcher" | head -5 | sed 's/^/  /'
+    ok "dopo «Aggiungi» la webapp è fissata alla Postazione"
+  else ko "dopo «Aggiungi» la webapp non risulta fissata"; fi
+else
+  ko "la richiesta di webapp non mostra la conferma della Postazione ($w)"
+  echo "$finestra" | grep -o 'text="[^"]*"' | head -15 | sed 's/^/  schermo: /'
+fi
+adb logcat -d 2>/dev/null | grep -iE "ShortcutService|PinItem|CONFIRM_PIN|WebappActivity|postazione" | tail -15 | sed 's/^/  log: /'
+
 # Webapp della Postazione: l'attività è aperta perché la chiama Android, ma una richiesta finta (senza la richiesta vera
 # che crea solo Android) non deve aggiungere nulla né far cadere la Postazione.
 adb logcat -c
