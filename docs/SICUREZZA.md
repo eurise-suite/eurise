@@ -3,7 +3,8 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1251** (30 novembre, notte: Postazione, webapp dei browser tra tutte le app, con
+- **Ultimo giro pubblicato**: **1267** (1 dicembre: Messaggi non si chiude più con i link sms: con il testo;
+  prova completa delle webapp verso la Postazione; vedi in fondo). Prima: **1251** (30 novembre, notte: Postazione, webapp dei browser tra tutte le app, con
   conferma per le app fuori dalla suite; icona per «tutte le app» nella dock; vedi in fondo). Prima: **1247** (30 novembre, sera: Postazione, dock delle categorie a nove posti con A–Z a
   sinistra, griglia della pagina a sinistra con misure e cartelle; vedi in fondo). Prima: **1243** (30 novembre: Postazione,
   doppio tocco sulle comunicazioni e app musicali nella bolla Ascolto; vedi in fondo). Prima: **1238** (30 novembre: Telefono, niente arresto aprendo un contatto su Fairphone 6 /
@@ -1143,7 +1144,7 @@ né telemetria trovata.
   schermata Home predefinita e se compare la conferma. Nota: negli APK di prova `BuildConfig.DEBUG` è falso (non sono
   «debuggable»): la variante si legge dal nome del pacchetto, come dice già la regola.
 
-### Messaggi, link sms: con il testo: 1 dicembre 2026 (giro in compilazione)
+### Messaggi, link sms: con il testo: 1 dicembre 2026 (giro 1267)
 - Un link `sms:123?body=…` (da una pagina web o da qualsiasi app, senza permessi) faceva **chiudere Messaggi**:
   `Uri.getQueryParameter` rifiuta gli indirizzi opachi. Era un modo facile, da fuori, di far cadere l'app.
 - Ora `SmsLink` legge a mano destinatari e testo, con limiti (20 destinatari, 5000 caratteri, anche per `sms_body`);

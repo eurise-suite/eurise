@@ -3476,4 +3476,4 @@ Suite nel motore (OffTelefono, OffTablet, OffCerca), presentazioni nella vista r
 - 30 novembre, Sicurezza: giro 1243; Postazione, doppio tocco su una comunicazione per aprirla nella sua app (tolto «Apri») e fila delle app musicali nella bolla Ascolto → `docs/SICUREZZA.md`, `docs/stato/ORGANIZZAZIONE.md`.
 - 30 novembre, sera, Sicurezza: giro 1247; Postazione, dock delle categorie a nove posti con A–Z a sinistra e pagina a sinistra con griglia personalizzabile e cartelle → `docs/SICUREZZA.md`, `docs/stato/ORGANIZZAZIONE.md`.
 - 30 novembre, notte, Sicurezza: giro 1251; Postazione, le webapp installate dai browser arrivano tra tutte le app (A–Z, con conferma per le app fuori dalla suite); posto «tutte le app» della dock con un'icona → `docs/SICUREZZA.md`, `docs/stato/ORGANIZZAZIONE.md`.
-- 1 dicembre, Sicurezza: Messaggi non si chiude più aprendo un link sms: con il testo (`SmsLink`, test e prova delle porte) → `docs/SICUREZZA.md`, `docs/stato/COMUNICAZIONE.md`.
+- 1 dicembre, Sicurezza: giro 1267; Messaggi non si chiude più aprendo un link sms: con il testo (`SmsLink`, test e prova delle porte) → `docs/SICUREZZA.md`, `docs/stato/COMUNICAZIONE.md`.
