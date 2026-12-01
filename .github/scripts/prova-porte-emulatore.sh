@@ -115,6 +115,10 @@ if echo "$finestra" | grep -q "vuole aggiungere una webapp"; then
     adb shell input keyevent KEYCODE_HOME; sleep 5
     l=$(adb logcat -d -s EURISE-POSTAZIONE:I | sed -n 's/.*EURISE-POSTAZIONE: //p' | tail -3)
     echo "$l" | sed 's/^/  postazione: /'
+    adb shell dumpsys activity activities 2>/dev/null | grep -m2 -E "topResumedActivity|mResumedActivity" | sed 's/^/  davanti: /'
+    pp=$(adb shell pidof eu.eurise.postazione.debug | tr -d '\r')
+    echo "  pid postazione: ${pp:-nessuno}"
+    [ -n "$pp" ] && adb logcat -d --pid="$pp" 2>/dev/null | tail -25 | sed 's/^/  plog: /'
     echo "$l" | grep -q "org.esempio.curiosa" && ok "la Postazione mette la webapp tra tutte le app" \
       || ko "la Postazione non legge la webapp fissata"
   else ko "dopo «Aggiungi» la webapp non risulta fissata"; fi
