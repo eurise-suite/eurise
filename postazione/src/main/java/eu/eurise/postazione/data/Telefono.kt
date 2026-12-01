@@ -7,6 +7,8 @@ import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.content.pm.ShortcutInfo
 import android.os.Process
+import android.util.Log
+import eu.eurise.postazione.BuildConfig
 import android.net.Uri
 import android.provider.MediaStore
 import android.util.LruCache
@@ -64,10 +66,15 @@ class Telefono(private val context: Context) {
      * Android le dà come scorciatoie fissate, leggibili solo dalla schermata Home predefinita.
      */
     private fun webapp(): List<App> = fissate(null).map { App(Webapp.chiave(it.`package`, it.id), nomeWebapp(it)) }
+        .also { if (BuildConfig.DEBUG) Log.i("EURISE-POSTAZIONE", "webapp=${it.size} da=${it.map { a -> a.pacchetto }.distinct()}") }
 
     private fun fissate(chiave: String?): List<ShortcutInfo> {
         val la = lanciatore ?: return emptyList()
-        if (!runCatching { la.hasShortcutHostPermission() }.getOrDefault(false)) return emptyList()
+        val ospite = runCatching { la.hasShortcutHostPermission() }.getOrDefault(false)
+        if (!ospite) {
+            if (BuildConfig.DEBUG) Log.i("EURISE-POSTAZIONE", "webapp: non sono la schermata Home predefinita")
+            return emptyList()
+        }
         val q = LauncherApps.ShortcutQuery().setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED)
         if (chiave != null) {
             val (pkg, id) = Webapp.parti(chiave) ?: return emptyList()

@@ -19,6 +19,12 @@
         <package android:name="eu.eurise.chat.debug" />
     </queries>
     <application android:label="Curiosa">
-        <activity android:name=".Prova" android:exported="true" />
+        <!-- Con l'icona tra le app, come Vivaldi: così la schermata Home la vede (visibilità dei pacchetti). -->
+        <activity android:name=".Prova" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

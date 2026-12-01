@@ -110,6 +110,12 @@ if echo "$finestra" | grep -q "vuole aggiungere una webapp"; then
   if adb shell dumpsys shortcut 2>/dev/null | grep -A30 "Package: org.esempio.curiosa" | grep -q "webapp-prova"; then
     adb shell dumpsys shortcut 2>/dev/null | grep -B2 -A12 "webapp-prova" | grep -iE "flags|pinned|launcher" | head -5 | sed 's/^/  /'
     ok "dopo «Aggiungi» la webapp è fissata alla Postazione"
+    # Tornando alla Home la Postazione rilegge le app: la webapp deve essere nell'elenco (log delle versioni di prova).
+    adb logcat -c; adb shell input keyevent KEYCODE_HOME; sleep 5
+    l=$(adb logcat -d -s EURISE-POSTAZIONE:I | sed -n 's/.*EURISE-POSTAZIONE: //p' | tail -3)
+    echo "$l" | sed 's/^/  postazione: /'
+    echo "$l" | grep -q "org.esempio.curiosa" && ok "la Postazione mette la webapp tra tutte le app" \
+      || ko "la Postazione non legge la webapp fissata"
   else ko "dopo «Aggiungi» la webapp non risulta fissata"; fi
 else
   ko "la richiesta di webapp non mostra la conferma della Postazione ($w)"
