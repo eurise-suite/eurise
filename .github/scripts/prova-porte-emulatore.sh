@@ -119,7 +119,8 @@ if echo "$finestra" | grep -q "vuole aggiungere una webapp"; then
     adb shell dumpsys activity activities 2>/dev/null | grep -m2 -E "topResumedActivity|mResumedActivity" | sed 's/^/  davanti: /'
     adb shell dumpsys package eu.eurise.postazione.debug 2>/dev/null | grep -m2 -E "versionCode|lastUpdateTime" | sed 's/^/  installata: /'
     for a in prima/eu.eurise.postazione.debug.apk dopo/eu.eurise.postazione.debug.apk; do
-      [ -f "$a" ] && echo "  $a: log webapp nel codice $(unzip -p "$a" 'classes*.dex' | grep -ac EURISE-POSTAZIONE)"
+      [ -f "$a" ] || { echo "  $a: non c'è ($(ls prima dopo 2>/dev/null | tr '\n' ' '))"; continue; }
+      echo "  $a: dex $(unzip -l "$a" | grep -c '\.dex'), WebappActivity $(unzip -p "$a" '*.dex' | grep -ac WebappActivity), log $(unzip -p "$a" '*.dex' | grep -ac EURISE-POSTAZIONE)"
     done
     adb logcat -d 2>/dev/null | grep -E "EURISE-POSTAZIONE|webapp=" | tail -5 | sed 's/^/  tutto: /'
     pp=$(adb shell pidof eu.eurise.postazione.debug | tr -d '\r')
