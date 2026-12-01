@@ -112,7 +112,8 @@ if echo "$finestra" | grep -q "vuole aggiungere una webapp"; then
     ok "dopo «Aggiungi» la webapp è fissata alla Postazione"
     # Tornando alla Home la Postazione rilegge le app: la webapp deve essere nell'elenco (log delle versioni di prova).
     adb logcat -c; adb shell am start -W -a android.settings.SETTINGS >/dev/null 2>&1; sleep 2
-    adb shell input keyevent KEYCODE_HOME; sleep 5
+    adb shell input keyevent KEYCODE_HOME
+    for _ in $(seq 1 30); do adb logcat -d -s EURISE-POSTAZIONE:I | grep -q "webapp" && break; sleep 1; done
     l=$(adb logcat -d -s EURISE-POSTAZIONE:I | sed -n 's/.*EURISE-POSTAZIONE: //p' | tail -3)
     echo "$l" | sed 's/^/  postazione: /'
     adb shell dumpsys activity activities 2>/dev/null | grep -m2 -E "topResumedActivity|mResumedActivity" | sed 's/^/  davanti: /'
