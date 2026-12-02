@@ -71,6 +71,7 @@ import eu.eurise.postazione.R
 import eu.eurise.postazione.data.Avviso
 import eu.eurise.postazione.data.Bolla
 import eu.eurise.postazione.data.Liberi
+import eu.eurise.postazione.data.Griglia
 import eu.eurise.postazione.data.Linguetta
 import eu.eurise.postazione.data.Misura
 import eu.eurise.postazione.data.Pagine
@@ -89,7 +90,7 @@ internal fun nomeBolla(t: TipoBolla): Int = when (t) {
     TipoBolla.Prossimo -> R.string.b_prossimo; TipoBolla.Cercato -> R.string.b_cercato; TipoBolla.Rispondere -> R.string.b_rispondere
     TipoBolla.DaFare -> R.string.b_dafare; TipoBolla.Farmaci -> R.string.b_farmaci; TipoBolla.Meteo -> R.string.b_meteo
     TipoBolla.Ascolto -> R.string.b_ascolto; TipoBolla.Notizie -> R.string.b_notizie; TipoBolla.Oroscopo -> R.string.b_oroscopo
-    TipoBolla.Preferiti -> R.string.b_preferiti; TipoBolla.Auto -> R.string.b_auto
+    TipoBolla.Preferiti -> R.string.b_preferiti; TipoBolla.MieApp -> R.string.b_mie_app; TipoBolla.Auto -> R.string.b_auto
     TipoBolla.Documenti -> R.string.b_documenti; TipoBolla.NoteFissate -> R.string.b_note; TipoBolla.Calendario -> R.string.b_calendario
     TipoBolla.Ricetta -> R.string.b_ricetta; TipoBolla.Video -> R.string.b_video; TipoBolla.Borsa -> R.string.b_borsa
     TipoBolla.Salute -> R.string.b_salute; TipoBolla.Orologio -> R.string.b_orologio; TipoBolla.Promemoria -> R.string.b_promemoria
@@ -393,6 +394,13 @@ private fun ContenutoBolla(model: PostazioneModel, l: Linguetta, b: Bolla, col: 
         }
         TipoBolla.Preferiti -> { TitoloBolla(stringResource(R.string.b_preferiti), col, tocco); BollaPreferiti(model, col) }
         TipoBolla.Auto -> { TitoloBolla(stringResource(R.string.b_auto), col, tocco); BollaAuto(model, col) }
+        TipoBolla.MieApp -> {
+            var misure by remember { mutableStateOf(false) }
+            val id = Griglia.bolla(l.id)
+            TitoloBolla(stringResource(R.string.b_mie_app), col, tocco, stringResource(R.string.pg_griglia)) { misure = true }
+            BollaMieApp(model, id, col, onAggiungi = { model.scegliAppPer("pagina:$id") })
+            if (misure) MisureGriglia(model, id, onChiudi = { misure = false })
+        }
         // Le bolle della Scrivania che arrivano dall'app Eurise (29 novembre 2026): stessi dati, stessi interruttori.
         TipoBolla.Documenti, TipoBolla.NoteFissate, TipoBolla.Calendario, TipoBolla.Ricetta, TipoBolla.Video, TipoBolla.Borsa, TipoBolla.Salute -> {
             TitoloBolla(stringResource(nomeBolla(b.tipo)), col, tocco, stringResource(R.string.b_apri)) { apriCasa(model, b.tipo) }
@@ -442,7 +450,7 @@ private fun vuota(model: PostazioneModel, l: Linguetta, b: Bolla): Boolean {
         TipoBolla.Ascolto -> model.ascolto && model.brano == null
         TipoBolla.Notizie -> g.collegata && model.notizie.isNullOrEmpty()
         TipoBolla.Oroscopo -> model.oroscopo == null
-        TipoBolla.Preferiti, TipoBolla.Auto, TipoBolla.Orologio, TipoBolla.Promemoria, TipoBolla.Widget -> false
+        TipoBolla.Preferiti, TipoBolla.MieApp, TipoBolla.Auto, TipoBolla.Orologio, TipoBolla.Promemoria, TipoBolla.Widget -> false
         TipoBolla.Codici -> model.ascolto && codici(model.avvisi).isEmpty()
         TipoBolla.Messaggi -> model.ascolto && model.avvisi.isEmpty()
         TipoBolla.Calendario -> false
@@ -455,7 +463,7 @@ private fun iconaBolla(t: TipoBolla): ImageVector = when (t) {
     TipoBolla.Prossimo -> EuriseIcons.calendar(); TipoBolla.Cercato -> EuriseIcons.phone(); TipoBolla.Rispondere -> EuriseIcons.chat()
     TipoBolla.DaFare -> EuriseIcons.task(); TipoBolla.Farmaci -> EuriseIcons.clock(); TipoBolla.Meteo -> EuriseIcons.sun()
     TipoBolla.Ascolto -> EuriseIcons.music(); TipoBolla.Notizie -> EuriseIcons.news(); TipoBolla.Oroscopo -> EuriseIcons.star()
-    TipoBolla.Preferiti -> EuriseIcons.star(); TipoBolla.Auto -> EuriseIcons.car()
+    TipoBolla.Preferiti -> EuriseIcons.star(); TipoBolla.MieApp -> EuriseIcons.grid(); TipoBolla.Auto -> EuriseIcons.car()
     TipoBolla.Documenti -> EuriseIcons.folder(); TipoBolla.NoteFissate -> EuriseIcons.note(); TipoBolla.Calendario -> EuriseIcons.calendar()
     TipoBolla.Ricetta -> EuriseIcons.spoon(); TipoBolla.Video -> EuriseIcons.play2(); TipoBolla.Borsa -> EuriseIcons.chart()
     TipoBolla.Salute -> EuriseIcons.heart(); TipoBolla.Orologio -> EuriseIcons.alarm(); TipoBolla.Promemoria -> EuriseIcons.pen()

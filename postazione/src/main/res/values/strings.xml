@@ -335,6 +335,7 @@
     <string name="pg_griglia_aiuto">Tieni premuta un\'app per spostarla, metterla in una cartella o toglierla; tieni premuta una cartella per rinominarla o scioglierla.</string>
     <string name="pg_colonne">Colonne: %1$d</string>
     <string name="pg_righe">Righe per schermo: %1$d</string>
+    <string name="pg_righe_bolla">Righe: %1$d</string>
     <string name="pg_icone">Icone: %1$d</string>
     <string name="pg_nomi">Nomi sotto le icone</string>
     <string name="pg_riempi">Aggiungi le più usate</string>
@@ -443,6 +444,12 @@
     <string name="b_codici">Codici</string>
     <string name="b_messaggi">Messaggi</string>
     <string name="b_widget">Widget</string>
+    <string name="b_mie_app">Le mie app</string>
+    <string name="b_mie_app_vuota">Scegli con + le app da tenere qui.</string>
+    <string name="b_mie_app_tutte">Tutte (%1$d)</string>
+    <string name="b_mie_app_meno">Meno</string>
+    <string name="b_mie_app_togli">Togli dalla bolla</string>
+    <string name="b_mie_app_aiuto">Tieni premuta un\'app per spostarla o toglierla. Le app in più delle righe scelte si vedono con «Tutte».</string>
     <string name="b_apri">Apri</string>
     <string name="b_sveglie">Sveglie</string>
     <string name="b_spento">Spento nel centro privacy: lo accendi lì e arriva anche qui.</string>

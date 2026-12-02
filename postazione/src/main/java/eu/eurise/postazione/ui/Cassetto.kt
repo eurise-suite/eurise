@@ -124,6 +124,7 @@ fun Cassetto(
     }
     val titoloScelta = scegliPer?.let { id ->
         when {
+            id.startsWith("pagina:bolla.") -> stringResource(R.string.aggiungi_a, stringResource(R.string.b_mie_app))
             id.startsWith("pagina:") -> stringResource(R.string.aggiungi_a, model.pagine.firstOrNull { it.id == id.removePrefix("pagina:") }?.nome.orEmpty())
             id.startsWith("cartella:") -> stringResource(R.string.aggiungi_a, model.nomeCartella(id.removePrefix("cartella:")))
             id.startsWith("gesto:") -> stringResource(R.string.gs_scegli)

@@ -17,12 +17,15 @@ data class Disposizione(
         /** Dimensione dell'icona in dp. */
         val ICONA = 36..72
 
-        fun leggi(testo: String?): Disposizione {
+        /** La bolla «Le mie app»: di partenza due righe da quattro; le righe vanno da una a sei (oltre la bolla si apre). */
+        val BOLLA = Disposizione(colonne = 4, righe = 2, icona = 48)
+        val RIGHE_BOLLA = 1..6
+
+        fun leggi(testo: String?, d: Disposizione = Disposizione(), righe: IntRange = RIGHE): Disposizione {
             val p = testo.orEmpty().split('\t')
-            val d = Disposizione()
             return Disposizione(
                 colonne = (p.getOrNull(0)?.toIntOrNull() ?: d.colonne).coerceIn(COLONNE),
-                righe = (p.getOrNull(1)?.toIntOrNull() ?: d.righe).coerceIn(RIGHE),
+                righe = (p.getOrNull(1)?.toIntOrNull() ?: d.righe).coerceIn(righe),
                 icona = (p.getOrNull(2)?.toIntOrNull() ?: d.icona).coerceIn(ICONA),
                 nomi = p.getOrNull(3)?.let { it != "0" } ?: d.nomi,
             )
@@ -51,6 +54,15 @@ sealed interface Casella {
  */
 object Griglia {
     const val CARTELLA = "dir:"
+    private const val BOLLA = "bolla."
+
+    /**
+     * La griglia della bolla «Le mie app» di una linguetta: si salva come una pagina con questo id (stesse chiavi
+     * `pagina.app.` e `pagina.griglia.`), così la scelta delle app e le misure sono le stesse delle pagine a sinistra.
+     */
+    fun bolla(linguetta: String) = BOLLA + linguetta
+
+    fun eBolla(id: String) = id.startsWith(BOLLA)
 
     fun eCartella(id: String) = id.startsWith(CARTELLA)
 

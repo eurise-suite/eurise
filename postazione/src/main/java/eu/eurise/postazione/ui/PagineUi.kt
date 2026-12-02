@@ -74,6 +74,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.ui.unit.Dp
 import eu.eurise.postazione.data.Casella
 import eu.eurise.postazione.data.Disposizione
+import eu.eurise.postazione.data.Griglia
 import kotlin.math.roundToInt
 
 /**
@@ -226,7 +227,7 @@ fun PaginaUtente(
     cartelle.firstOrNull { it.id == aperta }?.let { c ->
         CartellaAperta(model, pagina.id, c, col, d, onAggiungi = { aperta = null; onAggiungi(c.id) }, onRinomina = { rinomina = c.id }, onChiudi = { aperta = null })
     }
-    if (misure) MisureGriglia(model, pagina.id, d, onChiudi = { misure = false })
+    if (misure) MisureGriglia(model, pagina.id, onChiudi = { misure = false })
     cartellaPer?.let { k ->
         TestoDialog(stringResource(R.string.pg_cartella_nuova), "", onOk = { model.nuovaCartella(pagina.id, k, it) }, onChiudi = { cartellaPer = null })
     }
@@ -286,9 +287,14 @@ private fun CartellaAperta(
     )
 }
 
-/** Colonne, righe per schermo, misura delle icone e nomi: la griglia dietro cambia mentre si sceglie. */
+/**
+ * Colonne, righe, misura delle icone e nomi: la griglia dietro cambia mentre si sceglie. Vale per una pagina a sinistra
+ * (righe per schermo) e per la bolla «Le mie app» (righe della bolla, da una a sei).
+ */
 @Composable
-private fun MisureGriglia(model: PostazioneModel, pagina: String, d: Disposizione, onChiudi: () -> Unit) {
+internal fun MisureGriglia(model: PostazioneModel, pagina: String, onChiudi: () -> Unit) {
+    val d = model.disposizioneDi(pagina)
+    val bolla = Griglia.eBolla(pagina)
     AlertDialog(
         onDismissRequest = onChiudi,
         title = { Text(stringResource(R.string.pg_griglia)) },
@@ -302,19 +308,80 @@ private fun MisureGriglia(model: PostazioneModel, pagina: String, d: Disposizion
                     )
                 }
                 cursore(stringResource(R.string.pg_colonne, d.colonne), d.colonne, Disposizione.COLONNE, 1) { model.disponi(pagina, d.copy(colonne = it)) }
-                cursore(stringResource(R.string.pg_righe, d.righe), d.righe, Disposizione.RIGHE, 1) { model.disponi(pagina, d.copy(righe = it)) }
+                cursore(stringResource(if (bolla) R.string.pg_righe_bolla else R.string.pg_righe, d.righe), d.righe,
+                    if (bolla) Disposizione.RIGHE_BOLLA else Disposizione.RIGHE, 1) { model.disponi(pagina, d.copy(righe = it)) }
                 cursore(stringResource(R.string.pg_icone, d.icona), d.icona, Disposizione.ICONA, 4) { model.disponi(pagina, d.copy(icona = it)) }
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.pg_nomi), fontSize = 14.sp, modifier = Modifier.weight(1f))
                     Switch(d.nomi, onCheckedChange = { model.disponi(pagina, d.copy(nomi = it)) })
                 }
                 TextButton({ model.riempiConPiuUsate(pagina) }, Modifier.padding(top = 4.dp)) { Text("+ " + stringResource(R.string.pg_riempi)) }
-                Text(stringResource(R.string.pg_griglia_aiuto), fontSize = 12.sp)
+                Text(stringResource(if (bolla) R.string.b_mie_app_aiuto else R.string.pg_griglia_aiuto), fontSize = 12.sp)
             }
         },
         confirmButton = { TextButton(onChiudi) { Text(stringResource(R.string.imp_fatto)) } },
-        dismissButton = { TextButton({ model.disponi(pagina, Disposizione()) }) { Text(stringResource(R.string.pg_come_prima)) } },
+        dismissButton = { TextButton({ model.disponi(pagina, if (bolla) Disposizione.BOLLA else Disposizione()) }) { Text(stringResource(R.string.pg_come_prima)) } },
     )
+}
+
+/**
+ * La bolla «Le mie app» (richiesta del proprietario, 2 dicembre 2026): le app scelte tra quelle installate, in una
+ * griglia con colonne, righe e misura delle icone a scelta ([MisureGriglia]). Tocco apre; pressione lunga sposta o toglie;
+ * il + apre il cassetto partendo dalle più usate. Le app in più delle righe scelte si vedono con «Tutte».
+ * Nessun permesso nuovo: le app sono quelle che la Postazione elenca già.
+ */
+@Composable
+internal fun BollaMieApp(model: PostazioneModel, id: String, col: Colori, onAggiungi: () -> Unit) {
+    val d = model.disposizioneDi(id)
+    val chiavi = Griglia.tutte(model.appPagine[id].orEmpty())
+    var tutte by remember(id) { mutableStateOf(false) }
+    var menu by remember { mutableStateOf<String?>(null) }
+    val posti = d.colonne * d.righe
+    val mostrate: List<String?> = (if (tutte) chiavi else chiavi.take(posti)).let { v ->
+        // Il + sta nell'ultima casella libera; con la bolla piena lo si trova aprendo «Tutte».
+        if (tutte || v.size < posti) v + null else v
+    }
+    if (chiavi.isEmpty()) Text(stringResource(R.string.b_mie_app_vuota), color = col.sotto, fontSize = 13.sp)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val cella = maxWidth / d.colonne
+        val lato = d.icona.dp.coerceAtMost(cella - 10.dp).coerceAtLeast(24.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            mostrate.chunked(d.colonne).forEach { riga ->
+                Row(Modifier.fillMaxWidth()) {
+                    riga.forEach { k ->
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
+                            if (k == null) {
+                                Column(Modifier.clickable { onAggiungi() }.padding(vertical = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Box(Modifier.size(lato).border(1.5.dp, col.accento.copy(alpha = 0.5f), CircleShape), contentAlignment = Alignment.Center) {
+                                        Icon(EuriseIcons.plus(), stringResource(R.string.aggiungi_app), Modifier.size(lato * 0.42f), tint = col.accento)
+                                    }
+                                }
+                            } else {
+                                TesseraApp(
+                                    model, k, col, col.inchiostro, dimensione = lato, nomi = d.nomi,
+                                    onTocco = { model.apri(k) }, onLungo = { menu = k },
+                                )
+                                DropdownMenu(menu == k, onDismissRequest = { menu = null }) {
+                                    val voce: @Composable (String, () -> Unit) -> Unit = { t, fai -> DropdownMenuItem(text = { Text(t) }, onClick = { menu = null; fai() }) }
+                                    voce(stringResource(R.string.b_prima)) { model.spostaInPagina(id, k, -1) }
+                                    voce(stringResource(R.string.b_dopo)) { model.spostaInPagina(id, k, 1) }
+                                    voce(stringResource(R.string.b_mie_app_togli)) { model.togliDaPagina(id, k) }
+                                }
+                            }
+                        }
+                    }
+                    repeat(d.colonne - riga.size) { Box(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+    if (chiavi.size > posti || tutte) {
+        Text(
+            if (tutte) stringResource(R.string.b_mie_app_meno) else stringResource(R.string.b_mie_app_tutte, chiavi.size),
+            color = col.accento, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.clickable { tutte = !tutte }.padding(vertical = 4.dp),
+        )
+    }
 }
 
 private const val TUTTE = "*"

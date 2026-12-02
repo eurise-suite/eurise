@@ -139,6 +139,10 @@ fun PostazioneScreen(model: PostazioneModel, home: Flow<Unit>) {
     val cielo = model.cielo
     val suCielo = testoSulCielo(cielo)
     val apriCassetto: (Boolean) -> Unit = { cerca -> cercaSubito = cerca; scegliPer = null; cassetto = true }
+    // La bolla «Le mie app» chiede un'app: il cassetto si apre partendo dalle più usate, come per le pagine.
+    LaunchedEffect(model.sceltaChiesta) {
+        model.sceltaChiesta?.let { g -> scegliPer = g; cercaSubito = false; cassetto = true; model.sceltaAperta() }
+    }
     val paginaAi: String? = model.pagine.getOrNull(pager.currentPage)?.id
     // I gesti a due e tre dita: cerca, AI e «tutte le app» li fa la schermata, il resto il modello.
     val onGesto: (Gesto) -> Unit = { g ->

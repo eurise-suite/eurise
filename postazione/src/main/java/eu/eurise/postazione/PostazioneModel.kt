@@ -320,7 +320,8 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
         val insieme = chiavi.toSet()
         gruppi = dock.associate { c -> c.id to appDi(c, chiavi, insieme) }
         ricalcolaMusica(chiavi)
-        disposizioni = pagine.associate { p -> p.id to Disposizione.leggi(prefs.getString(K_PAGINA_GRIGLIA + p.id, null)) }
+        disposizioni = pagine.associate { p -> p.id to Disposizione.leggi(prefs.getString(K_PAGINA_GRIGLIA + p.id, null)) } +
+            linguette.associate { l -> Griglia.bolla(l.id).let { it to leggiDisposizione(it) } }
         val riempi = prefs.getString(K_PAGINA_RIEMPI, null)
         appPagine = pagine.associate { p ->
             val lette = Griglia.leggi(prefs.getString(K_PAGINA_APP + p.id, null), insieme) ?: emptyList()
@@ -331,8 +332,27 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
                 prefs.edit().putString(K_PAGINA_APP + p.id, Griglia.scrivi(piene)).remove(K_PAGINA_RIEMPI).apply()
                 p.id to piene
             } else p.id to lette
+        } + linguette.associate { l ->
+            // La bolla «Le mie app» di ogni linguetta: solo le app scelte, nessun riempimento da solo.
+            Griglia.bolla(l.id).let { it to (Griglia.leggi(prefs.getString(K_PAGINA_APP + it, null), insieme) ?: emptyList()) }
         }
     }
+
+    private fun leggiDisposizione(id: String): Disposizione = prefs.getString(K_PAGINA_GRIGLIA + id, null).let {
+        if (Griglia.eBolla(id)) Disposizione.leggi(it, Disposizione.BOLLA, Disposizione.RIGHE_BOLLA) else Disposizione.leggi(it)
+    }
+
+    /** Le misure della griglia [id] (pagina o bolla «Le mie app»), quelle di partenza se non sono mai state cambiate. */
+    fun disposizioneDi(id: String): Disposizione =
+        disposizioni[id] ?: if (Griglia.eBolla(id)) Disposizione.BOLLA else Disposizione()
+
+    /**
+     * Una bolla chiede di scegliere un'app nel cassetto (`pagina:bolla.<linguetta>`): la Postazione apre il cassetto e
+     * la richiesta si svuota ([sceltaAperta]).
+     */
+    var sceltaChiesta by mutableStateOf<String?>(null); private set
+    fun scegliAppPer(g: String) { sceltaChiesta = g }
+    fun sceltaAperta() { sceltaChiesta = null }
 
     /** Le app musicali per la fila della bolla Ascolto ([AppMusica]). */
     var appMusica by mutableStateOf<List<String>>(emptyList()); private set
@@ -468,7 +488,10 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
         if (linguette.size <= 1) return
         salvaLinguette(linguette.filter { it.id != l.id })
         bolle = bolle - l.id
-        prefs.edit().remove(K_BOLLE + l.id).apply()
+        val griglia = Griglia.bolla(l.id)
+        appPagine = appPagine - griglia
+        disposizioni = disposizioni - griglia
+        prefs.edit().remove(K_BOLLE + l.id).remove(K_PAGINA_APP + griglia).remove(K_PAGINA_GRIGLIA + griglia).apply()
         if (manuale == l.id) { manuale = null; autoAllaScelta = null; prefs.edit().remove(K_MANUALE_ID).remove(K_AUTO).apply() }
     }
 
@@ -515,7 +538,7 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
 
     /** Aggiunge in fondo alla pagina le più usate che mancano, quante ne stanno in uno schermo. */
     fun riempiConPiuUsate(id: String) {
-        val d = disposizioni[id] ?: Disposizione()
+        val d = disposizioneDi(id)
         griglia(id) { Griglia.riempi(it, piuUsate(d.colonne * d.righe)) }
     }
 

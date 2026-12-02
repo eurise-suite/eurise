@@ -12,10 +12,11 @@ data class Linguetta(val id: String, val nome: String, val tipo: Tipo)
 /**
  * I tipi di bolla di una linguetta (tavola «Bolle», 27 novembre 2026). Dal 29 novembre anche tutte quelle della
  * Scrivania: Documenti, Note fissate, Calendario, Ricetta, Video, Borsa e Salute arrivano dall'app Eurise
- * ([TipoBolla.suite]); Orologio, Promemoria, Codici, Messaggi e Widget si fanno qui.
+ * ([TipoBolla.suite]); Orologio, Promemoria, Codici, Messaggi e Widget si fanno qui. Dal 2 dicembre «Le mie app»
+ * ([MieApp]): icone scelte tra le app installate, con colonne, righe e misura delle icone a scelta ([Griglia.bolla]).
  */
 enum class TipoBolla(val suite: String? = null) {
-    Prossimo, Cercato, Rispondere, DaFare, Farmaci, Meteo, Ascolto, Notizie, Oroscopo, Preferiti, Auto,
+    Prossimo, Cercato, Rispondere, DaFare, Farmaci, Meteo, Ascolto, Notizie, Oroscopo, Preferiti, MieApp, Auto,
     Documenti("files"), NoteFissate("notes"), Calendario("calendar"), Ricetta("recipe"), Video("videos"), Borsa("stocks"), Salute("health"),
     Orologio, Promemoria, Codici, Messaggi, Widget,
 }

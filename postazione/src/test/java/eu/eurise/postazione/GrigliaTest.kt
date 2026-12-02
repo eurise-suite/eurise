@@ -60,4 +60,17 @@ class GrigliaTest {
         val d = Disposizione(5, 7, 60, true)
         assertEquals(d, Disposizione.leggi(Disposizione.scrivi(d)))
     }
+
+    @Test fun bollaLeMieApp() {
+        val id = Griglia.bolla("lavoro")
+        assertEquals("bolla.lavoro", id)
+        assertEquals(true, Griglia.eBolla(id))
+        assertEquals(false, Griglia.eBolla("lavoro"))
+        // Senza misure salvate: quelle della bolla; una riga sola è permessa nella bolla, non nelle pagine.
+        assertEquals(Disposizione.BOLLA, Disposizione.leggi(null, Disposizione.BOLLA, Disposizione.RIGHE_BOLLA))
+        val una = Disposizione.BOLLA.copy(righe = 1)
+        assertEquals(una, Disposizione.leggi(Disposizione.scrivi(una), Disposizione.BOLLA, Disposizione.RIGHE_BOLLA))
+        assertEquals(3, Disposizione.leggi(Disposizione.scrivi(una)).righe)
+        assertEquals(6, Disposizione.leggi("4\t40\t48\t1", Disposizione.BOLLA, Disposizione.RIGHE_BOLLA).righe)
+    }
 }

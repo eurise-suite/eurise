@@ -604,16 +604,22 @@ class MailModel(private val context: Context, private val scope: CoroutineScope)
             val result = withContext<LinkResult>(Dispatchers.IO) {
                 val secret = Vault.seal(password)
                 val fromBackup = restoredSettings(address)
+                // Dominio personale (es. il proprio su Infomaniak): chi riceve la posta lo dice il record MX, chiesto al
+                // DNS del telefono e prima di Thunderbird.
+                val mx = if (fromBackup == null && Providers.known(address) == null) Mx.hosts(domain) else emptyList()
+                if (Providers.closedByMx(mx)) return@withContext LinkResult.Failed(R.string.ml_err_closed)
+                val viaMx = Providers.byMx(mx)
                 val candidates = buildList {
                     fromBackup?.let { add(it.first) }
                     Providers.known(address)?.let { add(it.settings) }
-                    autoconfig(address)?.let { add(it) }
+                    viaMx?.let { add(it.settings) }
+                    if (viaMx == null) autoconfig(address)?.let { add(it) }
                     addAll(Providers.guesses(address))
                 }.distinct()
                 var lastAuth = false
                 for (settings in candidates) {
                     val tint = fromBackup?.second ?: ((accounts.size) % ACCOUNT_TINTS.size)
-                    val label = Providers.known(address)?.name ?: domain.substringBefore('.').replaceFirstChar { it.uppercase() }
+                    val label = Providers.known(address)?.name ?: viaMx?.name ?: domain.substringBefore('.').replaceFirstChar { it.uppercase() }
                     val account = Account(UUID.randomUUID().toString(), address, name.trim(), label, settings, secret, tint)
                     val outcome = runCatching { MailClient(account).check() }
                     if (outcome.isSuccess) return@withContext LinkResult.Done(account)

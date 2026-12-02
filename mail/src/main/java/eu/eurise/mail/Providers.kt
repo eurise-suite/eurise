@@ -62,6 +62,23 @@ object Providers {
 
     fun isValidEmail(email: String): Boolean = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}$").matches(email.trim())
 
+    /**
+     * Chi riceve la posta di un dominio personale, dai suoi server MX ([Mx]): la fine del nome del server dice il
+     * fornitore. Solo fornitori che ospitano domini personali con IMAP.
+     */
+    private val MX = mapOf("infomaniak.ch" to "Infomaniak", "infomaniak.com" to "Infomaniak", "mailbox.org" to "mailbox.org")
+
+    /** Proton e Tuta anche con un dominio personale: niente IMAP sul telefono. */
+    private val MX_CLOSED = listOf("protonmail.ch", "proton.ch", "tutanota.de", "tuta.com")
+
+    private fun finisce(host: String, dominio: String) = host == dominio || host.endsWith(".$dominio")
+
+    fun byMx(hosts: List<String>): Provider? = hosts.firstNotNullOfOrNull { h ->
+        MX.entries.firstOrNull { finisce(h.trimEnd('.').lowercase(), it.key) }?.let { e -> KNOWN.firstOrNull { it.name == e.value } }
+    }
+
+    fun closedByMx(hosts: List<String>): Boolean = hosts.any { h -> MX_CLOSED.any { finisce(h.trimEnd('.').lowercase(), it) } }
+
     fun known(email: String): Provider? {
         val d = domainOf(email)
         return KNOWN.firstOrNull { d in it.domains }
