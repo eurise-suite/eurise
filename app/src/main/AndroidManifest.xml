@@ -128,12 +128,17 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
-        <!-- File, Scanner, Agenda, Calendario, Attività, Note e Backup con la loro icona tra le app di Android: aprono l'app Eurise su quella sezione. -->
+        <!--
+          File, Scanner, Agenda, Calendario, Attività, Note e Backup con la loro icona tra le app di Android: aprono l'app Eurise
+          su quella sezione. Affinità vuota (2 dicembre 2026): con quella dell'app, se Eurise era stata aperta da quella stessa
+          icona Android riportava davanti l'app com'era (per esempio l'Agenda dopo aver chiuso lo Scanner) senza passare da qui.
+        -->
         <activity
             android:name=".SectionShortcutActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:noHistory="true"
+            android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
         <activity-alias
             android:name=".FileApp"

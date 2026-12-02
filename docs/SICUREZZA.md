@@ -1150,3 +1150,11 @@ né telemetria trovata.
 - Ora `SmsLink` legge a mano destinatari e testo, con limiti (20 destinatari, 5000 caratteri, anche per `sms_body`);
   gli schemi che non sono SMS si ignorano. Il testo resta solo precompilato: si invia sempre e solo con il tasto.
 - Prova delle porte: link `sms:`/`smsto:`/`mmsto:` storti, in VIEW e SENDTO, non fanno chiudere Messaggi.
+
+### App Eurise, icone delle sezioni: 2 dicembre 2026 (giro in compilazione)
+- Segnalazione del proprietario: l'icona Scanner apre l'Agenda. Riprodotto sull'emulatore: se l'app era stata aperta da
+  quella stessa icona (poi «Chiudi» lascia l'Agenda), il tocco dopo riportava davanti l'app com'era. Correzione:
+  `SectionShortcutActivity` con `taskAffinity=""` (vale per File, Scanner, Agenda, Calendario, Attività, Note, Backup).
+  Nessuna porta nuova: l'attività resta non esportata, le icone sono gli alias di sempre.
+- Prova delle porte: l'icona Scanner senza permesso chiede la fotocamera, con il permesso apre lo Scanner, anche con
+  l'app già aperta e dopo averlo chiuso.
