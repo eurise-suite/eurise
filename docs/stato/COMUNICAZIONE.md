@@ -817,3 +817,16 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
   (`sms:123?body=…`, indirizzo opaco su cui `Uri.getQueryParameter` lancia un'eccezione; segnalato dal Fairphone 6,
   Android 16). Ora lo legge `data/SmsLink.kt` (test `SmsLinkTest`): destinatari e testo, al massimo 20 destinatari e
   5000 caratteri; un indirizzo storto dà solo meno dati, uno che non è un SMS si ignora.
+
+## Email, domini personali dal record MX: 2 dicembre 2026, sera (giro 1281 della chat di Sicurezza)
+- Chiude il punto «MX per i domini personali» delle cose rimaste. Il proprietario ha un dominio suo su Infomaniak con due
+  caselle (la sua e una «segreteria» condivisa). Collegando un indirizzo che non è nella tabella, Eurise Posta chiede il
+  record MX al DNS del telefono (`Mx.kt`, Android 10+) e, se il server è di Infomaniak o mailbox.org, usa i loro server
+  (Infomaniak: `mail.infomaniak.com`, IMAP 993 SSL, SMTP 587 STARTTLS). Proton e Tuta con dominio proprio: spiegazione
+  del Bridge. Poi, come prima, Thunderbird e i nomi comuni sul dominio. Test in `MxTest`.
+- Ogni casella vuole la sua password di Infomaniak per le app (creata nel Manager per quell'indirizzo): la casella
+  condivisa si collega come seconda casella e compare nella posta unificata.
+- Prossimi passi proposti: firma e «Invia come» per scegliere da quale casella rispondere; calendario e rubrica
+  di Infomaniak con DAVx⁵ (CalDAV/CardDAV, `sync.infomaniak.com`), che il Calendario e la Rubrica della suite leggono già
+  dal telefono.
+

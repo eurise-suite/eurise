@@ -873,3 +873,15 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
     browser che le ha create). Chiavi `pin:pacchetto/id` (`data/Webapp.kt`, test in `WebappTest`).
   - **Dock**: il posto delle app dalla A alla Z ora è un'icona (griglia), non più la scritta «A–Z». L'icona delle misure
     della pagina a sinistra diventa quella dei cursori, per non confonderle.
+
+## 2 dicembre 2026, sera: Postazione, bolla «Le mie app» (dalla chat di Sicurezza, giro 1281)
+- Richiesta del proprietario: una bolla con le icone scelte tra le app installate, righe, colonne e misura delle icone
+  personalizzabili. `TipoBolla.MieApp` (si aggiunge da «Aggiungi una bolla»); dentro, la stessa griglia delle pagine a
+  sinistra (`TesseraApp`, `MisureGriglia` comune): «Griglia» nel titolo apre colonne (3–7), righe (1–6), icone (36–72 dp),
+  nomi e «Aggiungi le più usate»; il + apre il cassetto partendo dalle più usate; pressione lunga su un'app: Prima, Dopo,
+  Togli dalla bolla. Le app oltre le righe scelte si vedono con «Tutte (n)». Nelle bolle da mezza riga le icone si
+  rimpiccioliscono per stare nelle colonne.
+- Dati: id `bolla.<linguetta>` con le chiavi delle pagine (`Griglia.bolla`, `Disposizione.BOLLA`, test in `GrigliaTest`).
+- Da vedere sul telefono: misure di partenza (quattro colonne, due righe, icone 48 dp) e se serve la bolla più di una per
+  linguetta (oggi una, come gli altri tipi).
+

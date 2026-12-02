@@ -3,7 +3,8 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1274** (2 dicembre: le icone delle sezioni dell'app Eurise riaprono sempre la loro
+- **Ultimo giro pubblicato**: **1281** (2 dicembre, sera: Postazione con la bolla «Le mie app», Eurise Posta che trova i
+  server dei domini personali dal record MX; prova delle porte anche su Android 16; vedi in fondo). Prima: **1274** (2 dicembre: le icone delle sezioni dell'app Eurise riaprono sempre la loro
   sezione, lo Scanner non apre più l'Agenda; vedi in fondo). Prima: **1267** (1 dicembre: Messaggi non si chiude più con i link sms: con il testo;
   prova completa delle webapp verso la Postazione; vedi in fondo). Prima: **1251** (30 novembre, notte: Postazione, webapp dei browser tra tutte le app, con
   conferma per le app fuori dalla suite; icona per «tutte le app» nella dock; vedi in fondo). Prima: **1247** (30 novembre, sera: Postazione, dock delle categorie a nove posti con A–Z a
@@ -1167,3 +1168,23 @@ né telemetria trovata.
   Nessuna porta nuova: l'attività resta non esportata, le icone sono gli alias di sempre.
 - Prova delle porte: l'icona Scanner senza permesso chiede la fotocamera, con il permesso apre lo Scanner, anche con
   l'app già aperta e dopo averlo chiuso.
+
+### Postazione «Le mie app» ed Eurise Posta con i domini personali: 2 dicembre 2026, sera (giro 1281)
+- **Prova delle porte su Android 16**: ora gira sempre su API 34 e 36 (matrice in `prova-porte.yml`), perché il telefono
+  del proprietario è un Fairphone 6 con Android 16. Per lanciarla a mano su un giro del ramo di lavoro:
+  `POST /repos/eurise-suite/eurise/actions/workflows/prova-porte.yml/dispatches` con `ref: brand` e `run_id` (dal ramo di
+  lavoro il push la fa partire subito, ma con gli APK dell'ultimo giro già finito).
+- **Postazione, bolla «Le mie app»** (richiesta del proprietario): le app scelte tra quelle installate, con colonne, righe
+  (da una a sei) e misura delle icone a scelta. Riusa la griglia delle pagine a sinistra: si salva nelle preferenze private
+  della Postazione con l'id `bolla.<linguetta>` (`pagina.app.bolla.…`, `pagina.griglia.…`), si pulisce quando si toglie la
+  linguetta. Nessun permesso nuovo, nessuna porta nuova, nessuna rete: le app sono quelle che la Postazione elenca già.
+- **Eurise Posta, domini personali**: con un indirizzo su un dominio proprio (il proprietario lo ha su Infomaniak) i
+  server non si trovavano (la tabella riconosceva solo `ik.me`, `ikmail.com`, `etik.com`). Ora `Mx.kt` chiede il record
+  MX al **DNS del telefono** (`DnsResolver.rawQuery`, Android 10+, rispetta il DNS privato) con il solo dominio, prima
+  delle impostazioni pubbliche di Thunderbird: per i fornitori conosciuti il dominio non esce nemmeno verso Thunderbird.
+  `Dns.mx` legge la risposta a mano (RFC 1035) con limiti: nomi compressi seguiti al massimo 16 volte, etichette di 63
+  byte, nomi di 255, ogni lettura controllata; una risposta storta dà un elenco vuoto, mai un arresto (test `MxTest`).
+  Riconosciuti Infomaniak e mailbox.org; Proton e Tuta con dominio proprio ricevono la spiegazione del Bridge. Le
+  connessioni restano solo SSL o STARTTLS con controllo del nome del server. Nessun permesso nuovo (Email ha già la rete).
+- Si installano sopra: nessun cambio di firma. Cambiano gli APK della Postazione e di Email.
+
