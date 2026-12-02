@@ -1144,6 +1144,14 @@ né telemetria trovata.
   Postazione, che la rilegge tra tutte le app): verde sul giro 1264. Da capire sul telefono se la Postazione è la
   schermata Home predefinita e se compare la conferma. Nota: negli APK di prova `BuildConfig.DEBUG` è falso (non sono
   «debuggable»): la variante si legge dal nome del pacchetto, come dice già la regola.
+- 2 dicembre 2026: sul telefono la Postazione è la Home predefinita ma la conferma **non compare**. La prova delle porte
+  ora gira anche su **Android 16 (API 36)**, come il Fairphone 6 (matrice 34 e 36 in `prova-porte.yml`): verde anche lì
+  (`supportato=true`, conferma, «Aggiungi», webapp tra tutte le app). Il guasto non è nella Postazione: i browser
+  Chromium (Vivaldi, Brave, Chrome senza WebAPK) chiedono `isRequestPinShortcutSupported()` e se la risposta è «no»
+  ripiegano sul vecchio `INSTALL_SHORTCUT`, che Android 16 scarta, mostrando comunque «aggiunta» (stesso caso in
+  brave/brave-browser#62112). Chromium tiene la risposta finché il browser resta aperto: se Vivaldi era partito con
+  un'altra Home, continua a non chiedere. Da provare sul telefono: arresto forzato di Vivaldi, poi di nuovo
+  «Aggiungi a schermata Home». Nessuna modifica al codice delle app.
 
 ### Messaggi, link sms: con il testo: 1 dicembre 2026 (giro 1267)
 - Un link `sms:123?body=…` (da una pagina web o da qualsiasi app, senza permessi) faceva **chiudere Messaggi**:
