@@ -159,6 +159,20 @@ adb shell am start -W -n eu.eurise.hub.debug/eu.eurise.hub.AgendaApp >/dev/null 
 adb shell am start -W -n eu.eurise.hub.debug/eu.eurise.hub.ScannerApp >/dev/null 2>&1; sleep 6
 sc=$(schermo 20); echo "  scanner dall'Agenda: $sc"
 echo "$sc" | grep -q 'content-desc="Chiudi"' && ok "l'icona Scanner apre lo Scanner anche con l'app già aperta" || ko "con l'app già aperta l'icona Scanner non apre lo Scanner"
+# Come dal telefono: icona Scanner da una schermata Home (MAIN/LAUNCHER, nuova attività), «Chiudi» (resta l'Agenda),
+# Home, di nuovo l'icona Scanner: deve riaprire lo Scanner, non riportare davanti l'Agenda.
+icona() { adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n "eu.eurise.hub.debug/eu.eurise.hub.$1" >/dev/null 2>&1; }
+adb shell am force-stop eu.eurise.hub.debug
+adb shell input keyevent KEYCODE_HOME; sleep 2
+icona ScannerApp; sleep 6
+adb shell uiautomator dump /sdcard/s.xml >/dev/null 2>&1
+b=$(adb shell cat /sdcard/s.xml | tr '>' '\n' | grep -m1 'content-desc="Chiudi"' | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/')
+set -- $b; [ $# -eq 4 ] && adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); sleep 3
+echo "  dopo Chiudi: $(schermo 6)"
+adb shell input keyevent KEYCODE_HOME; sleep 2
+icona ScannerApp; sleep 6
+sc=$(schermo 12); echo "  di nuovo l'icona Scanner: $sc"
+echo "$sc" | grep -q 'content-desc="Chiudi"' && ok "l'icona Scanner riapre lo Scanner dopo averlo chiuso" || ko "dopo aver chiuso lo Scanner, l'icona Scanner riporta davanti un'altra sezione"
 adb logcat -d -b crash 2>/dev/null | grep -A6 "eu.eurise.hub" | head -10 | sed 's/^/  crash: /'
 adb shell input keyevent KEYCODE_HOME
 
