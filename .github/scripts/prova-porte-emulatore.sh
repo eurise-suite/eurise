@@ -140,6 +140,10 @@ adb logcat -d 2>/dev/null | grep -iE "ShortcutService|PinItem|CONFIRM_PIN|Webapp
 schermo() { adb shell uiautomator dump /sdcard/s.xml >/dev/null 2>&1; adb shell cat /sdcard/s.xml 2>/dev/null | grep -o '\(text\|content-desc\)="[^"]*"' | grep -v '=""' | head -${1:-12} | tr '\n' ' '; }
 adb shell pm revoke eu.eurise.hub.debug android.permission.CAMERA >/dev/null 2>&1
 adb shell am force-stop eu.eurise.hub.debug
+# Il benvenuto della privacy (una volta sola) si chiude prima: copre la schermata.
+adb shell am start -W -n eu.eurise.hub.debug/eu.eurise.hub.MainActivity >/dev/null 2>&1; sleep 6
+schermo 3 | grep -q "BENVENUTO" && { adb shell input keyevent KEYCODE_BACK; sleep 2; }
+adb shell am force-stop eu.eurise.hub.debug
 adb shell am start -W -n eu.eurise.hub.debug/eu.eurise.hub.ScannerApp >/dev/null 2>&1; sleep 6
 sc=$(schermo); echo "  scanner senza permesso: $sc"
 echo "$sc" | grep -q "Serve la fotocamera" && ok "l'icona Scanner senza permesso chiede la fotocamera" || ko "l'icona Scanner senza permesso non chiede la fotocamera"
