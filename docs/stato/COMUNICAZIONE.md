@@ -830,3 +830,8 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
   di Infomaniak con DAVx⁵ (CalDAV/CardDAV, `sync.infomaniak.com`), che il Calendario e la Rubrica della suite leggono già
   dal telefono.
 
+- 3 dicembre 2026: tavola **MailRispondiFirme** sulla tela (pagina «Chat ed Email», riga di Eurise Email), da approvare:
+  «Rispondi come» (casella a cui è arrivata, nome che vede chi riceve, «Ha già risposto Laura» cercando nelle Inviate
+  della segreteria la risposta con lo stesso In-Reply-To, «Risposta da…» segnata sul server) e «Caselle e firme» (nome
+  per chi riceve, firma completa e firma breve per le risposte, chi risponde nella firma della segreteria, solo testo).
+  La tela è a 512 file, il massimo: per altre tavole serve togliere o unire tavole vecchie.
