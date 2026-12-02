@@ -135,6 +135,29 @@ else
 fi
 adb logcat -d 2>/dev/null | grep -iE "ShortcutService|PinItem|CONFIRM_PIN|WebappActivity|postazione" | tail -15 | sed 's/^/  log: /'
 
+# Icona Scanner dell'app Eurise (2 dicembre 2026: il proprietario finisce nell'Agenda). Senza permesso deve chiedere la
+# fotocamera; con il permesso deve restare sullo Scanner.
+schermo() { adb shell uiautomator dump /sdcard/s.xml >/dev/null 2>&1; adb shell cat /sdcard/s.xml 2>/dev/null | grep -o '\(text\|content-desc\)="[^"]*"' | grep -v '=""' | head -${1:-12} | tr '\n' ' '; }
+adb shell pm revoke eu.eurise.hub.debug android.permission.CAMERA >/dev/null 2>&1
+adb shell am force-stop eu.eurise.hub.debug
+adb shell am start -W -n eu.eurise.hub.debug/eu.eurise.hub.ScannerApp >/dev/null 2>&1; sleep 6
+sc=$(schermo); echo "  scanner senza permesso: $sc"
+echo "$sc" | grep -q "Serve la fotocamera" && ok "l'icona Scanner senza permesso chiede la fotocamera" || ko "l'icona Scanner senza permesso non chiede la fotocamera"
+adb shell pm grant eu.eurise.hub.debug android.permission.CAMERA >/dev/null 2>&1
+adb shell am force-stop eu.eurise.hub.debug
+adb shell am start -W -n eu.eurise.hub.debug/eu.eurise.hub.ScannerApp >/dev/null 2>&1; sleep 8
+sc=$(schermo 20); echo "  scanner con permesso: $sc"
+adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E "topResumedActivity" | sed 's/^/  davanti: /'
+echo "$sc" | grep -q 'content-desc="Chiudi"' && ok "l'icona Scanner apre lo Scanner" || ko "l'icona Scanner non apre lo Scanner"
+# Con l'app già aperta su un'altra sezione.
+adb shell input keyevent KEYCODE_HOME; sleep 2
+adb shell am start -W -n eu.eurise.hub.debug/eu.eurise.hub.AgendaApp >/dev/null 2>&1; sleep 5
+adb shell am start -W -n eu.eurise.hub.debug/eu.eurise.hub.ScannerApp >/dev/null 2>&1; sleep 6
+sc=$(schermo 20); echo "  scanner dall'Agenda: $sc"
+echo "$sc" | grep -q 'content-desc="Chiudi"' && ok "l'icona Scanner apre lo Scanner anche con l'app già aperta" || ko "con l'app già aperta l'icona Scanner non apre lo Scanner"
+adb logcat -d -b crash 2>/dev/null | grep -A6 "eu.eurise.hub" | head -10 | sed 's/^/  crash: /'
+adb shell input keyevent KEYCODE_HOME
+
 # Messaggi e i link sms: con il testo (1 dicembre 2026): indirizzi opachi che facevano chiudere l'app.
 adb logcat -c
 for u in "sms:123?body=ciao" "smsto:+39%20333,456?body=a%zz" "sms:?body=" "mmsto:"; do
