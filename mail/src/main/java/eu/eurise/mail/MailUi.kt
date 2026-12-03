@@ -604,7 +604,21 @@ private fun size(bytes: Int): String = when {
 @Composable
 private fun Writer(model: MailModel, actions: MailActions, start: Draft, onClose: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    var from by remember { mutableStateOf(model.account(start.from ?: "") ?: model.accounts.firstOrNull()) }
+    val reply = start.inReplyTo != null
+    // Rispondi come (tavola MailRispondiFirme): dalla casella a cui è arrivata, o nessuna finché non scegli («chiedi ogni volta»).
+    var from by remember {
+        mutableStateOf(if (reply && model.replyAsk && model.accounts.size > 1) null else model.account(start.from ?: "") ?: model.accounts.firstOrNull())
+    }
+    var breve by remember { mutableStateOf(reply) }
+    var firmaDi by remember { mutableStateOf<Account?>(null) }
+    var giaRisposta by remember { mutableStateOf<MailClient.Reply?>(null) }
+    androidx.compose.runtime.LaunchedEffect(from?.id, from?.warnAnswered) {
+        giaRisposta = null
+        val a = from ?: return@LaunchedEffect
+        val id = start.inReplyTo ?: return@LaunchedEffect
+        if (a.warnAnswered) model.alreadyAnswered(a, id) { r -> if (from?.id == a.id) giaRisposta = r }
+    }
+    val firma = from?.let { Firme.testo(model.account(it.id) ?: it, breve, model.nameForSignatures()) }.orEmpty()
     var to by remember { mutableStateOf(start.to) }
     var cc by remember { mutableStateOf(start.cc) }
     var subject by remember { mutableStateOf(start.subject) }
@@ -633,6 +647,7 @@ private fun Writer(model: MailModel, actions: MailActions, start: Draft, onClose
     val sent = stringResource(R.string.ml_sent)
     val failed = stringResource(R.string.ml_send_failed)
     val noAccount = stringResource(R.string.ml_no_account)
+    val pickBox = stringResource(R.string.ml_pick_box)
     Column(Modifier.fillMaxSize().background(scheme.background).statusBarsPadding().windowInsetsPadding(WindowInsets.ime)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             RoundIcon(EuriseIcons.close(2.2f), stringResource(R.string.ml_cancel), flat = true, onClick = onClose)
@@ -641,8 +656,9 @@ private fun Writer(model: MailModel, actions: MailActions, start: Draft, onClose
             Row(
                 Modifier.height(40.dp).clip(RoundedCornerShape(20.dp)).background(if (sending) scheme.primary.copy(alpha = 0.5f) else scheme.primary)
                     .clickable(enabled = !sending, role = Role.Button) {
-                        val account = from ?: return@clickable actions.toast(noAccount)
+                        val account = from ?: return@clickable actions.toast(if (model.accounts.isEmpty()) noAccount else pickBox)
                         if (to.isBlank()) return@clickable
+                        val withSig = Firme.conFirma(body, firma)
                         sending = true
                         val after: (Boolean) -> Unit = { ok ->
                             sending = false
@@ -650,7 +666,7 @@ private fun Writer(model: MailModel, actions: MailActions, start: Draft, onClose
                             if (ok) onClose()
                         }
                         // Approvazioni (tavola LavApprova): l'oggetto diventa «Richiesta di approvazione: …».
-                        if (approval && subject.isNotBlank()) model.askApproval(account, to, subject, body, files.toList(), after)
+                        if (approval && subject.isNotBlank()) model.askApproval(account, to, subject, withSig, files.toList(), after)
                         else if (cardKind != null) {
                             if (subject.isBlank() && cardKind != eu.eurise.core.insieme.Scheda.Kind.Condividi) { sending = false; return@clickable actions.toast(needTitle) }
                             val k = cardKind!!
@@ -680,7 +696,7 @@ private fun Writer(model: MailModel, actions: MailActions, start: Draft, onClose
                         else {
                             val at = sendAt?.atZone(java.time.ZoneId.systemDefault())?.toInstant()?.toEpochMilli()
                             val name = known.firstOrNull { it.first.equals(to.split(',').first().trim(), true) }?.second.orEmpty()
-                            model.send(account, to, cc, subject, body, start.inReplyTo, files.toList(), at, waitDays, name) { ok ->
+                            model.send(account, to, cc, subject, withSig, start.inReplyTo, files.toList(), at, waitDays, name) { ok ->
                                 if (ok && sendAt != null) { sending = false; actions.toast(context.getString(R.string.ml_w_scheduled, whenText(sendAt!!))); onClose() }
                                 else after(ok)
                             }
@@ -690,14 +706,22 @@ private fun Writer(model: MailModel, actions: MailActions, start: Draft, onClose
             ) {
                 Icon(EuriseIcons.send(2.2f), null, tint = scheme.onPrimary, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(if (sendAt != null && !approval && cardKind == null) R.string.ml_w_send_at else R.string.ml_send), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = scheme.onPrimary)
+                // «Invia come Segreteria»: con più caselle, prima di inviare si legge da quale parte.
+                val come = from?.takeIf { model.accounts.size > 1 }?.let { it.name.substringBefore(" · ").ifBlank { it.label } }?.takeIf { it.length <= 14 }
+                Text(
+                    when {
+                        sendAt != null && !approval && cardKind == null -> stringResource(R.string.ml_w_send_at)
+                        come != null -> stringResource(R.string.ml_send_as, come)
+                        else -> stringResource(R.string.ml_send)
+                    },
+                    fontSize = 14.sp, fontWeight = FontWeight.Bold, color = scheme.onPrimary,
+                )
             }
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            giaRisposta?.let { GiaRisposto(it) }
             if (model.accounts.size > 1) {
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    model.accounts.forEach { a -> Chip(a.email, selected = from?.id == a.id) { from = a } }
-                }
+                RispondiCome(model, from, start.from, reply) { from = it }
             } else if (from != null) {
                 Text(stringResource(R.string.ml_from_line, from!!.email), fontSize = 13.sp, color = scheme.onSurfaceVariant)
             }
@@ -747,10 +771,16 @@ private fun Writer(model: MailModel, actions: MailActions, start: Draft, onClose
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
+            if (cardKind == null && from != null) {
+                val a = model.account(from!!.id) ?: from!!
+                FirmaAnteprima(firma, breve, puoiCambiare = a.shortSignature.isNotBlank() && a.signature.isNotBlank(),
+                    onCambia = { breve = !breve }, onScrivi = { firmaDi = a })
+            }
             if (!approval && cardKind == null) WriterWork(model, to, waitDays, { waitDays = it }, sendAt) { sendAt = it }
             Spacer(Modifier.height(24.dp))
         }
     }
+    firmaDi?.let { a -> FirmaSheet(model, a) { firmaDi = null } }
 }
 
 // --- Caselle (tavola MailCaselle) ---
@@ -761,6 +791,7 @@ private fun AccountsScreen(model: MailModel, actions: MailActions, onBack: () ->
     var linking by remember { mutableStateOf<String?>(null) }
     var warning by remember { mutableStateOf(false) }
     var roles by remember { mutableStateOf(false) }
+    var firmaDi by remember { mutableStateOf<Account?>(null) }
     Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -789,11 +820,14 @@ private fun AccountsScreen(model: MailModel, actions: MailActions, onBack: () ->
                         model.changeOff(model.offRules.copy(work = if (work) model.offRules.work - a.id else model.offRules.work + a.id))
                     }
                     Spacer(Modifier.width(6.dp))
+                    Chip(stringResource(R.string.ml_sig_chip), selected = a.signature.isNotBlank() || a.shortSignature.isNotBlank()) { firmaDi = a }
+                    Spacer(Modifier.width(6.dp))
                     Chip(stringResource(R.string.ml_remove), selected = false) { model.remove(a) }
                 }
             }
         }
         if (model.offRules.work.isNotEmpty()) OffHoursCard(model)
+        if (model.accounts.isNotEmpty()) RispostaCard(model)
         // Persone e ruoli (tavola InsRuoli): chi è chi, per le proposte e per gli spazi.
         if (model.accounts.isNotEmpty()) Card {
             AddRow(EuriseIcons.person(2.2f), stringResource(eu.eurise.core.insieme.R.string.ins_roles_title), stringResource(R.string.ml_roles_sub)) { roles = true }
@@ -829,6 +863,7 @@ private fun AccountsScreen(model: MailModel, actions: MailActions, onBack: () ->
     linking?.let { LinkSheet(model, actions, onClose = { linking = null }, onLinked = { linking = null; onBack() }) }
     if (warning) ClosedWarning(onAccept = { warning = false; linking = "" }, onClose = { warning = false })
     if (roles) MailRolesList(model, actions) { roles = false }
+    firmaDi?.let { a -> FirmaSheet(model, a) { firmaDi = null } }
 }
 
 @Composable
@@ -904,18 +939,18 @@ private fun LinkSheet(model: MailModel, actions: MailActions, onClose: () -> Uni
 // --- Pezzi comuni ---
 
 @Composable
-private fun Card(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+internal fun Card(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 14.dp), content = content)
 }
 
 @Composable
-private fun SectionTitle(text: String) {
+internal fun SectionTitle(text: String) {
     Text(text.uppercase(), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.5.sp,
         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp, start = 4.dp))
 }
 
 @Composable
-private fun IconBox(icon: ImageVector) {
+internal fun IconBox(icon: ImageVector) {
     Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)), contentAlignment = Alignment.Center) {
         Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
     }
@@ -947,7 +982,7 @@ private fun AccountDot(a: Account) {
 }
 
 @Composable
-private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
+internal fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Box(
         Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(if (selected) scheme.primary else scheme.surface)
@@ -1002,7 +1037,7 @@ private fun SearchField(value: String, hint: String, onChange: (String) -> Unit)
 }
 
 @Composable
-private fun Field(label: String, value: String, type: KeyboardType, secret: Boolean = false, onChange: (String) -> Unit) {
+internal fun Field(label: String, value: String, type: KeyboardType, secret: Boolean = false, onChange: (String) -> Unit) {
     val scheme = MaterialTheme.colorScheme
     var shown by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(scheme.surface).padding(horizontal = 14.dp, vertical = 8.dp)) {

@@ -60,6 +60,44 @@ class MailModel(private val context: Context, private val scope: CoroutineScope)
         prefs.edit().putBoolean("block_images", on).apply()
     }
 
+    // --- Rispondi come e firme (tavola MailRispondiFirme, 3 dicembre 2026) ---
+
+    /** Il tuo nome nelle firme delle caselle condivise; di base quello della prima casella non condivisa. */
+    var myName by mutableStateOf(prefs.getString("my_name", null) ?: "")
+        private set
+
+    fun nameForSignatures(): String = myName.ifBlank { accounts.firstOrNull { !it.replier && it.name.isNotBlank() }?.name.orEmpty() }
+
+    @JvmName("changeMyName") fun setMyName(name: String) {
+        myName = name.take(80)
+        prefs.edit().putString("my_name", myName).apply()
+    }
+
+    /** Rispondere: dalla casella a cui è arrivata (di base) o chiedere ogni volta. */
+    var replyAsk by mutableStateOf(prefs.getBoolean("reply_ask", false))
+        private set
+
+    @JvmName("changeReplyAsk") fun setReplyAsk(on: Boolean) {
+        replyAsk = on
+        prefs.edit().putBoolean("reply_ask", on).apply()
+    }
+
+    /** Salva nome, firme e scelte di una casella (la password non cambia). */
+    fun saveAccount(a: Account) {
+        val i = accounts.indexOfFirst { it.id == a.id }
+        if (i < 0) return
+        accounts[i] = a.copy(signature = a.signature.take(MAX_FIRMA), shortSignature = a.shortSignature.take(MAX_FIRMA), name = a.name.take(120))
+        store.save(accounts.toList())
+    }
+
+    /** C'è già una risposta al messaggio [messageId] nella casella [a]? ([MailClient.replyIn]). Null se no o se non si sa. */
+    fun alreadyAnswered(a: Account, messageId: String, done: (MailClient.Reply?) -> Unit) {
+        scope.launch {
+            val r = withContext(Dispatchers.IO) { runCatching { MailClient(a).replyIn(messageId) }.getOrNull() }
+            done(r)
+        }
+    }
+
     private fun cacheFile(id: String) = MailCache.file(context, id)
 
     private fun readCache(id: String): List<Summary> = MailCache.read(context, id)
@@ -629,8 +667,10 @@ class MailModel(private val context: Context, private val scope: CoroutineScope)
                 LinkResult.Failed(if (lastAuth) R.string.ml_err_password else R.string.ml_err_servers)
             }
             if (result is LinkResult.Done) {
+                // Dal backup tornano anche le firme e le scelte della casella.
+                val extras = restored().firstOrNull { it.optString("email").equals(address, ignoreCase = true) }
                 forgetRestored(address)
-                accounts += result.account
+                accounts += extras?.let { result.account.withExtras(it) } ?: result.account
                 store.save(accounts.toList())
                 SyncWorker.schedule(context)
                 refresh()

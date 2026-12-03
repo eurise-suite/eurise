@@ -18,6 +18,7 @@ import javax.mail.UIDFolder
 import javax.mail.internet.InternetAddress
 import javax.mail.internet.MimeMessage
 import javax.mail.internet.MimeUtility
+import javax.mail.search.HeaderTerm
 
 /** Un messaggio nell'elenco (solo intestazioni: il testo si scarica quando lo apri). */
 data class Summary(
@@ -290,6 +291,47 @@ class MailClient(private val account: Account) {
                 sent.appendMessages(arrayOf(msg))
             }
         }
+        // Una risposta: l'originale è segnato «risposto» sul server, così in una casella condivisa (la segreteria) lo
+        // vedono tutti, anche dalla webmail (tavola MailRispondiFirme).
+        if (!inReplyTo.isNullOrBlank()) runCatching { markAnswered(inReplyTo) }
+    }
+
+    /** Segna «risposto» il messaggio [messageId] della posta in arrivo. */
+    private fun markAnswered(messageId: String) = inbox(Folder.READ_WRITE) { f ->
+        f.search(HeaderTerm("Message-ID", messageId)).forEach { it.setFlag(Flags.Flag.ANSWERED, true) }
+    }
+
+    /** Una risposta già data: quando ([date], null se si sa solo dal segno sul server), chi l'ha firmata, il testo. */
+    data class Reply(val date: Long?, val signer: String?, val text: String)
+
+    /**
+     * C'è già una risposta a [messageId]? Si cerca nelle Inviate della casella il messaggio con quell'In-Reply-To (la
+     * risposta di un collega dalla segreteria condivisa, o la tua da un altro dispositivo); se non c'è, basta il segno
+     * «risposto» sull'originale (risposte dalla webmail che non salvano nelle Inviate). Tutto in sola lettura, sul server
+     * della casella: non esce nulla.
+     */
+    fun replyIn(messageId: String): Reply? = store { s ->
+        val sent = special(s, "\\Sent", SENT_NAMES)
+        if (sent != null) {
+            sent.open(Folder.READ_ONLY)
+            try {
+                val found = sent.search(HeaderTerm("In-Reply-To", messageId))
+                    .filter { m -> m.getHeader("In-Reply-To").orEmpty().any { it.trim() == messageId.trim() } }
+                    .maxByOrNull { (it.sentDate ?: it.receivedDate ?: Date(0)).time }
+                if (found != null) {
+                    val parts = Parts()
+                    parts.walk(found)
+                    val text = (parts.text ?: parts.html?.let(MailText::htmlToText)).orEmpty()
+                    return@store Reply((found.sentDate ?: found.receivedDate)?.time, Firme.chiDallaFirma(text), text.take(1500))
+                }
+            } finally { runCatching { sent.close(false) } }
+        }
+        val inbox = s.getFolder("INBOX")
+        inbox.open(Folder.READ_ONLY)
+        try {
+            val answered = inbox.search(HeaderTerm("Message-ID", messageId)).any { it.isSet(Flags.Flag.ANSWERED) }
+            if (answered) Reply(null, null, "") else null
+        } finally { runCatching { inbox.close(false) } }
     }
 
     private fun addresses(list: Array<Address>?): String =
