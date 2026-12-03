@@ -835,3 +835,18 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
   della segreteria la risposta con lo stesso In-Reply-To, «Risposta da…» segnata sul server) e «Caselle e firme» (nome
   per chi riceve, firma completa e firma breve per le risposte, chi risponde nella firma della segreteria, solo testo).
   La tela è a 512 file, il massimo: per altre tavole serve togliere o unire tavole vecchie.
+
+## Email, «Rispondi come» e firme per casella: 3 dicembre 2026 (giro 1286, dalla chat di Sicurezza)
+- Tavola MailRispondiFirme approvata dal proprietario e fatta.
+- Scrivere: «Rispondi come» con una scheda per casella («arrivata qui», «casella condivisa») e «Chi riceve vede: …»;
+  il tasto dice «Invia come Segreteria» quando ci sono più caselle (nomi fino a 14 lettere, altrimenti «Invia»).
+  Sotto il testo l'anteprima della firma, «Cambia» tra breve e completa, «+ Aggiungi una firma» se manca.
+- «Ha già risposto Laura, alle 10:12» con «Vedi»: risposta trovata nelle Inviate della casella (il nome è la prima riga
+  della firma, quindi compare quando il collega usa Eurise con «chi risponde nella firma»); altrimenti «Segnata come
+  già risposta» se c'è il segno sul server. Dopo ogni risposta Eurise mette il segno «risposto» sull'originale.
+- Caselle: il chip «Firma» per ogni casella (nome per chi riceve, firma completa, firma breve, chi risponde con
+  `{nome}`, avviso «già risposta»); la scheda «Risposte e firme» con «Il tuo nome nelle caselle condivise» e
+  «Chiedi ogni volta da quale casella rispondere».
+- Da provare sul telefono con le due caselle Infomaniak: risposta dalla segreteria, avviso con una risposta data dalla
+  webmail, firma sopra la citazione.
+

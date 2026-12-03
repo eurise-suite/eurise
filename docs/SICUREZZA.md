@@ -3,7 +3,8 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1281** (2 dicembre, sera: Postazione con la bolla «Le mie app», Eurise Posta che trova i
+- **Ultimo giro pubblicato**: **1286** (3 dicembre: Eurise Posta con «Rispondi come» e le firme per casella; vedi in
+  fondo). Prima: **1281** (2 dicembre, sera: Postazione con la bolla «Le mie app», Eurise Posta che trova i
   server dei domini personali dal record MX; prova delle porte anche su Android 16; vedi in fondo). Prima: **1274** (2 dicembre: le icone delle sezioni dell'app Eurise riaprono sempre la loro
   sezione, lo Scanner non apre più l'Agenda; vedi in fondo). Prima: **1267** (1 dicembre: Messaggi non si chiude più con i link sms: con il testo;
   prova completa delle webapp verso la Postazione; vedi in fondo). Prima: **1251** (30 novembre, notte: Postazione, webapp dei browser tra tutte le app, con
@@ -1187,4 +1188,18 @@ né telemetria trovata.
   Riconosciuti Infomaniak e mailbox.org; Proton e Tuta con dominio proprio ricevono la spiegazione del Bridge. Le
   connessioni restano solo SSL o STARTTLS con controllo del nome del server. Nessun permesso nuovo (Email ha già la rete).
 - Si installano sopra: nessun cambio di firma. Cambiano gli APK della Postazione e di Email.
+
+### Eurise Posta, «Rispondi come» e firme per casella: 3 dicembre 2026 (giro 1286)
+- Dalla tavola MailRispondiFirme approvata. Nessun permesso nuovo, nessun servizio nuovo: si parla solo con il server
+  della casella, come prima. Porte verdi su Android 14 e 16 (66 controlli ciascuno).
+- **«Ha già risposto»** (`MailClient.replyIn`): in sola lettura cerca nelle Inviate della casella il messaggio con lo
+  stesso `In-Reply-To`, poi il segno `\Answered` sull'originale. Il Message-ID viene da un'email arrivata (dato di
+  fuori): va al server solo dentro `HeaderTerm` di Jakarta Mail, che lo manda come stringa IMAP quotata o letterale (niente
+  comandi aggiunti), e il risultato si confronta di nuovo con l'intestazione esatta. Il testo trovato si mostra come
+  testo semplice (mai HTML), al più 1500 caratteri.
+- Dopo una risposta l'originale è segnato `\Answered` (`markAnswered`), così nella casella condivisa lo vedono tutti.
+- **Firme**: solo testo (nessuna immagine dal web, che direbbe a un server quando chi riceve apre), al più 2000 caratteri,
+  nel file delle caselle (escluso dai backup di Android) e nel backup cifrato della suite; tornano quando si ricollega la
+  casella dal backup (`withExtras`). La firma va sotto il separatore `-- ` e sopra la citazione. Test `FirmeTest`.
+- Si installa sopra: nessun cambio di firma. Cambia solo l'APK di Email.
 
