@@ -3,7 +3,8 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1289** (5 dicembre: Telefono, errori e mancanze trovati con una revisione; vedi in
+- **Ultimo giro pubblicato**: **1293** (5 dicembre: Telefono a telefono bloccato e all'orecchio, icone delle sezioni
+  dell'app Eurise che aprivano Backup, Drive o l'Agenda; vedi in fondo). Prima: **1289** (5 dicembre: Telefono, errori e mancanze trovati con una revisione; vedi in
   fondo). Prima: **1286** (3 dicembre: Eurise Posta con «Rispondi come» e le firme per casella; vedi in
   fondo). Prima: **1281** (2 dicembre, sera: Postazione con la bolla «Le mie app», Eurise Posta che trova i
   server dei domini personali dal record MX; prova delle porte anche su Android 16; vedi in fondo). Prima: **1274** (2 dicembre: le icone delle sezioni dell'app Eurise riaprono sempre la loro
@@ -1228,4 +1229,27 @@ né telemetria trovata.
   - `onBringToForeground`: la pillola del sistema ora riporta alla chiamata.
 - **Mancanze aggiunte**: tasto 1 tenuto premuto = segreteria; cornetta a tastierino vuoto = ultimo numero chiamato.
 - Test `PhoneDataTest`. Si installa sopra; cambia solo l'APK del Telefono.
+
+### Telefono e icone dell'app Eurise: 5 dicembre 2026 (giro 1293)
+- Segnalazioni del proprietario dopo il giro 1289.
+- **Telefono, rispondere a telefono bloccato**: «Rispondi» della notifica apriva una schermata e Android chiedeva di
+  sbloccare prima di rispondere davvero. Ora è un comando a `CallActionReceiver` (non esportato, `PendingIntent`
+  immutabile come gli altri tasti) che risponde subito; la schermata della chiamata, sopra il blocco, la apre
+  `CallService` quando la chiamata diventa attiva (anche se si risponde da auricolare o auto). Nei Recenti un avviso se
+  Android 14+ nega lo schermo intero per le chiamate, con il tasto alle impostazioni.
+- **Schermo che non si spegneva all'orecchio**: il sensore lo teneva la schermata, che si ferma quando non è davanti o a
+  schermo spento. Ora lo tiene `CallService` (con la schermata che dice solo se bolla o tastierino sono aperti); il
+  rilascio aspetta che il telefono si allontani.
+- **Foto e nome che scappavano in alto a sinistra a fine chiamata**: la bolla automatica partiva mentre la schermata si
+  chiudeva. Ora si spegne subito alla fine, `onPictureInPictureRequested` la permette solo in chiamata, e la schermata si
+  chiude sfumando. Da confermare sul telefono.
+- **App Eurise, «si apre l'Agenda invece dell'app che chiedo»**: riprodotto sull'emulatore con una prova nuova (tutte le
+  icone in cinque situazioni, con un segno sicuro per ogni schermata): dopo Backup, Note e Attività l'icona Calendario
+  riapriva Backup, e la richiesta «Calendario» della Postazione apriva Drive. Causa: le richieste da fuori usavano il
+  passaggio della barra in basso, che salva e rimette le schermate aperte sopra una sezione. Ora `open()`/`openOver()`
+  tolgono lo stato salvato delle sezioni e aprono da capo. Prima della correzione la prova falliva, dopo è verde
+  (104 controlli su Android 14 e 16).
+- **Ogni app con la sua icona**: Meteo e Calcolatrice ora hanno l'icona tra le app (alias come le altre sezioni,
+  disegni della tela «Icone della suite»). Nessuna porta nuova: gli alias puntano a `SectionShortcutActivity`, non
+  esportata, che apre solo la sezione scritta nel manifest.
 
