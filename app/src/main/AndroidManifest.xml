@@ -226,6 +226,30 @@
             </intent-filter>
             <meta-data android:name="eu.eurise.section" android:value="backup" />
         </activity-alias>
+        <activity-alias
+            android:name=".WeatherApp"
+            android:exported="true"
+            android:icon="@mipmap/ic_weather_app"
+            android:label="@string/app_weather"
+            android:targetActivity=".SectionShortcutActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="eu.eurise.section" android:value="weather" />
+        </activity-alias>
+        <activity-alias
+            android:name=".CalculatorApp"
+            android:exported="true"
+            android:icon="@mipmap/ic_calculator_app"
+            android:label="@string/app_calculator"
+            android:targetActivity=".SectionShortcutActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="eu.eurise.section" android:value="calculator" />
+        </activity-alias>
         <!-- «Condividi › Note»: un testo o un link da qualsiasi app diventa una nota (15 novembre). -->
         <activity
             android:name=".ShareToNotesActivity"

@@ -57,6 +57,8 @@ object SuiteKeys {
         cls.endsWith(".TasksApp") -> "Attività"
         cls.endsWith(".NotesApp") -> "Note"
         cls.endsWith(".BackupApp") -> "Backup"
+        cls.endsWith(".WeatherApp") -> "Meteo"
+        cls.endsWith(".CalculatorApp") -> "Calcolatrice"
         else -> null
     }
 

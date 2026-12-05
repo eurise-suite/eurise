@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generato da scripts/icone.py (tela «Icone della suite», serie colorata): non modificare a mano. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="26.571" android:translateY="26.571" android:scaleX="1.1429" android:scaleY="1.1429">
+        <path android:pathData="M25.799999999999997 13.4 a7.6 7.6 0 1 0 15.2 0 a7.6 7.6 0 1 0 -15.2 0 Z" android:fillColor="#80FFFFFF" />
+        <path android:pathData="M28.0 13.4 a5.4 5.4 0 1 0 10.8 0 a5.4 5.4 0 1 0 -10.8 0 Z" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M14.400000000000002 15.6 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M23.2 15 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0 Z" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M10 31.8 H34.4 C39 31.8 41.4 28.6 40.2 25.2 C39 22 35.4 21 32.6 22.6 C31.6 17.6 26.6 15.2 21.6 17.2 C17.6 18.8 16.4 22.2 16.8 25.2 C12 24.6 8 27.6 8.4 30.2 C8.6 31.2 9.2 31.8 10 31.8 Z" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M14.4 36 C14.4 36 12.4 38.6 12.4 40 A2 2 0 0 0 16.4 40 C16.4 38.6 14.4 36 14.4 36 Z M24 37.4 C24 37.4 22 40 22 41.4 A2 2 0 0 0 26 41.4 C26 40 24 37.4 24 37.4 Z M33.6 36 C33.6 36 31.6 38.6 31.6 40 A2 2 0 0 0 35.6 40 C35.6 38.6 33.6 36 33.6 36 Z" android:fillColor="#FFFFFFFF" />
+    </group>
+</vector>

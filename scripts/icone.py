@@ -32,6 +32,8 @@ ICONS = [
     ("app/src/main/res", "ic_notes_app", "Note", False),
     ("app/src/main/res", "ic_agenda_app", "Agenda", False),
     ("app/src/main/res", "ic_backup_app", "Backup", False),
+    ("app/src/main/res", "ic_weather_app", "Meteo", False),
+    ("app/src/main/res", "ic_calculator_app", "Calcolatrice", False),
     ("voice/src/main/res", "ic_voice", "Alfred", False),
     ("browser/src/main/res", "ic_browser", "Browser", False),
     ("mail/src/main/res", "ic_mail", "Email", False),

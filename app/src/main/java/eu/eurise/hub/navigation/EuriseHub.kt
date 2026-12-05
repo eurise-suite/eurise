@@ -132,46 +132,74 @@ fun EuriseHub(data: EuriseData, request: HubRequest? = null) {
         restoreState = true
     }
 
+    /**
+     * Una richiesta da fuori (icona di una sezione, Postazione, notifica): la sezione si apre pulita. Prima si usava lo
+     * stesso passaggio della barra in basso, che salva e rimette le schermate aperte sopra la sezione: dopo Backup, Note e
+     * Attività, l'icona Calendario riapriva Backup, e altre volte l'Agenda (5 dicembre 2026, trovato sull'emulatore).
+     */
+    fun open(section: Section) {
+        val start = navController.graph.findStartDestination().id
+        Section.entries.forEach { runCatching { navController.clearBackStack(it.route) } }
+        if (section == Section.Today) {
+            navController.popBackStack(start, inclusive = false)
+            return
+        }
+        navController.navigate(section.route) {
+            popUpTo(start)
+            launchSingleTop = true
+        }
+    }
+
+    /** Una schermata che non è una sezione (Drive, Scanner, Backup…), chiesta da fuori: sopra l'Agenda, senza resti vecchi. */
+    fun openOver(route: String) {
+        val start = navController.graph.findStartDestination().id
+        Section.entries.forEach { runCatching { navController.clearBackStack(it.route) } }
+        navController.navigate(route) {
+            popUpTo(start)
+            launchSingleTop = true
+        }
+    }
+
     val ponteContext = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(request) {
         val section = request?.section ?: return@LaunchedEffect
         when {
-            section == "today" -> goTo(Section.Today)
-            section == "calendar" -> goTo(Section.Calendar)
-            section == "dates" -> navController.navigate("dates")
-            section == "medicines" -> navController.navigate("medicines")
+            section == "today" -> open(Section.Today)
+            section == "calendar" -> open(Section.Calendar)
+            section == "dates" -> openOver("dates")
+            section == "medicines" -> openOver("medicines")
             // Dall'avviso di una proposta dell'assistente.
-            section == "proposals" -> navController.navigate("calendar/assistant") { launchSingleTop = true }
+            section == "proposals" -> openOver("calendar/assistant")
             section.startsWith("day:") -> {
                 calendarDay = runCatching { java.time.LocalDate.parse(section.removePrefix("day:")) }.getOrNull()
-                goTo(Section.Calendar)
+                open(Section.Calendar)
             }
-            section == "backup" -> navController.navigate("cloud/backup")
+            section == "backup" -> openOver("cloud/backup")
             // Dalla Scrivania: «Telefono nuovo? Ripristina» e il promemoria annuale della frase.
-            section == "backup_restore" -> navController.navigate("cloud/backup?start=restore")
-            section == "backup_check" -> navController.navigate("cloud/backup?start=check")
+            section == "backup_restore" -> openOver("cloud/backup?start=restore")
+            section == "backup_check" -> openOver("cloud/backup?start=check")
             // «Collega un cloud» dalla dock di Eurise Office.
-            section == "cloud" -> navController.navigate("cloud") { launchSingleTop = true }
-            section == "clock" -> goTo(Section.Clock)
+            section == "cloud" -> openOver("cloud")
+            section == "clock" -> open(Section.Clock)
             // Dalla riga della sveglia nella home: 0 sveglie, 1 conto alla rovescia, 2 cronometro.
-            section.startsWith("clock:") -> { section.removePrefix("clock:").toIntOrNull()?.let { clockTab = it }; goTo(Section.Clock) }
-            section == "drive" -> navController.navigate("drive") { launchSingleTop = true }
-            section == "trash" -> navController.navigate("trash") { launchSingleTop = true }
-            section == "scanner" -> navController.navigate("scanner") { launchSingleTop = true }
-            section == "calculator" -> navController.navigate("calculator") { launchSingleTop = true }
-            section == "weather" -> navController.navigate("weather") { launchSingleTop = true }
-            section == "qr" -> navController.navigate("qr") { launchSingleTop = true }
-            section == "privacy" -> navController.navigate("privacy") { launchSingleTop = true }
+            section.startsWith("clock:") -> { section.removePrefix("clock:").toIntOrNull()?.let { clockTab = it }; open(Section.Clock) }
+            section == "drive" -> openOver("drive")
+            section == "trash" -> openOver("trash")
+            section == "scanner" -> openOver("scanner")
+            section == "calculator" -> openOver("calculator")
+            section == "weather" -> openOver("weather")
+            section == "qr" -> openOver("qr")
+            section == "privacy" -> openOver("privacy")
             section == "ponte" -> ponteContext.startActivity(android.content.Intent(ponteContext, eu.eurise.feature.ponte.PonteActivity::class.java))
-            section == "notes" -> goTo(Section.Notes)
+            section == "notes" -> open(Section.Notes)
             // Il Bilancio (tavole approvate il 29 novembre 2026); «bilancio:attesa» dalla notifica «Aggiungo al bilancio?».
-            section == "bilancio" -> navController.navigate("bilancio") { launchSingleTop = true }
-            section == eu.eurise.core.bilancio.Cattura.SEZIONE -> navController.navigate("bilancio/attesa") { launchSingleTop = true }
-            section == "tasks" -> goTo(Section.Tasks)
+            section == "bilancio" -> openOver("bilancio")
+            section == eu.eurise.core.bilancio.Cattura.SEZIONE -> openOver("bilancio/attesa")
+            section == "tasks" -> open(Section.Tasks)
             section == "new_event" -> navController.openEvent(null, null, null)
             section == "new_note" -> navController.openNote(null)
             section == "new_voice_note" -> navController.openNote(null, voice = true)
-            section == "new_task" -> { goTo(Section.Tasks); newTaskRequests++ }
+            section == "new_task" -> { open(Section.Tasks); newTaskRequests++ }
             section.startsWith("person:") -> navController.openPerson(section.removePrefix("person:"))
             // Dalla Postazione: un impegno («event:<id>:<inizio>») o una cosa da fare («task:<id>»).
             section.startsWith("event:") -> {
@@ -180,7 +208,7 @@ fun EuriseHub(data: EuriseData, request: HubRequest? = null) {
             }
             section.startsWith("task:") -> section.removePrefix("task:").toLongOrNull()?.let {
                 taskToOpen = it
-                goTo(Section.Tasks)
+                open(Section.Tasks)
             }
             section.startsWith("note:") -> section.removePrefix("note:").toLongOrNull()?.let { navController.openNote(it) }
             // "trip:uri:<content uri>", "trip:file:<percorso>", "trip:raw:<testo della carta d'imbarco>" (già codificati).

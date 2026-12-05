@@ -179,33 +179,44 @@ adb shell input keyevent KEYCODE_HOME
 # Tutte le icone delle sezioni (5 dicembre 2026: «spesso apro un'app Eurise e si apre l'Agenda»). Per le sezioni con la
 # barra in basso si legge la scheda selezionata; per Drive e Backup il testo sullo schermo. Cinque situazioni: app chiusa,
 # app aperta su un'altra sezione, dopo «indietro», dopo che Android ha chiuso l'app in background, dalla Postazione.
-scheda() { adb shell uiautomator dump /sdcard/s.xml >/dev/null 2>&1; adb shell cat /sdcard/s.xml 2>/dev/null | tr '>' '\n' | grep 'selected="true"' | grep -o 'text="[^"]*"\|content-desc="[^"]*"' | grep -v '=""' | head -1 | sed 's/.*="\(.*\)"/\1/'; }
 sezione() { adb shell am start -W -n eu.eurise.hub.debug/eu.eurise.hub.MainActivity --es eu.eurise.extra.SECTION "$1" -f 0x34000000 >/dev/null 2>&1; }
-controlla() { # $1 alias, $2 etichetta attesa, $3 situazione
+# Un segno che c'è solo in quella schermata (le etichette della barra in basso ci sono sempre: non bastano).
+segno() { case "$1" in
+  Calendario) echo 'Periodo precedente';; Attività) echo 'Cerca nelle attività';; Note) echo 'Cerca nelle note';;
+  Agenda) echo 'settimana [0-9]';; Drive) echo 'GB liberi';; Backup) echo 'Una copia cifrata della suite';;
+  Calcolatrice) echo 'Professionale';; Meteo) echo 'Open-Meteo\|La tua zona\|Un attimo';; esac; }
+controlla() { # $1 da dove, $2 sezione attesa, $3 situazione
   sleep 5
-  local v; v=$(scheda)
-  if [ -z "$v" ] || [ "$v" = "null" ]; then v=$(schermo 8); fi
-  echo "  $1 ($3): $v"
-  echo "$v" | grep -q "$2" && ok "icona $1 apre $2 ($3)" || ko "icona $1 non apre $2 ($3): vista «$v»"
+  local v; v=$(schermo 14)
+  echo "  $1 ($3): $(echo "$v" | cut -c1-160)"
+  echo "$v" | grep -q "$(segno "$2")" && ok "$1 apre $2 ($3)" || ko "$1 non apre $2 ($3)"
 }
-for coppia in CalendarApp:Calendario TasksApp:Attività NotesApp:Note AgendaApp:Agenda FileApp:Drive BackupApp:Backup; do
+for coppia in CalendarApp:Calendario TasksApp:Attività NotesApp:Note AgendaApp:Agenda FileApp:Drive BackupApp:Backup CalculatorApp:Calcolatrice WeatherApp:Meteo; do
   a=${coppia%%:*}; e=${coppia#*:}
   adb shell am force-stop eu.eurise.hub.debug; adb shell input keyevent KEYCODE_HOME; sleep 1
-  icona "$a"; controlla "$a" "$e" "app chiusa"
+  icona "$a"; controlla "icona $a" "$e" "app chiusa"
   adb shell input keyevent KEYCODE_HOME; sleep 1
   if [ "$a" = AgendaApp ]; then icona NotesApp; else icona AgendaApp; fi; sleep 4
   adb shell input keyevent KEYCODE_HOME; sleep 1
-  icona "$a"; controlla "$a" "$e" "app aperta su un'altra sezione"
+  icona "$a"; controlla "icona $a" "$e" "app aperta su un'altra sezione"
   adb shell input keyevent KEYCODE_BACK; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 1
-  icona "$a"; controlla "$a" "$e" "dopo indietro"
+  icona "$a"; controlla "icona $a" "$e" "dopo indietro"
   if [ "$a" = AgendaApp ]; then icona NotesApp; else icona CalendarApp; fi; sleep 4
   adb shell input keyevent KEYCODE_HOME; sleep 2
   adb shell am kill eu.eurise.hub.debug; sleep 2
-  icona "$a"; controlla "$a" "$e" "dopo la chiusura in background"
+  icona "$a"; controlla "icona $a" "$e" "dopo la chiusura in background"
 done
+# Il caso trovato il 5 dicembre: Calendario, poi Backup, Note e Attività; la richiesta «Calendario» riapriva Backup (la
+# navigazione rimetteva davanti le schermate salvate sopra la sezione).
+adb shell am force-stop eu.eurise.hub.debug; adb shell input keyevent KEYCODE_HOME; sleep 1
+for passo in CalendarApp BackupApp NotesApp TasksApp; do icona $passo; sleep 4; adb shell input keyevent KEYCODE_HOME; sleep 1; done
+icona CalendarApp; controlla "icona CalendarApp" Calendario "dopo Backup, Note e Attività"
 adb shell input keyevent KEYCODE_HOME; sleep 1
-for coppia in notes:Note tasks:Attività calendar:Calendario; do
-  sezione "${coppia%%:*}"; controlla "sezione ${coppia%%:*}" "${coppia#*:}" "dalla Postazione"
+for passo in FileApp NotesApp; do icona $passo; sleep 4; adb shell input keyevent KEYCODE_HOME; sleep 1; done
+icona AgendaApp; controlla "icona AgendaApp" Agenda "dopo Drive e Note"
+adb shell input keyevent KEYCODE_HOME; sleep 1
+for coppia in notes:Note tasks:Attività calendar:Calendario today:Agenda; do
+  sezione "${coppia%%:*}"; controlla "dalla Postazione: ${coppia%%:*}" "${coppia#*:}" "richiesta di sezione"
   adb shell input keyevent KEYCODE_HOME; sleep 1
 done
 adb logcat -d -b crash 2>/dev/null | grep -A6 "eu.eurise.hub" | head -10 | sed 's/^/  crash: /'
