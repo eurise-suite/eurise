@@ -743,6 +743,13 @@ private fun Writer(model: MailModel, actions: MailActions, start: Draft, onClose
             Field(stringResource(R.string.ml_to), to, KeyboardType.Email) { to = it }
             Field(stringResource(R.string.ml_cc), cc, KeyboardType.Email) { cc = it }
             Field(stringResource(R.string.ml_subject), subject, KeyboardType.Text) { subject = it }
+            // Gli allegati in una fila loro, sopra le azioni: in fondo alla fila delle azioni restavano fuori dallo
+            // schermo e non si vedeva che c'erano (5 dicembre 2026).
+            if (files.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                files.forEach { u ->
+                    Chip((u.lastPathSegment ?: "file").substringAfterLast('/') + "  ✕", selected = true) { files.remove(u) }
+                }
+            }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Chip("+ " + stringResource(R.string.ml_attach), selected = false) { actions.pickAttachments { picked -> files.addAll(picked.filter { it !in files }) } }
                 if (start.inReplyTo == null) Chip(stringResource(R.string.ml_ap_ask), selected = approval) { approval = !approval; if (approval) cardKind = null }
@@ -767,9 +774,6 @@ private fun Writer(model: MailModel, actions: MailActions, start: Draft, onClose
                         tasks.filter { it.who == null }.forEach { actions.toast(context.getString(R.string.ml_cd_tasks_unknown, "@" + it.name)) }
                         model.assignTasks(account, tasks, subject) { n -> actions.toast(context.getString(R.string.ml_cd_tasks_done, n)) }
                     }
-                }
-                files.forEach { u ->
-                    Chip((u.lastPathSegment ?: "file").substringAfterLast('/') + "  ✕", selected = true) { files.remove(u) }
                 }
             }
             when (cardKind) {

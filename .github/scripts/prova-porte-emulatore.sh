@@ -135,8 +135,7 @@ prova_email() { # fase: prima | dopo
   adb shell am start -W -a android.intent.action.SEND -t application/pdf \
     --eu android.intent.extra.STREAM "content://com.android.externalstorage.documents/document/primary%3APrimoAllegato.pdf" -p $MAIL >/dev/null 2>&1; sleep 5
   v=$(vista); echo "  $fase, file condiviso mentre scrivi: $(echo "$v" | cut -c1-260)"; foto "$fase-email-2-condiviso"
-  adb shell input swipe 500 1500 500 500 300; sleep 2
-  v="$v $(vista)"; echo "  $fase, allegati: $(echo "$v" | grep -o 'text="[^"]*✕"' | tr '\n' ' ')"
+  echo "  $fase, allegati: $(echo "$v" | grep -o 'text="[^"]*✕"' | tr '\n' ' ')"
   echo "$v" | grep -q "PrimoAllegato.pdf" && esito_e ok "un file condiviso mentre scrivi arriva tra gli allegati di Scrivi" \
     || esito_e ko "un file condiviso mentre scrivi arriva tra gli allegati di Scrivi"
   adb logcat -d -b crash 2>/dev/null | grep -A8 "$MAIL" | head -12 | sed 's/^/  crash: /'
@@ -178,13 +177,16 @@ prova_password() { # fase: prima | dopo
     adb shell input tap $(( ($1 + $3) / 2 )) $(( $4 + 22 * ${d:-420} / 160 )); sleep 6
     foto "$fase-password-3-dopo-il-tocco"
   fi
-  adb logcat -d 2>/dev/null | grep -iE "AutofillSession|AutofillManagerService|onFillRequest|datasets" | tail -8 | cut -c1-220 | sed 's/^/  autofill: /'
+  n=$(adb logcat -d 2>/dev/null | grep "FillUi" | grep -o "Number datasets: [0-9]*" | tail -1 | grep -o "[0-9]*$")
+  echo "  $fase, proposte alla pagina finta: ${n:-nessuna}"
   adb shell cmd autofill set log_level off >/dev/null 2>&1
   v=$(adb logcat -d -s EURISE-PROVA:I | sed -n 's/.*EURISE-PROVA: //p' | grep '^phishing=' | tr '\n' ' ')
   echo "  $fase, pagina finta: $v"
+  # Proposte: con la correzione solo «Apri Eurise Password» (1); prima anche l'accesso della banca pronto da toccare (2).
   if echo "$v" | grep -q "ESPOSTA"; then esito_p ko "un'app con una pagina finta della banca non riceve la password con un tocco"
-  elif echo "$v" | grep -q "PRONTA"; then esito_p ok "un'app con una pagina finta della banca non riceve la password con un tocco"
-  else esito_p ko "la pagina finta della banca non si è aperta (prova non valida)"; fi
+  elif ! echo "$v" | grep -q "PRONTA"; then esito_p ko "la pagina finta della banca non si è aperta (prova non valida)"
+  elif [ "${n:-0}" = 1 ]; then esito_p ok "a un'app con una pagina finta della banca Password propone solo di aprirsi, non l'accesso della banca"
+  else esito_p ko "a un'app con una pagina finta della banca Password propone solo di aprirsi, non l'accesso della banca (proposte: ${n:-nessuna})"; fi
   adb shell settings delete secure autofill_service >/dev/null 2>&1
   adb logcat -d -b crash 2>/dev/null | grep -A8 "$PASSW" | head -12 | sed 's/^/  crash: /'
   adb shell input keyevent KEYCODE_HOME
