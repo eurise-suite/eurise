@@ -4,6 +4,7 @@ import android.content.Intent
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.InCallService
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 /**
@@ -13,16 +14,50 @@ import kotlinx.coroutines.launch
  */
 class CallService : InCallService() {
 
+    /** Le chiamate che squillavano: quando diventano attive (risposta da notifica, auricolare, auto) si apre la schermata. */
+    private val ringing = HashSet<Call>()
+
     private val callback = object : Call.Callback() {
-        override fun onStateChanged(call: Call, state: Int) = CallNotifications.update(this@CallService)
+        override fun onStateChanged(call: Call, state: Int) {
+            CallNotifications.update(this@CallService)
+            if (state == Call.STATE_RINGING) ringing += call
+            else if (ringing.remove(call) && state == Call.STATE_ACTIVE) openCallScreen()
+        }
     }
+
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate)
+    private var proximity: android.os.PowerManager.WakeLock? = null
 
     override fun onCreate() {
         super.onCreate()
         CallManager.service = this
+        // Schermo spento all'orecchio (5 dicembre 2026: «non si spegneva lo schermo»). Lo tiene il servizio, non la
+        // schermata: funziona anche quando la schermata è ferma (schermo spento, sopra il blocco, appena aperta) e si
+        // spegne da solo a fine chiamata.
+        scope.launch {
+            kotlinx.coroutines.flow.combine(CallManager.calls, CallManager.audio, CallManager.screen) { calls, audio, screen ->
+                val item = CallManager.primary(calls)
+                val talking = item != null && item.state in setOf(Call.STATE_ACTIVE, Call.STATE_DIALING, Call.STATE_CONNECTING, Call.STATE_HOLDING)
+                val atEar = audio == null || audio.route == CallAudioState.ROUTE_EARPIECE
+                talking && atEar && !screen.bubble && !screen.keypad
+            }.collect(::proximity)
+        }
+    }
+
+    private fun proximity(on: Boolean) {
+        val pm = getSystemService(android.os.PowerManager::class.java)
+        if (on && proximity == null && pm.isWakeLockLevelSupported(android.os.PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK)) {
+            proximity = runCatching { pm.newWakeLock(android.os.PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK, "eurise:call").apply { acquire(4 * 60 * 60_000L) } }.getOrNull()
+        } else if (!on) {
+            // A fine chiamata con il telefono ancora all'orecchio lo schermo si riaccende appena lo si allontana.
+            proximity?.takeIf { it.isHeld }?.let { runCatching { it.release(android.os.PowerManager.RELEASE_FLAG_WAIT_FOR_NO_PROXIMITY) } }
+            proximity = null
+        }
     }
 
     override fun onDestroy() {
+        proximity(false)
+        scope.cancel()
         if (CallManager.service === this) CallManager.service = null
         CallNotifications.cancel(this)
         super.onDestroy()
@@ -32,6 +67,7 @@ class CallService : InCallService() {
         super.onCallAdded(call)
         CallManager.add(call)
         call.registerCallback(callback)
+        if (CallManager.stateOf(call) == Call.STATE_RINGING) ringing += call
         CallNotifications.update(this)
         // In uscita o con lo schermo acceso: la schermata della chiamata si apre subito; in arrivo a schermo spento la
         // apre la notifica a schermo intero.
@@ -41,6 +77,7 @@ class CallService : InCallService() {
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
         call.unregisterCallback(callback)
+        ringing.remove(call)
         CallManager.remove(call)
         CallNotifications.update(this)
         // L'ultima chiamata è finita: la nota si salva qui, anche se la schermata non c'è più (bolla chiusa, app lasciata).

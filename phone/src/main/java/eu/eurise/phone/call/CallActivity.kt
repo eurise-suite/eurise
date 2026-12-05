@@ -9,7 +9,6 @@ import android.graphics.drawable.Icon as SystemIcon
 import android.os.Build
 import android.util.Rational
 import android.os.Bundle
-import android.os.PowerManager
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.view.WindowManager
@@ -40,7 +39,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -83,7 +81,6 @@ import java.util.Locale
  * arrivo: Rispondi, Rifiuta e Rifiuta con un messaggio.
  */
 class CallActivity : ComponentActivity() {
-    private var proximity: PowerManager.WakeLock? = null
     /** La chiamata è nella bolla (finestra piccola sopra le altre app, «picture in picture» di Android). */
     private val bubble = mutableStateOf(false)
 
@@ -101,7 +98,7 @@ class CallActivity : ComponentActivity() {
         setContent {
             EuriseTheme(darkTheme = true) {
                 CallScreen(
-                    onEnd = ::finishSoon, onProximity = ::proximity, onBubble = ::enterBubble, canBubble = canBubble(), bubble = bubble.value,
+                    onEnd = ::finishSoon, onBubble = ::enterBubble, canBubble = canBubble(), bubble = bubble.value,
                     onClosing = { ending = true; updateBubble() },
                 )
             }
@@ -153,9 +150,15 @@ class CallActivity : ComponentActivity() {
     /** Il tasto «Bolla»: la chiamata diventa una finestra piccola e il telefono resta libero per altro. */
     private fun enterBubble() {
         val p = bubbleParams() ?: return
-        proximity(false)
+        CallManager.setScreen(bubble = true)
         runCatching { enterPictureInPictureMode(p) }
     }
+
+    /**
+     * Android chiede se entrare nella bolla (uscendo dalla schermata): solo con una chiamata in corso. A chiamata finita
+     * la bolla rimpiccioliva la schermata che si chiudeva verso l'angolo in alto a sinistra (foto e nome che «scappano»).
+     */
+    override fun onPictureInPictureRequested(): Boolean = if (talking()) super.onPictureInPictureRequested() else false
 
     /** Prima di Android 12 la bolla automatica non c'è: si apre qui, quando si va alla schermata Home o a un'altra app. */
     override fun onUserLeaveHint() {
@@ -166,7 +169,7 @@ class CallActivity : ComponentActivity() {
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         bubble.value = isInPictureInPictureMode
-        if (isInPictureInPictureMode) proximity(false)
+        CallManager.setScreen(bubble = isInPictureInPictureMode)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -178,30 +181,24 @@ class CallActivity : ComponentActivity() {
         if (intent?.action == ACTION_ANSWER) CallManager.primary()?.takeIf { it.state == Call.STATE_RINGING }?.let { CallManager.answer(it.call) }
     }
 
-    /** Spegne lo schermo quando il telefono è all'orecchio (non in vivavoce). */
-    private fun proximity(on: Boolean) {
-        val pm = getSystemService(PowerManager::class.java)
-        if (on && proximity == null && pm.isWakeLockLevelSupported(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK)) {
-            proximity = pm.newWakeLock(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK, "eurise:call").apply { acquire(4 * 60 * 60_000L) }
-        } else if (!on) {
-            proximity?.takeIf { it.isHeld }?.release()
-            proximity = null
-        }
-    }
-
     private fun finishSoon() {
-        proximity(false)
         ending = true
-        updateBubble()
+        // Bolla automatica spenta subito, prima di chiudere (non solo al prossimo aggiornamento).
+        if (Build.VERSION.SDK_INT >= 31) runCatching { setPictureInPictureParams(PictureInPictureParams.Builder().setAutoEnterEnabled(false).build()) }
         // Nella bolla non serve mostrare «Chiamata terminata»: si chiude subito.
         val wait = if (bubble.value) 0L else 1200L
         window.decorView.postDelayed({
-            if (CallManager.calls.value.isEmpty()) finishAndRemoveTask() else ending = false
+            if (CallManager.calls.value.isEmpty()) {
+                finishAndRemoveTask()
+                // Si chiude sfumando sul posto, senza l'animazione che rimpicciolisce la finestra verso un angolo.
+                if (Build.VERSION.SDK_INT >= 34) overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, android.R.anim.fade_out)
+                else @Suppress("DEPRECATION") overridePendingTransition(0, android.R.anim.fade_out)
+            } else ending = false
         }, wait)
     }
 
     override fun onDestroy() {
-        proximity(false)
+        CallManager.setScreen(bubble = false, keypad = false)
         super.onDestroy()
     }
 
@@ -218,7 +215,7 @@ private val Red = Color(0xFFB63A2B)
 private val Green = Color(0xFF2F7D4F)
 
 @Composable
-private fun CallScreen(onEnd: () -> Unit, onProximity: (Boolean) -> Unit, onBubble: () -> Unit, canBubble: Boolean, bubble: Boolean, onClosing: () -> Unit) {
+private fun CallScreen(onEnd: () -> Unit, onBubble: () -> Unit, canBubble: Boolean, bubble: Boolean, onClosing: () -> Unit) {
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val calls by CallManager.calls.collectAsStateWithLifecycle()
@@ -252,9 +249,8 @@ private fun CallScreen(onEnd: () -> Unit, onProximity: (Boolean) -> Unit, onBubb
     }
     // Schermo spento all'orecchio: anche mentre la chiamata parte e in attesa (prima solo a chiamata attiva, e la guancia
     // toccava i tasti), e solo con l'audio nel telefono (non con vivavoce, Bluetooth o cuffie), mai nella bolla.
-    val atEar = audio == null || audio?.route == CallAudioState.ROUTE_EARPIECE
-    val talkingState = item != null && item.state in setOf(Call.STATE_ACTIVE, Call.STATE_DIALING, Call.STATE_CONNECTING, Call.STATE_HOLDING)
-    LaunchedEffect(talkingState, atEar, bubble, keypad) { onProximity(talkingState && atEar && !bubble && !keypad) }
+    // Il sensore lo tiene CallService: qui si dice solo se bolla o tastierino sono aperti.
+    LaunchedEffect(bubble, keypad) { CallManager.setScreen(bubble = bubble, keypad = keypad) }
     // Chiamata finita: la schermata si chiude. La nota la salva il servizio delle chiamate (anche senza schermata).
     LaunchedEffect(calls.isEmpty()) {
         if (calls.isEmpty() && lastNumber.isNotEmpty() && !ended) {
@@ -279,7 +275,6 @@ private fun CallScreen(onEnd: () -> Unit, onProximity: (Boolean) -> Unit, onBubb
     // Nella bolla la schermata resta viva (nota e fine chiamata compresi), ma si vede solo il riquadro piccolo.
     if (bubble) {
         BubbleView(name, status, item?.state == Call.STATE_ACTIVE, muted)
-        DisposableEffect(Unit) { onDispose { onProximity(false) } }
         return
     }
 
@@ -436,8 +431,6 @@ private fun CallScreen(onEnd: () -> Unit, onProximity: (Boolean) -> Unit, onBubb
             Spacer(Modifier.height(140.dp))
         }
     }
-
-    DisposableEffect(Unit) { onDispose { onProximity(false) } }
 }
 
 /**

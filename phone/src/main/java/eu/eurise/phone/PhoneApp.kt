@@ -243,6 +243,15 @@ private fun HomeScreen(
                 Banner(stringResource(R.string.ph_need_permissions), stringResource(R.string.ph_allow), onAskPermissions)
             } else if (!isDefault) item(key = "role") {
                 Banner(stringResource(R.string.ph_become_default), stringResource(R.string.ph_become_default_ok), onBecomeDefault)
+            } else if (android.os.Build.VERSION.SDK_INT >= 34 &&
+                !context.getSystemService(android.app.NotificationManager::class.java).canUseFullScreenIntent()) item(key = "fullscreen") {
+                // Da Android 14 il sistema può negare lo schermo intero: col telefono bloccato restava solo la notifica piccola.
+                Banner(stringResource(R.string.ph_fullscreen_needed), stringResource(R.string.ph_allow)) {
+                    runCatching {
+                        context.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                            android.net.Uri.fromParts("package", context.packageName, null)))
+                    }
+                }
             }
             if (favorites.isNotEmpty()) item(key = "fav") {
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 8.dp)) {

@@ -24,6 +24,16 @@ object CallManager {
         val accounts: List<android.telecom.PhoneAccountHandle> = emptyList(),
     )
 
+    /** Cosa mostra la schermata: con la bolla o il tastierino aperti lo schermo non si spegne all'orecchio. */
+    data class Screen(val bubble: Boolean = false, val keypad: Boolean = false)
+
+    private val _screen = MutableStateFlow(Screen())
+    val screen: StateFlow<Screen> = _screen.asStateFlow()
+
+    fun setScreen(bubble: Boolean? = null, keypad: Boolean? = null) {
+        _screen.value = _screen.value.let { Screen(bubble ?: it.bubble, keypad ?: it.keypad) }
+    }
+
     /** La nota della chiamata: la scrive la schermata, la salva [CallService] quando l'ultima chiamata si chiude. */
     data class Note(val number: String, val text: String)
 

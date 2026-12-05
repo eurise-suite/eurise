@@ -23,6 +23,9 @@ class CallActionReceiver : BroadcastReceiver() {
         }
         val item = CallManager.primary() ?: return
         when (intent.action) {
+            // Rispondere dalla notifica non chiede di sbloccare: risponde qui; la schermata (sopra il blocco) la apre
+            // CallService quando la chiamata diventa attiva.
+            ACTION_ANSWER -> if (item.state == android.telecom.Call.STATE_RINGING) CallManager.answer(item.call)
             ACTION_DECLINE -> CallManager.reject(item.call)
             ACTION_HANGUP -> CallManager.hangup(item.call)
             ACTION_MUTE -> CallManager.setMuted(CallManager.audio.value?.isMuted != true)
@@ -30,6 +33,7 @@ class CallActionReceiver : BroadcastReceiver() {
     }
 
     companion object {
+        const val ACTION_ANSWER = "eu.eurise.phone.ANSWER_NOW"
         const val ACTION_DECLINE = "eu.eurise.phone.DECLINE"
         const val ACTION_HANGUP = "eu.eurise.phone.HANGUP"
         const val ACTION_MUTE = "eu.eurise.phone.MUTE"

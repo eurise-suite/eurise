@@ -79,11 +79,9 @@ object CallNotifications {
         val open = PendingIntent.getActivity(
             context, 0, Intent(context, CallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        // Rispondi apre direttamente la schermata (da Android 12 una notifica non può aprire un'attività passando da un ricevitore).
-        val answer = PendingIntent.getActivity(
-            context, 1, Intent(context, CallActivity::class.java).setAction(CallActivity.ACTION_ANSWER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+        // Rispondi risponde subito, anche a telefono bloccato (5 dicembre 2026: prima apriva una schermata e Android chiedeva di
+        // sbloccare prima di rispondere davvero). La schermata della chiamata la apre poi CallService, sopra il blocco.
+        val answer = pending(context, CallActionReceiver.ACTION_ANSWER, 1)
         val decline = pending(context, CallActionReceiver.ACTION_DECLINE, 2)
         val hangup = pending(context, CallActionReceiver.ACTION_HANGUP, 3)
         val builder = Notification.Builder(context, if (ringing) CHANNEL_INCOMING else CHANNEL_ONGOING)

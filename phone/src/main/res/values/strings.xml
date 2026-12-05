@@ -276,5 +276,6 @@
     <string name="ph_audio_bt">Bluetooth</string>
     <string name="ph_audio_phone">Telefono</string>
     <string name="ph_voicemail_short">SEGRETERIA</string>
+    <string name="ph_fullscreen_needed">Consenti le chiamate a schermo intero: col telefono bloccato vedi subito chi chiama e rispondi</string>
     <string name="ph_voicemail_none">Il numero della segreteria non è impostato per questa SIM</string>
 </resources>
