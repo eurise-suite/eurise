@@ -176,6 +176,41 @@ echo "$sc" | grep -q 'content-desc="Chiudi"' && ok "l'icona Scanner riapre lo Sc
 adb logcat -d -b crash 2>/dev/null | grep -A6 "eu.eurise.hub" | head -10 | sed 's/^/  crash: /'
 adb shell input keyevent KEYCODE_HOME
 
+# Tutte le icone delle sezioni (5 dicembre 2026: «spesso apro un'app Eurise e si apre l'Agenda»). Per le sezioni con la
+# barra in basso si legge la scheda selezionata; per Drive e Backup il testo sullo schermo. Cinque situazioni: app chiusa,
+# app aperta su un'altra sezione, dopo «indietro», dopo che Android ha chiuso l'app in background, dalla Postazione.
+scheda() { adb shell uiautomator dump /sdcard/s.xml >/dev/null 2>&1; adb shell cat /sdcard/s.xml 2>/dev/null | tr '>' '\n' | grep 'selected="true"' | grep -o 'text="[^"]*"\|content-desc="[^"]*"' | grep -v '=""' | head -1 | sed 's/.*="\(.*\)"/\1/'; }
+sezione() { adb shell am start -W -n eu.eurise.hub.debug/eu.eurise.hub.MainActivity --es eu.eurise.extra.SECTION "$1" -f 0x34000000 >/dev/null 2>&1; }
+controlla() { # $1 alias, $2 etichetta attesa, $3 situazione
+  sleep 5
+  local v; v=$(scheda)
+  if [ -z "$v" ] || [ "$v" = "null" ]; then v=$(schermo 8); fi
+  echo "  $1 ($3): $v"
+  echo "$v" | grep -q "$2" && ok "icona $1 apre $2 ($3)" || ko "icona $1 non apre $2 ($3): vista «$v»"
+}
+for coppia in CalendarApp:Calendario TasksApp:Attività NotesApp:Note AgendaApp:Agenda FileApp:Drive BackupApp:Backup; do
+  a=${coppia%%:*}; e=${coppia#*:}
+  adb shell am force-stop eu.eurise.hub.debug; adb shell input keyevent KEYCODE_HOME; sleep 1
+  icona "$a"; controlla "$a" "$e" "app chiusa"
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  if [ "$a" = AgendaApp ]; then icona NotesApp; else icona AgendaApp; fi; sleep 4
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+  icona "$a"; controlla "$a" "$e" "app aperta su un'altra sezione"
+  adb shell input keyevent KEYCODE_BACK; sleep 2; adb shell input keyevent KEYCODE_HOME; sleep 1
+  icona "$a"; controlla "$a" "$e" "dopo indietro"
+  if [ "$a" = AgendaApp ]; then icona NotesApp; else icona CalendarApp; fi; sleep 4
+  adb shell input keyevent KEYCODE_HOME; sleep 2
+  adb shell am kill eu.eurise.hub.debug; sleep 2
+  icona "$a"; controlla "$a" "$e" "dopo la chiusura in background"
+done
+adb shell input keyevent KEYCODE_HOME; sleep 1
+for coppia in notes:Note tasks:Attività calendar:Calendario; do
+  sezione "${coppia%%:*}"; controlla "sezione ${coppia%%:*}" "${coppia#*:}" "dalla Postazione"
+  adb shell input keyevent KEYCODE_HOME; sleep 1
+done
+adb logcat -d -b crash 2>/dev/null | grep -A6 "eu.eurise.hub" | head -10 | sed 's/^/  crash: /'
+adb shell input keyevent KEYCODE_HOME
+
 # Messaggi e i link sms: con il testo (1 dicembre 2026): indirizzi opachi che facevano chiudere l'app.
 adb logcat -c
 for u in "sms:123?body=ciao" "smsto:+39%20333,456?body=a%zz" "sms:?body=" "mmsto:"; do
