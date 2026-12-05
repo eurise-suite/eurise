@@ -40,6 +40,8 @@ attesa() { # esito, porta, atteso, descrizione
 # 3) Invio programmato: si vede nella conversazione e si annulla.
 # 4) Senza l'app Eurise e senza Leggi: niente «Da fare» né «Traduci» (Messaggi funziona da sola).
 MSG=eu.eurise.messages.debug
+mkdir -p foto
+foto() { adb exec-out screencap -p > "foto/$1.png" 2>/dev/null || true; }
 tocca() { # parte dell'attributo da cercare, es. 'text="SMS a'
   adb shell uiautomator dump /sdcard/m.xml >/dev/null 2>&1
   local b; b=$(adb shell cat /sdcard/m.xml 2>/dev/null | tr '>' '\n' | grep -m1 -- "$1" | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/')
@@ -48,7 +50,9 @@ tocca() { # parte dell'attributo da cercare, es. 'text="SMS a'
   return 1
 }
 vista() { adb shell uiautomator dump /sdcard/m.xml >/dev/null 2>&1; adb shell cat /sdcard/m.xml 2>/dev/null | grep -o '\(text\|content-desc\)="[^"]*"' | grep -v '=""' | tr '\n' ' '; }
-sms_db() { adb shell "content query --uri content://sms --projection address:type:thread_id --where \"body='$1'\"" 2>/dev/null | tr -d '\r'; }
+# Le righe con quel testo, scritte dopo l'istante $2 (millisecondi): la fase «prima» lascia i suoi SMS nel database.
+sms_db() { adb shell "content query --uri content://sms --projection address:type:thread_id --where \"body='$1' AND date>${2:-0}\"" 2>/dev/null | tr -d '\r'; }
+adesso() { echo "$(adb shell date +%s | tr -d '\r')000"; }
 thread_di() { adb shell "content query --uri content://sms/inbox --projection thread_id:address" 2>/dev/null | tr -d '\r' | grep "address=$1" | head -1 | sed 's/.*thread_id=\([0-9]*\).*/\1/'; }
 scrivi_e_manda() { # testo
   tocca 'text="SMS a' || tocca 'text="MMS a'; sleep 1
@@ -65,15 +69,22 @@ prova_messaggi() { # fase: prima | dopo
   # 1) richiesta finta: conversazione vera, numero di un altro
   adb shell am start -W -n $MSG/eu.eurise.messages.MessagesActivity --el thread "${t:-1}" --es address 5559999 -f 0x10008000 >/dev/null 2>&1; sleep 5
   echo "  $fase, aperta da fuori: $(vista | cut -c1-200)"
-  scrivi_e_manda Prova-finta
-  r=$(sms_db Prova-finta); echo "  $fase, risposta: ${r:-nessuna riga}"
+  foto "$fase-messaggi-1-aperta-da-fuori"
+  # «Rispondi «Va bene»» sotto l'appuntamento: manda senza scrivere (risposta in un tocco).
+  t0=$(adesso)
+  tocca 'text="Rispondi ' || scrivi_e_manda Va-bene; sleep 6
+  foto "$fase-messaggi-2-risposta"
+  r=$(sms_db 'Va bene' "$t0"; sms_db Va-bene "$t0"); echo "  $fase, risposta: ${r:-nessuna riga}"
   if echo "$r" | grep -q "address=5559999"; then esito_m ko "la risposta in una conversazione aperta da un'altra app va al numero della conversazione, non a quello passato"
   elif echo "$r" | grep -q "address=5551234"; then esito_m ok "la risposta in una conversazione aperta da un'altra app va al numero della conversazione, non a quello passato"
   else esito_m ko "la risposta nella conversazione aperta da fuori non risulta mandata"; fi
   # 3) invio programmato visibile e annullabile
   adb shell am start -W -n $MSG/eu.eurise.messages.MessagesActivity --el thread "${t:-1}" --es address 5551234 -f 0x10008000 >/dev/null 2>&1; sleep 4
-  tocca 'text="SMS a'; sleep 1; adb shell input text Prova-programmata; sleep 1
-  tocca 'text="Programma l'; sleep 2; tocca 'text="Tra un'; sleep 3
+  tocca 'text="SMS a'; sleep 2; adb shell input text Prova-programmata; sleep 2
+  echo "  $fase, scritto: $(vista | grep -o 'text="Prova-programmata"' | head -1)"
+  foto "$fase-messaggi-3-scritto"
+  tocca 'text="Programma l'; sleep 2; foto "$fase-messaggi-4-quando"; tocca 'text="Tra un'; sleep 3
+  foto "$fase-messaggi-5-programmato"
   v=$(vista); echo "  $fase, dopo la programmazione: $(echo "$v" | cut -c1-240)"
   if echo "$v" | grep -q 'text="Parte '; then
     tocca 'text="Annulla"'; sleep 3
@@ -85,17 +96,18 @@ prova_messaggi() { # fase: prima | dopo
   adb emu sms send 5552222 "Hello this is the message you were waiting for and we are here" >/dev/null 2>&1; sleep 6
   t2=$(thread_di 5552222)
   adb shell am start -W -n $MSG/eu.eurise.messages.MessagesActivity --el thread "${t2:-1}" --es address 5552222 -f 0x10008000 >/dev/null 2>&1; sleep 5
-  v=$(vista); echo "  $fase, da sola: $(echo "$v" | cut -c1-300)"
+  v=$(vista); echo "  $fase, da sola: $(echo "$v" | cut -c1-300)"; foto "$fase-messaggi-6-da-sola"
   echo "$v" | grep -q 'text="Da fare"' && esito_m ko "senza l'app Eurise Messaggi non propone «Da fare»" || esito_m ok "senza l'app Eurise Messaggi non propone «Da fare»"
   echo "$v" | grep -q 'text="Traduci dal' && esito_m ko "senza Leggi Messaggi non propone «Traduci»" || esito_m ok "senza Leggi Messaggi non propone «Traduci»"
   # 2) non app per gli SMS: l'SMS parte lo stesso
   adb shell cmd role remove-role-holder --user 0 android.app.role.SMS $MSG >/dev/null 2>&1; sleep 2
   echo "  app per gli SMS: $(adb shell cmd role get-role-holders --user 0 android.app.role.SMS 2>/dev/null | tr -d '\r')"
   adb shell am force-stop $MSG
+  t0=$(adesso)
   adb shell am start -W -a android.intent.action.SENDTO -d "'sms:5551234?body=Prova-non-predefinita'" -p $MSG >/dev/null 2>&1; sleep 5
   echo "  $fase, non predefinita: $(vista | cut -c1-200)"
   tocca 'content-desc="Manda"'; sleep 6
-  r=$(sms_db Prova-non-predefinita); echo "  $fase, non predefinita: ${r:-nessuna riga}"
+  r=$(sms_db Prova-non-predefinita "$t0"); echo "  $fase, non predefinita: ${r:-nessuna riga}"
   echo "$r" | grep -q "address=5551234" && esito_m ok "anche quando non è l'app per gli SMS, «Manda» fa partire l'SMS" \
     || esito_m ko "anche quando non è l'app per gli SMS, «Manda» fa partire l'SMS"
   adb logcat -d -b crash 2>/dev/null | grep -A8 "$MSG" | head -12 | sed 's/^/  crash: /'
@@ -113,12 +125,12 @@ prova_email() { # fase: prima | dopo
   echo "  $fase, Email aperta: $(vista | cut -c1-160)"
   adb shell input keyevent KEYCODE_HOME; sleep 2
   adb shell am start -W -a android.intent.action.SENDTO -d "'mailto:prova@esempio.it?subject=Ciao-dalla-prova'" -p $MAIL >/dev/null 2>&1; sleep 5
-  v=$(vista); echo "  $fase, mailto con Email aperta: $(echo "$v" | cut -c1-220)"
+  v=$(vista); echo "  $fase, mailto con Email aperta: $(echo "$v" | cut -c1-220)"; foto "$fase-email-1-mailto"
   echo "$v" | grep -q "Ciao-dalla-prova" && esito_e ok "con Email già aperta un indirizzo «mailto:» apre Scrivi compilato" \
     || esito_e ko "con Email già aperta un indirizzo «mailto:» apre Scrivi compilato"
   adb shell am start -W -a android.intent.action.SEND -t application/pdf \
     --eu android.intent.extra.STREAM "content://com.android.externalstorage.documents/document/primary%3APrimoAllegato.pdf" -p $MAIL >/dev/null 2>&1; sleep 5
-  v=$(vista); echo "  $fase, file condiviso mentre scrivi: $(echo "$v" | cut -c1-260)"
+  v=$(vista); echo "  $fase, file condiviso mentre scrivi: $(echo "$v" | cut -c1-260)"; foto "$fase-email-2-condiviso"
   echo "$v" | grep -q "PrimoAllegato.pdf" && esito_e ok "un file condiviso mentre scrivi arriva tra gli allegati di Scrivi" \
     || esito_e ko "un file condiviso mentre scrivi arriva tra gli allegati di Scrivi"
   adb logcat -d -b crash 2>/dev/null | grep -A8 "$MAIL" | head -12 | sed 's/^/  crash: /'
@@ -148,14 +160,20 @@ prova_password() { # fase: prima | dopo
   adb shell settings put secure autofill_service $PASSW/eu.eurise.password.autofill.EuriseAutofillService
   adb logcat -c
   adb shell am start -W -n org.esempio.curiosa/org.esempio.curiosa.Prova --es phishing 1 >/dev/null 2>&1; sleep 7
-  b=$(limiti 'resource-id="u"'); [ -z "$b" ] && b=$(limiti 'Utente')
+  foto "$fase-password-1-pagina-finta"
+  b=$(limiti 'resource-id="u"'); [ -z "$b" ] && b=$(limiti 'Utente'); [ -z "$b" ] && b=$(limiti 'class="android.widget.EditText"')
   echo "  $fase, campo utente: ${b:-non trovato}"
+  adb shell cmd autofill set log_level verbose >/dev/null 2>&1
   set -- $b
   if [ $# -eq 4 ]; then
     adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); sleep 4
+    foto "$fase-password-2-proposte"
     d=$(adb shell wm density | tr -d '\r' | awk '{print $NF}' | tail -1)
     adb shell input tap $(( ($1 + $3) / 2 )) $(( $4 + 22 * ${d:-420} / 160 )); sleep 6
+    foto "$fase-password-3-dopo-il-tocco"
   fi
+  adb logcat -d 2>/dev/null | grep -iE "AutofillSession|AutofillManagerService|onFillRequest|datasets" | tail -8 | cut -c1-220 | sed 's/^/  autofill: /'
+  adb shell cmd autofill set log_level off >/dev/null 2>&1
   v=$(adb logcat -d -s EURISE-PROVA:I | sed -n 's/.*EURISE-PROVA: //p' | grep '^phishing=' | tr '\n' ' ')
   echo "  $fase, pagina finta: $v"
   if echo "$v" | grep -q "ESPOSTA"; then esito_p ko "un'app con una pagina finta della banca non riceve la password con un tocco"
