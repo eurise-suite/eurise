@@ -80,7 +80,11 @@ prova_messaggi() { # fase: prima | dopo
   else esito_m ko "la risposta nella conversazione aperta da fuori non risulta mandata"; fi
   # 3) invio programmato visibile e annullabile
   adb shell am start -W -n $MSG/eu.eurise.messages.MessagesActivity --el thread "${t:-1}" --es address 5551234 -f 0x10008000 >/dev/null 2>&1; sleep 4
-  tocca 'text="SMS a'; sleep 2; adb shell input text Prova-programmata; sleep 2
+  adb shell uiautomator dump /sdcard/m.xml >/dev/null 2>&1
+  echo "  $fase, campo: $(adb shell cat /sdcard/m.xml | tr '>' '\n' | grep -E 'SMS a|EditText' | grep -o '\(text\|class\|bounds\|focused\)="[^"]*"' | tr '\n' ' ')"
+  tocca 'class="android.widget.EditText"' || tocca 'text="SMS a'; sleep 2
+  echo "  $fase, tastiera: $(adb shell dumpsys input_method | grep -m2 -E 'mInputShown|mServedView' | tr -d '\r' | tr '\n' ' ' | cut -c1-200)"
+  adb shell input text Prova-programmata; sleep 2
   echo "  $fase, scritto: $(vista | grep -o 'text="Prova-programmata"' | head -1)"
   foto "$fase-messaggi-3-scritto"
   tocca 'text="Programma l'; sleep 2; foto "$fase-messaggi-4-quando"; tocca 'text="Tra un'; sleep 3
@@ -131,6 +135,8 @@ prova_email() { # fase: prima | dopo
   adb shell am start -W -a android.intent.action.SEND -t application/pdf \
     --eu android.intent.extra.STREAM "content://com.android.externalstorage.documents/document/primary%3APrimoAllegato.pdf" -p $MAIL >/dev/null 2>&1; sleep 5
   v=$(vista); echo "  $fase, file condiviso mentre scrivi: $(echo "$v" | cut -c1-260)"; foto "$fase-email-2-condiviso"
+  adb shell input swipe 500 1500 500 500 300; sleep 2
+  v="$v $(vista)"; echo "  $fase, allegati: $(echo "$v" | grep -o 'text="[^"]*✕"' | tr '\n' ' ')"
   echo "$v" | grep -q "PrimoAllegato.pdf" && esito_e ok "un file condiviso mentre scrivi arriva tra gli allegati di Scrivi" \
     || esito_e ko "un file condiviso mentre scrivi arriva tra gli allegati di Scrivi"
   adb logcat -d -b crash 2>/dev/null | grep -A8 "$MAIL" | head -12 | sed 's/^/  crash: /'
