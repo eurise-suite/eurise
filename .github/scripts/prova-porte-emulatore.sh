@@ -102,6 +102,29 @@ prova_messaggi() { # fase: prima | dopo
   adb shell input keyevent KEYCODE_HOME
 }
 
+# Email, revisione del 5 dicembre 2026: con Email già aperta un «mailto:» o un file condiviso devono aprire Scrivi; un
+# file condiviso mentre scrivi deve comparire tra gli allegati (lo stesso passaggio degli allegati dell'inoltro).
+MAIL=eu.eurise.mail.debug
+prova_email() { # fase: prima | dopo
+  local fase=$1 v
+  esito_e() { if [ "$fase" = dopo ]; then if [ "$1" = ok ]; then ok "$2"; else ko "$2"; fi; else nota "prima: $2 → $1"; fi; }
+  adb shell am force-stop $MAIL
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $MAIL/eu.eurise.mail.MailActivity >/dev/null 2>&1; sleep 6
+  echo "  $fase, Email aperta: $(vista | cut -c1-160)"
+  adb shell input keyevent KEYCODE_HOME; sleep 2
+  adb shell am start -W -a android.intent.action.SENDTO -d "'mailto:prova@esempio.it?subject=Ciao-dalla-prova'" -p $MAIL >/dev/null 2>&1; sleep 5
+  v=$(vista); echo "  $fase, mailto con Email aperta: $(echo "$v" | cut -c1-220)"
+  echo "$v" | grep -q "Ciao-dalla-prova" && esito_e ok "con Email già aperta un indirizzo «mailto:» apre Scrivi compilato" \
+    || esito_e ko "con Email già aperta un indirizzo «mailto:» apre Scrivi compilato"
+  adb shell am start -W -a android.intent.action.SEND -t application/pdf \
+    --eu android.intent.extra.STREAM "content://com.android.externalstorage.documents/document/primary%3APrimoAllegato.pdf" -p $MAIL >/dev/null 2>&1; sleep 5
+  v=$(vista); echo "  $fase, file condiviso mentre scrivi: $(echo "$v" | cut -c1-260)"
+  echo "$v" | grep -q "PrimoAllegato.pdf" && esito_e ok "un file condiviso mentre scrivi arriva tra gli allegati di Scrivi" \
+    || esito_e ko "un file condiviso mentre scrivi arriva tra gli allegati di Scrivi"
+  adb logcat -d -b crash 2>/dev/null | grep -A8 "$MAIL" | head -12 | sed 's/^/  crash: /'
+  adb shell input keyevent KEYCODE_HOME
+}
+
 echo "=== Prima: le app dell'ultimo giro di brand (senza correzioni) ==="
 if ls prima/*.apk >/dev/null 2>&1; then
   installa prima
@@ -112,6 +135,7 @@ if ls prima/*.apk >/dev/null 2>&1; then
     [ "$s" = "APERTA" ] && nota "prima: $porta era APERTA a un'app qualunque" || nota "prima: $porta $s"
   done
   [ -f prima/$MSG.apk ] && prova_messaggi prima
+  [ -f prima/$MAIL.apk ] && prova_email prima
   togli
 else
   nota "nessun APK «prima» scaricato"
@@ -352,4 +376,5 @@ attesa "$r" backup CHIUSA "nemmeno l'amica (stessa chiave) legge il backup di Pa
 attesa "$r" codici APERTA "l'amica (stessa chiave) legge ancora i codici 2FA"
 attesa "$r" ponte CHIUSA "nemmeno l'amica collega un computer da fuori (solo il lettore QR dell'app Eurise)"
 [ -f dopo/$MSG.apk ] && prova_messaggi dopo
+[ -f dopo/$MAIL.apk ] && prova_email dopo
 exit $esito

@@ -77,6 +77,23 @@ object MailText {
             "</head><body>$html</body></html>"
     }
 
+    /**
+     * Il nome con cui si salva un allegato: lo sceglie chi manda l'email, quindi niente cartelle («../», «\\»), caratteri
+     * di controllo, punti iniziali (file nascosti, «..») né nomi oltre il limite del disco (255 byte); l'estensione resta.
+     */
+    fun fileName(raw: String?): String {
+        val clean = raw.orEmpty().substringAfterLast('/').substringAfterLast('\\')
+            .filter { it >= ' ' && it != '\u007F' && it !in "<>:\"|?*" }.trim().trimStart('.').trim()
+        if (clean.isEmpty()) return "allegato"
+        val ext = clean.substringAfterLast('.', "").takeIf { it.isNotEmpty() && it.length <= 10 && clean.contains('.') }
+        val base = if (ext != null) clean.dropLast(ext.length + 1) else clean
+        val tail = ext?.let { ".$it" }.orEmpty()
+        // 255 byte in UTF-8: si taglia il nome, non l'estensione.
+        var cut = base
+        while (cut.isNotEmpty() && (cut + tail).toByteArray(Charsets.UTF_8).size > 200) cut = cut.dropLast(1)
+        return (cut.trim().ifEmpty { "allegato" }) + tail
+    }
+
     /** Testo semplice come HTML (con i link cliccabili). */
     fun plainToHtml(text: String): String {
         val escaped = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")

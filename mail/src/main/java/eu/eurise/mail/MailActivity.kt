@@ -22,6 +22,8 @@ import java.io.File
 /** Eurise Email: la posta di tutte le caselle in una. Si apre anche dai link «mailto:» delle altre app. */
 class MailActivity : ComponentActivity(), MailActions {
     private lateinit var model: MailModel
+    /** «mailto:» o «Condividi» arrivati con Email già aperta (singleTask: passano da onNewIntent, non da onCreate). */
+    private val incoming = androidx.compose.runtime.mutableStateOf<Draft?>(null)
     private val notifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private var onPicked: ((List<Uri>) -> Unit)? = null
     // Il calendario (tavole InsDisponibilitaMail e InsCondividi): chiesto solo quando serve, letto solo sul telefono.
@@ -43,11 +45,15 @@ class MailActivity : ComponentActivity(), MailActions {
         if (model.accounts.isNotEmpty()) SyncWorker.schedule(this)
         val draft = draftFrom(intent)
         openFrom(intent)
-        setContent { EuriseTheme { MailApp(model, this, draft) } }
+        setContent { EuriseTheme { MailApp(model, this, draft, incoming.value) { incoming.value = null } } }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
+        // 5 dicembre 2026: con Email già aperta un indirizzo toccato in un'altra app o un file condiviso riportavano
+        // davanti la posta senza aprire Scrivi (e i file si perdevano).
+        draftFrom(intent)?.let { incoming.value = it }
         openFrom(intent)
     }
 

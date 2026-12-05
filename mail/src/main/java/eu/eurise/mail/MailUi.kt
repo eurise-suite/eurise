@@ -114,11 +114,18 @@ interface MailActions {
 private enum class Screen { Inbox, Accounts }
 
 @Composable
-fun MailApp(model: MailModel, actions: MailActions, startDraft: Draft?) {
+fun MailApp(model: MailModel, actions: MailActions, startDraft: Draft?, incoming: Draft? = null, onIncomingUsed: () -> Unit = {}) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var screen by remember { mutableStateOf(if (model.accounts.isEmpty()) Screen.Accounts else Screen.Inbox) }
     var draft by remember { mutableStateOf(startDraft) }
     val opened = model.opened
+    // Arrivato con l'app già aperta: diventa la bozza; se ne stai già scrivendo una, i suoi file si aggiungono a quella.
+    androidx.compose.runtime.LaunchedEffect(incoming) {
+        val n = incoming ?: return@LaunchedEffect
+        val d = draft
+        draft = if (d == null) n else d.copy(attachments = d.attachments + n.attachments.filter { it !in d.attachments })
+        onIncomingUsed()
+    }
 
     BackHandler {
         when {
@@ -478,7 +485,12 @@ private fun Reader(model: MailModel, actions: MailActions, onForward: (Opened) -
                     settings.loadsImagesAutomatically = true
                     webViewClient = object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean {
-                            runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, request.url)) }
+                            // Solo un link toccato da te: un <meta refresh> o un rimando dentro l'email apriva da solo il
+                            // browser (pixel spia o pagina truffa appena aperta la posta). Solo http, https, mailto, tel, sms e geo.
+                            val scheme = request.url.scheme?.lowercase()
+                            if (request.hasGesture() && request.isForMainFrame && scheme in setOf("http", "https", "mailto", "tel", "sms", "geo")) {
+                                runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, request.url)) }
+                            }
                             return true
                         }
                     }
@@ -624,6 +636,9 @@ private fun Writer(model: MailModel, actions: MailActions, start: Draft, onClose
     var subject by remember { mutableStateOf(start.subject) }
     var body by remember { mutableStateOf(start.body) }
     val files = remember { androidx.compose.runtime.mutableStateListOf<android.net.Uri>().apply { addAll(start.attachments) } }
+    // Allegati che arrivano dopo (quelli dell'inoltro appena scaricati, file condivisi mentre scrivi): prima la bozza li
+    // riceveva ma lo Scrivi già aperto no, e l'inoltro partiva senza allegati.
+    androidx.compose.runtime.LaunchedEffect(start.attachments) { start.attachments.filter { it !in files }.forEach { files.add(it) } }
     var sending by remember { mutableStateOf(false) }
     var approval by remember { mutableStateOf(false) }
     // Da lavoro (tavola MailScriviLavoro): «Se non risponde entro 3 giorni» acceso per le caselle di lavoro; «Quando parte».

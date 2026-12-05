@@ -210,7 +210,7 @@ class MailClient(private val account: Account) {
         val parts = Parts()
         parts.walk(m)
         val p = parts.attachmentParts.getOrNull(index) ?: return@inbox null
-        val name = (decode(p.fileName) ?: "allegato").replace('/', '-')
+        val name = MailText.fileName(decode(p.fileName))
         val out = File(dir.apply { mkdirs() }, name)
         p.inputStream.use { input -> out.outputStream().use { input.copyTo(it) } }
         out
