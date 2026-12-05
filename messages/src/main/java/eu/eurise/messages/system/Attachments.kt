@@ -15,7 +15,17 @@ object Attachments {
     fun prepare(context: Context, uri: Uri, mime: String?): Pair<ByteArray, String>? {
         val type = mime ?: context.contentResolver.getType(uri) ?: "application/octet-stream"
         if (type.startsWith("image/") && type != "image/gif") return image(context, uri)
-        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
+        // Si legge al più il limite più un byte: un file enorme (una GIF da centinaia di MB) non riempie la memoria.
+        val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
+            val out = ByteArrayOutputStream()
+            val buf = ByteArray(16 * 1024)
+            while (out.size() <= MAX_BYTES * 2) {
+                val n = input.read(buf)
+                if (n < 0) break
+                out.write(buf, 0, n)
+            }
+            out.toByteArray()
+        } ?: return null
         return if (bytes.size <= MAX_BYTES * 2) bytes to type else null
     }
 

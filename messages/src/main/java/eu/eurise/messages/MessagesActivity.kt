@@ -63,10 +63,10 @@ class MessagesActivity : ComponentActivity() {
 
     private fun read(intent: Intent?) {
         intent ?: return
+        // Dalla notifica arriva solo la conversazione: i numeri a cui rispondere li legge MessagesApp dal database.
         val thread = intent.getLongExtra(Notifications.EXTRA_THREAD, -1)
-        val address = intent.getStringExtra(Notifications.EXTRA_ADDRESS)
         when {
-            thread >= 0 && address != null -> open.value = Open.Thread(thread, listOf(address))
+            thread >= 0 -> open.value = Open.Thread(thread)
             intent.action == Intent.ACTION_SENDTO || intent.action == Intent.ACTION_VIEW -> {
                 val data = intent.data ?: return
                 // Indirizzi opachi (sms:123?body=…): niente getQueryParameter, che li rifiuta con un'eccezione.
@@ -77,7 +77,7 @@ class MessagesActivity : ComponentActivity() {
             intent.action == Intent.ACTION_SEND -> {
                 @Suppress("DEPRECATION")
                 val stream = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)?.takeIf { eu.eurise.core.suite.SuiteAccess.isForeignUri(this, it) }
-                open.value = Open.New(emptyList(), intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty(), stream, intent.type)
+                open.value = Open.New(emptyList(), intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty().take(5_000), stream, intent.type)
             }
         }
     }

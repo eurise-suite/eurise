@@ -109,6 +109,11 @@ internal fun ConversationScreen(threadId: Long, addresses: List<String>, draft: 
     var file by remember(threadId) { mutableStateOf(attachment) }
     var fileType by remember(threadId) { mutableStateOf(mime) }
     var schedule by remember { mutableStateOf(false) }
+    var scheduled by remember(threadId) { mutableStateOf<List<Scheduled.Item>>(emptyList()) }
+    var scheduledVersion by remember { mutableStateOf(0) }
+    // Le integrazioni compaiono solo se l'altra app della suite c'è (Messaggi funziona anche da sola).
+    val hasHub = remember { eu.eurise.core.suite.SuiteAccess.isSuitePackage(context, BuildConfig.HUB_PACKAGE) }
+    val hasRead = remember { eu.eurise.core.suite.SuiteAccess.isSuitePackage(context, BuildConfig.READ_PACKAGE) }
     var error by remember { mutableStateOf<String?>(null) }
     val translations = remember { mutableStateMapOf<String, String>() }
     val now = remember { LocalDateTime.now() }
@@ -118,6 +123,7 @@ internal fun ConversationScreen(threadId: Long, addresses: List<String>, draft: 
         contacts = Contacts.names(context, addresses)
         if (threadId >= 0) { SmsStore.markRead(context, threadId); Notifications.cancel(context, threadId) }
     }
+    LaunchedEffect(threadId, tick, scheduledVersion) { scheduled = Scheduled.pending(context, threadId) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) { file = uri; fileType = context.contentResolver.getType(uri) } }
 
     val main = addresses.firstOrNull().orEmpty()
@@ -141,7 +147,11 @@ internal fun ConversationScreen(threadId: Long, addresses: List<String>, draft: 
     fun send(body: String = text, at: Long? = null) {
         val to = addresses.filter { it.isNotBlank() }
         if (to.isEmpty() || (body.isBlank() && file == null)) return
-        if (at != null) { Scheduled.send(context, to, body, at); text = ""; error = context.getString(R.string.ms_scheduled_ok); return }
+        if (at != null) {
+            val thread = threadId.takeIf { it >= 0 } ?: runCatching { SmsStore.threadId(context, to.toSet()) }.getOrDefault(-1L)
+            Scheduled.send(context, thread, to, body, at, sim); text = ""; error = context.getString(R.string.ms_scheduled_ok); scheduledVersion++
+            return
+        }
         val f = file
         val t = fileType
         scope.launch {
@@ -171,13 +181,13 @@ internal fun ConversationScreen(threadId: Long, addresses: List<String>, draft: 
                 val scam = if (m.incoming && addresses.size == 1) ScamCheck.check(m.body, known = contact != null) else null
                 if (scam != null) item(key = m.key + "-s") { ScamCard(scam, main, isDefault, onBack) }
                 else if (m.key in recentKeys) {
-                    val cards = ins.filter { it !is Insight.Foreign && it !is Insight.Code && it != Insight.Delivery }
+                    val cards = ins.filter { it !is Insight.Foreign && it !is Insight.Code && it != Insight.Delivery && (hasHub || (it !is Insight.Task && it !is Insight.Note)) }
                     if (cards.isNotEmpty() || (m.incoming && MessageInsights.isSuspicious(m.body))) item(key = m.key + "-i") {
-                        InsightCard(m, cards, confirmed(messages, m), contact, scope, onReply = { send(it) })
+                        InsightCard(m, cards, confirmed(messages, m), contact, hasHub, onReply = { send(it) })
                     }
                 }
                 item(key = m.key) {
-                    Bubble(m, ins, translations[m.key], onTranslate = { lang ->
+                    Bubble(m, ins.filter { hasRead || it !is Insight.Foreign }, translations[m.key], onTranslate = { lang ->
                         scope.launch {
                             translations[m.key] = context.getString(R.string.ms_translating)
                             translations[m.key] = when (val r = TranslateClient.translate(context, m.body, lang, "it")) {
@@ -187,7 +197,10 @@ internal fun ConversationScreen(threadId: Long, addresses: List<String>, draft: 
                                 TranslateClient.Result.Failed -> context.getString(R.string.ms_translate_failed)
                             }
                         }
-                    }, onRetry = { send(m.body) }, onDelete = { scope.launch { SmsStore.deleteMessage(context, m); messages = messages - m } })
+                    }, onRetry = {
+                        // Si rimanda lo stesso SMS e si toglie quello non partito (gli MMS si rimandano dal loro allegato).
+                        if (!m.mms) { scope.launch { SmsStore.deleteMessage(context, m) }; send(m.body) }
+                    }, onDelete = { scope.launch { SmsStore.deleteMessage(context, m); messages = messages - m } })
                 }
                 val day = day(m.date)
                 val older = list.getOrNull(index + 1)
@@ -201,7 +214,8 @@ internal fun ConversationScreen(threadId: Long, addresses: List<String>, draft: 
         error?.let { Text(it, fontSize = 12.5.sp, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp)) }
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Pill(stringResource(R.string.ms_schedule), light = true) { if (text.isNotBlank()) schedule = true }
+                // Con un allegato si manda subito: l'invio programmato porta solo il testo.
+                if (file == null) Pill(stringResource(R.string.ms_schedule), light = true) { if (text.isNotBlank()) schedule = true }
                 // Con due SIM: da quale si manda (il tocco passa all'altra, ricordata per questa conversazione).
                 if (sims.size > 1) {
                     val nome = sims.firstOrNull { it.first == sim }?.second ?: stringResource(R.string.ms_sim_default)
@@ -210,6 +224,18 @@ internal fun ConversationScreen(threadId: Long, addresses: List<String>, draft: 
                         sim = sims[(i + 1) % sims.size].first
                         simPrefs.edit().putInt("t$threadId", sim).apply()
                     }
+                }
+            }
+            scheduled.forEach { item ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(EuriseIcons.clock(), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                    Column(Modifier.weight(1f)) {
+                        val quando = Instant.ofEpochMilli(item.at).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("EEE d, HH:mm", Locale.ITALIAN))
+                        Text(stringResource(R.string.ms_scheduled_for, quando), fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                        Text(item.preview, fontSize = 12.5.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Pill(stringResource(R.string.ms_scheduled_cancel), light = true) { Scheduled.cancel(context, item.id); scheduledVersion++ }
                 }
             }
             file?.let { f ->
@@ -303,7 +329,7 @@ private fun Bubble(m: Message, insights: List<Insight>, translation: String?, on
             }
             insights.filterIsInstance<Insight.Code>().firstOrNull()?.let { c ->
                 Text(stringResource(R.string.ms_copy_code_short, c.code), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { copy(context, c.code) }.padding(horizontal = 6.dp, vertical = 3.dp))
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { eu.eurise.messages.system.copySensitive(context, c.code) }.padding(horizontal = 6.dp, vertical = 3.dp))
             }
         }
         if (menu) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(4.dp)) {
@@ -332,7 +358,7 @@ private fun copy(context: android.content.Context, text: String) =
 /** Ciò che si capisce da un messaggio, con le azioni (anteprima MsgConversazione, «Capito sul telefono»). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun InsightCard(m: Message, insights: List<Insight>, confirmed: Boolean, contact: Contact?, scope: kotlinx.coroutines.CoroutineScope, onReply: (String) -> Unit) {
+private fun InsightCard(m: Message, insights: List<Insight>, confirmed: Boolean, contact: Contact?, hasHub: Boolean, onReply: (String) -> Unit) {
     val context = LocalContext.current
     val suspicious = m.incoming && MessageInsights.isSuspicious(m.body)
     var done by remember { mutableStateOf<String?>(null) }
@@ -350,7 +376,8 @@ private fun InsightCard(m: Message, insights: List<Insight>, confirmed: Boolean,
         }
         Text(stringResource(R.string.ms_understood), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
         val who = contact?.name ?: Contacts.format(m.address)
-        insights.forEach { i ->
+        // «Da fare» e «In Note» solo con l'app Eurise installata: Messaggi funziona anche da sola.
+        insights.filter { hasHub || (it !is Insight.Task && it !is Insight.Note) }.forEach { i ->
             when (i) {
                 is Insight.Event -> {
                     val label = i.date.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ITALIAN)).replaceFirstChar { it.uppercase() } +

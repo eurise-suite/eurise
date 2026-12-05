@@ -34,6 +34,74 @@ attesa() { # esito, porta, atteso, descrizione
   if [ "$s" = "$3" ]; then ok "$4 ($2=$s)"; else ko "$4 ($2=${s:-nessuna risposta}, atteso $3)"; fi
 }
 
+# Messaggi, revisione del 5 dicembre 2026. Con le app «prima» si vede l'errore (nota), con quelle «dopo» deve essere chiuso.
+# 1) Un'app qualunque apre la conversazione con un numero vero e passa un altro numero: la risposta deve andare al vero.
+# 2) Messaggi non è l'app per gli SMS: «Manda» deve far partire l'SMS (prima spariva il testo e non partiva nulla).
+# 3) Invio programmato: si vede nella conversazione e si annulla.
+# 4) Senza l'app Eurise e senza Leggi: niente «Da fare» né «Traduci» (Messaggi funziona da sola).
+MSG=eu.eurise.messages.debug
+tocca() { # parte dell'attributo da cercare, es. 'text="SMS a'
+  adb shell uiautomator dump /sdcard/m.xml >/dev/null 2>&1
+  local b; b=$(adb shell cat /sdcard/m.xml 2>/dev/null | tr '>' '\n' | grep -m1 -- "$1" | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/')
+  set -- $b
+  [ $# -eq 4 ] && { adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); return 0; }
+  return 1
+}
+vista() { adb shell uiautomator dump /sdcard/m.xml >/dev/null 2>&1; adb shell cat /sdcard/m.xml 2>/dev/null | grep -o '\(text\|content-desc\)="[^"]*"' | grep -v '=""' | tr '\n' ' '; }
+sms_db() { adb shell "content query --uri content://sms --projection address:type:thread_id --where \"body='$1'\"" 2>/dev/null | tr -d '\r'; }
+thread_di() { adb shell "content query --uri content://sms/inbox --projection thread_id:address" 2>/dev/null | tr -d '\r' | grep "address=$1" | head -1 | sed 's/.*thread_id=\([0-9]*\).*/\1/'; }
+scrivi_e_manda() { # testo
+  tocca 'text="SMS a' || tocca 'text="MMS a'; sleep 1
+  adb shell input text "$1"; sleep 1
+  tocca 'content-desc="Manda"'; sleep 5
+}
+prova_messaggi() { # fase: prima | dopo
+  local fase=$1 r
+  esito_m() { if [ "$fase" = dopo ]; then if [ "$1" = ok ]; then ok "$2"; else ko "$2"; fi; else nota "prima: $2 → $1"; fi; }
+  adb shell cmd role add-role-holder --user 0 android.app.role.SMS $MSG >/dev/null 2>&1; sleep 2
+  echo "  app per gli SMS: $(adb shell cmd role get-role-holders --user 0 android.app.role.SMS 2>/dev/null | tr -d '\r')"
+  adb emu sms send 5551234 "Ciao, ci vediamo stasera al solito posto" >/dev/null 2>&1; sleep 6
+  t=$(thread_di 5551234); echo "  conversazione vera: ${t:-nessuna}"
+  # 1) richiesta finta: conversazione vera, numero di un altro
+  adb shell am start -W -n $MSG/eu.eurise.messages.MessagesActivity --el thread "${t:-1}" --es address 5559999 -f 0x10008000 >/dev/null 2>&1; sleep 5
+  echo "  $fase, aperta da fuori: $(vista | cut -c1-200)"
+  scrivi_e_manda Prova-finta
+  r=$(sms_db Prova-finta); echo "  $fase, risposta: ${r:-nessuna riga}"
+  if echo "$r" | grep -q "address=5559999"; then esito_m ko "la risposta in una conversazione aperta da un'altra app va al numero della conversazione, non a quello passato"
+  elif echo "$r" | grep -q "address=5551234"; then esito_m ok "la risposta in una conversazione aperta da un'altra app va al numero della conversazione, non a quello passato"
+  else esito_m ko "la risposta nella conversazione aperta da fuori non risulta mandata"; fi
+  # 3) invio programmato visibile e annullabile
+  adb shell am start -W -n $MSG/eu.eurise.messages.MessagesActivity --el thread "${t:-1}" --es address 5551234 -f 0x10008000 >/dev/null 2>&1; sleep 4
+  tocca 'text="SMS a'; sleep 1; adb shell input text Prova-programmata; sleep 1
+  tocca 'text="Programma l'; sleep 2; tocca 'text="Tra un'; sleep 3
+  v=$(vista); echo "  $fase, dopo la programmazione: $(echo "$v" | cut -c1-240)"
+  if echo "$v" | grep -q 'text="Parte '; then
+    tocca 'text="Annulla"'; sleep 3
+    vista | grep -q 'text="Parte ' && esito_m ko "l'invio programmato non si annulla" || esito_m ok "l'invio programmato si vede nella conversazione e si annulla"
+  else esito_m ko "l'invio programmato non si vede nella conversazione"; fi
+  # 4) da sola: senza app Eurise e senza Leggi
+  adb uninstall eu.eurise.hub.debug >/dev/null 2>&1; adb uninstall eu.eurise.read.debug >/dev/null 2>&1
+  adb emu sms send 5552222 "Ricordati di comprare il latte per la nonna" >/dev/null 2>&1; sleep 5
+  adb emu sms send 5552222 "Hello this is the message you were waiting for and we are here" >/dev/null 2>&1; sleep 6
+  t2=$(thread_di 5552222)
+  adb shell am start -W -n $MSG/eu.eurise.messages.MessagesActivity --el thread "${t2:-1}" --es address 5552222 -f 0x10008000 >/dev/null 2>&1; sleep 5
+  v=$(vista); echo "  $fase, da sola: $(echo "$v" | cut -c1-300)"
+  echo "$v" | grep -q 'text="Da fare"' && esito_m ko "senza l'app Eurise Messaggi non propone «Da fare»" || esito_m ok "senza l'app Eurise Messaggi non propone «Da fare»"
+  echo "$v" | grep -q 'text="Traduci dal' && esito_m ko "senza Leggi Messaggi non propone «Traduci»" || esito_m ok "senza Leggi Messaggi non propone «Traduci»"
+  # 2) non app per gli SMS: l'SMS parte lo stesso
+  adb shell cmd role remove-role-holder --user 0 android.app.role.SMS $MSG >/dev/null 2>&1; sleep 2
+  echo "  app per gli SMS: $(adb shell cmd role get-role-holders --user 0 android.app.role.SMS 2>/dev/null | tr -d '\r')"
+  adb shell am force-stop $MSG
+  adb shell am start -W -a android.intent.action.SENDTO -d "'sms:5551234?body=Prova-non-predefinita'" -p $MSG >/dev/null 2>&1; sleep 5
+  echo "  $fase, non predefinita: $(vista | cut -c1-200)"
+  tocca 'content-desc="Manda"'; sleep 6
+  r=$(sms_db Prova-non-predefinita); echo "  $fase, non predefinita: ${r:-nessuna riga}"
+  echo "$r" | grep -q "address=5551234" && esito_m ok "anche quando non è l'app per gli SMS, «Manda» fa partire l'SMS" \
+    || esito_m ko "anche quando non è l'app per gli SMS, «Manda» fa partire l'SMS"
+  adb logcat -d -b crash 2>/dev/null | grep -A8 "$MSG" | head -12 | sed 's/^/  crash: /'
+  adb shell input keyevent KEYCODE_HOME
+}
+
 echo "=== Prima: le app dell'ultimo giro di brand (senza correzioni) ==="
 if ls prima/*.apk >/dev/null 2>&1; then
   installa prima
@@ -43,6 +111,7 @@ if ls prima/*.apk >/dev/null 2>&1; then
     s=$(stato "$porta" "$r")
     [ "$s" = "APERTA" ] && nota "prima: $porta era APERTA a un'app qualunque" || nota "prima: $porta $s"
   done
+  [ -f prima/$MSG.apk ] && prova_messaggi prima
   togli
 else
   nota "nessun APK «prima» scaricato"
@@ -282,4 +351,5 @@ attesa "$r" tastiera CHIUSA "nemmeno l'amica (stessa chiave) comanda il ripristi
 attesa "$r" backup CHIUSA "nemmeno l'amica (stessa chiave) legge il backup di Password: solo l'app Eurise"
 attesa "$r" codici APERTA "l'amica (stessa chiave) legge ancora i codici 2FA"
 attesa "$r" ponte CHIUSA "nemmeno l'amica collega un computer da fuori (solo il lettore QR dell'app Eurise)"
+[ -f dopo/$MSG.apk ] && prova_messaggi dopo
 exit $esito

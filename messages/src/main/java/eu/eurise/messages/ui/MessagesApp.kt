@@ -70,12 +70,15 @@ import eu.eurise.messages.data.SmsStore
 import eu.eurise.messages.data.Thread
 import eu.eurise.messages.system.Codes
 import java.time.LocalDateTime
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.combinedClickable
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /** Che cosa aprire quando arriva un'intenzione da fuori (notifica, sms:, Condividi). */
 sealed interface Open {
-    data class Thread(val id: Long, val addresses: List<String>) : Open
+    /** Solo il numero della conversazione: chi c'è dentro si legge dal database, non da chi la apre. */
+    data class Thread(val id: Long) : Open
     data class New(val to: List<String>, val text: String, val attachment: Uri?, val mime: String?) : Open
 }
 
@@ -120,7 +123,10 @@ fun MessagesApp(open: Open?, onOpened: () -> Unit, refresh: Int, isDefault: Bool
     }
     LaunchedEffect(open) {
         when (open) {
-            is Open.Thread -> stack = listOf(Screen.List, Screen.Conversation(open.id, open.addresses))
+            is Open.Thread -> {
+                val addresses = SmsStore.addresses(context, open.id)
+                stack = if (addresses.isEmpty()) listOf(Screen.List) else listOf(Screen.List, Screen.Conversation(open.id, addresses))
+            }
             is Open.New -> stack = if (open.to.isNotEmpty()) {
                 val id = runCatching { SmsStore.threadId(context, open.to.toSet()) }.getOrDefault(-1L)
                 listOf(Screen.List, Screen.Conversation(id, open.to, open.text, open.attachment, open.mime))
@@ -143,13 +149,16 @@ fun MessagesApp(open: Open?, onOpened: () -> Unit, refresh: Int, isDefault: Bool
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun ListScreen(rows: List<Entry>, isDefault: Boolean, onBecomeDefault: () -> Unit, onAskPermissions: () -> Unit, onOpen: (Entry) -> Unit, onNew: () -> Unit) {
     val context = LocalContext.current
     var tab by remember { mutableStateOf(MessageInsights.Category.People) }
     var query by remember { mutableStateOf("") }
     var settings by remember { mutableStateOf(false) }
+    // Pressione lunga su una conversazione: segna come letta, elimina (con conferma), blocca il numero.
+    var actionFor by remember { mutableStateOf<Entry?>(null) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val permitted = context.checkSelfPermission(android.Manifest.permission.READ_SMS) == android.content.pm.PackageManager.PERMISSION_GRANTED
     val codesCount = rows.count { it.category == MessageInsights.Category.Codes && it.thread.unread }
     val shown = rows.filter { r ->
@@ -191,7 +200,7 @@ private fun ListScreen(rows: List<Entry>, isDefault: Boolean, onBecomeDefault: (
                             Text(stringResource(if (Codes.enabled(context)) R.string.ms_code_cleanup else R.string.ms_code_kept), fontSize = 12.sp, color = MaterialTheme.colorScheme.onTertiaryContainer)
                         }
                         Pill(stringResource(R.string.ms_copy)) {
-                            context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("codice", r.code))
+                            eu.eurise.messages.system.copySensitive(context, r.code.orEmpty())
                         }
                     }
                 }
@@ -220,7 +229,7 @@ private fun ListScreen(rows: List<Entry>, isDefault: Boolean, onBecomeDefault: (
                         .padding(horizontal = 4.dp).padding(top = if (i == 0) 6.dp else 0.dp, bottom = if (last) 6.dp else 0.dp),
                 ) {
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                    .clickable { onOpen(r) }.padding(horizontal = 12.dp, vertical = 11.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    .combinedClickable(onClick = { onOpen(r) }, onLongClick = { actionFor = r }).padding(horizontal = 12.dp, vertical = 11.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (r.category == MessageInsights.Category.People || r.contact != null) Avatar(name(r), r.contact?.photo, 42.dp)
                     else Box(Modifier.size(42.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
                         Icon(if (r.category == MessageInsights.Category.Codes) EuriseIcons.parcel() else EuriseIcons.bell(), null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
@@ -277,6 +286,31 @@ private fun ListScreen(rows: List<Entry>, isDefault: Boolean, onBecomeDefault: (
             Text(stringResource(R.string.ms_new), color = MaterialTheme.colorScheme.onPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         }
     }
+    actionFor?.let { r ->
+        ModalBottomSheet(onDismissRequest = { actionFor = null }, containerColor = MaterialTheme.colorScheme.background) {
+            var confirmDelete by remember { mutableStateOf(false) }
+            val single = r.thread.addresses.singleOrNull()
+            Column(Modifier.navigationBarsPadding().padding(start = 18.dp, end = 18.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(name(r), fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (!isDefault) Text(stringResource(R.string.ms_actions_need_default), fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (r.thread.unread) SheetAction(stringResource(R.string.ms_mark_read), enabled = isDefault) {
+                    scope.launch { SmsStore.markRead(context, r.thread.id); eu.eurise.messages.system.Notifications.cancel(context, r.thread.id) }; actionFor = null
+                }
+                SheetAction(stringResource(if (confirmDelete) R.string.ms_delete_thread_confirm else R.string.ms_delete_thread), enabled = isDefault, danger = true) {
+                    if (!confirmDelete) confirmDelete = true
+                    else { scope.launch { SmsStore.deleteThread(context, r.thread.id) }; eu.eurise.messages.system.Notifications.cancel(context, r.thread.id); actionFor = null }
+                }
+                if (single != null && r.contact == null && single.any(Char::isDigit)) SheetAction(stringResource(R.string.ms_block_number), enabled = isDefault, danger = true) {
+                    val ok = runCatching {
+                        context.contentResolver.insert(android.provider.BlockedNumberContract.BlockedNumbers.CONTENT_URI,
+                            android.content.ContentValues().apply { put(android.provider.BlockedNumberContract.BlockedNumbers.COLUMN_ORIGINAL_NUMBER, single) })
+                    }.isSuccess
+                    android.widget.Toast.makeText(context, if (ok) R.string.ms_scam_blocked else R.string.ms_scam_block_failed, android.widget.Toast.LENGTH_SHORT).show()
+                    actionFor = null
+                }
+            }
+        }
+    }
     if (settings) {
         ModalBottomSheet(onDismissRequest = { settings = false }, containerColor = MaterialTheme.colorScheme.background) {
             var cleanup by remember { mutableStateOf(Codes.enabled(context)) }
@@ -293,6 +327,15 @@ private fun ListScreen(rows: List<Entry>, isDefault: Boolean, onBecomeDefault: (
             }
         }
     }
+}
+
+/** Una voce del foglio della pressione lunga; spenta (grigia) quando Android non la permette. */
+@Composable
+private fun SheetAction(label: String, enabled: Boolean = true, danger: Boolean = false, onClick: () -> Unit) {
+    Text(label, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold,
+        color = when { !enabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f); danger -> MaterialTheme.colorScheme.error; else -> MaterialTheme.colorScheme.onSurface },
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 13.dp))
 }
 
 @Composable

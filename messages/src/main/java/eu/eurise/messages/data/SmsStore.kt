@@ -66,6 +66,47 @@ object SmsStore {
         out
     }
 
+    /**
+     * I numeri di una conversazione, letti dal database di Android. Chi apre Messaggi da fuori (notifica, altra app) dice
+     * solo quale conversazione: a chi si risponde si decide qui, mai con un numero passato insieme (5 dicembre 2026: un'app
+     * qualunque poteva aprire la conversazione con la mamma e far partire la risposta verso un altro numero).
+     */
+    suspend fun addresses(context: Context, threadId: Long): List<String> = withContext(Dispatchers.IO) {
+        if (threadId < 0) return@withContext emptyList()
+        val cr = context.contentResolver
+        val ids = runCatching {
+            cr.query(THREADS, arrayOf(Telephony.Threads.RECIPIENT_IDS), "${Telephony.Threads._ID} = ?", arrayOf(threadId.toString()), null)
+                ?.use { c -> if (c.moveToFirst()) c.getString(0).orEmpty().split(' ').mapNotNull { it.toLongOrNull() } else emptyList() }
+        }.getOrNull().orEmpty()
+        if (ids.isEmpty()) return@withContext emptyList()
+        val found = HashMap<Long, String>()
+        runCatching {
+            cr.query(CANONICAL, arrayOf("_id", "address"), "_id IN (${ids.joinToString(",")})", null, null)?.use { c ->
+                while (c.moveToNext()) found[c.getLong(0)] = c.getString(1).orEmpty()
+            }
+        }
+        ids.mapNotNull { found[it]?.takeIf(String::isNotBlank) }
+    }
+
+    /** Gli SMS ricevuti e non ancora letti di una conversazione (per la notifica), dal più vecchio; al massimo [limit]. */
+    suspend fun unreadIncoming(context: Context, threadId: Long, limit: Int = 6): List<Pair<Long, String>> = withContext(Dispatchers.IO) {
+        if (threadId < 0) return@withContext emptyList()
+        val out = ArrayList<Pair<Long, String>>()
+        runCatching {
+            context.contentResolver.query(
+                Telephony.Sms.CONTENT_URI, arrayOf(Telephony.Sms.DATE, Telephony.Sms.BODY),
+                "${Telephony.Sms.THREAD_ID} = ? AND ${Telephony.Sms.TYPE} = ${Telephony.Sms.MESSAGE_TYPE_INBOX} AND ${Telephony.Sms.READ} = 0",
+                arrayOf(threadId.toString()), "${Telephony.Sms.DATE} DESC",
+            )?.use { c -> while (c.moveToNext() && out.size < limit) out += c.getLong(0) to c.getString(1).orEmpty() }
+        }
+        out.reversed()
+    }
+
+    /** Il tipo attuale di un SMS (in uscita, mandato, non mandato…), o -1. */
+    fun smsType(context: Context, uri: Uri): Int = runCatching {
+        context.contentResolver.query(uri, arrayOf(Telephony.Sms.TYPE), null, null, null)?.use { c -> if (c.moveToFirst()) c.getInt(0) else -1 } ?: -1
+    }.getOrDefault(-1)
+
     /** Un messaggio trovato dalla ricerca in tutto il testo. */
     data class Hit(val threadId: Long, val address: String, val body: String, val date: Long)
 

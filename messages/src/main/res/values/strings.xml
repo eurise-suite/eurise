@@ -11,7 +11,7 @@
     <string name="ms_allow">Permetti</string>
     <string name="ms_become_default">Rendi Eurise Messaggi l\'app per gli SMS: serve per ricevere, mandare e capire i messaggi.</string>
     <string name="ms_become_default_ok">Usa Eurise</string>
-    <string name="ms_need_default_to_send">Per mandare messaggi, Eurise Messaggi dev\'essere l\'app per gli SMS.</string>
+    <string name="ms_need_default_to_send">Gli SMS partono anche così; per riceverli qui, vedere se sono arrivati e mandare foto, Eurise Messaggi dev\'essere l\'app per gli SMS.</string>
     <string name="ms_code_from">Codice %1$s · %2$s</string>
     <string name="ms_code_cleanup">Arrivato ora · si cancella da solo tra 10 minuti</string>
     <string name="ms_code_kept">Arrivato ora</string>
@@ -43,7 +43,13 @@
     <string name="ms_yesterday">Ieri</string>
     <string name="ms_schedule">Programma l\'invio</string>
     <string name="ms_schedule_note">Il messaggio parte all\'ora scelta anche con l\'app chiusa.</string>
+    <string name="ms_delete_thread">Elimina la conversazione</string>
+    <string name="ms_delete_thread_confirm">Tocca di nuovo: elimina tutti i messaggi</string>
+    <string name="ms_block_number">Blocca il numero</string>
+    <string name="ms_actions_need_default">Segnare, eliminare e bloccare funzionano solo se Eurise Messaggi è l\'app per gli SMS.</string>
     <string name="ms_scheduled_ok">Invio programmato.</string>
+    <string name="ms_scheduled_for">Parte %1$s</string>
+    <string name="ms_scheduled_cancel">Annulla</string>
     <string name="ms_in_one_hour">Tra un\'ora</string>
     <string name="ms_tonight">Stasera</string>
     <string name="ms_tomorrow_morning">Domattina presto</string>

@@ -102,11 +102,15 @@ class MmsDownloadedReceiver : BroadcastReceiver() {
 /** Esito dell'invio di SMS e MMS: il messaggio diventa «mandato», «consegnato» o «non mandato». */
 class SentReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val uri = intent.getStringExtra(Sender.EXTRA_URI)?.let(Uri::parse) ?: return
         val ok = resultCode == Activity.RESULT_OK
+        // Senza indirizzo: SMS mandato quando Messaggi non è l'app per gli SMS (lo salva Android); si avvisa solo se non parte.
+        val uri = intent.getStringExtra(Sender.EXTRA_URI)?.let(Uri::parse)
+            ?: run { if (!ok && intent.action == Sender.ACTION_SMS_SENT) Notifications.failed(context); return }
         when (intent.action) {
             Sender.ACTION_SMS_SENT -> if (!ok) SmsStore.setSmsType(context, uri, Telephony.Sms.MESSAGE_TYPE_FAILED)
-                else if (intent.getBooleanExtra(Sender.EXTRA_LAST, true)) SmsStore.setSmsType(context, uri, Telephony.Sms.MESSAGE_TYPE_SENT)
+                // Un SMS lungo con un pezzo non partito resta «non mandato» anche se l'ultimo pezzo è passato.
+                else if (intent.getBooleanExtra(Sender.EXTRA_LAST, true) && SmsStore.smsType(context, uri) != Telephony.Sms.MESSAGE_TYPE_FAILED)
+                    SmsStore.setSmsType(context, uri, Telephony.Sms.MESSAGE_TYPE_SENT)
             Sender.ACTION_SMS_DELIVERED -> if (intent.getBooleanExtra(Sender.EXTRA_LAST, true)) SmsStore.setDelivered(context, uri)
             Sender.ACTION_MMS_SENT -> {
                 intent.getStringExtra(Sender.EXTRA_FILE)?.let { File(it).delete() }

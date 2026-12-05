@@ -52,8 +52,11 @@ object Notifications {
                 .putExtra(Intent.EXTRA_TEXT, this.codeOrNull(code, text)),
             (if (mutable) PendingIntent.FLAG_MUTABLE else PendingIntent.FLAG_IMMUTABLE) or PendingIntent.FLAG_UPDATE_CURRENT)
         val sender = Person.Builder().setName(name).build()
+        // Tutti i messaggi ancora da leggere della conversazione (al più sei), non solo l'ultimo: prima tre SMS di fila
+        // lasciavano nella notifica soltanto il terzo.
+        val unread = SmsStore.unreadIncoming(context, threadId).takeIf { list -> list.any { it.second == text } } ?: listOf(System.currentTimeMillis() to text)
         val style = Notification.MessagingStyle(Person.Builder().setName(context.getString(R.string.ms_you)).build())
-            .addMessage(text, System.currentTimeMillis(), sender)
+        unread.forEach { (time, body) -> style.addMessage(body, time, sender) }
         val builder = Notification.Builder(context, if (code != null) CHANNEL_CODES else CHANNEL)
             .setSmallIcon(eu.eurise.messages.R.drawable.ic_stat_sms)
             .setStyle(style)
@@ -111,8 +114,9 @@ class NotificationActionReceiver : BroadcastReceiver() {
                     val pending = goAsync()
                     receiverScope.launch {
                         try {
-                            Sender.sendSms(context, listOf(address), text)
-                            SmsStore.markRead(context, threadId)
+                            // Si risponde a chi c'è nella conversazione (anche a tutti in un gruppo), non solo a chi ha scritto.
+                            val sent = runCatching { Sender.sendSms(context, SmsStore.addresses(context, threadId).ifEmpty { listOf(address) }, text) }.isSuccess
+                            if (sent) SmsStore.markRead(context, threadId) else Notifications.failed(context)
                         } finally {
                             Notifications.cancel(context, threadId)
                             pending.finish()
@@ -134,9 +138,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 }
             }
             ACTION_COPY -> {
-                intent.getStringExtra(Intent.EXTRA_TEXT)?.let { code ->
-                    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("codice", code))
-                }
+                intent.getStringExtra(Intent.EXTRA_TEXT)?.let { code -> copySensitive(context, code) }
                 Notifications.cancel(context, threadId)
             }
         }
@@ -148,4 +150,14 @@ class NotificationActionReceiver : BroadcastReceiver() {
         const val ACTION_COPY = "eu.eurise.messages.COPY"
         const val ACTION_DELETE = "eu.eurise.messages.DELETE"
     }
+}
+
+/**
+ * Un codice di verifica negli appunti, segnato come dato sensibile: da Android 13 l'anteprima degli appunti lo copre e le
+ * tastiere non lo propongono tra i suggerimenti.
+ */
+fun copySensitive(context: Context, text: String) {
+    val clip = ClipData.newPlainText("codice", text)
+    clip.description.extras = android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
 }

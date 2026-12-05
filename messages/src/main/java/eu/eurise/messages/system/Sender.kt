@@ -42,7 +42,6 @@ object Sender {
         else -> SmsManager.getDefault()
     }
 
-    /** Manda un SMS (anche lungo, in più parti) a ogni numero; ritorna la conversazione. */
     /** Le SIM attive (doppia SIM): numero di abbonamento e nome da mostrare; vuoto se ce n'è una sola. */
     fun sims(context: Context): List<Pair<Int, String>> = runCatching {
         @Suppress("MissingPermission")
@@ -50,28 +49,40 @@ object Sender {
         if (list.size < 2) emptyList() else list.map { it.subscriptionId to (it.displayName?.toString()?.ifBlank { null } ?: "SIM ${it.simSlotIndex + 1}") }
     }.getOrDefault(emptyList())
 
+    /**
+     * Manda un SMS (anche lungo, in più parti) a ogni numero; ritorna la conversazione. Da app per gli SMS il messaggio si
+     * salva prima in uscita e segue il suo stato; altrimenti Android non ci lascia scriverlo e lo salva da sé: si manda lo
+     * stesso (5 dicembre 2026: prima non partiva nulla e il testo scritto spariva come se fosse partito).
+     */
     fun sendSms(context: Context, addresses: List<String>, text: String, subId: Int = -1): Long {
         val threadId = SmsStore.threadId(context, addresses.toSet())
+        var failures = 0
         for (address in addresses) {
-            val uri = SmsStore.saveOutgoing(context, address, text, threadId) ?: continue
+            val uri = SmsStore.saveOutgoing(context, address, text, threadId)
             val sms = manager(context, if (subId >= 0) subId else SubscriptionManager.getDefaultSmsSubscriptionId())
             val parts = sms.divideMessage(text)
             val sent = ArrayList<PendingIntent>()
             val delivered = ArrayList<PendingIntent>()
+            val base = (uri ?: Uri.parse("sms-$address-${System.nanoTime()}")).hashCode() * 31
             parts.indices.forEach { i ->
                 val last = i == parts.size - 1
-                sent += PendingIntent.getBroadcast(context, (uri.hashCode() * 31 + i),
-                    Intent(context, SentReceiver::class.java).setAction(ACTION_SMS_SENT).putExtra(EXTRA_URI, uri.toString()).putExtra(EXTRA_LAST, last),
+                sent += PendingIntent.getBroadcast(context, base + i,
+                    Intent(context, SentReceiver::class.java).setAction(ACTION_SMS_SENT).putExtra(EXTRA_URI, uri?.toString()).putExtra(EXTRA_LAST, last),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-                delivered += PendingIntent.getBroadcast(context, (uri.hashCode() * 31 + i + 7919),
-                    Intent(context, SentReceiver::class.java).setAction(ACTION_SMS_DELIVERED).putExtra(EXTRA_URI, uri.toString()).putExtra(EXTRA_LAST, last),
+                delivered += PendingIntent.getBroadcast(context, base + i + 7919,
+                    Intent(context, SentReceiver::class.java).setAction(ACTION_SMS_DELIVERED).putExtra(EXTRA_URI, uri?.toString()).putExtra(EXTRA_LAST, last),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             }
             runCatching {
                 if (parts.size > 1) sms.sendMultipartTextMessage(address, null, parts, sent, delivered)
                 else sms.sendTextMessage(address, null, text, sent.first(), delivered.first())
-            }.onFailure { SmsStore.setSmsType(context, uri, Telephony.Sms.MESSAGE_TYPE_FAILED) }
+            }.onFailure {
+                failures++
+                uri?.let { SmsStore.setSmsType(context, it, Telephony.Sms.MESSAGE_TYPE_FAILED) }
+            }
         }
+        // Nessun numero raggiunto: chi chiama lo deve sapere (il testo resta nel campo).
+        if (addresses.isNotEmpty() && failures == addresses.size) error("SMS non mandato")
         return threadId
     }
 
