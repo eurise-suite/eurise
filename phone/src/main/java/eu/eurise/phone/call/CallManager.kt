@@ -13,8 +13,31 @@ import kotlinx.coroutines.flow.asStateFlow
  * qui le azioni: rispondere, chiudere, attesa, muto, vivavoce, toni. Vive finché il processo è vivo.
  */
 object CallManager {
-    /** Una chiamata vista dall'interfaccia: lo [state] è quello di Android ([Call.STATE_RINGING]…). */
-    data class Item(val call: Call, val number: String, val state: Int, val connectedAt: Long, val conference: Boolean)
+    /**
+     * Una chiamata vista dall'interfaccia: lo [state] è quello di Android ([Call.STATE_RINGING]…). [members] sono le
+     * persone di una conferenza; [canHold] e [canMerge] dicono se la rete permette attesa e unione; [accounts] sono le SIM
+     * tra cui scegliere quando Android lo chiede ([Call.STATE_SELECT_PHONE_ACCOUNT], due SIM senza una predefinita).
+     */
+    data class Item(
+        val call: Call, val number: String, val state: Int, val connectedAt: Long, val conference: Boolean,
+        val members: Int = 0, val canHold: Boolean = true, val canMerge: Boolean = true,
+        val accounts: List<android.telecom.PhoneAccountHandle> = emptyList(),
+    )
+
+    /** La nota della chiamata: la scrive la schermata, la salva [CallService] quando l'ultima chiamata si chiude. */
+    data class Note(val number: String, val text: String)
+
+    private val _note = MutableStateFlow(Note("", ""))
+    val note: StateFlow<Note> = _note.asStateFlow()
+
+    fun writeNote(number: String, text: String) {
+        // La nota resta della persona con cui si è cominciato a scriverla, anche se poi arriva un'altra chiamata.
+        val owner = _note.value.number.takeIf { it.isNotEmpty() && _note.value.text.isNotBlank() } ?: number
+        _note.value = Note(owner, text)
+    }
+
+    /** La nota da salvare (una volta sola) e la si svuota. */
+    internal fun takeNote(): Note? = _note.value.takeIf { it.text.isNotBlank() }.also { _note.value = Note("", "") }
 
     private val _calls = MutableStateFlow<List<Item>>(emptyList())
     val calls: StateFlow<List<Item>> = _calls.asStateFlow()
@@ -49,15 +72,31 @@ object CallManager {
 
     private fun refresh() {
         _calls.value = tracked.filter { it.parent == null }.map { c ->
+            val d = c.details
+            val hidden = d != null && d.handlePresentation != android.telecom.TelecomManager.PRESENTATION_ALLOWED
             Item(
                 call = c,
-                number = eu.eurise.phone.data.Nascosto.senza(c.details?.handle?.schemeSpecificPart.orEmpty()),
+                number = if (hidden) "" else eu.eurise.phone.data.Nascosto.senza(d?.handle?.schemeSpecificPart.orEmpty()),
                 state = stateOf(c),
-                connectedAt = c.details?.connectTimeMillis ?: 0L,
-                conference = c.children.isNotEmpty(),
+                connectedAt = d?.connectTimeMillis ?: 0L,
+                conference = c.children.isNotEmpty() || d?.hasProperty(Call.Details.PROPERTY_CONFERENCE) == true,
+                members = c.children.size,
+                canHold = d == null || d.can(Call.Details.CAPABILITY_HOLD) || d.can(Call.Details.CAPABILITY_SUPPORT_HOLD),
+                canMerge = d == null || d.can(Call.Details.CAPABILITY_MERGE_CONFERENCE) || c.conferenceableCalls.isNotEmpty(),
+                accounts = if (stateOf(c) == Call.STATE_SELECT_PHONE_ACCOUNT) accountsOf(c) else emptyList(),
             )
         }
     }
+
+    @Suppress("DEPRECATION")
+    private fun accountsOf(c: Call): List<android.telecom.PhoneAccountHandle> = runCatching {
+        val extras = c.details?.intentExtras ?: return@runCatching emptyList()
+        if (android.os.Build.VERSION.SDK_INT >= 33) extras.getParcelableArrayList(Call.AVAILABLE_PHONE_ACCOUNTS, android.telecom.PhoneAccountHandle::class.java).orEmpty()
+        else extras.getParcelableArrayList<android.telecom.PhoneAccountHandle>(Call.AVAILABLE_PHONE_ACCOUNTS).orEmpty()
+    }.getOrDefault(emptyList()).ifEmpty { service?.let { s -> runCatching { s.getSystemService(android.telecom.TelecomManager::class.java).callCapablePhoneAccounts }.getOrNull() }.orEmpty() }
+
+    /** La SIM scelta per una chiamata che aspettava ([Call.STATE_SELECT_PHONE_ACCOUNT]). */
+    fun chooseAccount(call: Call, handle: android.telecom.PhoneAccountHandle) = call.phoneAccountSelected(handle, false)
 
     @Suppress("DEPRECATION")
     fun stateOf(call: Call): Int = if (android.os.Build.VERSION.SDK_INT >= 31) call.details.state else call.state
@@ -69,6 +108,12 @@ object CallManager {
             ?: list.firstOrNull { it.state != Call.STATE_DISCONNECTED }
 
     fun answer(call: Call) = call.answer(VideoProfile.STATE_AUDIO_ONLY)
+
+    /** Seconda chiamata in arrivo: chiude quella in corso e risponde alla nuova. */
+    fun endAndAnswer(ringing: Call) {
+        calls.value.filter { it.call != ringing && (it.state == Call.STATE_ACTIVE || it.state == Call.STATE_HOLDING) }.forEach { it.call.disconnect() }
+        ringing.answer(VideoProfile.STATE_AUDIO_ONLY)
+    }
 
     fun reject(call: Call) = call.reject(false, null)
 
@@ -98,6 +143,9 @@ object CallManager {
     fun setMuted(muted: Boolean) = service?.setMuted(muted)
 
     fun setSpeaker(on: Boolean) = service?.setAudioRoute(if (on) CallAudioState.ROUTE_SPEAKER else CallAudioState.ROUTE_WIRED_OR_EARPIECE)
+
+    /** Dove va l'audio: telefono (o cuffie col filo), vivavoce o Bluetooth (auricolare, auto). */
+    fun setRoute(route: Int) = service?.setAudioRoute(route)
 
     fun tone(call: Call, digit: Char) {
         call.playDtmfTone(digit)

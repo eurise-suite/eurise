@@ -43,9 +43,16 @@ object PhoneData {
         val raw = ArrayList<Raw>()
         context.contentResolver.query(
             CallLog.Calls.CONTENT_URI,
-            arrayOf(CallLog.Calls.NUMBER, CallLog.Calls.TYPE, CallLog.Calls.DATE, CallLog.Calls.DURATION),
+            arrayOf(CallLog.Calls.NUMBER, CallLog.Calls.TYPE, CallLog.Calls.DATE, CallLog.Calls.DURATION, CallLog.Calls.NUMBER_PRESENTATION),
             null, null, "${CallLog.Calls.DATE} DESC",
-        )?.use { c -> while (raw.size < 600 && c.moveToNext()) raw += Raw(Nascosto.senza(c.getString(0).orEmpty()), c.getInt(1), c.getLong(2), c.getLong(3)) }
+        )?.use { c ->
+            // Numero privato o sconosciuto: nel registro può esserci «-1», «-2» o il numero nascosto; si mostra «Numero
+            // privato» e non si offre di chiamarlo.
+            while (raw.size < 600 && c.moveToNext()) {
+                val shown = c.getInt(4) == CallLog.Calls.PRESENTATION_ALLOWED
+                raw += Raw(if (shown) visible(c.getString(0).orEmpty()) else "", c.getInt(1), c.getLong(2), c.getLong(3))
+            }
+        }
         val grouped = ArrayList<Pair<Raw, Int>>()
         for (r in raw) {
             val last = grouped.lastOrNull()
@@ -87,6 +94,9 @@ object PhoneData {
 
     fun same(a: String, b: String) = a.isNotBlank() && b.isNotBlank() && PhoneNumberUtils.compare(a, b)
 
+    /** Il numero del registro come si mostra: senza «#31#»; «-1», «-2», «-3» (privato, sconosciuto, a pagamento) = vuoto. */
+    fun visible(number: String): String = Nascosto.senza(number).trim().takeUnless { it.matches(Regex("-[0-9]")) }.orEmpty()
+
     /** Numeri bloccati di sistema (leggibili solo dall'app per le chiamate o per gli SMS). */
     suspend fun blockedNumbers(context: Context): List<String> = withContext(Dispatchers.IO) {
         runCatching {
@@ -112,10 +122,21 @@ object PhoneData {
         }.getOrDefault(false)
     }
 
-    /** Toglie dal registro le chiamate con questo numero. */
+    /**
+     * Toglie dal registro le chiamate con questo numero, in qualunque forma sia scritto (+39 333…, 333…, #31#333…): prima
+     * si cancellava solo la forma identica e «Dimentica» lasciava le altre.
+     */
     suspend fun deleteFromLog(context: Context, number: String) = withContext(Dispatchers.IO) {
-        if (!has(context, Manifest.permission.WRITE_CALL_LOG)) return@withContext
-        runCatching { context.contentResolver.delete(CallLog.Calls.CONTENT_URI, "${CallLog.Calls.NUMBER} = ?", arrayOf(number)) }
+        if (number.isBlank() || !has(context, Manifest.permission.WRITE_CALL_LOG)) return@withContext
+        runCatching {
+            val ids = ArrayList<Long>()
+            context.contentResolver.query(CallLog.Calls.CONTENT_URI, arrayOf(CallLog.Calls._ID, CallLog.Calls.NUMBER), null, null, null)?.use { c ->
+                while (c.moveToNext()) if (same(visible(c.getString(1).orEmpty()), number)) ids += c.getLong(0)
+            }
+            ids.chunked(200).forEach { part ->
+                context.contentResolver.delete(CallLog.Calls.CONTENT_URI, "${CallLog.Calls._ID} IN (${part.joinToString(",")})", null)
+            }
+        }
     }
 
     /**

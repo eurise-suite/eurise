@@ -49,10 +49,13 @@ object MissedCalls {
     /** Le chiamate perse non ancora viste, dal registro (la più recente per prima). */
     private fun unseen(context: Context): List<String> = runCatching {
         context.contentResolver.query(
-            CallLog.Calls.CONTENT_URI, arrayOf(CallLog.Calls.NUMBER),
+            CallLog.Calls.CONTENT_URI, arrayOf(CallLog.Calls.NUMBER, CallLog.Calls.NUMBER_PRESENTATION),
             "${CallLog.Calls.TYPE} = ? AND ${CallLog.Calls.NEW} = 1", arrayOf(CallLog.Calls.MISSED_TYPE.toString()),
             "${CallLog.Calls.DATE} DESC",
-        )?.use { c -> buildList { while (c.moveToNext()) add(c.getString(0).orEmpty()) } }.orEmpty()
+        )?.use { c ->
+            // Numero privato («-1», «-2» o presentazione nascosta): niente «Richiama» né SMS verso un numero che non c'è.
+            buildList { while (c.moveToNext()) add(if (c.getInt(1) == CallLog.Calls.PRESENTATION_ALLOWED) eu.eurise.phone.data.PhoneData.visible(c.getString(0).orEmpty()) else "") }
+        }.orEmpty()
     }.getOrDefault(emptyList())
 
     suspend fun show(context: Context) {

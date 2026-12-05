@@ -264,4 +264,17 @@
     <string name="ph_hidden_on">Numero nascosto</string>
     <string name="ph_hidden_always">Chiama sempre con numero nascosto</string>
     <string name="ph_hidden_always_d">Non vede il tuo numero e non può salvarlo né richiamarti (codice #31# dell\'operatore)</string>
+    <!-- Correzioni del Telefono (5 dicembre 2026) -->
+    <string name="ph_conference">Conferenza · %1$d persone</string>
+    <string name="ph_pick_sim">Con quale SIM chiami?</string>
+    <string name="ph_pick_sim_none">Nessuna SIM pronta per chiamare</string>
+    <string name="ph_sim_n">SIM %1$d</string>
+    <string name="ph_other_call_live">In linea: %1$s</string>
+    <string name="ph_end_and_answer">Chiudi quella in corso e rispondi</string>
+    <string name="ph_answer_hint">«Rispondi» mette in attesa la chiamata in corso</string>
+    <string name="ph_audio">Audio</string>
+    <string name="ph_audio_bt">Bluetooth</string>
+    <string name="ph_audio_phone">Telefono</string>
+    <string name="ph_voicemail_short">SEGRETERIA</string>
+    <string name="ph_voicemail_none">Il numero della segreteria non è impostato per questa SIM</string>
 </resources>

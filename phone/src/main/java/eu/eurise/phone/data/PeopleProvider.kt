@@ -80,7 +80,7 @@ class PeopleProvider : ContentProvider() {
         )?.use { c ->
             var read = 0
             while (out.size < limit && read++ < 3000 && c.moveToNext()) {
-                val n = c.getString(0).orEmpty()
+                val n = PhoneData.visible(c.getString(0).orEmpty())
                 if (n.isBlank()) continue
                 if (numbers != null && numbers.none { PhoneData.same(it, n) }) continue
                 out += Raw(n, c.getInt(1), c.getLong(2), c.getLong(3), c.getInt(4) == 1)

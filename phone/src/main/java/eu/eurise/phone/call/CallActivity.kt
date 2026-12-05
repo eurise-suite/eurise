@@ -69,8 +69,6 @@ import eu.eurise.core.contacts.Contact
 import eu.eurise.core.contacts.Contacts
 import eu.eurise.core.designsystem.icon.EuriseIcons
 import eu.eurise.core.designsystem.theme.EuriseTheme
-import eu.eurise.core.suite.HubBridge
-import eu.eurise.phone.BuildConfig
 import eu.eurise.phone.R
 import eu.eurise.phone.data.Engagement
 import eu.eurise.phone.data.PhoneData
@@ -231,10 +229,12 @@ private fun CallScreen(onEnd: () -> Unit, onProximity: (Boolean) -> Unit, onBubb
     /** Il numero già cercato in rubrica: finché non si sa se è un contatto, «Blocca» non compare. */
     var lookedUp by remember { mutableStateOf("") }
     var engagements by remember { mutableStateOf<List<Engagement>>(emptyList()) }
-    var note by remember { mutableStateOf("") }
+    val noteState by CallManager.note.collectAsStateWithLifecycle()
+    val note = noteState.text
     var keypad by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
     var replies by remember { mutableStateOf(false) }
+    var routes by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var ended by remember { mutableStateOf(false) }
     val speaker = audio?.route == CallAudioState.ROUTE_SPEAKER
@@ -250,27 +250,27 @@ private fun CallScreen(onEnd: () -> Unit, onProximity: (Boolean) -> Unit, onBubb
         lookedUp = number
         engagements = c?.let { PhoneData.engagements(context, it.name, it.emails.map { e -> e.value }) }.orEmpty()
     }
-    LaunchedEffect(item?.state, speaker, bubble) { onProximity(item?.state == Call.STATE_ACTIVE && !speaker && !bubble) }
-    // Chiamata finita: la nota va in Note (se scritta) e la schermata si chiude.
+    // Schermo spento all'orecchio: anche mentre la chiamata parte e in attesa (prima solo a chiamata attiva, e la guancia
+    // toccava i tasti), e solo con l'audio nel telefono (non con vivavoce, Bluetooth o cuffie), mai nella bolla.
+    val atEar = audio == null || audio?.route == CallAudioState.ROUTE_EARPIECE
+    val talkingState = item != null && item.state in setOf(Call.STATE_ACTIVE, Call.STATE_DIALING, Call.STATE_CONNECTING, Call.STATE_HOLDING)
+    LaunchedEffect(talkingState, atEar, bubble, keypad) { onProximity(talkingState && atEar && !bubble && !keypad) }
+    // Chiamata finita: la schermata si chiude. La nota la salva il servizio delle chiamate (anche senza schermata).
     LaunchedEffect(calls.isEmpty()) {
         if (calls.isEmpty() && lastNumber.isNotEmpty() && !ended) {
             ended = true
-            if (note.isNotBlank()) {
-                val who = contact?.name ?: lastNumber
-                val time = java.time.LocalDateTime.now().format(DateTimeFormatter.ofPattern("d MMMM, HH:mm", Locale.ITALIAN))
-                HubBridge.send(context, BuildConfig.HUB_PACKAGE, eu.eurise.core.suite.SuiteAccess.permission(context), HubBridge.ACTION_NOTE,
-                    context.getString(R.string.ph_note_title, who, time) + "\n" + note.trim())
-                // Anche sul telefono, per il filo della persona nella Chat («Una persona, tutti i canali»).
-                eu.eurise.phone.data.CallNotes.add(context, lastNumber, System.currentTimeMillis(), note)
-            }
             onEnd()
         } else if (calls.isEmpty() && lastNumber.isEmpty()) onEnd()
     }
 
-    val name = contact?.name ?: item?.number?.takeIf { it.isNotEmpty() }?.let(Contacts::format) ?: if (item == null) "" else stringResource(R.string.ph_private_number)
+    val name = when {
+        item != null && item.conference -> stringResource(R.string.ph_conference, item.members.coerceAtLeast(2))
+        else -> contact?.name ?: item?.number?.takeIf { it.isNotEmpty() }?.let(Contacts::format) ?: if (item == null) "" else stringResource(R.string.ph_private_number)
+    }
     val status = when (item?.state) {
         null, Call.STATE_DISCONNECTED -> stringResource(R.string.ph_call_ended)
         Call.STATE_RINGING -> stringResource(R.string.ph_incoming)
+        Call.STATE_SELECT_PHONE_ACCOUNT -> stringResource(R.string.ph_pick_sim)
         Call.STATE_DIALING, Call.STATE_CONNECTING, Call.STATE_NEW -> stringResource(R.string.ph_dialing)
         Call.STATE_HOLDING -> stringResource(R.string.ph_on_hold)
         else -> if (item.connectedAt > 0) duration((now - item.connectedAt) / 1000) else stringResource(R.string.ph_ongoing)
@@ -288,7 +288,7 @@ private fun CallScreen(onEnd: () -> Unit, onProximity: (Boolean) -> Unit, onBubb
         // chiude la chiamata, anche mentre squilla), a destra la bolla (richiesta del proprietario, 20 novembre).
         Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             val number = item?.number.orEmpty()
-            if (item != null && lookedUp == number && contact == null && number.isNotBlank() && item.state != Call.STATE_DISCONNECTED) {
+            if (item != null && !item.conference && lookedUp == number && contact == null && number.isNotBlank() && item.state != Call.STATE_DISCONNECTED) {
                 val done = stringResource(R.string.ph_blocked_now)
                 TopIcon(EuriseIcons.block(), stringResource(R.string.ph_block_call)) {
                     onClosing()
@@ -326,9 +326,16 @@ private fun CallScreen(onEnd: () -> Unit, onProximity: (Boolean) -> Unit, onBubb
             if (other != null) {
                 Spacer(Modifier.height(12.dp))
                 Row(Modifier.clip(RoundedCornerShape(16.dp)).background(Veil).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(stringResource(R.string.ph_other_call, other.number.let(Contacts::format)), color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f, fill = false))
-                    SmallAction(stringResource(R.string.ph_swap)) { CallManager.swap() }
-                    if (item?.state == Call.STATE_ACTIVE || other.state == Call.STATE_HOLDING) SmallAction(stringResource(R.string.ph_merge)) { CallManager.merge() }
+                    // L'altra chiamata può essere in attesa o, mentre ne squilla una nuova, quella in linea.
+                    val otherName = when {
+                        other.conference -> stringResource(R.string.ph_conference, other.members.coerceAtLeast(2))
+                        other.number.isBlank() -> stringResource(R.string.ph_private_number)
+                        else -> Contacts.format(other.number)
+                    }
+                    Text(stringResource(if (other.state == Call.STATE_HOLDING) R.string.ph_other_call else R.string.ph_other_call_live, otherName),
+                        color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f, fill = false))
+                    if (item?.state != Call.STATE_RINGING && other.canHold) SmallAction(stringResource(R.string.ph_swap)) { CallManager.swap() }
+                    if (item != null && item.state == Call.STATE_ACTIVE && other.state == Call.STATE_HOLDING && (item.canMerge || other.canMerge)) SmallAction(stringResource(R.string.ph_merge)) { CallManager.merge() }
                 }
             }
             if (engagements.isNotEmpty()) {
@@ -343,7 +350,11 @@ private fun CallScreen(onEnd: () -> Unit, onProximity: (Boolean) -> Unit, onBubb
                     }
                 }
             }
-            if (item != null && item.state != Call.STATE_RINGING) {
+            if (item != null && item.state == Call.STATE_SELECT_PHONE_ACCOUNT) {
+                Spacer(Modifier.height(18.dp))
+                SimChoice(item) { h -> CallManager.chooseAccount(item.call, h) }
+            }
+            if (item != null && item.state != Call.STATE_RINGING && item.state != Call.STATE_SELECT_PHONE_ACCOUNT) {
                 Spacer(Modifier.height(12.dp))
                 // La nota della chiamata ha lo stesso stile del riquadro «Prima di rispondere» (correzione del proprietario):
                 // velo sul blu, titolo dorato in maiuscolo, testo bianco.
@@ -352,7 +363,7 @@ private fun CallScreen(onEnd: () -> Unit, onProximity: (Boolean) -> Unit, onBubb
                     Box(Modifier.fillMaxWidth().heightIn(min = 44.dp)) {
                         if (note.isEmpty()) Text(stringResource(R.string.ph_call_note_hint), color = Soft, fontSize = 14.sp)
                         BasicTextField(
-                            note, { note = it }, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+                            note, { CallManager.writeNote(item.number, it) }, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
                             textStyle = TextStyle(color = Color.White, fontSize = 14.sp), cursorBrush = SolidColor(Color.White),
                         )
                     }
@@ -380,16 +391,43 @@ private fun CallScreen(onEnd: () -> Unit, onProximity: (Boolean) -> Unit, onBubb
                 Text(stringResource(R.string.ph_reply_with_message), color = Soft, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button) { replies = true }.padding(12.dp))
             }
+            // Seconda chiamata mentre si parla: «Rispondi» mette in attesa quella in corso, «Chiudi e rispondi» la chiude.
+            if (other != null && (other.state == Call.STATE_ACTIVE || other.state == Call.STATE_HOLDING)) {
+                if (other.canHold) Text(stringResource(R.string.ph_answer_hint), color = Soft, fontSize = 12.5.sp,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 6.dp))
+                Text(stringResource(R.string.ph_end_and_answer), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 10.dp).clip(RoundedCornerShape(16.dp)).background(Veil)
+                        .clickable(role = Role.Button) { CallManager.endAndAnswer(item.call) }.padding(horizontal = 16.dp, vertical = 12.dp))
+            }
             Row(Modifier.fillMaxWidth().padding(start = 40.dp, end = 40.dp, bottom = 36.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                RoundButton(EuriseIcons.hangup(), stringResource(R.string.ph_decline), Red) { onClosing(); CallManager.reject(item.call) }
+                RoundButton(EuriseIcons.hangup(), stringResource(R.string.ph_decline), Red) { if (other == null) onClosing(); CallManager.reject(item.call) }
                 RoundButton(EuriseIcons.phone(), stringResource(R.string.ph_answer), Green) { CallManager.answer(item.call) }
             }
         } else if (item != null) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Control(EuriseIcons.micOff(), stringResource(R.string.ph_mute), muted, Modifier.weight(1f)) { CallManager.setMuted(!muted) }
                 Control(EuriseIcons.dialpad(), stringResource(R.string.ph_keys), keypad, Modifier.weight(1f)) { keypad = !keypad }
-                Control(EuriseIcons.volume(), stringResource(R.string.ph_speaker), speaker, Modifier.weight(1f)) { CallManager.setSpeaker(!speaker) }
-                Control(EuriseIcons.pause(), stringResource(R.string.ph_hold), item.state == Call.STATE_HOLDING, Modifier.weight(1f)) { CallManager.toggleHold(item.call) }
+                // Con un Bluetooth (auricolare, auto) il tasto sceglie dove va l'audio; senza, accende e spegne il vivavoce.
+                val bt = audio?.let { (it.supportedRouteMask and CallAudioState.ROUTE_BLUETOOTH) != 0 } == true
+                if (bt) Box(Modifier.weight(1f)) {
+                    val onBt = audio?.route == CallAudioState.ROUTE_BLUETOOTH
+                    Control(if (onBt) EuriseIcons.bluetooth() else EuriseIcons.volume(), stringResource(if (onBt) R.string.ph_audio_bt else if (speaker) R.string.ph_speaker else R.string.ph_audio),
+                        speaker || onBt, Modifier.fillMaxWidth()) { routes = true }
+                    androidx.compose.material3.DropdownMenu(routes, onDismissRequest = { routes = false }) {
+                        val label = btName(audio) ?: stringResource(R.string.ph_audio_bt)
+                        listOf(
+                            CallAudioState.ROUTE_BLUETOOTH to label,
+                            CallAudioState.ROUTE_SPEAKER to stringResource(R.string.ph_speaker),
+                            CallAudioState.ROUTE_WIRED_OR_EARPIECE to stringResource(R.string.ph_audio_phone),
+                        ).forEach { (r, t) ->
+                            val on = if (r == CallAudioState.ROUTE_WIRED_OR_EARPIECE) audio?.route == CallAudioState.ROUTE_EARPIECE || audio?.route == CallAudioState.ROUTE_WIRED_HEADSET else audio?.route == r
+                            androidx.compose.material3.DropdownMenuItem(text = { Text((if (on) "✓ " else "") + t) }, onClick = { routes = false; CallManager.setRoute(r) })
+                        }
+                    }
+                } else Control(EuriseIcons.volume(), stringResource(R.string.ph_speaker), speaker, Modifier.weight(1f)) { CallManager.setSpeaker(!speaker) }
+                if (item.canHold || item.state == Call.STATE_HOLDING) {
+                    Control(EuriseIcons.pause(), stringResource(R.string.ph_hold), item.state == Call.STATE_HOLDING, Modifier.weight(1f)) { CallManager.toggleHold(item.call) }
+                }
             }
             Box(Modifier.fillMaxWidth().padding(top = 26.dp, bottom = 36.dp, start = 24.dp, end = 24.dp), contentAlignment = Alignment.Center) {
                 RoundButton(EuriseIcons.hangup(), stringResource(R.string.ph_hangup), Red) { onClosing(); CallManager.hangup(item.call) }
@@ -482,3 +520,39 @@ internal fun Keys(onKey: (Char) -> Unit) {
         }
     }
 }
+
+/** Il nome del Bluetooth in uso (auricolare, auto), da Android 9; null se non si sa. */
+@android.annotation.SuppressLint("MissingPermission")
+private fun btName(audio: CallAudioState?): String? = if (Build.VERSION.SDK_INT >= 28)
+    runCatching { audio?.activeBluetoothDevice?.name }.getOrNull()?.takeIf { it.isNotBlank() } else null
+
+/**
+ * Due SIM e nessuna scelta per le chiamate: Android chiede all'app di farla scegliere ([Call.STATE_SELECT_PHONE_ACCOUNT]).
+ * Prima la chiamata restava ferma su «Chiamata…» senza partire.
+ */
+@Composable
+private fun SimChoice(item: CallManager.Item, onPick: (android.telecom.PhoneAccountHandle) -> Unit) {
+    val context = LocalContext.current
+    val telecom = remember { context.getSystemService(android.telecom.TelecomManager::class.java) }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Veil).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.ph_pick_sim).uppercase(Locale.getDefault()), color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp)
+        item.accounts.forEachIndexed { i, h ->
+            val account = remember(h) { runCatching { telecom.getPhoneAccount(h) }.getOrNull() }
+            val label = account?.label?.toString()?.takeIf { it.isNotBlank() } ?: stringResource(R.string.ph_sim_n, i + 1)
+            val sub = account?.address?.schemeSpecificPart?.takeIf { it.isNotBlank() }
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.08f))
+                    .clickable(role = Role.Button) { onPick(h) }.padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(label, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    if (sub != null) Text(Contacts.format(sub), color = Soft, fontSize = 12.5.sp)
+                }
+                Icon(EuriseIcons.phone(), null, tint = Color.White, modifier = Modifier.size(20.dp))
+            }
+        }
+        if (item.accounts.isEmpty()) Text(stringResource(R.string.ph_pick_sim_none), color = Soft, fontSize = 13.sp)
+    }
+}
+

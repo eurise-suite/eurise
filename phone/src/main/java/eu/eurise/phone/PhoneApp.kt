@@ -182,7 +182,8 @@ fun PhoneApp(
     }
 
     dialpad?.let { start ->
-        DialpadSheet(start, contacts, numbers, onDismiss = { dialpad = null }, onCall = { n -> dialpad = null; onCall(n) },
+        val lastDialed = recents.firstOrNull { it.type == android.provider.CallLog.Calls.OUTGOING_TYPE && it.number.isNotBlank() }?.number
+        DialpadSheet(start, contacts, numbers, lastDialed, onDismiss = { dialpad = null }, onCall = { n -> dialpad = null; onCall(n) },
             onAdd = { n -> dialpad = null; push(Screen.Edit(ContactDraft(phones = listOf(n)))) })
     }
     unknown?.let { e ->
@@ -315,7 +316,7 @@ private fun HomeScreen(
                     }
                     Text(DateUtils.getRelativeTimeSpanString(e.date, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE).toString(),
                         fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    IconCircle(EuriseIcons.phone(), stringResource(R.string.ph_call)) { onCall(e.number) }
+                    if (e.number.isNotBlank()) IconCircle(EuriseIcons.phone(), stringResource(R.string.ph_call)) { onCall(e.number) }
                 }
                 Spacer(Modifier.height(6.dp))
             }
@@ -630,7 +631,7 @@ private fun EditLoader(start: ContactDraft, onBack: () -> Unit, onSaved: (Long?)
  */
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
-private fun DialpadSheet(start: String, contacts: List<Contact>, numbers: Map<Long, String>, onDismiss: () -> Unit, onCall: (String) -> Unit, onAdd: (String) -> Unit) {
+private fun DialpadSheet(start: String, contacts: List<Contact>, numbers: Map<Long, String>, lastDialed: String?, onDismiss: () -> Unit, onCall: (String) -> Unit, onAdd: (String) -> Unit) {
     val context = LocalContext.current
     var field by remember(start) { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(start, androidx.compose.ui.text.TextRange(start.length))) }
     val typed = field.text
@@ -708,11 +709,15 @@ private fun DialpadSheet(start: String, contacts: List<Contact>, numbers: Map<Lo
                         row.forEach { k ->
                             Column(
                                 Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
-                                    .combinedClickableCompat(onClick = { insert(k.toString()) }, onLongClick = { insert(if (k == '0') "+" else k.toString()) }),
+                                    // Tenendo premuto: 0 = «+», 1 a tastierino vuoto = segreteria telefonica.
+                                    .combinedClickableCompat(onClick = { insert(k.toString()) }, onLongClick = {
+                                        if (k == '1' && typed.isEmpty()) onCall(VOICEMAIL) else insert(if (k == '0') "+" else k.toString())
+                                    }),
                                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                             ) {
                                 Text(k.toString(), fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
-                                letters[k]?.let { Text(it, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp) }
+                                val sub = if (k == '1') stringResource(R.string.ph_voicemail_short) else letters[k]
+                                sub?.let { Text(it, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp) }
                             }
                         }
                     }
@@ -736,7 +741,11 @@ private fun DialpadSheet(start: String, contacts: List<Contact>, numbers: Map<Lo
                 }
                 Box(Modifier.size(68.dp).clip(CircleShape).background(Color(0xFF2F7D4F))
                     .combinedClickableCompat(
-                        onClick = { if (typed.isNotBlank()) onCall(if (nascosto) eu.eurise.phone.data.Nascosto.nascondi(typed) else typed) },
+                        // A tastierino vuoto la cornetta riporta l'ultimo numero chiamato (come i telefoni di sempre).
+                        onClick = {
+                            if (typed.isNotBlank()) onCall(if (nascosto) eu.eurise.phone.data.Nascosto.nascondi(typed) else typed)
+                            else if (lastDialed != null) set(lastDialed)
+                        },
                         onLongClick = { if (typed.isNotBlank()) onCall(eu.eurise.phone.data.Nascosto.nascondi(typed)) },
                     ),
                     contentAlignment = Alignment.Center) { Icon(if (nascosto) EuriseIcons.eyeOff() else EuriseIcons.phone(), stringResource(if (nascosto) R.string.ph_hidden_call else R.string.ph_call), tint = Color.White, modifier = Modifier.size(28.dp)) }
@@ -744,6 +753,9 @@ private fun DialpadSheet(start: String, contacts: List<Contact>, numbers: Map<Lo
         }
     }
 }
+
+/** Chiamata alla segreteria telefonica (tasto 1 tenuto premuto): [PhoneActivity] la passa al sistema come «voicemail:». */
+internal const val VOICEMAIL = "voicemail:"
 
 /** Un numero di telefono dentro un testo copiato (anche «Chiamami al 333 123 4567»), o null. */
 internal fun phoneIn(text: String): String? =

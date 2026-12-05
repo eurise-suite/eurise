@@ -174,6 +174,15 @@ class PhoneActivity : ComponentActivity() {
      */
     private fun call(number0: String) {
         if (number0.isBlank()) return
+        if (number0 == VOICEMAIL) {
+            // La segreteria: il numero lo sa il sistema (dalla SIM o dalle impostazioni dell'operatore).
+            val vm = Uri.fromParts("voicemail", "", null)
+            if (checkSelfPermission(Manifest.permission.CALL_PHONE) == android.content.pm.PackageManager.PERMISSION_GRANTED)
+                runCatching { getSystemService(TelecomManager::class.java).placeCall(vm, Bundle()) }
+                    .onFailure { android.widget.Toast.makeText(this, R.string.ph_voicemail_none, android.widget.Toast.LENGTH_LONG).show() }
+            else runCatching { startActivity(Intent(Intent.ACTION_DIAL, vm)) }
+            return
+        }
         val number = eu.eurise.phone.data.Nascosto.comeChiamare(this, number0)
         val uri = eu.eurise.phone.data.Nascosto.uri(number, Reach::digits)
         if (checkSelfPermission(Manifest.permission.CALL_PHONE) == android.content.pm.PackageManager.PERMISSION_GRANTED) {

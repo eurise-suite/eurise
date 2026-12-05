@@ -46,18 +46,25 @@ object CallNotifications {
         context.getSystemService(NotificationManager::class.java).cancel(ID)
     }
 
+    /** Ogni aggiornamento ha il suo numero: uno vecchio che finisce dopo (nome e avviso cercati) non rimette la notifica. */
+    private var generation = 0
+
     fun update(context: Context) {
+        val gen = ++generation
         val item = CallManager.primary()
         if (item == null || item.state == Call.STATE_DISCONNECTED) {
             cancel(context)
             return
         }
         scope.launch {
-            val name = eu.eurise.core.contacts.Contacts.byNumber(context, item.number)?.name
+            val name = if (item.conference) context.getString(R.string.ph_conference, item.members.coerceAtLeast(2))
+                else eu.eurise.core.contacts.Contacts.byNumber(context, item.number)?.name
             val title = name ?: item.number.ifEmpty { context.getString(R.string.ph_private_number) }
             // Per chi non è in rubrica: elenco Eurise dei numeri molesti, prefissi dei call center o segnati a mano.
             val suspect = if (name != null) null
                 else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { eu.eurise.phone.data.SpamListClient.warning(context, item.number) }
+            // Nel frattempo la chiamata è cambiata o è finita: la notifica vecchia non torna (restava «In arrivo» fissa).
+            if (gen != generation) return@launch
             post(context, item, title, suspect)
         }
     }
