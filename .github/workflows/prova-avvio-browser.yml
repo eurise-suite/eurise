@@ -6,6 +6,10 @@ on:
   push:
     branches: [prova-avvio]
   workflow_dispatch:
+    inputs:
+      sorgenti:
+        description: "Ramo da cui prendere browser/ (vuoto = questo ramo; «brand» = prova «prima», senza le correzioni)"
+        required: false
 
 permissions:
   contents: read
@@ -25,6 +29,12 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      - name: Sorgenti del Browser per la prova «prima»
+        if: github.event.inputs.sorgenti != ''
+        env:
+          SORGENTI: ${{ github.event.inputs.sorgenti }}
+        run: git fetch --depth=1 origin "$SORGENTI" && git checkout FETCH_HEAD -- browser && echo "browser/ da $SORGENTI"
+
       - name: Compila il Browser per x86_64
         run: |
           chmod +x gradlew

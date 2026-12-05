@@ -17,6 +17,21 @@ class LinksTest {
         assertEquals("https://192.168.1.10:8080", Links.resolve("192.168.1.10:8080", brave))
     }
 
+    /** 5 dicembre 2026: da un'altra app solo siti web; file:, data:, javascript: diventano ricerche. */
+    @Test
+    fun fromOtherApps() {
+        assertEquals("https://eurise.eu/x", Links.fromOtherApp("https://eurise.eu/x", brave))
+        assertEquals("https://eurise.eu", Links.fromOtherApp("eurise.eu", brave))
+        assertEquals("https://eurise.eu/articolo", Links.fromOtherApp("Guarda qui: https://eurise.eu/articolo", brave))
+        assertEquals("https://localhost:8080", Links.fromOtherApp("localhost:8080", brave))
+        assertEquals(true, Links.fromOtherApp("file:///data/data/eu.eurise.browser/files/x", brave).startsWith("https://search.brave.com/"))
+        assertEquals(true, Links.fromOtherApp("data:text/html,<h1>finta</h1>", brave).startsWith("https://search.brave.com/"))
+        assertEquals(true, Links.fromOtherApp("javascript:alert(1)", brave).startsWith("https://search.brave.com/"))
+        assertEquals(true, Links.fromOtherApp("about:config", brave).startsWith("https://search.brave.com/"))
+        // Dalla barra, scritto da te, file: e about: restano possibili.
+        assertEquals("about:config", Links.resolve("about:config", brave))
+    }
+
     @Test
     fun queryShownInTheBar() {
         assertEquals("sushi via Italia", Links.queryOf("https://search.brave.com/search?q=sushi%20via%20Italia"))

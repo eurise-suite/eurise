@@ -4,7 +4,9 @@ Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che ti
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
 - **Ultimo giro pubblicato**: **1301** (5 dicembre, sera: revisione app per app, primo giro: Messaggi, Email, Password con
-  AutoSpill chiuso, Galleria; vedi in fondo). **Prossimo**: la revisione continua con Browser, Chat, Leggi, Voce, AI, Office,
+  AutoSpill chiuso, Galleria; vedi in fondo). **In corso, solo su `prova-sicurezza`**: Browser, gli indirizzi da altre app
+  aprono solo siti web (`Links.fromOtherApp`, test in `LinksTest`; prova in `prova-avvio-browser.yml`, con «sorgenti=brand» per
+  il «prima»): da provare e pubblicare. **Prossimo**: la revisione continua con il resto del Browser, Chat, Leggi, Voce, AI, Office,
   Mappe, Tastiera, Postazione, poi le sezioni dell'app Eurise, poi `docs/MANCANTI.md`. Prima: **1293** (5 dicembre: Telefono a telefono bloccato e all'orecchio, icone delle sezioni
   dell'app Eurise che aprivano Backup, Drive o l'Agenda; vedi in fondo). Prima: **1289** (5 dicembre: Telefono, errori e mancanze trovati con una revisione; vedi in
   fondo). Prima: **1286** (3 dicembre: Eurise Posta con «Rispondi come» e le firme per casella; vedi in

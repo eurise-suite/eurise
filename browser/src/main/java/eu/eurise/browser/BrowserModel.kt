@@ -105,11 +105,11 @@ class BrowserModel(private val context: Context) {
     }
 
     /** Una scheda nuova (vuota mostra la nuova scheda di Eurise) e la mette in vista. */
-    fun open(address: String? = null, private: Boolean = false): Tab {
+    fun open(address: String? = null, private: Boolean = false, fromOtherApp: Boolean = false): Tab {
         val tab = newTab(private)
         tabs += tab
         show(tab)
-        if (!address.isNullOrBlank()) tab.load(resolve(address))
+        if (!address.isNullOrBlank()) tab.load(if (fromOtherApp) Links.fromOtherApp(address, engine) else resolve(address))
         return tab
     }
 

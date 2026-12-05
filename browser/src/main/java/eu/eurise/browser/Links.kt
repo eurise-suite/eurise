@@ -51,6 +51,24 @@ object Links {
         return search(t, engine)
     }
 
+    private val WEB_LINK = Regex("""https?://[^\s<>"]+""", RegexOption.IGNORE_CASE)
+
+    /**
+     * Un indirizzo che arriva da un'altra app (link toccato, «Condividi», ricerca): solo siti web. `file:`, `data:`,
+     * `about:`, `javascript:`, `resource:` e gli altri schemi diventano una ricerca, perché un'app qualunque poteva far
+     * aprire qui i file privati del Browser (profilo, cookie) o una pagina `data:` costruita da lei (5 dicembre 2026).
+     * Un testo condiviso con dentro un link apre il link (prima diventava la ricerca di tutto il testo).
+     */
+    fun fromOtherApp(input: String, engine: Engine): String {
+        val t = input.trim()
+        if (t.isEmpty()) return "about:blank"
+        val scheme = SCHEME.find(t)?.value?.dropLast(1)?.lowercase()
+        if (scheme == "http" || scheme == "https") return if (t.contains(' ')) WEB_LINK.find(t)?.value ?: search(t, engine) else t
+        WEB_LINK.find(t)?.let { return it.value }
+        if (scheme != null && !HOST.matches(t)) return search(t, engine)
+        return resolve(t, engine)
+    }
+
     fun search(q: String, engine: Engine) = engine.url.format(URLEncoder.encode(q.trim(), "UTF-8").replace("+", "%20"))
 
     /** Se [url] è una pagina di risultati di un nostro motore, la ricerca fatta (per mostrarla nella barra). */

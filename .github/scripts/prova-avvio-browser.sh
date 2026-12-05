@@ -20,6 +20,15 @@ sleep 20; vivo "riapertura con le schede salvate"
 out=$(adb shell content call --uri "content://$pkg.sync" --method sync --extra computer:s:intruso --extra bm:s:'[]' 2>&1)
 echo "content call da fuori: $out" | head -3
 case "$out" in *SecurityException*|*"not have permission"*|*Permission*) echo "OK: la sincronizzazione respinge chi non è della suite" ;; *) echo "NO: la sincronizzazione risponde a chi non è della suite" ;; esac
+# Indirizzi da un'altra app (5 dicembre 2026): un «file:» condiviso non deve aprire i file privati del Browser.
+adb shell am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "file:///data/data/$pkg/shared_prefs/" \
+  -n "$pkg/eu.eurise.browser.BrowserActivity" >/dev/null 2>&1
+sleep 10
+adb shell uiautomator dump /sdcard/b.xml >/dev/null 2>&1
+schermo=$(adb shell cat /sdcard/b.xml 2>/dev/null | grep -o '\(text\|content-desc\)="[^"]*"' | grep -v '=""' | tr '\n' ' ')
+echo "file: condiviso, sullo schermo: $(echo "$schermo" | cut -c1-300)"
+case "$schermo" in *"Index of"*|*"shared_prefs/"*xml*) echo "NO: un file: condiviso da un'altra app apre i file privati del Browser" ;;
+  *) echo "OK: un file: condiviso da un'altra app non apre i file privati del Browser" ;; esac
 # Avvio a freddo, tre volte (ms, dal tocco alla prima immagine): il numero da confrontare tra un giro e l'altro.
 for n in 1 2 3; do
   adb shell am force-stop "$pkg"; sleep 2

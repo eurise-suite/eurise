@@ -247,7 +247,7 @@ class BrowserActivity : ComponentActivity(), BrowserActions {
             Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)
             else -> null
         }
-        if (address != null || model.tabs.isEmpty()) model.open(address)
+        if (address != null || model.tabs.isEmpty()) model.open(address, fromOtherApp = address != null)
     }
 
     /**
