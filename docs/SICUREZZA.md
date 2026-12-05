@@ -3,7 +3,8 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1286** (3 dicembre: Eurise Posta con «Rispondi come» e le firme per casella; vedi in
+- **Ultimo giro pubblicato**: **1289** (5 dicembre: Telefono, errori e mancanze trovati con una revisione; vedi in
+  fondo). Prima: **1286** (3 dicembre: Eurise Posta con «Rispondi come» e le firme per casella; vedi in
   fondo). Prima: **1281** (2 dicembre, sera: Postazione con la bolla «Le mie app», Eurise Posta che trova i
   server dei domini personali dal record MX; prova delle porte anche su Android 16; vedi in fondo). Prima: **1274** (2 dicembre: le icone delle sezioni dell'app Eurise riaprono sempre la loro
   sezione, lo Scanner non apre più l'Agenda; vedi in fondo). Prima: **1267** (1 dicembre: Messaggi non si chiude più con i link sms: con il testo;
@@ -1202,4 +1203,29 @@ né telemetria trovata.
   nel file delle caselle (escluso dai backup di Android) e nel backup cifrato della suite; tornano quando si ricollega la
   casella dal backup (`withExtras`). La firma va sotto il separatore `-- ` e sopra la citazione. Test `FirmeTest`.
 - Si installa sopra: nessun cambio di firma. Cambia solo l'APK di Email.
+
+### Telefono, revisione completa: 5 dicembre 2026 (giro 1289)
+- Richiesta del proprietario: trovare da soli errori e mancanze dell'app Telefono. Nessun permesso nuovo, nessuna porta
+  nuova; porte verdi su Android 14 e 16 (66 controlli ciascuno, compreso «la curiosa non legge le chiamate da richiamare»).
+- **Errori corretti**:
+  - due SIM senza una predefinita per le chiamate: Android mette la chiamata in `STATE_SELECT_PHONE_ACCOUNT` e aspetta che
+    l'app faccia scegliere; la schermata non lo faceva e la chiamata restava ferma su «Chiamata…». Ora «Con quale SIM
+    chiami?» (`phoneAccountSelected`);
+  - con un auricolare o l'auto in Bluetooth, spento il vivavoce l'audio andava al telefono e non si tornava al Bluetooth:
+    ora il tasto sceglie Bluetooth, vivavoce o telefono;
+  - sensore di prossimità solo a chiamata attiva: mentre la chiamata partiva la guancia toccava i tasti. Ora anche in
+    composizione e in attesa, e solo con l'audio nel telefono;
+  - conferenza mostrata come «Numero privato» (anche nella notifica): ora «Conferenza · n persone»;
+  - seconda chiamata: la chiamata in linea compariva come «In attesa»; ora «In linea» o «In attesa», con «Chiudi quella
+    in corso e rispondi»; Attesa, Scambia e Unisci solo se la rete li permette;
+  - la nota della chiamata si perdeva chiudendo la bolla o lasciando la schermata: ora la tiene `CallManager` e la salva
+    `CallService` quando l'ultima chiamata finisce (anche per i numeri privati, in Note);
+  - una notifica vecchia (nome e avviso cercati dopo) poteva rimettere «In arrivo» fissa dopo la fine: ora ogni
+    aggiornamento ha il suo numero e quelli superati non pubblicano;
+  - numeri privati scritti nel registro come «-1»/«-2» (o con presentazione nascosta) apparivano come numeri, con
+    «Richiama» e SMS: ora «Numero privato» e nessuna azione (Recenti, notifica delle perse, fornitore Persone);
+  - «Dimentica le chiamate» toglieva solo la forma identica del numero: ora tutte (+39…, 3…, #31#…);
+  - `onBringToForeground`: la pillola del sistema ora riporta alla chiamata.
+- **Mancanze aggiunte**: tasto 1 tenuto premuto = segreteria; cornetta a tastierino vuoto = ultimo numero chiamato.
+- Test `PhoneDataTest`. Si installa sopra; cambia solo l'APK del Telefono.
 

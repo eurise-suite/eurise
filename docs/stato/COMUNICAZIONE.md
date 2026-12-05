@@ -850,3 +850,13 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
 - Da provare sul telefono con le due caselle Infomaniak: risposta dalla segreteria, avviso con una risposta data dalla
   webmail, firma sopra la citazione.
 
+## Telefono, revisione: 5 dicembre 2026 (giro 1289, dalla chat di Sicurezza)
+- Errori trovati e corretti senza segnalazione del proprietario: elenco in `docs/SICUREZZA.md` (giro 1289). In breve:
+  scelta della SIM con due SIM, audio Bluetooth, sensore di prossimità, conferenza, seconda chiamata, nota che non si
+  perde, notifica che non resta, numeri privati, «Dimentica», ritorno alla chiamata dalla pillola del sistema.
+- Aggiunte: segreteria con 1 tenuto premuto, ultimo numero con la cornetta a tastierino vuoto.
+- Rimaste, da proporre sulla tela: risposta con un messaggio scritto a mano (oggi tre frasi fisse), «Aggiungi a un
+  contatto esistente» (`INSERT_OR_EDIT`), suono e vibrazione dei tasti, codici segreti `*#*#…#*#*`.
+- Da provare sul telefono: chiamata con una SIM scelta (se le SIM sono due e non c'è la predefinita), auricolare o auto
+  in Bluetooth, seconda chiamata durante una chiamata, nota scritta e bolla chiusa prima della fine.
+
