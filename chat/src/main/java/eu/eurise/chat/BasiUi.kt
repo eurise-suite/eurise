@@ -45,6 +45,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -66,6 +72,22 @@ private val QUOTE = Color(0xFF3E5C8A)
 
 /** Il testo da mostrare di un messaggio: l'ultima modifica di chi l'ha scritto, se c'è. */
 internal fun shownText(model: ChatModel, e: Event): String = model.relations.edited(e.id, e.sender) ?: e.text
+
+/** Il testo del messaggio con i link web toccabili ([ChatLinks]): si aprono nel browser scelto. */
+internal fun linkedText(text: String, color: Color): AnnotatedString {
+    val links = ChatLinks.find(text)
+    if (links.isEmpty()) return AnnotatedString(text)
+    val style = TextLinkStyles(SpanStyle(color = color, textDecoration = TextDecoration.Underline))
+    return buildAnnotatedString {
+        var at = 0
+        for ((range, url) in links) {
+            append(text, at, range.first)
+            withLink(LinkAnnotation.Url(url, style)) { append(text, range.first, range.last + 1) }
+            at = range.last + 1
+        }
+        append(text, at, text.length)
+    }
+}
 
 /** La citazione del messaggio a cui si risponde, dentro il fumetto. */
 @Composable

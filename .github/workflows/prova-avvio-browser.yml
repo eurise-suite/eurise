@@ -33,7 +33,7 @@ jobs:
         if: github.event.inputs.sorgenti != ''
         env:
           SORGENTI: ${{ github.event.inputs.sorgenti }}
-        run: git fetch --depth=1 origin "$SORGENTI" && git checkout FETCH_HEAD -- browser && echo "browser/ da $SORGENTI"
+        run: git fetch --depth=1 origin "$SORGENTI" && rm -rf browser && git checkout FETCH_HEAD -- browser && echo "browser/ da $SORGENTI" # rm: niente file nuovi del ramo
 
       - name: Compila il Browser per x86_64
         run: |

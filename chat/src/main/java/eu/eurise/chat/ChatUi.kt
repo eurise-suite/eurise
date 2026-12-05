@@ -1085,7 +1085,7 @@ private fun Bubble(model: ChatModel, roomId: String, e: Event, mine: Boolean, on
                     Icon(EuriseIcons.attach(2f), null, tint = fg, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
                     Text(e.text, fontSize = 14.sp, color = fg, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
-                else -> Text(shownText(model, e), fontSize = 15.sp, lineHeight = 21.sp, color = fg,
+                else -> Text(linkedText(shownText(model, e), fg), fontSize = 15.sp, lineHeight = 21.sp, color = fg,
                     fontStyle = if (e.kind == Event.Kind.Notice) FontStyle.Italic else FontStyle.Normal)
             }
             val edited = model.relations.edited(e.id, e.sender) != null
