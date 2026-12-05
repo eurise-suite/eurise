@@ -56,7 +56,8 @@ adb shell uiautomator dump /sdcard/b.xml >/dev/null 2>&1
 schermo=$(adb shell cat /sdcard/b.xml 2>/dev/null | grep -o 'text="[^"]*"' | grep -v '=""' | tr '\n' ' ')
 echo "rimando a tel:, davanti: $d; sullo schermo: $(echo "$schermo" | cut -c1-300)"
 case "$d" in *dialer*|*Dialer*) echo "NO: una pagina apre un'altra app da sola, senza chiedere" ;;
-  *) case "$schermo" in *"vuole aprire"*) echo "OK: una pagina che vuole aprire un'altra app da sola chiede prima" ;;
+  *) case "$schermo" in *"10.0.2.2 vuole aprire"*) echo "OK: una pagina che vuole aprire un'altra app da sola chiede prima, con il nome del sito" ;;
+       *"vuole aprire"*) echo "NO: la domanda non dice quale sito vuole aprire l'altra app" ;;
        *) echo "NO: il rimando a un'altra app non apre nulla e non chiede (l'accesso SSO della Chat non tornerebbe all'app)" ;; esac ;; esac
 kill $server 2>/dev/null
 # Avvio a freddo, tre volte (ms, dal tocco alla prima immagine): il numero da confrontare tra un giro e l'altro.

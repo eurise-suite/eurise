@@ -196,7 +196,7 @@ class Tab(
             // subito, per un rimando della pagina dopo una domanda. Prima il motore li scartava (6 dicembre 2026).
             override fun onLoadRequest(session: GeckoSession, request: GeckoSession.NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny>? {
                 if (Links.opensInEngine(request.uri)) return null
-                val link = External.of(appContext, request.uri) ?: return GeckoResult.deny()
+                val link = External.of(appContext, request.uri, from = request.triggerUri ?: url) ?: return GeckoResult.deny()
                 if (request.hasUserGesture) External.open(appContext, link, this@Tab) else externalAsk = link
                 return GeckoResult.deny()
             }

@@ -8,7 +8,7 @@ import android.net.Uri
 import android.widget.Toast
 
 /** Un link della pagina verso un'altra app, pronto da aprire: l'app che lo apre (se si conosce) e il sito di ripiego. */
-class ExternalLink(val intent: Intent, val app: String?, val fallback: String?)
+class ExternalLink(val intent: Intent, val app: String?, val fallback: String?, val from: String? = null)
 
 /**
  * I link delle pagine che non sono pagine web (`tel:`, `mailto:`, `sms:`, `geo:`, `intent:`, il ritorno dell'accesso di
@@ -20,7 +20,9 @@ class ExternalLink(val intent: Intent, val app: String?, val fallback: String?)
  * stesso. Se il link non l'hai toccato tu (rimando automatico della pagina) si chiede prima ([Tab.externalAsk]).
  */
 object External {
-    fun of(context: Context, uri: String): ExternalLink? {
+    fun of(context: Context, uri: String, from: String? = null): ExternalLink? = build(context, uri)?.let { ExternalLink(it.intent, it.app, it.fallback, from) }
+
+    private fun build(context: Context, uri: String): ExternalLink? {
         val isIntent = uri.startsWith("intent:", ignoreCase = true)
         val intent = runCatching {
             if (isIntent) Intent.parseUri(uri, Intent.URI_INTENT_SCHEME) else Intent(Intent.ACTION_VIEW, Uri.parse(uri))

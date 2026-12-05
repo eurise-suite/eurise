@@ -383,7 +383,8 @@ private fun DateTimeDialog(p: P.DateTimePrompt, ask: PageAsk, done: () -> Unit, 
 @Composable
 private fun ExternalDialog(tab: Tab, link: ExternalLink) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val host = Links.host(tab.url).removePrefix("www.").ifBlank { stringResource(R.string.brw_external_this_page) }
+    val host = Links.host(link.from ?: tab.url).removePrefix("www.").takeIf { link.from?.let(Links::isWeb) ?: Links.isWeb(tab.url) }
+        ?.ifBlank { null } ?: stringResource(R.string.brw_external_this_page)
     val done = { tab.externalAsk = null }
     AlertDialog(
         onDismissRequest = done,
