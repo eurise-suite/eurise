@@ -3,7 +3,9 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1293** (5 dicembre: Telefono a telefono bloccato e all'orecchio, icone delle sezioni
+- **Ultimo giro pubblicato**: **1301** (5 dicembre, sera: revisione app per app, primo giro: Messaggi, Email, Password con
+  AutoSpill chiuso, Galleria; vedi in fondo). **Prossimo**: la revisione continua con Browser, Chat, Leggi, Voce, AI, Office,
+  Mappe, Tastiera, Postazione, poi le sezioni dell'app Eurise, poi `docs/MANCANTI.md`. Prima: **1293** (5 dicembre: Telefono a telefono bloccato e all'orecchio, icone delle sezioni
   dell'app Eurise che aprivano Backup, Drive o l'Agenda; vedi in fondo). Prima: **1289** (5 dicembre: Telefono, errori e mancanze trovati con una revisione; vedi in
   fondo). Prima: **1286** (3 dicembre: Eurise Posta con «Rispondi come» e le firme per casella; vedi in
   fondo). Prima: **1281** (2 dicembre, sera: Postazione con la bolla «Le mie app», Eurise Posta che trova i
@@ -1253,3 +1255,55 @@ né telemetria trovata.
   disegni della tela «Icone della suite»). Nessuna porta nuova: gli alias puntano a `SectionShortcutActivity`, non
   esportata, che apre solo la sezione scritta nel manifest.
 
+
+### Revisione app per app, primo giro: Messaggi, Email, Password, Galleria (5 dicembre 2026, sera, giro 1301)
+- Richiesta del proprietario: rivedere le app una a una, cercando da soli errori e mancanze, controllando che ogni app
+  abbia la sua icona e funzioni anche senza le altre, con una prova sull'emulatore per ogni errore. Ogni prova gira due
+  volte nella prova delle porte (Android 14 e 16): con le app dell'ultimo giro di `brand` (deve mostrare l'errore) e con
+  quelle del ramo (deve essere chiuso). Le icone delle quattro app c'erano già; nessun permesso nuovo, nessuna porta nuova.
+- **Messaggi**
+  - **Risposta dirottata** (sicurezza): `MessagesActivity` è aperta a tutti (deve: sms:, Condividi) e dalla notifica
+    leggeva conversazione *e* numero dagli extra. Un'app qualunque poteva aprire la conversazione vera (con la sua
+    storia) passando un altro numero: la risposta partiva verso quello. Provato: prima la risposta andava a 5559999, dopo
+    al numero della conversazione. Ora i numeri si leggono dal database (`SmsStore.addresses`), anche per «Rispondi»
+    della notifica (che così risponde a tutto il gruppo).
+  - Invio programmato con la SIM scelta, **visibile nella conversazione e annullabile** (prima spariva nel nulla); con un
+    allegato non si programma (partiva solo il testo). Provato: «Parte sab 5, 21:38» e «Annulla».
+  - **Da sola**: senza l'app Eurise niente «Da fare»/«In Note», senza Leggi niente «Traduci» (prima comparivano e
+    rispondevano «serve l'app…»). Provato con le due app disinstallate.
+  - Notifica con tutti i messaggi da leggere (prima solo l'ultimo); codici di verifica copiati come dato sensibile
+    (l'anteprima degli appunti di Android 13+ li copre); un SMS lungo con un pezzo non partito resta «non mandato»;
+    allegati letti solo fino al limite; pressione lunga su una conversazione: Letto, Elimina (con conferma), Blocca.
+  - Controllato e **non era un errore**: da app non predefinita «Manda» funziona già (Android accetta la scrittura per
+    finta e salva da sé l'SMS). Il codice ora lo gestisce anche se un sistema rifiutasse la scrittura.
+- **Email**
+  - Con Email già aperta, un «mailto:» o un file condiviso riportavano davanti la posta **senza aprire Scrivi**
+    (`onNewIntent` li ignorava). Provato prima/dopo.
+  - **Allegati dell'inoltro persi**: arrivano dopo lo scaricamento, ma lo Scrivi già aperto non li prendeva più; ora li
+    prende (stesso passaggio di un file condiviso mentre scrivi, provato). Gli allegati hanno una fila loro: in fondo alla
+    fila delle azioni stavano fuori dallo schermo (trovato dalla prova).
+  - Sicurezza: nel corpo dell'email un `<meta refresh>` o un rimando aprivano da soli il browser (pixel spia, pagina
+    truffa appena aperta la posta). Ora si apre solo un link toccato (`hasGesture`) e solo http, https, mailto, tel, sms,
+    geo. Non provato sull'emulatore (servirebbe un server di posta finto con certificato): resta da vedere sul telefono.
+  - Il nome degli allegati, scelto da chi manda, non porta più cartelle, caratteri di controllo, punti iniziali né nomi
+    oltre il limite del disco (`MailText.fileName`, test `MailFileNameTest`).
+- **Password**
+  - **AutoSpill** (sicurezza, la più grave del giro): un'app qualunque può dichiarare ad Android di mostrare il sito della
+    banca (`ViewStructure.setWebDomain`, o una sua WebView). Password le proponeva subito l'accesso della banca, a un tocco
+    dall'essere consegnato. Provato con una pagina finta della curiosa: prima 2 proposte (l'accesso della banca e «Apri
+    Password»), dopo 1 (solo «Apri Password»). Ora il dominio vale solo dai browser conosciuti (`Matching.BROWSERS`:
+    Eurise Browser, Firefox e derivati, Chromium e derivati, Vivaldi, Brave, /e/…); nelle altre app conta il
+    collegamento all'app fatto da te. Anche «Salva» non scrive più il dominio dichiarato da un'app. Test `MatchingTest`.
+  - Conseguenza da sapere: un'app vera che fa l'accesso in una sua WebView non riceve più la proposta diretta; la prima
+    volta si sceglie la voce da «Apri Password» e resta collegata.
+- **Galleria**: il visore «Apri con» (esportato) apriva anche i file privati della Galleria (copie in chiaro della
+  cartella protetta mentre si guardano, cache del cloud) e da lì «Condividi» li dava all'app scelta. Ora solo file di
+  altre app (`isForeignUri`, come l'editor). Provato prima/dopo.
+- Prova delle porte: aggiunte la Galleria alle app scaricate, le schermate delle prove come artefatto, la pagina finta
+  della banca nella curiosa (`--es phishing`) e il salvataggio di un accesso dall'amica (`--es salva`).
+- Prova delle porte del giro 1301: verde su Android 14 e 16 (113 controlli ciascuno; prima, con le app di `brand`,
+  tutti gli errori sopra si vedevano: risposta a 5559999, 2 proposte alla pagina finta, Galleria aperta da fuori…).
+- Si installa sopra: nessun cambio di firma. Cambiano gli APK di Messaggi, Email, Password e Galleria.
+- Da provare sul telefono: una notifica di Messaggi con tre SMS di fila; «Rispondi» da una notifica di gruppo; Password
+  che compila ancora nei browser (Firefox, Vivaldi, Eurise Browser) e, nelle app, dopo il primo collegamento; un link
+  in un'email che si apre toccandolo.

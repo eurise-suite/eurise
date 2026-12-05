@@ -860,3 +860,14 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
 - Da provare sul telefono: chiamata con una SIM scelta (se le SIM sono due e non c'è la predefinita), auricolare o auto
   in Bluetooth, seconda chiamata durante una chiamata, nota scritta e bolla chiusa prima della fine.
 
+## Messaggi ed Email, revisione: 5 dicembre 2026, sera (giro 1301, dalla chat di Sicurezza)
+- Messaggi: la conversazione aperta da fuori (notifica, altra app) risponde sempre ai numeri della conversazione, mai a
+  un numero passato insieme; invio programmato con la SIM scelta, visibile nella conversazione con «Annulla»; senza
+  l'app Eurise o senza Leggi spariscono «Da fare», «In Note», «Traduci»; notifica con tutti i messaggi da leggere e
+  «Rispondi» a tutto il gruppo; codici copiati come dato sensibile; pressione lunga su una conversazione: Letto,
+  Elimina (due tocchi), Blocca il numero.
+- Email: «mailto:» e Condividi con l'app già aperta aprono Scrivi; gli allegati dell'inoltro arrivano davvero nello
+  Scrivi; gli allegati hanno una fila loro sotto l'oggetto; i link nel corpo si aprono solo se toccati; nomi degli
+  allegati ripuliti (`MailText.fileName`).
+- Dettagli e prove in `docs/SICUREZZA.md` (giro 1301).
+

@@ -443,3 +443,11 @@ Password con **R8 pieno** dal giro 1103: niente più «tieni tutto eu.eurise» (
   Riviera, Perla, Pellicola, Notte, Nord, Vivace, Bianco e nero, Argento. Le miniature mostrano il filtro vero.
 - Più foto dalla Galleria: la scelta multipla funzionava; era il Traduttore a chiederne una sola (corretto). Giro 1190.
 - Più foto dalla Galleria a Vivaldi e al Browser (29 novembre, sera): la prima foto andava anche nel campo dati e quelle app prendevano solo lei; ora più foto tornano solo nell'elenco, come la Galleria di /e/OS. Giro 1203.
+
+## 5 dicembre 2026, sera (progetto Eurise Sicurezza, giro 1301): Password e Galleria rivisti
+- Password: la compilazione automatica crede al sito solo dai browser conosciuti (`Matching.BROWSERS`); un'app che si
+  dichiara la banca vede solo «Apri Password» (AutoSpill). Un'app con l'accesso in una sua WebView si collega una volta
+  dalla scelta.
+- Galleria: il visore «Apri con» apre solo file di altre app.
+- Dettagli e prove in `docs/SICUREZZA.md` (giro 1301).
+
