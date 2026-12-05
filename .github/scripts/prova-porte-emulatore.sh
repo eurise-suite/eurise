@@ -125,6 +125,47 @@ prova_email() { # fase: prima | dopo
   adb shell input keyevent KEYCODE_HOME
 }
 
+# Password, revisione del 5 dicembre 2026 (AutoSpill): un'app qualunque mostra in una sua WebView una pagina di accesso con
+# l'indirizzo della banca. La compilazione automatica non deve consegnarle la password della banca con un tocco.
+PASSW=eu.eurise.password.debug
+limiti() { # parte dell'attributo → «x1 y1 x2 y2»
+  adb shell uiautomator dump /sdcard/m.xml >/dev/null 2>&1
+  adb shell cat /sdcard/m.xml 2>/dev/null | tr '>' '\n' | grep -m1 -- "$1" | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/'
+}
+prova_password() { # fase: prima | dopo
+  local fase=$1 v b d
+  esito_p() { if [ "$fase" = dopo ]; then if [ "$1" = ok ]; then ok "$2"; else ko "$2"; fi; else nota "prima: $2 → $1"; fi; }
+  adb install -r amica.apk >/dev/null 2>&1
+  adb shell pm clear $PASSW >/dev/null 2>&1
+  adb shell am start -W -n $PASSW/eu.eurise.password.PasswordActivity >/dev/null 2>&1; sleep 6
+  tocca 'text="Suggeriscine una"'; sleep 1
+  tocca 'text="Crea la cassaforte"'; sleep 12
+  echo "  $fase, cassaforte: $(vista | cut -c1-160)"
+  adb logcat -c
+  adb shell am start -W -n org.esempio.amica/org.esempio.curiosa.Prova --es salva 1 >/dev/null 2>&1
+  for _ in $(seq 1 20); do adb logcat -d -s EURISE-PROVA:I | grep -q "salva=" && break; sleep 1; done
+  echo "  $fase, $(adb logcat -d -s EURISE-PROVA:I | sed -n 's/.*EURISE-PROVA: //p' | grep -m1 '^salva=')"
+  adb shell settings put secure autofill_service $PASSW/eu.eurise.password.autofill.EuriseAutofillService
+  adb logcat -c
+  adb shell am start -W -n org.esempio.curiosa/org.esempio.curiosa.Prova --es phishing 1 >/dev/null 2>&1; sleep 7
+  b=$(limiti 'resource-id="u"'); [ -z "$b" ] && b=$(limiti 'Utente')
+  echo "  $fase, campo utente: ${b:-non trovato}"
+  set -- $b
+  if [ $# -eq 4 ]; then
+    adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); sleep 4
+    d=$(adb shell wm density | tr -d '\r' | awk '{print $NF}' | tail -1)
+    adb shell input tap $(( ($1 + $3) / 2 )) $(( $4 + 22 * ${d:-420} / 160 )); sleep 6
+  fi
+  v=$(adb logcat -d -s EURISE-PROVA:I | sed -n 's/.*EURISE-PROVA: //p' | grep '^phishing=' | tr '\n' ' ')
+  echo "  $fase, pagina finta: $v"
+  if echo "$v" | grep -q "ESPOSTA"; then esito_p ko "un'app con una pagina finta della banca non riceve la password con un tocco"
+  elif echo "$v" | grep -q "PRONTA"; then esito_p ok "un'app con una pagina finta della banca non riceve la password con un tocco"
+  else esito_p ko "la pagina finta della banca non si è aperta (prova non valida)"; fi
+  adb shell settings delete secure autofill_service >/dev/null 2>&1
+  adb logcat -d -b crash 2>/dev/null | grep -A8 "$PASSW" | head -12 | sed 's/^/  crash: /'
+  adb shell input keyevent KEYCODE_HOME
+}
+
 echo "=== Prima: le app dell'ultimo giro di brand (senza correzioni) ==="
 if ls prima/*.apk >/dev/null 2>&1; then
   installa prima
@@ -136,6 +177,7 @@ if ls prima/*.apk >/dev/null 2>&1; then
   done
   [ -f prima/$MSG.apk ] && prova_messaggi prima
   [ -f prima/$MAIL.apk ] && prova_email prima
+  [ -f prima/$PASSW.apk ] && prova_password prima
   togli
 else
   nota "nessun APK «prima» scaricato"
@@ -377,4 +419,5 @@ attesa "$r" codici APERTA "l'amica (stessa chiave) legge ancora i codici 2FA"
 attesa "$r" ponte CHIUSA "nemmeno l'amica collega un computer da fuori (solo il lettore QR dell'app Eurise)"
 [ -f dopo/$MSG.apk ] && prova_messaggi dopo
 [ -f dopo/$MAIL.apk ] && prova_email dopo
+[ -f dopo/$PASSW.apk ] && prova_password dopo
 exit $esito

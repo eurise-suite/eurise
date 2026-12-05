@@ -118,7 +118,9 @@ class Form(
             val keep = kinds.indices.filter { kinds[it] != null }
             if (keep.isEmpty()) return null
             val pkg = structure.activityComponent.packageName
-            return Form(ArrayList(keep.map { ids[it] }), keep.map { kinds[it]!! }, domain, pkg, keep.map { typed[it] })
+            // Il sito lo dice solo un browser conosciuto: per le altre app (anche con una WebView) conta l'app.
+            val site = domain?.takeIf { Matching.trustsWebDomain(pkg) }
+            return Form(ArrayList(keep.map { ids[it] }), keep.map { kinds[it]!! }, site, pkg, keep.map { typed[it] })
         }
     }
 }

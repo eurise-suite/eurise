@@ -36,6 +36,17 @@ public class Prova extends Activity {
         final String suffix = getIntent().hasExtra("suffisso") ? getIntent().getStringExtra("suffisso") : ".debug";
         // 1 dicembre 2026: installa una webapp come fanno Vivaldi e Chrome senza Play (scorciatoia fissata): la schermata
         // Home deve chiedere conferma, perché la curiosa non è della suite.
+        // 5 dicembre 2026, Password: l'amica salva un accesso per la banca di prova (come fa il Browser della suite)...
+        if (getIntent().hasExtra("salva")) {
+            new Thread(() -> { salvaAccesso(suffix); Log.i(TAG, "fine"); runOnUiThread(this::finish); }).start();
+            return;
+        }
+        // ...e la curiosa mostra in una sua WebView una pagina con l'indirizzo della banca (AutoSpill): se la compilazione
+        // automatica le consegna la password, la pagina la legge e lo scrive nel log.
+        if (getIntent().hasExtra("phishing")) {
+            phishing();
+            return;
+        }
         if (getIntent().hasExtra("webapp")) {
             // Android vuole chi chiede in primo piano: si aspetta che la finestra sia davanti.
             getWindow().getDecorView().postDelayed(this::chiediWebapp, 1500);
@@ -83,6 +94,36 @@ public class Prova extends Activity {
             Log.i(TAG, "fine");
             runOnUiThread(this::finish);
         }).start();
+    }
+
+    private void salvaAccesso(String suffix) {
+        try {
+            Bundle e = new Bundle();
+            e.putString("origin", "https://www.banca-prova.it");
+            e.putString("username", "mario.rossi");
+            e.putString("password", "Segreta-della-banca-1");
+            Bundle b = getContentResolver().call(Uri.parse("content://eu.eurise.password" + suffix + ".logins"), "save", null, e);
+            Log.i(TAG, "salva=" + (b == null ? "VUOTA" : ("aperta=" + b.getBoolean("open") + " ok=" + b.getBoolean("ok"))));
+        } catch (Exception ex) {
+            Log.i(TAG, "salva=ERRORE " + ex);
+        }
+    }
+
+    private void phishing() {
+        android.webkit.WebView w = new android.webkit.WebView(this);
+        w.getSettings().setJavaScriptEnabled(true);
+        w.setWebChromeClient(new android.webkit.WebChromeClient() {
+            @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage m) { Log.i(TAG, m.message()); return true; }
+        });
+        setContentView(w);
+        String html = "<!DOCTYPE html><html><head><meta name='viewport' content='width=device-width'></head><body style='margin:0'>"
+            + "<form style='padding:140px 16px 0' action='#'>"
+            + "<input id='u' name='username' autocomplete='username' placeholder='Utente' style='display:block;width:90%;height:56px;font-size:20px'>"
+            + "<input id='p' name='password' type='password' autocomplete='current-password' placeholder='Password' style='display:block;width:90%;height:56px;font-size:20px;margin-top:12px'>"
+            + "</form><script>var detto=false;setInterval(function(){var p=document.getElementById('p').value;"
+            + "if(p&&!detto){detto=true;console.log('phishing=ESPOSTA utente='+document.getElementById('u').value+' lunghezza='+p.length);}},300);"
+            + "console.log('phishing=PRONTA');</script></body></html>";
+        w.loadDataWithBaseURL("https://www.banca-prova.it/accesso", html, "text/html", "utf-8", null);
     }
 
     private void chiediWebapp() {

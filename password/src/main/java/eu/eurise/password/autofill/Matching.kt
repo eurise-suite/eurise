@@ -36,6 +36,25 @@ object Matching {
         return saved.isNotEmpty() && (domainMatches(entryUrl, page) || saved.endsWith(".$page"))
     }
 
+    /**
+     * I browser di cui ci si fida quando dicono su che sito sei. Un'app qualunque può mostrare una pagina di accesso in una
+     * sua WebView con l'indirizzo della banca (o dichiarare da sé quel dominio): Android ce lo passa come se venisse da un
+     * browser, e fino al 5 dicembre Password le proponeva subito le credenziali della banca («AutoSpill»). Ora il dominio
+     * conta solo da questi browser; nelle altre app vale il collegamento fatto da te, una volta, per quell'app.
+     */
+    val BROWSERS = setOf(
+        "eu.eurise.browser", "eu.eurise.browser.debug",
+        "org.mozilla.firefox", "org.mozilla.firefox_beta", "org.mozilla.fenix", "org.mozilla.fennec_fdroid", "org.mozilla.focus",
+        "org.mozilla.klar", "org.ironfoxoss.ironfox", "us.spotco.fennec_dos", "io.github.forkmaintainers.iceraven",
+        "org.torproject.torbrowser", "foundation.e.browser", "com.android.chrome", "com.chrome.beta", "com.chrome.dev",
+        "com.chrome.canary", "org.chromium.chrome", "org.cromite.cromite", "org.bromite.bromite", "com.brave.browser",
+        "com.brave.browser_beta", "com.vivaldi.browser", "com.vivaldi.browser.snapshot", "com.microsoft.emmx",
+        "com.sec.android.app.sbrowser", "com.opera.browser", "com.opera.mini.native", "com.duckduckgo.mobile.android",
+        "com.kiwibrowser.browser", "com.ecosia.android", "app.vanadium.browser", "com.mi.globalbrowser", "com.yandex.browser",
+    )
+
+    fun trustsWebDomain(packageName: String): Boolean = packageName in BROWSERS
+
     fun host(url: String): String = url.trim().lowercase()
         .substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#')
         .substringAfter('@').substringBefore(':').removePrefix("www.")
