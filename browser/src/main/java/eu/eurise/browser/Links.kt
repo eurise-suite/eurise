@@ -69,6 +69,18 @@ object Links {
         return resolve(t, engine)
     }
 
+    /** Vero per un indirizzo http o https. */
+    fun isWeb(url: String): Boolean = url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)
+
+    /** Gli schemi che apre il motore stesso; tutti gli altri link di una pagina vanno a un'altra app ([External]). */
+    private val ENGINE_SCHEMES = setOf("http", "https", "about", "data", "blob", "file", "resource", "moz-extension", "view-source", "javascript", "chrome", "jar", "moz-icon")
+
+    /** Vero se un link della pagina lo apre il motore; falso se va a un'altra app (`tel:`, `mailto:`, `intent:`…). */
+    fun opensInEngine(url: String): Boolean {
+        val scheme = SCHEME.find(url.trim())?.value?.dropLast(1)?.lowercase() ?: return true
+        return scheme in ENGINE_SCHEMES
+    }
+
     fun search(q: String, engine: Engine) = engine.url.format(URLEncoder.encode(q.trim(), "UTF-8").replace("+", "%20"))
 
     /** Se [url] è una pagina di risultati di un nostro motore, la ricerca fatta (per mostrarla nella barra). */

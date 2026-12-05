@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.json.JSONObject
+import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.ContentBlocking
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
@@ -132,6 +133,8 @@ class Tab(
     var loginSave by mutableStateOf<LoginSave?>(null)
     /** La richiesta della pagina in corso (avviso, conferma, menu a tendina, data…): la mostra [PagePromptDialog]. */
     var pagePrompt by mutableStateOf<PageAsk?>(null)
+    /** Un link verso un'altra app aperto dalla pagina da sola (non toccato da te): si chiede prima ([External]). */
+    var externalAsk by mutableStateOf<ExternalLink?>(null)
     /** «Scegli un file» della pagina: lo apre l'attività ([FilePicker]). */
     var onFiles: (PageAsk) -> Unit = { it.cancel() }
     /** Un file da scaricare (risposta che Gecko non mostra): si salva la risposta già ricevuta (vedi [Downloads]). */
@@ -188,6 +191,15 @@ class Tab(
 
             override fun onCanGoBack(session: GeckoSession, canGoBack: Boolean) { canBack = canGoBack }
             override fun onCanGoForward(session: GeckoSession, canGoForward: Boolean) { canForward = canGoForward }
+
+            // tel:, mailto:, intent:, il ritorno dell'accesso di un'app: a un'altra app ([External]), con il tuo tocco
+            // subito, per un rimando della pagina dopo una domanda. Prima il motore li scartava (6 dicembre 2026).
+            override fun onLoadRequest(session: GeckoSession, request: GeckoSession.NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny>? {
+                if (Links.opensInEngine(request.uri)) return null
+                val link = External.of(appContext, request.uri) ?: return GeckoResult.deny()
+                if (request.hasUserGesture) External.open(appContext, link, this@Tab) else externalAsk = link
+                return GeckoResult.deny()
+            }
 
             override fun onNewSession(session: GeckoSession, uri: String): GeckoResult<GeckoSession>? {
                 onNewTab(uri)

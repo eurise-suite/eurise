@@ -55,4 +55,15 @@ class LinksTest {
     fun hostName() {
         assertEquals("eurise.eu", Links.host("https://www.eurise.eu/chi-siamo"))
     }
+
+    /** 6 dicembre 2026: i link delle pagine che vanno a un'altra app e quelli che apre il motore. */
+    @Test
+    fun pageLinksToOtherApps() {
+        listOf("https://eurise.eu", "http://x.it", "about:blank", "data:text/html,x", "blob:https://a.it/1", "javascript:void(0)", "/relativo", "moz-extension://x/p.html")
+            .forEach { assertEquals(it, true, Links.opensInEngine(it)) }
+        listOf("tel:+390212345", "mailto:a@b.it", "sms:123", "geo:45,9", "intent://x#Intent;scheme=y;end", "eurisechat://login?loginToken=1", "market://details?id=x")
+            .forEach { assertEquals(it, false, Links.opensInEngine(it)) }
+        assertEquals(true, Links.isWeb("HTTPS://a.it"))
+        assertEquals(false, Links.isWeb("javascript:alert(1)"))
+    }
 }

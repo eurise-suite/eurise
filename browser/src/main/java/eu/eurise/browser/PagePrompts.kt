@@ -199,6 +199,7 @@ class FilePicker(private val activity: ComponentActivity) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PagePromptDialog(tab: Tab) {
+    tab.externalAsk?.let { ExternalDialog(tab, it); return }
     val ask = tab.pagePrompt ?: return
     val done = { tab.pagePrompt = null }
     val cancel = { ask.cancel(); done() }
@@ -376,4 +377,19 @@ private fun DateTimeDialog(p: P.DateTimePrompt, ask: PageAsk, done: () -> Unit, 
             )
         }
     }
+}
+
+/** La pagina vuole aprire da sola un'altra app (rimando, non un tuo tocco): si apre solo se dici sì ([External]). */
+@Composable
+private fun ExternalDialog(tab: Tab, link: ExternalLink) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val host = Links.host(tab.url).removePrefix("www.").ifBlank { stringResource(R.string.brw_external_this_page) }
+    val done = { tab.externalAsk = null }
+    AlertDialog(
+        onDismissRequest = done,
+        title = { Text(stringResource(R.string.brw_external_title, host)) },
+        text = { Text(link.app?.let { stringResource(R.string.brw_external_text_app, it) } ?: stringResource(R.string.brw_external_text)) },
+        confirmButton = { TextButton(onClick = { done(); External.open(context.applicationContext, link, tab) }) { Text(stringResource(R.string.brw_external_open)) } },
+        dismissButton = { TextButton(onClick = done) { Text(stringResource(R.string.brw_external_no)) } },
+    )
 }

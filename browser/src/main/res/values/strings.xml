@@ -463,4 +463,11 @@
     <string name="brw_sync_privacy">Cifrato tra il telefono e il computer: nessun server, nemmeno il nostro.</string>
     <string name="brw_sync_no_hub">Serve l\'app Eurise: è lei che tiene il collegamento con il computer</string>
     <string name="brw_tabs_on_pc">Sul computer · %1$s</string>
+    <string name="brw_external_title">%1$s vuole aprire un\'altra app</string>
+    <string name="brw_external_text_app">Il link si apre in %1$s. Non l\'hai toccato tu: aprilo solo se te lo aspettavi (per esempio per tornare all\'app dopo l\'accesso).</string>
+    <string name="brw_external_text">Il link si apre in un\'altra app. Non l\'hai toccato tu: aprilo solo se te lo aspettavi (per esempio per tornare all\'app dopo l\'accesso).</string>
+    <string name="brw_external_open">Apri</string>
+    <string name="brw_external_no">No</string>
+    <string name="brw_external_this_page">Questa pagina</string>
+    <string name="brw_external_none">Nessuna app apre questo link</string>
 </resources>
