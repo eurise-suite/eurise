@@ -41,7 +41,9 @@ class OpenActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val uri = intent.data ?: run { finish(); return }
+        // Solo file di altre app: un'app qualunque poteva far aprire qui (e poi condividere) un file privato della Galleria,
+        // per esempio le copie in chiaro della cartella protetta mentre si guardano (5 dicembre 2026).
+        val uri = intent.data?.takeIf { eu.eurise.core.suite.SuiteAccess.isForeignUri(this, it) } ?: run { finish(); return }
         val mime = intent.type ?: contentResolver.getType(uri).orEmpty()
         val video = mime.startsWith("video/")
         val name = runCatching {

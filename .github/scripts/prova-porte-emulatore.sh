@@ -15,7 +15,7 @@ installa() { # cartella
   done
 }
 togli() {
-  for p in eu.eurise.hub.debug eu.eurise.password.debug eu.eurise.messages.debug eu.eurise.keyboard.debug eu.eurise.postazione.debug eu.eurise.phone.debug eu.eurise.mail.debug eu.eurise.read.debug eu.eurise.chat.debug org.esempio.curiosa org.esempio.amica; do
+  for p in eu.eurise.hub.debug eu.eurise.password.debug eu.eurise.messages.debug eu.eurise.keyboard.debug eu.eurise.postazione.debug eu.eurise.phone.debug eu.eurise.mail.debug eu.eurise.read.debug eu.eurise.chat.debug eu.eurise.gallery.debug org.esempio.curiosa org.esempio.amica; do
     adb uninstall "$p" >/dev/null 2>&1 || true
   done
 }
@@ -166,6 +166,21 @@ prova_password() { # fase: prima | dopo
   adb shell input keyevent KEYCODE_HOME
 }
 
+# Galleria, revisione del 5 dicembre 2026: il visore «Apri con» non apre i file privati della Galleria (per esempio le
+# copie in chiaro della cartella protetta) su richiesta di un'altra app.
+GAL=eu.eurise.gallery.debug
+prova_galleria() { # fase: prima | dopo
+  local fase=$1 top
+  esito_g() { if [ "$fase" = dopo ]; then if [ "$1" = ok ]; then ok "$2"; else ko "$2"; fi; else nota "prima: $2 → $1"; fi; }
+  adb shell am force-stop $GAL
+  adb shell am start -W -a android.intent.action.VIEW -t image/jpeg -d "content://$GAL.files/secure/privata.jpg" -n $GAL/eu.eurise.gallery.OpenActivity >/dev/null 2>&1; sleep 4
+  top=$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity | tr -d '\r')
+  echo "  $fase, file privato chiesto da fuori: $top"
+  echo "$top" | grep -q "OpenActivity" && esito_g ko "la Galleria non apre i suoi file privati chiesti da un'altra app" \
+    || esito_g ok "la Galleria non apre i suoi file privati chiesti da un'altra app"
+  adb shell input keyevent KEYCODE_HOME
+}
+
 echo "=== Prima: le app dell'ultimo giro di brand (senza correzioni) ==="
 if ls prima/*.apk >/dev/null 2>&1; then
   installa prima
@@ -178,6 +193,7 @@ if ls prima/*.apk >/dev/null 2>&1; then
   [ -f prima/$MSG.apk ] && prova_messaggi prima
   [ -f prima/$MAIL.apk ] && prova_email prima
   [ -f prima/$PASSW.apk ] && prova_password prima
+  [ -f prima/$GAL.apk ] && prova_galleria prima
   togli
 else
   nota "nessun APK «prima» scaricato"
@@ -420,4 +436,5 @@ attesa "$r" ponte CHIUSA "nemmeno l'amica collega un computer da fuori (solo il 
 [ -f dopo/$MSG.apk ] && prova_messaggi dopo
 [ -f dopo/$MAIL.apk ] && prova_email dopo
 [ -f dopo/$PASSW.apk ] && prova_password dopo
+[ -f dopo/$GAL.apk ] && prova_galleria dopo
 exit $esito
