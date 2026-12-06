@@ -101,6 +101,7 @@ jobs:
           sed -e 's/org.esempio.curiosa/org.esempio.amica/' \
               -e '/<permission /d' \
               -e 's/eu.eurise.permission.SUITE"/eu.eurise.permission.SUITE_DEBUG"/' \
+              -e 's/android:label="Curiosa"/android:label="Amica"/g' \
               .github/prova-porte/intrusa/AndroidManifest.xml > amica.xml
           # Il codice resta nel pacchetto org.esempio.curiosa: nel manifesto dell'amica l'attività ha il nome intero.
           sed -i 's/android:name=".Prova"/android:name="org.esempio.curiosa.Prova"/' amica.xml

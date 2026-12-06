@@ -37,6 +37,12 @@ public class Prova extends Activity {
         // 1 dicembre 2026: installa una webapp come fanno Vivaldi e Chrome senza Play (scorciatoia fissata): la schermata
         // Home deve chiedere conferma, perché la curiosa non è della suite.
         // 5 dicembre 2026, Password: l'amica salva un accesso per la banca di prova (come fa il Browser della suite)...
+        // 6 dicembre 2026, Galleria: una foto condivisa «pulita» arriva qui; si scrive nel log cosa contiene ancora.
+        if (Intent.ACTION_SEND.equals(getIntent().getAction())) {
+            leggiFoto((Uri) getIntent().getParcelableExtra(Intent.EXTRA_STREAM));
+            finish();
+            return;
+        }
         if (getIntent().hasExtra("salva")) {
             new Thread(() -> { salvaAccesso(suffix); Log.i(TAG, "fine"); runOnUiThread(this::finish); }).start();
             return;
@@ -289,6 +295,22 @@ public class Prova extends Activity {
             }
         } catch (Exception e) {
             Log.i(TAG, "ponte=ERRORE " + e);
+        }
+    }
+
+    /** I dati che riconoscono il telefono o la persona rimasti nella foto ricevuta: «EURISE-PROVA foto=…». */
+    private void leggiFoto(Uri uri) {
+        if (uri == null) { Log.i(TAG, "foto=NESSUNA"); return; }
+        try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+            android.media.ExifInterface exif = new android.media.ExifInterface(in);
+            float[] ll = new float[2];
+            Log.i(TAG, "foto=RICEVUTA gps=" + exif.getLatLong(ll)
+                    + " seriale=" + exif.getAttribute("BodySerialNumber")
+                    + " proprietario=" + exif.getAttribute("CameraOwnerName")
+                    + " unico=" + exif.getAttribute(android.media.ExifInterface.TAG_IMAGE_UNIQUE_ID)
+                    + " data=" + exif.getAttribute(android.media.ExifInterface.TAG_DATETIME_ORIGINAL));
+        } catch (Exception e) {
+            Log.i(TAG, "foto=ERRORE " + e);
         }
     }
 }

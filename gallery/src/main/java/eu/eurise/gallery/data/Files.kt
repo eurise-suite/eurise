@@ -17,11 +17,6 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Typeface
 import android.media.ExifInterface
-import android.media.MediaCodec
-import android.media.MediaExtractor
-import android.media.MediaFormat
-import android.media.MediaMetadataRetriever
-import android.media.MediaMuxer
 import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
@@ -65,7 +60,6 @@ import eu.eurise.gallery.logic.spotlight
 import eu.eurise.gallery.logic.cropPixels
 import java.io.File
 import java.io.IOException
-import java.nio.ByteBuffer
 import kotlin.math.max
 
 private fun Context.authority() = "$packageName.files"
@@ -96,7 +90,9 @@ suspend fun shareItems(context: Context, items: List<MediaItem>, clean: Boolean)
         } else {
             context.contentResolver.openInputStream(Uri.parse(item.uri))?.use { input -> raw.outputStream().use { input.copyTo(it) } } ?: throw IOException("foto")
         }
-        uris += context.fileUri(if (!clean) raw else if (item.isVideo) stripVideo(raw) else stripImage(raw))
+        // Via la posizione e i dati che riconoscono il telefono o te (seriali, proprietario, identificativo): come la
+        // Fotocamera, un posto solo (CleanMedia, 6 dicembre 2026; prima qui si toglievano solo GPS e XMP).
+        uris += context.fileUri(if (!clean) raw else if (item.isVideo) eu.eurise.core.suite.CleanMedia.video(raw) else eu.eurise.core.suite.CleanMedia.image(raw))
     }
     val type = if (items.all { it.isVideo }) "video/*" else if (items.none { it.isVideo }) "image/*" else "*/*"
     val send = if (uris.size == 1) Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])
@@ -106,77 +102,6 @@ suspend fun shareItems(context: Context, items: List<MediaItem>, clean: Boolean)
     return Intent.createChooser(send, null)
 }
 
-private val GPS_TAGS = listOf(
-    ExifInterface.TAG_GPS_LATITUDE, ExifInterface.TAG_GPS_LATITUDE_REF, ExifInterface.TAG_GPS_LONGITUDE, ExifInterface.TAG_GPS_LONGITUDE_REF,
-    ExifInterface.TAG_GPS_ALTITUDE, ExifInterface.TAG_GPS_ALTITUDE_REF, ExifInterface.TAG_GPS_TIMESTAMP, ExifInterface.TAG_GPS_DATESTAMP,
-    ExifInterface.TAG_GPS_PROCESSING_METHOD, ExifInterface.TAG_GPS_SPEED, ExifInterface.TAG_GPS_SPEED_REF,
-    ExifInterface.TAG_GPS_IMG_DIRECTION, ExifInterface.TAG_GPS_IMG_DIRECTION_REF, ExifInterface.TAG_GPS_DEST_BEARING, ExifInterface.TAG_GPS_DEST_BEARING_REF,
-    ExifInterface.TAG_GPS_TRACK, ExifInterface.TAG_GPS_TRACK_REF, ExifInterface.TAG_GPS_AREA_INFORMATION, ExifInterface.TAG_GPS_VERSION_ID,
-    ExifInterface.TAG_XMP,
-)
-
-/** Toglie la posizione dal file; dove i metadati non si possono riscrivere, ricrea l'immagine senza metadati. */
-private fun stripImage(file: File): File {
-    val stripped = runCatching {
-        val exif = ExifInterface(file.path)
-        GPS_TAGS.forEach { exif.setAttribute(it, null) }
-        exif.saveAttributes()
-        !ExifInterface(file.path).getLatLong(FloatArray(2))
-    }.getOrDefault(false)
-    if (stripped) return file
-    val bitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(file))
-    val out = File(file.path.substringBeforeLast('.') + "-copia.jpg")
-    out.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it) }
-    file.delete()
-    return out
-}
-
-/** Riscrive audio e video in un MP4 nuovo: i dati restano identici, i metadati (posizione compresa) no. */
-private fun stripVideo(file: File): File {
-    val out = File(file.path.substringBeforeLast('.') + "-copia.mp4")
-    val extractor = MediaExtractor()
-    val muxer = MediaMuxer(out.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-    try {
-        extractor.setDataSource(file.path)
-        val retriever = MediaMetadataRetriever()
-        val rotation = try {
-            retriever.setDataSource(file.path)
-            retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
-        } finally {
-            retriever.release()
-        }
-        muxer.setOrientationHint(rotation)
-        val tracks = HashMap<Int, Int>()
-        var bufferSize = 1024 * 1024
-        for (i in 0 until extractor.trackCount) {
-            val format = extractor.getTrackFormat(i)
-            val mime = format.getString(MediaFormat.KEY_MIME).orEmpty()
-            if (!mime.startsWith("video/") && !mime.startsWith("audio/")) continue
-            extractor.selectTrack(i)
-            tracks[i] = muxer.addTrack(format)
-            if (format.containsKey(MediaFormat.KEY_MAX_INPUT_SIZE)) bufferSize = max(bufferSize, format.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE))
-        }
-        muxer.start()
-        val buffer = ByteBuffer.allocate(bufferSize)
-        val info = MediaCodec.BufferInfo()
-        while (true) {
-            val size = extractor.readSampleData(buffer, 0)
-            if (size < 0) break
-            val track = tracks[extractor.sampleTrackIndex]
-            if (track != null) {
-                info.set(0, size, extractor.sampleTime, if (extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0)
-                muxer.writeSampleData(track, buffer, info)
-            }
-            extractor.advance()
-        }
-        muxer.stop()
-    } finally {
-        extractor.release()
-        runCatching { muxer.release() }
-    }
-    file.delete()
-    return out
-}
 
 /** Disegna scritte e tratti su una tela di [w] per [h]: la stessa funzione serve l'anteprima e il salvataggio. */
 fun drawMarks(canvas: Canvas, w: Float, h: Float, texts: List<TextMark>, strokes: List<InkStroke>) {

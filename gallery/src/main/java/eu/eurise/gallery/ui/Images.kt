@@ -64,7 +64,8 @@ internal fun Thumb(item: MediaItem, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val image by produceState<ImageBitmap?>(null, item.uri) { value = loadThumb(context, item) }
     Box(modifier.background(MaterialTheme.colorScheme.surfaceContainer)) {
-        image?.let { Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize()) }
+        // Il nome del file per chi usa TalkBack (6 dicembre 2026: prima le miniature non si leggevano).
+        image?.let { Image(it, item.name.ifBlank { null }, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize()) }
     }
 }
 

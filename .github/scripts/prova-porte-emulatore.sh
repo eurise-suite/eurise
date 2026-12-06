@@ -207,6 +207,60 @@ prova_galleria() { # fase: prima | dopo
   adb shell input keyevent KEYCODE_HOME
 }
 
+# Galleria, 6 dicembre 2026: «Condividi › Senza la posizione» deve togliere anche i dati che riconoscono il telefono o
+# la persona (numero di serie, proprietario, identificativo unico), come la Fotocamera (CleanMedia). Prima toglieva solo
+# GPS e XMP. La foto si fa qui con Pillow; la riceve la curiosa, che scrive nel log cosa contiene ancora.
+FOTO=prova-pulizia.jpg
+python3 -m pip install --quiet --user pillow >/dev/null 2>&1 || true
+python3 - "$FOTO" <<'PY' || echo "     (foto di prova non creata)"
+import sys
+from PIL import Image
+from PIL.TiffImagePlugin import IFDRational as R
+im = Image.new("RGB", (640, 480), (200, 120, 40))
+ex = Image.Exif()
+ex[0x010F] = "Prova"; ex[0x0110] = "Telefono"
+e = ex.get_ifd(0x8769)
+e[0x9003] = "2026:12:06 10:00:00"; e[0xA430] = "Mario Rossi"; e[0xA431] = "SERIALE12345"; e[0xA420] = "0123456789abcdef0123456789abcdef"
+g = ex.get_ifd(0x8825)
+g[1] = "N"; g[2] = (R(45), R(35), R(0)); g[3] = "E"; g[4] = (R(9), R(16), R(0))
+im.save(sys.argv[1], exif=ex.tobytes())
+chk = Image.open(sys.argv[1]).getexif()
+print("     foto di prova:", dict(chk.get_ifd(0x8769)), "gps:", dict(chk.get_ifd(0x8825)))
+PY
+prova_galleria_pulita() { # fase: prima | dopo
+  local fase=$1 riga
+  [ -f "$FOTO" ] || { nota "$fase: foto di prova mancante, prova della pulizia saltata"; return; }
+  esito_p() { if [ "$fase" = dopo ]; then if [ "$1" = ok ]; then ok "$2"; else ko "$2"; fi; else nota "prima: $2 → $1"; fi; }
+  adb push "$FOTO" /sdcard/DCIM/Camera/$FOTO >/dev/null 2>&1
+  adb shell content call --method scan_volume --uri content://media --arg external_primary >/dev/null 2>&1
+  adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/DCIM/Camera/$FOTO >/dev/null 2>&1
+  sleep 3
+  adb shell am force-stop $GAL
+  adb shell monkey -p $GAL -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 6
+  echo "  $fase, Galleria: $(vista | cut -c1-300)"
+  # La miniatura ha il nome del file (dal 6 dicembre); prima no: la prima casella grande che si tocca.
+  if ! tocca "content-desc=\"$FOTO"; then
+    local b; b=$(adb shell cat /sdcard/m.xml 2>/dev/null | tr '>' '\n' | grep 'clickable="true"' | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' \
+      | awk '{w=$3-$1; h=$4-$2; if (w>120 && h>120 && w<700 && $2>250) {print; exit}}')
+    set -- $b; [ $# -eq 4 ] && adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+  fi
+  sleep 4
+  tocca 'text="Condividi"' || tocca 'content-desc="Condividi"'; sleep 3
+  tocca 'text="Senza la posizione"'; sleep 5
+  adb logcat -c
+  tocca 'text="Curiosa"' || { sleep 3; tocca 'text="Curiosa"'; }
+  for _ in $(seq 1 15); do adb logcat -d -s EURISE-PROVA:I | grep -q "foto=" && break; sleep 1; done
+  riga=$(adb logcat -d -s EURISE-PROVA:I | sed -n 's/.*EURISE-PROVA: //p' | grep -m1 "foto=")
+  foto "galleria-pulita-$fase"
+  echo "  $fase, ricevuto dalla curiosa: ${riga:-niente} (schermo: $(vista | cut -c1-200))"
+  case "$riga" in
+    *"foto=RICEVUTA gps=false seriale=null proprietario=null unico=null data=2026"*) esito_p ok "la foto condivisa senza posizione non porta seriale, proprietario né identificativo, e tiene la data" ;;
+    *"foto=RICEVUTA"*) esito_p ko "la foto condivisa senza posizione non porta seriale, proprietario né identificativo, e tiene la data" ;;
+    *) esito_p ko "la foto condivisa senza posizione arriva all'altra app (non arrivata: vedi le schermate)" ;;
+  esac
+  adb shell input keyevent KEYCODE_HOME
+}
+
 echo "=== Prima: le app dell'ultimo giro di brand (senza correzioni) ==="
 if ls prima/*.apk >/dev/null 2>&1; then
   installa prima
@@ -220,6 +274,7 @@ if ls prima/*.apk >/dev/null 2>&1; then
   [ -f prima/$MAIL.apk ] && prova_email prima
   [ -f prima/$PASSW.apk ] && prova_password prima
   [ -f prima/$GAL.apk ] && prova_galleria prima
+  [ -f prima/$GAL.apk ] && prova_galleria_pulita prima
   togli
 else
   nota "nessun APK «prima» scaricato"
@@ -463,4 +518,5 @@ attesa "$r" ponte CHIUSA "nemmeno l'amica collega un computer da fuori (solo il 
 [ -f dopo/$MAIL.apk ] && prova_email dopo
 [ -f dopo/$PASSW.apk ] && prova_password dopo
 [ -f dopo/$GAL.apk ] && prova_galleria dopo
+[ -f dopo/$GAL.apk ] && prova_galleria_pulita dopo
 exit $esito

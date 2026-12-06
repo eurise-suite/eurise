@@ -41,7 +41,7 @@
 
     <string name="share_title">Come vuoi condividerle?</string>
     <string name="share_clean">Senza la posizione</string>
-    <string name="share_clean_hint">Una copia senza il luogo dello scatto</string>
+    <string name="share_clean_hint">Una copia senza il luogo dello scatto né i dati che riconoscono il telefono (numero di serie, proprietario)</string>
     <string name="share_original">Originali</string>
     <string name="share_original_hint">Il file così com\'è, posizione compresa se c\'è</string>
     <string name="share_clean_button">Condividi senza la posizione</string>
