@@ -200,6 +200,7 @@ class FilePicker(private val activity: ComponentActivity) {
 @Composable
 internal fun PagePromptDialog(tab: Tab) {
     tab.externalAsk?.let { ExternalDialog(tab, it); return }
+    tab.permissionAsk?.let { SitePermissionDialog(it); return }
     val ask = tab.pagePrompt ?: return
     val done = { tab.pagePrompt = null }
     val cancel = { ask.cancel(); done() }
@@ -392,5 +393,30 @@ private fun ExternalDialog(tab: Tab, link: ExternalLink) {
         text = { Text(link.app?.let { stringResource(R.string.brw_external_text_app, it) } ?: stringResource(R.string.brw_external_text)) },
         confirmButton = { TextButton(onClick = { done(); External.open(context.applicationContext, link, tab) }) { Text(stringResource(R.string.brw_external_open)) } },
         dismissButton = { TextButton(onClick = done) { Text(stringResource(R.string.brw_external_no)) } },
+    )
+}
+
+/**
+ * Un sito chiede fotocamera, microfono o posizione ([SitePermissions]): tre scelte, quella più prudente in fondo vicino
+ * al pollice. Chiudere la finestra vale «No» (senza ricordarlo per la posizione: la chiede il motore, che ricorda il no).
+ */
+@Composable
+private fun SitePermissionDialog(ask: SiteAsk) {
+    val host = Links.host(ask.origin).removePrefix("www.").ifBlank { ask.origin }
+    val names = ask.kinds.map { stringResource(it.label).lowercase() }
+    val what = if (names.size == 2) stringResource(R.string.brw_perm_and, names[0], names[1]) else names.firstOrNull().orEmpty()
+    AlertDialog(
+        onDismissRequest = { ask.answer(SitePermissions.Answer.Never) },
+        title = { Text(stringResource(R.string.brw_perm_ask_title, host, what)) },
+        text = {
+            Text(stringResource(R.string.brw_perm_ask_text) + if (ask.private) "\n\n" + stringResource(R.string.brw_perm_ask_private) else "")
+        },
+        confirmButton = {
+            androidx.compose.foundation.layout.Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
+                TextButton(onClick = { ask.answer(SitePermissions.Answer.Once) }) { Text(stringResource(R.string.brw_perm_once)) }
+                if (!ask.private) TextButton(onClick = { ask.answer(SitePermissions.Answer.Always) }) { Text(stringResource(R.string.brw_perm_always)) }
+                TextButton(onClick = { ask.answer(SitePermissions.Answer.Never) }) { Text(stringResource(R.string.brw_perm_never)) }
+            }
+        },
     )
 }

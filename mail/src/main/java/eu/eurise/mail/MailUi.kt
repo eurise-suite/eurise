@@ -639,6 +639,10 @@ private fun Writer(model: MailModel, actions: MailActions, start: Draft, onClose
     // Allegati che arrivano dopo (quelli dell'inoltro appena scaricati, file condivisi mentre scrivi): prima la bozza li
     // riceveva ma lo Scrivi già aperto no, e l'inoltro partiva senza allegati.
     androidx.compose.runtime.LaunchedEffect(start.attachments) { start.attachments.filter { it !in files }.forEach { files.add(it) } }
+    // Copia pulita → originale, e le foto ancora originali tra gli allegati.
+    val cleaned = remember { androidx.compose.runtime.mutableStateMapOf<android.net.Uri, android.net.Uri>() }
+    var photos by remember { mutableStateOf<Set<android.net.Uri>>(emptySet()) }
+    var cleaning by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
     var approval by remember { mutableStateOf(false) }
     // Da lavoro (tavola MailScriviLavoro): «Se non risponde entro 3 giorni» acceso per le caselle di lavoro; «Quando parte».
@@ -747,7 +751,39 @@ private fun Writer(model: MailModel, actions: MailActions, start: Draft, onClose
             // schermo e non si vedeva che c'erano (5 dicembre 2026).
             if (files.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 files.forEach { u ->
-                    Chip((u.lastPathSegment ?: "file").substringAfterLast('/') + "  ✕", selected = true) { files.remove(u) }
+                    Chip((u.lastPathSegment ?: "file").substringAfterLast('/') + "  ✕", selected = true) { files.remove(u); cleaned.remove(u) }
+                }
+            }
+            // Foto allegate (decisione del proprietario, 6 dicembre 2026): partono originali; il pulsante le sostituisce
+            // con copie senza posizione né dati del telefono, e toccato di nuovo rimette gli originali.
+            androidx.compose.runtime.LaunchedEffect(files.toList()) {
+                val todo = files.filter { it !in cleaned }
+                if (todo.isEmpty()) photos = emptySet() else model.photos(todo) { photos = it }
+            }
+            if (photos.isNotEmpty() || cleaned.isNotEmpty()) {
+                val stillRaw = photos.filter { it in files }
+                Chip(
+                    if (stillRaw.isNotEmpty()) stringResource(R.string.ml_photos_clean, stillRaw.size) else stringResource(R.string.ml_photos_cleaned),
+                    selected = stillRaw.isEmpty(),
+                ) {
+                    if (cleaning) return@Chip
+                    if (stillRaw.isNotEmpty()) {
+                        cleaning = true
+                        model.cleanPhotos(stillRaw) { map ->
+                            cleaning = false
+                            if (map == null) return@cleanPhotos actions.toast(context.getString(R.string.ml_photos_not_clean))
+                            map.forEach { (orig, copy) ->
+                                val i = files.indexOf(orig)
+                                if (i >= 0) { files[i] = copy; cleaned[copy] = orig }
+                            }
+                        }
+                    } else {
+                        cleaned.toMap().forEach { (copy, orig) ->
+                            val i = files.indexOf(copy)
+                            if (i >= 0) files[i] = orig
+                        }
+                        cleaned.clear()
+                    }
                 }
             }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

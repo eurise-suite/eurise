@@ -170,6 +170,16 @@
     <string name="brw_perm_allowed">Permesso</string>
     <string name="brw_perm_denied">Negato</string>
     <string name="brw_perm_forget">Dimentica</string>
+    <string name="brw_perm_camera">Fotocamera</string>
+    <string name="brw_perm_microphone">Microfono</string>
+    <string name="brw_perm_and">%1$s e %2$s</string>
+    <string name="brw_perm_ask_title">%1$s vuole usare: %2$s</string>
+    <string name="brw_perm_ask_text">Lo riceve solo questo sito, mentre la pagina è aperta. La prima volta te lo chiede anche Android. Le scelte si vedono e si cambiano in Impostazioni › Siti.</string>
+    <string name="brw_perm_ask_private">Scheda privata: la scelta vale solo adesso, non si ricorda.</string>
+    <string name="brw_perm_once">Solo questa volta</string>
+    <string name="brw_perm_always">Sempre su questo sito</string>
+    <string name="brw_perm_never">No</string>
+    <string name="brw_sites_media">Fotocamera e microfono</string>
     <string name="brw_ask_save_title">Chiedi dove salvare</string>
     <string name="brw_ask_save_sub">A download finito, «Salva in…» di Eurise File: telefono o cloud</string>
     <string name="brw_downloads_open_sub">I file scaricati, nel gestore del telefono</string>

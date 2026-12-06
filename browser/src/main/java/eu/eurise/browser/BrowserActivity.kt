@@ -72,6 +72,9 @@ class BrowserActivity : ComponentActivity(), BrowserActions {
         runCatching { unlock.launch(intent!!) }.onFailure { openPassword() }
     }
 
+    /** I permessi di Android per un sito, chiesti solo dopo il tuo sì al sito ([SitePermissions]). */
+    private val androidAsk = AndroidAsk(this)
+
     private val importFiles = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris -> readPicked(uris) }
 
     /** Legge i file scelti o condivisi e li mette tra quelli da importare. */
@@ -102,6 +105,7 @@ class BrowserActivity : ComponentActivity(), BrowserActions {
         Logins.currentUrl = { model.current?.url }
         model.onDownload = ::download
         model.onFiles = files::pick
+        model.onAndroidPermissions = androidAsk::ask
         model.restoreTabs()
         handle(intent)
         androidx.core.content.ContextCompat.registerReceiver(

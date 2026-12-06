@@ -598,6 +598,52 @@ class MailModel(private val context: Context, private val scope: CoroutineScope)
         }
     }
 
+    /**
+     * Le foto tra gli allegati (JPEG e HEIF: è lì che la fotocamera scrive posizione, seriali e proprietario). Decisione
+     * del proprietario (6 dicembre 2026): di base partono originali, come in Gmail e Thunderbird, perché a chi lavora
+     * data e luogo di un sopralluogo servono; un pulsante in Scrivi le pulisce ([cleanPhotos]).
+     */
+    fun photos(files: List<android.net.Uri>, done: (Set<android.net.Uri>) -> Unit) {
+        scope.launch {
+            done(withContext(Dispatchers.IO) { files.filter { isPhoto(it) }.toSet() })
+        }
+    }
+
+    private fun isPhoto(uri: android.net.Uri): Boolean {
+        val type = runCatching { context.contentResolver.getType(uri) }.getOrNull()?.lowercase()
+        if (type != null && type in setOf("image/jpeg", "image/jpg", "image/heic", "image/heif")) return true
+        val ext = (displayName(uri) ?: "").substringAfterLast('.', "").lowercase()
+        return ext in setOf("jpg", "jpeg", "heic", "heif")
+    }
+
+    /**
+     * Copie pulite delle foto [files] ([eu.eurise.core.suite.CleanMedia], come Galleria, Fotocamera e Chat): via
+     * posizione, numeri di serie, proprietario, identificativo unico; restano data e dati di scatto. Gli originali non si
+     * toccano. Restituisce originale → copia, o null se anche una sola non si pulisce (meglio non promettere una foto
+     * pulita che non lo è).
+     */
+    fun cleanPhotos(files: List<android.net.Uri>, done: (Map<android.net.Uri, android.net.Uri>?) -> Unit) {
+        scope.launch {
+            done(withContext(Dispatchers.IO) {
+                runCatching {
+                    val root = File(context.cacheDir, "foto-pulite").apply { mkdirs() }
+                    // Le copie di ieri non servono più (la bozza è stata mandata o chiusa).
+                    root.listFiles().orEmpty().filter { it.lastModified() < System.currentTimeMillis() - 86_400_000L }.forEach { it.deleteRecursively() }
+                    files.associateWith { uri ->
+                        val dir = File(root, System.nanoTime().toString()).apply { mkdirs() }
+                        val name = MailText.fileName(displayName(uri))
+                        val copy = File(dir, name)
+                        context.contentResolver.openInputStream(uri)!!.use { input -> copy.outputStream().use { input.copyTo(it) } }
+                        val out = eu.eurise.core.suite.CleanMedia.image(copy)
+                        // Ricodificata in JPEG (HEIF, metadati non riscrivibili): stesso nome, estensione giusta.
+                        val final = if (out == copy) copy else File(dir, name.substringBeforeLast('.') + ".jpg").also { out.renameTo(it) }
+                        android.net.Uri.fromFile(final)
+                    }
+                }.getOrNull()
+            })
+        }
+    }
+
     private fun displayName(uri: android.net.Uri): String? = if (uri.scheme == "file") uri.lastPathSegment else runCatching {
         context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
             if (c.moveToFirst()) c.getString(0) else null

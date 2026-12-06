@@ -53,6 +53,18 @@ public class Prova extends Activity {
             phishing();
             return;
         }
+        // 6 dicembre 2026, Alfred: la curiosa lo apre come assistente (ACTION_ASSIST), come può fare qualunque app. Alfred
+        // deve riconoscere che non l'ha aperto chi usa il telefono e volere il tocco per ogni azione.
+        if (getIntent().hasExtra("assistente")) {
+            try {
+                startActivity(new Intent(Intent.ACTION_ASSIST).setPackage("eu.eurise.hub" + suffix).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                Log.i(TAG, "assistente=LANCIATO");
+            } catch (Exception e) {
+                Log.i(TAG, "assistente=RIFIUTATO " + e);
+            }
+            finish();
+            return;
+        }
         if (getIntent().hasExtra("webapp")) {
             // Android vuole chi chiede in primo piano: si aspetta che la finestra sia davanti.
             getWindow().getDecorView().postDelayed(this::chiediWebapp, 1500);

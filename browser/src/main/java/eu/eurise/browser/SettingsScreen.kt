@@ -559,7 +559,7 @@ private fun SitesPage(model: BrowserModel) {
     val current = list
     when {
         current == null -> Note(stringResource(R.string.brw_loading))
-        current.isEmpty() -> Note(stringResource(R.string.brw_sites_empty))
+        current.isEmpty() -> if (SitePermissions.all(androidx.compose.ui.platform.LocalContext.current).isEmpty()) Note(stringResource(R.string.brw_sites_empty))
         else -> current.groupBy { Links.host(it.uri) }.forEach { (host, perms) ->
             Title(host)
             Card {
@@ -576,6 +576,24 @@ private fun SitesPage(model: BrowserModel) {
                         }
                         Chip(stringResource(R.string.brw_perm_forget)) { model.forget(p); version++ }
                     }
+                }
+            }
+        }
+    }
+    // Fotocamera e microfono: le scelte «Sempre» e «No» le ricorda il Browser, non il motore ([SitePermissions]).
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val media = remember(version) { SitePermissions.all(context) }
+    if (media.isNotEmpty()) {
+        Title(stringResource(R.string.brw_sites_media))
+        Card {
+            media.forEachIndexed { i, (origin, kind, allow) ->
+                if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f))
+                Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(Links.host(origin).removePrefix("www.").ifBlank { origin }, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(kind.label) + " · " + if (allow) allowed else denied, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Chip(stringResource(R.string.brw_perm_forget)) { SitePermissions.forget(context, origin, kind); version++ }
                 }
             }
         }

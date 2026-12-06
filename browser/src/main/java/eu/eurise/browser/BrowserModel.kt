@@ -48,6 +48,8 @@ class BrowserModel(private val context: Context) {
     var onDownload: (org.mozilla.geckoview.WebResponse) -> Unit = {}
     /** «Scegli un file» delle pagine di tutte le schede (lo fissa l'attività). */
     var onFiles: (PageAsk) -> Unit = { it.cancel() }
+    /** Permessi di Android per un sito (fotocamera, microfono, posizione): li chiede l'attività. */
+    var onAndroidPermissions: (List<String>, (Boolean) -> Unit) -> Unit = { _, done -> done(false) }
     var current by mutableStateOf<Tab?>(null)
         private set
     /** La schermata delle schede è aperta; [tabsSearch]: con la ricerca (Ctrl+K). */
@@ -118,6 +120,7 @@ class BrowserModel(private val context: Context) {
             history = if (private) null else history, dark = { settings.darkPages }, images = { settings.images }, startOpen = startOpen)
         tab.onDownload = { onDownload(it) }
         tab.onFiles = { onFiles(it) }
+        tab.onAndroidPermissions = { p, done -> onAndroidPermissions(p, done) }
         return tab
     }
 

@@ -65,3 +65,13 @@ jobs:
           name: profilo-browser
           path: profilo/
           if-no-files-found: ignore
+
+      # Le schermate delle prove (domande dei siti, finestre di Android), per capire una prova che non passa.
+      - name: Schermate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: schermate-browser
+          path: foto/
+          if-no-files-found: ignore
+          retention-days: 7

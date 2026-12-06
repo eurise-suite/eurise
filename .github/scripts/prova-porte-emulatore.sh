@@ -138,6 +138,7 @@ prova_email() { # fase: prima | dopo
   echo "  $fase, allegati: $(echo "$v" | grep -o 'text="[^"]*✕"' | tr '\n' ' ')"
   echo "$v" | grep -q "PrimoAllegato.pdf" && esito_e ok "un file condiviso mentre scrivi arriva tra gli allegati di Scrivi" \
     || esito_e ko "un file condiviso mentre scrivi arriva tra gli allegati di Scrivi"
+  prova_email_foto "$fase"
   adb logcat -d -b crash 2>/dev/null | grep -A8 "$MAIL" | head -12 | sed 's/^/  crash: /'
   adb shell input keyevent KEYCODE_HOME
 }
@@ -227,6 +228,54 @@ im.save(sys.argv[1], exif=ex.tobytes())
 chk = Image.open(sys.argv[1]).getexif()
 print("     foto di prova:", dict(chk.get_ifd(0x8769)), "gps:", dict(chk.get_ifd(0x8825)))
 PY
+# Cosa resta in una foto: «gps=… seriale=… proprietario=… unico=… data=…».
+dati_foto() {
+  python3 - "$1" <<'PY' 2>/dev/null || echo "illeggibile"
+import sys
+from PIL import Image
+x = Image.open(sys.argv[1]).getexif(); e = x.get_ifd(0x8769); g = x.get_ifd(0x8825)
+print("gps=%s seriale=%s proprietario=%s unico=%s data=%s" % (bool(g.get(2)), e.get(0xA431), e.get(0xA430), e.get(0xA420), e.get(0x9003)))
+PY
+}
+
+# Email, 6 dicembre 2026 (decisione del proprietario): le foto allegate partono originali; in Scrivi un pulsante le
+# sostituisce con copie senza posizione, seriale, proprietario e identificativo (CleanMedia), e toccato di nuovo rimette
+# gli originali. Si controlla la copia che partirebbe (cache di Email, con root) e che l'originale resti com'era.
+prova_email_foto() { # fase: prima | dopo
+  local fase=$1 v id f d
+  [ -f "$FOTO" ] || { nota "$fase: foto di prova mancante, prova delle foto in Email saltata"; return; }
+  adb push "$FOTO" /sdcard/Pictures/prova-email.jpg >/dev/null 2>&1
+  adb shell content call --method scan_volume --uri content://media --arg external_primary >/dev/null 2>&1
+  adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/prova-email.jpg >/dev/null 2>&1; sleep 3
+  id=$(adb shell content query --uri content://media/external/images/media --projection _id --where "\"_display_name='prova-email.jpg'\"" 2>/dev/null | grep -o '_id=[0-9]*' | tail -1 | cut -d= -f2)
+  echo "  $fase, foto nel telefono: ${id:-non trovata}"
+  adb shell am start -W -a android.intent.action.SEND -t image/jpeg --grant-read-uri-permission \
+    --eu android.intent.extra.STREAM "content://media/external/images/media/${id:-0}" -p $MAIL >/dev/null 2>&1; sleep 5
+  v=$(vista); echo "  $fase, foto condivisa: $(echo "$v" | grep -o 'text="[^"]*\(✕\|foto\|Foto\)[^"]*"' | tr '\n' ' ')"
+  foto "$fase-email-3-foto"
+  if ! echo "$v" | grep -q 'text="Togli posizione e dati dalle foto (1)"'; then
+    esito_e ko "Scrivi offre «Togli posizione e dati dalle foto» per una foto allegata"; return
+  fi
+  esito_e ok "Scrivi offre «Togli posizione e dati dalle foto» per una foto allegata"
+  tocca 'text="Togli posizione e dati dalle foto'; sleep 5
+  v=$(vista); foto "$fase-email-4-pulite"
+  echo "$v" | grep -q 'Foto senza posizione' && esito_e ok "dopo il tocco le foto risultano pulite" || esito_e ko "dopo il tocco le foto risultano pulite"
+  f=$(adb shell "find /data/data/$MAIL/cache/foto-pulite -name 'prova-email*'" 2>/dev/null | tr -d '\r' | tail -1)
+  rm -f email-pulita.jpg email-originale.jpg
+  [ -n "$f" ] && adb pull "$f" email-pulita.jpg >/dev/null 2>&1
+  d=$(dati_foto email-pulita.jpg); echo "  $fase, copia che parte ($f): $d"
+  case "$d" in
+    "gps=False seriale=None proprietario=None unico=None data=2026"*) esito_e ok "la foto pulita di Email non porta posizione, seriale, proprietario né identificativo, e tiene la data" ;;
+    *) esito_e ko "la foto pulita di Email non porta posizione, seriale, proprietario né identificativo, e tiene la data" ;;
+  esac
+  adb pull /sdcard/Pictures/prova-email.jpg email-originale.jpg >/dev/null 2>&1
+  d=$(dati_foto email-originale.jpg); echo "  $fase, originale: $d"
+  echo "$d" | grep -q "gps=True seriale=SERIALE12345" && esito_e ok "l'originale nel telefono resta intatto" || esito_e ko "l'originale nel telefono resta intatto"
+  tocca 'text="✓ Foto senza posizione'; sleep 3
+  vista | grep -q 'text="Togli posizione e dati dalle foto (1)"' && esito_e ok "toccato di nuovo, il pulsante rimette l'originale" \
+    || esito_e ko "toccato di nuovo, il pulsante rimette l'originale"
+}
+
 CELLA=""
 prova_galleria_pulita() { # fase: prima | dopo
   local fase=$1 riga
@@ -270,6 +319,33 @@ prova_galleria_pulita() { # fase: prima | dopo
   adb shell input keyevent KEYCODE_HOME
 }
 
+# Alfred, 6 dicembre 2026 (decisione del proprietario): ACTION_ASSIST lo può lanciare qualunque app e lo fa partire in
+# ascolto. Aperto da un'app qualunque (la curiosa) deve dirlo e volere il tocco per ogni azione (il «sì» a voce lo
+# potrebbe dire l'app); aperto dal sistema (qui la shell, come il tasto home tenuto premuto) resta com'era.
+HUB=eu.eurise.hub.debug
+prova_alfred() { # fase: prima | dopo
+  local fase=$1 v
+  esito_a() { if [ "$fase" = dopo ]; then if [ "$1" = ok ]; then ok "$2"; else ko "$2"; fi; else nota "prima: $2 → $1"; fi; }
+  adb install -r curiosa.apk >/dev/null 2>&1
+  adb shell am force-stop $HUB
+  adb logcat -c
+  adb shell am start -W -n org.esempio.curiosa/org.esempio.curiosa.Prova --es assistente 1 >/dev/null 2>&1; sleep 6
+  v=$(vista); foto "$fase-alfred-1-da-curiosa"
+  echo "  $fase, Alfred aperto dalla curiosa: $(adb logcat -d -s EURISE-PROVA:I EURISE-ALFRED:I | sed -n 's/.*\(EURISE-[A-Z]*\): /\1 /p' | tr '\n' ' ') $(echo "$v" | cut -c1-260)"
+  echo "$v" | grep -q "Mi ha aperto Curiosa" && esito_a ok "Alfred aperto da un'app qualunque lo dice e vuole il tocco per agire" \
+    || esito_a ko "Alfred aperto da un'app qualunque lo dice e vuole il tocco per agire"
+  adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell am force-stop $HUB
+  adb logcat -c
+  adb shell am start -W -a android.intent.action.ASSIST -p $HUB >/dev/null 2>&1; sleep 6
+  v=$(vista); foto "$fase-alfred-2-dal-sistema"
+  echo "  $fase, Alfred aperto dal sistema: $(adb logcat -d -s EURISE-ALFRED:I | sed -n 's/.*EURISE-ALFRED: //p' | tr '\n' ' ') $(echo "$v" | cut -c1-200)"
+  if echo "$v" | grep -q "Mi ha aperto"; then esito_a ko "Alfred aperto dal sistema (tasto home) non chiede il tocco in più"
+  elif adb shell dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity | grep -q AlfredActivity; then esito_a ok "Alfred aperto dal sistema (tasto home) non chiede il tocco in più"
+  else esito_a ko "Alfred aperto dal sistema non si è aperto (vedi le schermate)"; fi
+  adb logcat -d -b crash 2>/dev/null | grep -A8 "$HUB" | head -12 | sed 's/^/  crash: /'
+  adb shell input keyevent KEYCODE_BACK; adb shell input keyevent KEYCODE_HOME
+}
+
 echo "=== Prima: le app dell'ultimo giro di brand (senza correzioni) ==="
 if ls prima/*.apk >/dev/null 2>&1; then
   installa prima
@@ -279,6 +355,7 @@ if ls prima/*.apk >/dev/null 2>&1; then
     s=$(stato "$porta" "$r")
     [ "$s" = "APERTA" ] && nota "prima: $porta era APERTA a un'app qualunque" || nota "prima: $porta $s"
   done
+  [ -f prima/$HUB.apk ] && prova_alfred prima
   [ -f prima/$MSG.apk ] && prova_messaggi prima
   [ -f prima/$MAIL.apk ] && prova_email prima
   [ -f prima/$PASSW.apk ] && prova_password prima
@@ -523,6 +600,7 @@ attesa "$r" tastiera CHIUSA "nemmeno l'amica (stessa chiave) comanda il ripristi
 attesa "$r" backup CHIUSA "nemmeno l'amica (stessa chiave) legge il backup di Password: solo l'app Eurise"
 attesa "$r" codici APERTA "l'amica (stessa chiave) legge ancora i codici 2FA"
 attesa "$r" ponte CHIUSA "nemmeno l'amica collega un computer da fuori (solo il lettore QR dell'app Eurise)"
+[ -f dopo/$HUB.apk ] && prova_alfred dopo
 [ -f dopo/$MSG.apk ] && prova_messaggi dopo
 [ -f dopo/$MAIL.apk ] && prova_email dopo
 [ -f dopo/$PASSW.apk ] && prova_password dopo

@@ -142,6 +142,11 @@ fun AlfredPanel(
     dictation: Dictation, initial: String?, onClose: () -> Unit, listenNow: Boolean = false,
     /** La frase viene da un'altra app: resta nel campo e parte solo con Invio (niente azioni da sola). */
     prefillOnly: Boolean = false,
+    /**
+     * L'app che ha aperto Alfred, se non l'hai aperto tu (6 dicembre 2026): allora «sì» detto a voce non fa nulla, ogni
+     * scheda si conferma con un tocco, le segnalazioni passano dalla scheda e i tuoi dati non si leggono ad alta voce.
+     */
+    openedBy: String? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -281,6 +286,8 @@ fun AlfredPanel(
     suspend fun showData(ask: Command.Ask) {
         val answer = butler.lookup(ask)
         phase = Phase.Data(answer)
+        // Aperto da un'altra app: la risposta si legge sullo schermo, non ad alta voce (l'altra app potrebbe ascoltare).
+        if (openedBy != null) return
         // I messaggi si leggono per intero (fino a una ventina di righe): è ciò che si è chiesto.
         say(if (ask.kind == AskKind.Messages) SpokenText.brief(answer.spoken, sentences = 12, maxChars = 700) else SpokenText.brief(answer.spoken))
     }
@@ -295,7 +302,8 @@ fun AlfredPanel(
                 answering = false
                 if ((phase as? Phase.Confirm)?.card != card) return@listen
                 when (Grammar.answer(said)) {
-                    Grammar.Answer.Yes -> execute(card)
+                    // Aperto da un'altra app: il «sì» potrebbe dirlo lei. Si resta sulla scheda, che vuole il tocco.
+                    Grammar.Answer.Yes -> if (openedBy == null) execute(card) else say(context.getString(R.string.alfred_touch_to_confirm))
                     Grammar.Answer.No -> { AlfredLog.add(context, heard, AlfredLog.Result.Cancelled, logDetail(context, card, null)); heard = ""; phase = Phase.Ready; say(context.getString(R.string.alfred_cancelled)) }
                     Grammar.Answer.Other -> understandSaid(said, true)
                 }
@@ -376,7 +384,7 @@ fun AlfredPanel(
         val card = butler.plan(command)
         // Segnala in guida: niente scheda né «Procedo?», chi guida non deve toccare nulla (tavola MapSegnalaGuida).
         // Lo stesso per torcia, volume, musica e timer (tavola AlfAzioni): si fanno subito e si disfano con una frase.
-        if (card.kind == Kind.Report || card.immediate) { execute(card); return }
+        if ((card.kind == Kind.Report && openedBy == null) || card.immediate) { execute(card); return }
         if (card.kind == Kind.Help) { phase = Phase.Help; say(card.lead); return }
         // Domande libere subito online (disposizione accesa di base): niente scheda, si apre il servizio preferito.
         // Nessun messaggio intermedio: la domanda va subito al servizio (la prima volta, la spiegazione del centro
@@ -390,7 +398,8 @@ fun AlfredPanel(
         val canAct = card.ready && (card.kind != Kind.Call ||
             context.checkSelfPermission(Manifest.permission.CALL_PHONE) == android.content.pm.PackageManager.PERMISSION_GRANTED)
         when {
-            spoken && readAloud && canAct -> say(butler.spokenConfirm(card)) { askAnswer(card) }
+            spoken && readAloud && canAct && openedBy == null -> say(butler.spokenConfirm(card)) { askAnswer(card) }
+            spoken && openedBy != null -> say(SpokenText.brief(card.lead, 1) + " " + context.getString(R.string.alfred_touch_to_confirm))
             // «A che ora lo sposto?»: la risposta detta completa la scheda.
             spoken && card.kind == Kind.Follow && !card.ready && card.fields.isNotEmpty() -> say(SpokenText.brief(card.lead, 1)) { listenReply() }
             else -> say(SpokenText.brief(card.lead, 1))
@@ -526,6 +535,10 @@ fun AlfredPanel(
                 .padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            openedBy?.let { app ->
+                Text(stringResource(R.string.alfred_opened_by, app), fontSize = 12.sp, color = Gold, lineHeight = 16.sp,
+                    modifier = Modifier.fillMaxWidth())
+            }
             if (askingName && phase == Phase.Ready) {
                 Header(stringResource(R.string.alfred_ask_name), Mood.Hello, onSettings = { phase = Phase.Settings })
                 suggestion?.let { OutlineChip(stringResource(R.string.alfred_name_suggest, it)) { introduce(it) } }

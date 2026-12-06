@@ -59,6 +59,90 @@ case "$d" in *dialer*|*Dialer*) echo "NO: una pagina apre un'altra app da sola, 
   *) case "$schermo" in *"10.0.2.2 vuole aprire"*) echo "OK: una pagina che vuole aprire un'altra app da sola chiede prima, con il nome del sito" ;;
        *"vuole aprire"*) echo "NO: la domanda non dice quale sito vuole aprire l'altra app" ;;
        *) echo "NO: il rimando a un'altra app non apre nulla e non chiede (l'accesso SSO della Chat non tornerebbe all'app)" ;; esac ;; esac
+# Permessi dei siti (6 dicembre 2026, decisione del proprietario): prima fotocamera, microfono e posizione erano negati a
+# tutti senza domande. Ora il sito chiede, con il suo nome; Android chiede il suo permesso solo dopo il sì al sito;
+# «Solo questa volta» vale fino alla pagina dopo; le notifiche dei siti restano negate senza domande. Le pagine stanno su
+# localhost (adb reverse): per Gecko è un sito sicuro, come serve a fotocamera e posizione.
+cat > "$pagine/posizione.html" <<'HTML'
+<meta name="viewport" content="width=device-width"><h1 id="r">ATTESA</h1><script>
+navigator.geolocation.getCurrentPosition(function(p){r.textContent='POSIZIONE-OK '+p.coords.latitude.toFixed(1)},
+  function(e){r.textContent='POSIZIONE-NO '+e.code},{timeout:90000});
+</script>
+HTML
+cat > "$pagine/fotocamera.html" <<'HTML'
+<meta name="viewport" content="width=device-width"><h1 id="r">ATTESA</h1><button id="b" style="width:100%;height:70vh;font-size:40px">Fotocamera</button><script>
+b.onclick=function(){navigator.mediaDevices.getUserMedia({video:true}).then(function(s){r.textContent='CAMERA-OK';s.getTracks().forEach(function(t){t.stop()})},
+  function(e){r.textContent='CAMERA-NO '+e.name})};
+</script>
+HTML
+cat > "$pagine/notifiche.html" <<'HTML'
+<meta name="viewport" content="width=device-width"><h1 id="r">ATTESA</h1><button id="b" style="width:100%;height:70vh;font-size:40px">Notifiche</button><script>
+b.onclick=function(){Notification.requestPermission().then(function(p){r.textContent='NOTIFICHE-'+p})};
+</script>
+HTML
+adb reverse tcp:8765 tcp:8765 >/dev/null 2>&1
+adb shell cmd location set-location-enabled true >/dev/null 2>&1
+adb emu geo fix 9.19 45.46 >/dev/null 2>&1
+mkdir -p foto
+scatta() { adb exec-out screencap -p > "foto/browser-$1.png" 2>/dev/null || true; }
+leggi() { adb shell uiautomator dump /sdcard/b.xml >/dev/null 2>&1; adb shell cat /sdcard/b.xml 2>/dev/null | grep -o '\(text\|content-desc\)="[^"]*"' | grep -v '=""' | tr '\n' ' '; }
+premi() { # parte dell'attributo
+  adb shell uiautomator dump /sdcard/b.xml >/dev/null 2>&1
+  local b; b=$(adb shell cat /sdcard/b.xml 2>/dev/null | tr '>' '\n' | grep -m1 -- "$1" | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/')
+  set -- $b; [ $# -eq 4 ] && { adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); return 0; }; return 1
+}
+consenti_android() { # la finestra di Android, se c'è
+  premi 'permission_allow_foreground_only_button' || premi 'permission_allow_button' || premi 'text="While using the app"' || premi 'text="Allow"'
+}
+aspetta() { # testo atteso nella pagina, secondi
+  local i; for i in $(seq 1 "$2"); do leggi | grep -q "$1" && return 0; sleep 1; done; return 1
+}
+# 1) Posizione, «Solo questa volta»
+adb shell am start -W -a android.intent.action.VIEW -d "http://localhost:8765/posizione.html" "$pkg" >/dev/null 2>&1
+sleep 8; s=$(leggi); scatta 1-posizione-domanda
+echo "posizione chiesta, sullo schermo: $(echo "$s" | cut -c1-300)"
+if echo "$s" | grep -q "localhost vuole usare: posizione"; then
+  echo "OK: un sito che chiede la posizione fa la domanda, con il nome del sito"
+  premi 'text="Solo questa volta"'; sleep 3; scatta 2-posizione-android; consenti_android; sleep 2
+  if aspetta "POSIZIONE-OK" 40; then echo "OK: con «Solo questa volta» il sito riceve la posizione"
+  else echo "NO: con «Solo questa volta» il sito non riceve la posizione ($(leggi | cut -c1-200))"; fi
+  scatta 3-posizione-data
+  # La pagina dopo: «Solo questa volta» non vale più, si chiede di nuovo; con «No» il sito non la riceve.
+  adb shell am start -W -a android.intent.action.VIEW -d "http://localhost:8765/posizione.html?di-nuovo" "$pkg" >/dev/null 2>&1
+  sleep 8; s=$(leggi); scatta 4-posizione-di-nuovo
+  if echo "$s" | grep -q "vuole usare: posizione"; then
+    echo "OK: «Solo questa volta» vale fino alla pagina dopo (il sito chiede di nuovo)"
+    premi 'text="No"'; sleep 3
+    aspetta "POSIZIONE-NO 1" 15 && echo "OK: con «No» il sito non riceve la posizione" || echo "NO: con «No» il sito non risulta respinto ($(leggi | cut -c1-200))"
+  else echo "NO: dopo «Solo questa volta» la pagina dopo riceve la posizione senza chiedere ($(echo "$s" | cut -c1-200))"; fi
+else
+  echo "NO: un sito che chiede la posizione non fa nessuna domanda ($(echo "$s" | grep -o 'POSIZIONE-[A-Z]* *[0-9]*' | head -1))"
+fi
+echo "permessi di Android del Browser: $(adb shell dumpsys package "$pkg" | grep -E 'LOCATION|CAMERA|RECORD_AUDIO' | grep -o '[A-Z_]*: granted=[a-z]*' | tr '\n' ' ')"
+# 2) Fotocamera, «Sempre su questo sito» (l'emulatore ha una fotocamera finta; se non c'è, si dice)
+adb shell am start -W -a android.intent.action.VIEW -d "http://localhost:8765/fotocamera.html" "$pkg" >/dev/null 2>&1
+sleep 8; premi 'text="Fotocamera"' || adb shell input tap $((w / 2)) $((h / 2)); sleep 5
+s=$(leggi); scatta 5-fotocamera-domanda
+echo "fotocamera chiesta, sullo schermo: $(echo "$s" | cut -c1-300)"
+if echo "$s" | grep -q "localhost vuole usare: fotocamera"; then
+  echo "OK: un sito che chiede la fotocamera fa la domanda prima di Android, con il nome del sito"
+  premi 'text="Sempre su questo sito"'; sleep 3; scatta 6-fotocamera-android; consenti_android; sleep 3
+  aspetta "CAMERA-OK" 25 && echo "OK: con «Sempre» il sito riceve la fotocamera" || echo "NO: con «Sempre» il sito non riceve la fotocamera ($(leggi | cut -c1-200))"
+  adb shell am start -W -a android.intent.action.VIEW -d "http://localhost:8765/fotocamera.html?ancora" "$pkg" >/dev/null 2>&1
+  sleep 8; premi 'text="Fotocamera"'; sleep 5; s=$(leggi)
+  if echo "$s" | grep -q "vuole usare"; then echo "NO: dopo «Sempre» il sito chiede di nuovo"
+  else aspetta "CAMERA-OK" 20 && echo "OK: dopo «Sempre» il sito riceve la fotocamera senza chiedere" || echo "NO: dopo «Sempre» il sito non riceve la fotocamera ($(leggi | cut -c1-200))"; fi
+elif echo "$s" | grep -q "CAMERA-NO NotFoundError"; then echo "     (l'emulatore non ha una fotocamera: prova saltata)"
+else echo "NO: un sito che chiede la fotocamera non fa nessuna domanda ($(echo "$s" | grep -o 'CAMERA-[A-Z]* *[A-Za-z]*' | head -1))"; fi
+scatta 7-fotocamera-fine
+# 3) Notifiche: negate senza domande
+adb shell am start -W -a android.intent.action.VIEW -d "http://localhost:8765/notifiche.html" "$pkg" >/dev/null 2>&1
+sleep 8; premi 'text="Notifiche"' || adb shell input tap $((w / 2)) $((h / 2)); sleep 5
+s=$(leggi); scatta 8-notifiche
+if echo "$s" | grep -q "vuole usare"; then echo "NO: un sito che chiede le notifiche fa una domanda (dovevano restare negate)"
+elif echo "$s" | grep -q "NOTIFICHE-denied"; then echo "OK: le notifiche dei siti restano negate, senza domande"
+else echo "NO: la richiesta di notifiche non ha risposto ($(echo "$s" | cut -c1-200))"; fi
+adb reverse --remove tcp:8765 >/dev/null 2>&1
 kill $server 2>/dev/null
 # Avvio a freddo, tre volte (ms, dal tocco alla prima immagine): il numero da confrontare tra un giro e l'altro.
 for n in 1 2 3; do

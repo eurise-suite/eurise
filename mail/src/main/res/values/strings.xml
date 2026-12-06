@@ -87,6 +87,9 @@
     <string name="ml_open">Apri</string>
     <string name="ml_save_in">Salva in Drive</string>
     <string name="ml_attach">Allega</string>
+    <string name="ml_photos_clean">Togli posizione e dati dalle foto (%1$d)</string>
+    <string name="ml_photos_cleaned">✓ Foto senza posizione né dati</string>
+    <string name="ml_photos_not_clean">Non riesco a togliere i dati da una foto: restano gli originali</string>
     <string name="ml_no_hub">Serve l\'app Eurise per questo</string>
 
     <!-- Servizi chiusi: si possono usare, ma in fondo e con l\'avviso -->

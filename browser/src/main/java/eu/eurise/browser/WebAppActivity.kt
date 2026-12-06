@@ -53,6 +53,7 @@ class WebAppActivity : ComponentActivity() {
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).setClass(this, BrowserActivity::class.java)) }
         })
         tab.onFiles = files::pick
+        tab.onAndroidPermissions = androidAsk::ask
         tab.load(url)
         setContent {
             EuriseTheme {
@@ -75,6 +76,7 @@ class WebAppActivity : ComponentActivity() {
     }
 
     private val files = FilePicker(this)
+    private val androidAsk = AndroidAsk(this)
 
     private val unlockResult = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
         if (r.resultCode == RESULT_OK) { Logins.lockedDomain = null; tab.session.reload() }

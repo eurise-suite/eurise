@@ -75,6 +75,8 @@ object Gecko {
             // Estensioni di Firefox scelte dall'utente (tavola BrwEstensioni): prima di installarne una, i permessi.
             Extensions.attach(rt)
             settings?.applyTo(rt.settings)
+            // Posizioni date «solo questa volta» prima di una chiusura dell'app: tornano «da chiedere».
+            SitePermissions.resetOnce(context) { p -> rt.storageController.setPermission(p, GeckoSession.PermissionDelegate.ContentPermission.VALUE_PROMPT) }
             rt.webExtensionController.ensureBuiltIn(EXTENSION_URL, EXTENSION_ID).accept(
                 { ext -> if (ext != null) synchronized(waiting) { extension = ext; waiting.forEach { it(ext) }; waiting.clear() } },
                 { e -> Log.w(TAG, "Estensione Eurise non caricata", e) },
@@ -137,6 +139,10 @@ class Tab(
     var externalAsk by mutableStateOf<ExternalLink?>(null)
     /** «Scegli un file» della pagina: lo apre l'attività ([FilePicker]). */
     var onFiles: (PageAsk) -> Unit = { it.cancel() }
+    /** Un sito chiede fotocamera, microfono o posizione ([SitePermissions]): la domanda la mostra [PagePromptDialog]. */
+    var permissionAsk by mutableStateOf<SiteAsk?>(null)
+    /** Chiede ad Android i suoi permessi (lo fa l'attività); risponde vero se concessi. */
+    var onAndroidPermissions: (List<String>, (Boolean) -> Unit) -> Unit = { _, done -> done(false) }
     /** Un file da scaricare (risposta che Gecko non mostra): si salva la risposta già ricevuta (vedi [Downloads]). */
     var onDownload: (org.mozilla.geckoview.WebResponse) -> Unit = {}
     /** «Sito PC»: la versione per il computer di questo sito. */
@@ -209,6 +215,9 @@ class Tab(
         session.progressDelegate = object : GeckoSession.ProgressDelegate {
             override fun onPageStart(session: GeckoSession, url: String) {
                 progress = 5; blocked = 0; this@Tab.url = url
+                // Una posizione data «solo questa volta» vale fino alla pagina dopo ([SitePermissions]).
+                SitePermissions.resetOnce(appContext) { p -> Gecko.runtime(appContext).storageController.setPermission(p, ContentPermission.VALUE_PROMPT) }
+                permissionAsk?.answer(SitePermissions.Answer.Never)
                 loginChoice?.dismiss(); loginChoice = null
             }
             override fun onPageStop(session: GeckoSession, success: Boolean) { progress = 100 }
@@ -308,6 +317,7 @@ class Tab(
                 return result
             }
         }
+        session.permissionDelegate = permissions()
         session.contentBlockingDelegate = object : ContentBlocking.Delegate {
             override fun onContentBlocked(session: GeckoSession, event: ContentBlocking.BlockEvent) {
                 blocked++
@@ -316,6 +326,89 @@ class Tab(
             }
         }
         if (startOpen) ensureOpen()
+    }
+
+    /**
+     * Fotocamera, microfono e posizione chiesti sito per sito ([SitePermissions]); notifiche dei siti negate; gli altri
+     * permessi (memoria, riproduzione automatica, DRM, rete locale) come prima, cioè a giudizio del motore senza domande.
+     */
+    private fun permissions() = object : GeckoSession.PermissionDelegate {
+        override fun onAndroidPermissionsRequest(
+            session: GeckoSession, permissions: Array<out String>?, callback: GeckoSession.PermissionDelegate.Callback,
+        ) {
+            val asked = permissions.orEmpty().toList()
+            if (asked.isEmpty() || !asked.all { it in SitePermissions.ANDROID }) { callback.reject(); return }
+            if (asked.all { appContext.checkSelfPermission(it) == android.content.pm.PackageManager.PERMISSION_GRANTED }) { callback.grant(); return }
+            // Fotocamera e microfono: il motore li chiede prima di sapere quale sito li vuole (per elencare i dispositivi).
+            // Android li chiede dopo il tuo sì al sito (onMediaPermissionRequest), quindi qui non si apre nessuna finestra.
+            if (asked.none { it.contains("LOCATION") }) { callback.grant(); return }
+            // La posizione: il motore la chiede dopo il tuo sì al sito (onContentPermissionRequest).
+            onAndroidPermissions(SitePermissions.Kind.Location.android) { ok -> if (ok) callback.grant() else callback.reject() }
+        }
+
+        override fun onContentPermissionRequest(session: GeckoSession, perm: ContentPermission): GeckoResult<Int>? {
+            val deny = GeckoResult.fromValue(ContentPermission.VALUE_DENY)
+            return when (perm.permission) {
+                // Decisione del proprietario: le notifiche dei siti restano spente, senza domande.
+                GeckoSession.PermissionDelegate.PERMISSION_DESKTOP_NOTIFICATION -> deny
+                GeckoSession.PermissionDelegate.PERMISSION_GEOLOCATION -> {
+                    val origin = SitePermissions.origin(perm.uri) ?: return deny
+                    val result = GeckoResult<Int>()
+                    ask(origin, listOf(SitePermissions.Kind.Location)) { a ->
+                        when (a) {
+                            SitePermissions.Answer.Never -> result.complete(ContentPermission.VALUE_DENY)
+                            SitePermissions.Answer.Always -> result.complete(ContentPermission.VALUE_ALLOW)
+                            SitePermissions.Answer.Once -> {
+                                if (!perm.privateMode) SitePermissions.rememberOnce(appContext, perm)
+                                result.complete(ContentPermission.VALUE_ALLOW)
+                            }
+                        }
+                    }
+                    result
+                }
+                else -> GeckoResult.fromValue(ContentPermission.VALUE_PROMPT)
+            }
+        }
+
+        override fun onMediaPermissionRequest(
+            session: GeckoSession, uri: String,
+            video: Array<out GeckoSession.PermissionDelegate.MediaSource>?, audio: Array<out GeckoSession.PermissionDelegate.MediaSource>?,
+            callback: GeckoSession.PermissionDelegate.MediaCallback,
+        ) {
+            // Solo fotocamera e microfono veri: niente schermo né audio del sistema.
+            val cam = video?.firstOrNull { it.source == GeckoSession.PermissionDelegate.MediaSource.SOURCE_CAMERA }
+            val mic = audio?.firstOrNull { it.source == GeckoSession.PermissionDelegate.MediaSource.SOURCE_MICROPHONE }
+            val origin = SitePermissions.origin(uri)
+            // Solo la pagina principale: un riquadro di un altro sito non riceve fotocamera né microfono.
+            if ((cam == null && mic == null) || origin == null || origin != SitePermissions.origin(url)) { callback.reject(); return }
+            val kinds = listOfNotNull(cam?.let { SitePermissions.Kind.Camera }, mic?.let { SitePermissions.Kind.Microphone })
+            val stored = if (private) emptyList() else kinds.map { SitePermissions.stored(appContext, origin, it) }
+            val go = {
+                onAndroidPermissions(kinds.flatMap { it.android }) { ok -> if (ok) callback.grant(cam, mic) else callback.reject() }
+            }
+            when {
+                stored.any { it == false } -> callback.reject()
+                stored.isNotEmpty() && stored.all { it == true } -> go()
+                else -> ask(origin, kinds) { a ->
+                    if (a == SitePermissions.Answer.Never) {
+                        if (!private) kinds.forEach { SitePermissions.store(appContext, origin, it, false) }
+                        callback.reject()
+                    } else {
+                        if (a == SitePermissions.Answer.Always && !private) kinds.forEach { SitePermissions.store(appContext, origin, it, true) }
+                        go()
+                    }
+                }
+            }
+        }
+    }
+
+    /** Mostra la domanda del sito; una domanda ancora aperta della stessa scheda vale «No». */
+    private fun ask(origin: String, kinds: List<SitePermissions.Kind>, then: (SitePermissions.Answer) -> Unit) {
+        permissionAsk?.answer(SitePermissions.Answer.Never)
+        permissionAsk = SiteAsk(origin, kinds, private) { a ->
+            permissionAsk = null
+            then(a)
+        }
     }
 
     /** Apre la sessione nel motore, se non lo è già, e la collega all'estensione Eurise. */

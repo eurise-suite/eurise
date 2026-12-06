@@ -352,6 +352,8 @@
         <item>Segreto professionale. Lo tengo a mente?</item>
     </string-array>
     <string name="alfred_answer_hint">Risponda «sì» o «no», oppure tocchi.</string>
+    <string name="alfred_opened_by">Mi ha aperto %1$s, non lei: per sicurezza ogni azione si conferma con un tocco e non leggo ad alta voce i suoi dati.</string>
+    <string name="alfred_touch_to_confirm">Per sicurezza confermi con un tocco.</string>
     <string name="alfred_cancelled">Come non detto.</string>
     <string name="alfred_p_nothing">Non ho sentito nulla%1$s. Riproviamo?</string>
     <string name="alfred_p_no_model">Per ascoltarla senza rete mi serve il modello di Eurise Voce (57 MB). Si scarica una volta sola.</string>
