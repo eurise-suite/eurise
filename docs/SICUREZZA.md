@@ -3,11 +3,13 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1301** (5 dicembre, sera: revisione app per app, primo giro: Messaggi, Email, Password con
-  AutoSpill chiuso, Galleria; vedi in fondo). **In corso, solo su `prova-sicurezza`**: Browser, gli indirizzi da altre app
-  aprono solo siti web (`Links.fromOtherApp`, test in `LinksTest`; prova in `prova-avvio-browser.yml`, con «sorgenti=brand» per
-  il «prima»): da provare e pubblicare. **Prossimo**: la revisione continua con il resto del Browser, Chat, Leggi, Voce, AI, Office,
-  Mappe, Tastiera, Postazione, poi le sezioni dell'app Eurise, poi `docs/MANCANTI.md`. Prima: **1293** (5 dicembre: Telefono a telefono bloccato e all'orecchio, icone delle sezioni
+- **Ultimo giro pubblicato**: **1308** (6 dicembre: revisione app per app, secondo giro: Browser con i link delle pagine
+  verso altre app e la domanda per i rimandi, Chat con i link toccabili, Leggi, Voce, AI, Office, Mappe, Tastiera e
+  Postazione controllate; vedi in fondo). **Prossimo**: le sezioni dell'app Eurise (Agenda, Calendario, Attività, Note,
+  Contatti, File, Scanner, Backup, Meteo, Calcolatrice, Alfred), poi `docs/MANCANTI.md`; da decidere col proprietario i
+  permessi dei siti nel Browser. Prima: **1304** (6 dicembre, notte: Browser, indirizzi da altre app solo web). Prima:
+  **1301** (5 dicembre, sera: revisione app per app, primo giro: Messaggi, Email, Password con AutoSpill chiuso,
+  Galleria; vedi in fondo). Prima: **1293** (5 dicembre: Telefono a telefono bloccato e all'orecchio, icone delle sezioni
   dell'app Eurise che aprivano Backup, Drive o l'Agenda; vedi in fondo). Prima: **1289** (5 dicembre: Telefono, errori e mancanze trovati con una revisione; vedi in
   fondo). Prima: **1286** (3 dicembre: Eurise Posta con «Rispondi come» e le firme per casella; vedi in
   fondo). Prima: **1281** (2 dicembre, sera: Postazione con la bolla «Le mie app», Eurise Posta che trova i
@@ -1309,3 +1311,47 @@ né telemetria trovata.
 - Da provare sul telefono: una notifica di Messaggi con tre SMS di fila; «Rispondi» da una notifica di gruppo; Password
   che compila ancora nei browser (Firefox, Vivaldi, Eurise Browser) e, nelle app, dopo il primo collegamento; un link
   in un'email che si apre toccandolo.
+
+### Revisione app per app, secondo giro: Browser, Chat, Leggi, Voce, AI, Office, Mappe, Tastiera, Postazione (6 dicembre 2026, giro 1308)
+- Stesso metodo del giro 1301: ogni errore con la prova sull'emulatore prima (sorgenti di `brand`) e dopo. Nessun
+  permesso nuovo, nessuna porta nuova; si installa sopra.
+- **Browser** (giro 1304, già pubblicato): un'app qualunque, con «Condividi» o un VIEW esplicito, faceva aprire al
+  Browser `file:` (i suoi file privati: provato, «Index of …/shared_prefs/»), `data:` costruiti da lei, `about:`,
+  `javascript:`. Ora da fuori valgono solo http e https (`Links.fromOtherApp`); dopo, il `file:` diventa una ricerca.
+- **Browser, link delle pagine verso altre app** (mancanza con effetti sulla suite): senza `onLoadRequest` il motore
+  scartava `tel:`, `mailto:`, `sms:`, `geo:`, `intent:` e i ritorni degli accessi delle app. «Chiama» di un sito non
+  faceva nulla e, con Eurise Browser predefinito, l'accesso SSO della Chat (`eurisechat://login`) non tornava all'app.
+  Ora vanno a un'altra app con le difese di Chrome (`External`): la pagina non sceglie mai l'attività (componente e
+  selettore tolti, solo attività `BROWSABLE`, nessun permesso sui file, mai il Browser stesso; un `intent:` verso una
+  pagina web resta nel Browser). Toccato da te si apre; un rimando della pagina da sola chiede prima, con il nome del
+  sito. Provato: prima il `tel:` toccato non apriva nulla, dopo apre il telefono; il rimando automatico mostra «… vuole
+  aprire un'altra app» e non apre nulla senza «Apri». Test `LinksTest`.
+- **Prova d'avvio del Browser**: diceva «NO: la sincronizzazione risponde a chi non è della suite» anche con la porta
+  chiusa. Falso allarme della prova: dal 18 novembre gira con `adb root` e root supera ogni controllo di permesso. Ora la
+  chiamata parte come utente shell (uid 2000): «Permission Denial», OK. Controllato il codice: `SyncProvider` chiama
+  `SuiteAccess.enforceCaller`. La prova «prima» ora toglie `browser/` prima di prenderlo da `brand` (restavano i file
+  nuovi del ramo e non compilava).
+- **Chat**: i link nei messaggi non si potevano toccare, solo copiare. Ora sì, solo http e https e solo dal testo
+  semplice (`body`): nell'HTML di Matrix un link può mostrare un sito e portare a un altro (`ChatLinks`, test
+  `ChatLinksTest`). Da vedere sul telefono (sull'emulatore servirebbe un server Matrix). Controllato e a posto: le tre
+  porte (`persone`, `bilancio`, `studio`) con il permesso della variante, il ritorno SSO valido una volta e per dieci
+  minuti, i nomi degli allegati ripuliti, le notifiche private sul blocco schermo (valore di Android).
+- **Leggi e Traduttore**: porte con il permesso della suite; file condivisi solo di altre app (`isForeignUri`). A posto.
+- **Voce e AI**: porte con il permesso della suite; il motore di sintesi è aperto a tutti come deve (API di Android).
+  Le voci senza impronta restano il rischio già accettato («Voci e suonerie»).
+- **Office**: documenti e PDF da fuori solo se di altre app (`isForeignUri`); motore installato solo con la firma di
+  Office. Da controllare con il motore in mano: che le macro dei documenti restino spente (configurazione di Collabora
+  per Android).
+- **Mappe**: segnalazioni e guida per Alfred con il permesso della variante (`EuriseGuideStatus`), backup solo verso
+  l'app Eurise. **Tastiera**: niente rete; le porte Eurise con il permesso della suite. **Postazione**: già rivista nei
+  giri 1128–1281, niente di nuovo.
+- **App Eurise, Alfred** (aperto, basso): `ACTION_ASSIST` lo può lanciare qualunque app (come per ogni assistente) e lo
+  fa partire in ascolto. Le frasi scritte da fuori restano nel campo (`AlfredTrust`); le azioni passano dalle conferme
+  di Alfred (tavola AstConferma). Da rivedere con l'area Alfred se un'app potesse farsi «sentire» mentre ascolta.
+- Mancanze da decidere (non fatte: cambiano la privacy): il Browser non ha `permissionDelegate`, quindi i siti non
+  possono usare fotocamera, microfono, posizione né notifiche (videochiamate nel browser, mappe dei siti). Serve una
+  scelta del proprietario: permessi di Android nuovi per il Browser, chiesti sito per sito.
+- Prova d'avvio del Browser del giro 1308: prima (Browser di `brand`) «NO» sul `tel:` toccato e sul rimando; dopo
+  tutto OK, avvio a freddo 750–830 ms come prima.
+- Cambiano gli APK del Browser e della Chat. Da provare sul telefono: «Chiama» e «Scrivici» di un sito; l'accesso SSO
+  della Chat con Eurise Browser predefinito (tocca Apri nella domanda); un link in un messaggio della Chat.

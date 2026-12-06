@@ -157,3 +157,12 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
   di lettura, moduli, cache); le altre aspettano di tornare in vista (`Tab.resume`). Lo stato si salva con l'elenco
   delle schede (solo normali, le 15 più recenti, fino a 48 KB l'una).
 
+
+## Revisione di sicurezza: 6 dicembre 2026 (giri 1304 e 1308, dalla chat di Sicurezza)
+- Da altre app («Condividi», link aperti da fuori) solo siti web: `file:`, `data:`, `about:`, `javascript:` diventano
+  una ricerca; un testo condiviso con dentro un link apre il link (`Links.fromOtherApp`, giro 1304).
+- I link delle pagine verso altre app ora funzionano: `tel:`, `mailto:`, `sms:`, `geo:`, `intent:` e il ritorno degli
+  accessi delle app (SSO della Chat). Toccati si aprono; se la pagina li apre da sola compare «<sito> vuole aprire
+  un'altra app» con Apri e No (`External`, `Tab.externalAsk`, finestra in `PagePrompts`).
+- Da decidere: fotocamera, microfono, posizione e notifiche per i siti (oggi negati a tutti: manca `permissionDelegate`).
+- Dettagli e prove in `docs/SICUREZZA.md`.

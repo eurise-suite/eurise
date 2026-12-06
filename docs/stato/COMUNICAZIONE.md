@@ -871,3 +871,9 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
   allegati ripuliti (`MailText.fileName`).
 - Dettagli e prove in `docs/SICUREZZA.md` (giro 1301).
 
+
+## Chat, revisione: 6 dicembre 2026 (giro 1308, dalla chat di Sicurezza)
+- I link nei messaggi si toccano (solo http e https, dal testo semplice del messaggio: `ChatLinks`, `linkedText`).
+- Con Eurise Browser predefinito l'accesso SSO ora torna alla Chat (prima il Browser scartava `eurisechat://login`):
+  il Browser chiede «… vuole aprire un'altra app», si tocca Apri. Da provare sul telefono con un server con SSO.
+- Dettagli in `docs/SICUREZZA.md` (giro 1308).
