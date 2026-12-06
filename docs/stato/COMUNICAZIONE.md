@@ -880,7 +880,7 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
 - Chat, giro 1314: le foto (JPEG e HEIF) escono senza posizione, numero di serie, proprietario e identificativo
   (`CleanMedia`); se la pulizia non riesce la foto non parte. Referti della Bussola identici, PNG e GIF com'erano.
 
-## Email, foto allegate: 6 dicembre 2026 (giro 1324, dalla chat di Sicurezza)
+## Email, foto allegate: 6 dicembre 2026 (giro 1327, dalla chat di Sicurezza)
 - Decisione del proprietario: le foto allegate partono **originali** (come Gmail e Thunderbird: data e luogo di un
   sopralluogo servono); in Scrivi, quando tra gli allegati c'è una foto (JPEG, HEIF), il pulsante «Togli posizione e
   dati dalle foto (N)» le sostituisce con copie senza posizione, seriale, proprietario e identificativo (`CleanMedia`,

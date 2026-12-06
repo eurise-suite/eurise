@@ -458,7 +458,7 @@ Password con **R8 pieno** dal giro 1103: niente più «tieni tutto eu.eurise» (
   la scelta lo dice. Le miniature hanno il nome del file per TalkBack.
 - Prova delle porte: foto con posizione, seriale, proprietario e identificativo, condivisa verso la curiosa (prima/dopo).
 
-## Galleria, foto «Private» dalla Fotocamera: 6 dicembre 2026 (giro 1324, dalla chat di Sicurezza)
+## Galleria, foto «Private» dalla Fotocamera: 6 dicembre 2026 (giro 1327, dalla chat di Sicurezza)
 - La cartella protetta ha una coppia di chiavi P-256: la pubblica in chiaro (`secure/arrivi.pub`), la privata cifrata con
   la chiave della cartella (`secure/arrivi.key`), creata alla prima apertura. Porta nuova `PrivateDropProvider`
   (`<pacchetto>.privata`, solo suite): dà la chiave pubblica e accetta file nuovi già cifrati in `secure-arrivi`

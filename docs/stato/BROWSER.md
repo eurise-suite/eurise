@@ -167,7 +167,7 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
 - ~~Da decidere: fotocamera, microfono, posizione e notifiche per i siti~~: deciso e fatto il 6 dicembre (sotto).
 - Dettagli e prove in `docs/SICUREZZA.md`.
 
-## Permessi dei siti: 6 dicembre 2026 (giro 1324, dalla chat di Sicurezza)
+## Permessi dei siti: 6 dicembre 2026 (giro 1327, dalla chat di Sicurezza)
 - Decisione del proprietario: fotocamera, microfono e posizione chiesti **sito per sito**; notifiche dei siti negate.
 - Il sito chiede con il suo nome («meet.jit.si vuole usare: fotocamera e microfono»): **Solo questa volta**, **Sempre su
   questo sito** (non nelle schede private), **No**. Android chiede il suo permesso solo dopo il sì al sito; per la

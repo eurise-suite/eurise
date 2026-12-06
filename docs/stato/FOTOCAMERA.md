@@ -100,7 +100,7 @@ rifiuta un indirizzo verso i nostri file, il fornitore delle copie non si apre d
   fotogramma); soglia dei fantasmi al più 56. In «Software» della foto anche i riquadri scartati. Test in
   `NotteRiquadriTest`. Da guardare sul telefono: tempo della raffica, memoria (12-50 MP, `largeHeap`), grana.
 
-## Foto «Private»: 6 dicembre 2026 (giro 1324, dalla chat di Sicurezza)
+## Foto «Private»: 6 dicembre 2026 (giro 1327, dalla chat di Sicurezza)
 - Fatto il primo «Da fare»: destinazione **Private** (pillola con il lucchetto, riga nella scelta delle destinazioni).
   La foto si scatta nella cache privata della Fotocamera, si ritocca come le altre, si cifra in memoria per la cartella
   protetta della Galleria e si consegna; il file in chiaro si cancella subito. Non entra in MediaStore e la Fotocamera

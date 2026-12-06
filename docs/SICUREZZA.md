@@ -3,7 +3,7 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 6 dicembre 2026)
-- **Ultimo giro pubblicato**: **1324** (6 dicembre, pomeriggio: le tre decisioni del proprietario, cioè Email con il
+- **Ultimo giro pubblicato**: **1327** (6 dicembre, pomeriggio: le tre decisioni del proprietario, cioè Email con il
   pulsante che toglie i dati dalle foto, Alfred col tocco se aperto da un'altra app, Browser con fotocamera, microfono e
   posizione sito per sito; foto «Private» dalla Fotocamera alla cartella protetta della Galleria; il volume della
   Fotocamera scattava nella destinazione di partenza; vedi in fondo). **Prossimo**: le prove sul telefono elencate in
@@ -1387,7 +1387,7 @@ né telemetria trovata.
   - Orologio: `SET_ALARM`/`SET_TIMER` accettati anche da app senza il permesso `SET_ALARM` (Android lo prevede, ma è un
     permesso normale che chiunque ottiene): lasciato così per non rompere i timer della Postazione.
 
-### Le tre decisioni del proprietario e le foto «Private»: 6 dicembre 2026, pomeriggio (giro 1324)
+### Le tre decisioni del proprietario e le foto «Private»: 6 dicembre 2026, pomeriggio (giro 1327)
 - Risposte del proprietario alle tre decisioni aperte del giro 1314; poi la voce di `docs/MANCANTI.md` più importante
   per la privacy. Ogni punto con la prova sull'emulatore prima (app dell'ultimo giro di `brand`) e dopo.
 - **Email, foto allegate**: partono **originali** (decisione: a chi lavora data e luogo servono); in Scrivi, se tra gli
@@ -1435,6 +1435,12 @@ né telemetria trovata.
   Rullino, in chiaro (giro 1322: «foto nuove in MediaStore 1»). Valeva anche per le cartelle dei clienti. Ora lo scatto legge
   la destinazione dallo stato del modello al momento (`destNow`): `rememberUpdatedState(::shutter)` non bastava, perché
   Compose ricorda i riferimenti alle funzioni locali (provato: pillola su «Private», scatto ancora nel Rullino).
+- Prova delle porte del giro 1327: verde su Android 14 e 16. Prima (app di `brand`): nessun pulsante in Scrivi, Alfred
+  aperto dalla curiosa senza avviso, nessuna destinazione «Private» né porta della Galleria. Dopo: in Scrivi il pulsante
+  c'è, la copia che partirebbe non ha posizione, seriale, proprietario né identificativo (data tenuta) e l'originale resta
+  intatto; Alfred lo dice; la Fotocamera senza cartella lo dice, con la cartella scatta in «Private» col volume
+  (registro: «destinazione=/privata … consegnata=true»), zero foto nuove in MediaStore, nessuna copia nella Fotocamera,
+  consegna che comincia con `EUPV1` senza JPEG in chiaro, e aprendo la cartella la foto entra (arrivi 0, foto 1).
 - Nessun cambio di firma: tutto si installa sopra. Cambiano gli APK di Email, Eurise (Alfred), Browser, Fotocamera e
   Galleria.
 - Da provare sul telefono: una foto allegata in Email pulita e no; Alfred dal tasto home (nessun avviso) e il «sì» a voce;
