@@ -2591,7 +2591,7 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
                 runCatching {
                     if (report && !encrypted) throw SendProblem(R.string.bu_rep_plain)
                     val max = if (report) eu.eurise.core.studio.Bussola.REPORT_MAX_BYTES else MAX_FILE
-                    val bytes = context.contentResolver.openInputStream(picked.uri)?.use { input ->
+                    val raw = context.contentResolver.openInputStream(picked.uri)?.use { input ->
                         val buf = java.io.ByteArrayOutputStream()
                         val chunk = ByteArray(64 * 1024)
                         while (true) {
@@ -2602,7 +2602,10 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
                         }
                         buf.toByteArray()
                     } ?: throw SendProblem(R.string.ch_file_unreadable)
-                    if (report) eu.eurise.core.studio.Bussola.checkReport(picked.mime, bytes.size.toLong())?.let { throw SendProblem(reportProblem(it)) }
+                    if (report) eu.eurise.core.studio.Bussola.checkReport(picked.mime, raw.size.toLong())?.let { throw SendProblem(reportProblem(it)) }
+                    // Le foto escono senza posizione, numero di serie, proprietario e identificativo (CleanMedia, come la
+                    // Galleria e la Fotocamera; 6 dicembre 2026: prima uscivano com'erano). I referti restano identici.
+                    val (bytes, mime, name) = if (image && !report) cleanPhoto(raw, picked) else Triple(raw, picked.mime, picked.name)
                     // Larghezza e altezza delle foto (Element le usa per l'impaginazione); solo l'intestazione, niente decodifica.
                     val dims = if (image) android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
                         .also { android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, it) }.let { it.outWidth to it.outHeight } else null
@@ -2614,17 +2617,17 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
                         url = null
                     } else {
                         file = null
-                        url = c.upload(bytes, picked.mime, picked.name)
+                        url = c.upload(bytes, mime, name)
                     }
                     val content = if (report) {
                         eu.eurise.core.studio.Bussola.report(
                             eu.eurise.core.studio.Bussola.Report(picked.name, picked.mime, bytes.size.toLong(), note, System.currentTimeMillis()),
                             file!!, dims?.first, dims?.second)
                     } else {
-                        val info = JSONObject().put("mimetype", picked.mime).put("size", bytes.size)
+                        val info = JSONObject().put("mimetype", mime).put("size", bytes.size)
                         if (dims != null && dims.first > 0 && dims.second > 0) info.put("w", dims.first).put("h", dims.second)
-                        JSONObject().put("msgtype", if (image) "m.image" else "m.file").put("body", picked.name)
-                            .put("filename", picked.name).put("info", info)
+                        JSONObject().put("msgtype", if (image) "m.image" else "m.file").put("body", name)
+                            .put("filename", name).put("info", info)
                             .apply { if (file != null) put("file", file) else put("url", url) }
                     }
                     val eventId = if (encrypted) {
@@ -2640,6 +2643,28 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
                 timeline(roomId).remove(local)
                 failed((e as? SendProblem)?.text ?: R.string.ch_send_failed)
             }
+        }
+    }
+
+    /**
+     * Una foto pulita da mandare: via posizione, seriali, proprietario, identificativo ([eu.eurise.core.suite.CleanMedia]).
+     * Solo JPEG e HEIF, dove la fotocamera scrive questi dati (PNG e GIF non si ricodificano: perderebbero trasparenza o
+     * movimento). Se i dati non si possono togliere la foto non parte.
+     */
+    private fun cleanPhoto(bytes: ByteArray, picked: Picked): Triple<ByteArray, String, String> {
+        if (picked.mime !in setOf("image/jpeg", "image/jpg", "image/heic", "image/heif")) return Triple(bytes, picked.mime, picked.name)
+        val dir = java.io.File(context.cacheDir, "foto-pulite").apply { mkdirs() }
+        val file = java.io.File(dir, "f" + System.nanoTime() + if (picked.mime.contains("hei")) ".heic" else ".jpg")
+        var out: java.io.File? = null
+        try {
+            file.writeBytes(bytes)
+            out = runCatching { eu.eurise.core.suite.CleanMedia.image(file) }.getOrElse { throw SendProblem(R.string.ch_photo_not_clean) }
+            val again = out != file
+            return Triple(out.readBytes(), if (again) "image/jpeg" else picked.mime,
+                if (again) picked.name.substringBeforeLast('.') + ".jpg" else picked.name)
+        } finally {
+            file.delete()
+            out?.delete()
         }
     }
 

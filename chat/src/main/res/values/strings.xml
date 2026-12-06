@@ -963,4 +963,5 @@
     <string name="bf_save">Salva</string>
     <string name="bf_cancel">Annulla</string>
     <string name="bf_caps_body">Bilancio di famiglia: tetto del mese %1$s</string>
+    <string name="ch_photo_not_clean">Non riesco a togliere dalla foto la posizione e i dati del telefono: non l\'ho mandata</string>
 </resources>
