@@ -19,7 +19,7 @@ data class DestinationState(
 ) {
     /** Tocco breve: torna all'ultima usata. Se non ce n'è un'altra, resta dov'è. */
     fun toggle(): DestinationState =
-        if (previous == current || (previous != null && previous !in folders)) this
+        if (previous == current || (previous != null && previous != Destinations.PRIVATE && previous !in folders)) this
         else copy(current = previous, previous = current)
 
     fun select(dest: String?): DestinationState =
@@ -41,13 +41,18 @@ data class DestinationState(
     fun star(dest: String?): DestinationState = copy(favorite = dest)
 
     /** All'apertura: la preferita. */
-    fun atStart(): DestinationState = select(favorite?.takeIf { it in folders })
+    fun atStart(): DestinationState = select(favorite?.takeIf { it in folders || it == Destinations.PRIVATE })
 }
 
 object Destinations {
     const val MAX_LENGTH = 40
     const val ROLL_PATH = "DCIM/Camera"
     const val FOLDERS_PATH = "DCIM/Eurise"
+    /**
+     * «Private» (6 dicembre 2026): la foto va cifrata nella cartella protetta della Galleria, senza passare dal Rullino
+     * (eu.eurise.core.suite.PrivateBox). Un nome con la barra, che [clean] non lascia mai scrivere: non si confonde con una cartella (e resta scrivibile nelle preferenze).
+     */
+    const val PRIVATE = "/privata"
 
     /** Il nome di una cartella: lettere, cifre, spazi e pochi segni; niente barre o punti in testa. Null se vuoto. */
     fun clean(raw: String): String? {

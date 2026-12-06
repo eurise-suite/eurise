@@ -79,6 +79,9 @@ public class Prova extends Activity {
             call("nonrichiamare", "content://eu.eurise.phone" + suffix + ".persone", "dismissCallBack", null);
             call("lette", "content://eu.eurise.messages" + suffix + ".persone", "markRead", null);
             call("cestino", "content://eu.eurise.mail" + suffix + ".persone", "trash", null);
+            // 6 dicembre 2026: la porta delle foto «Private» della Galleria (chiave pubblica e consegna).
+            call("privata", "content://eu.eurise.gallery" + suffix + ".privata", "chiave", null);
+            scrivi("privatascrivi", "content://eu.eurise.gallery" + suffix + ".privata/arrivo/0123456789abcdef0123456789abcdef");
             // 28 novembre 2026: il servizio di Leggi che legge e traduce le inquadrature (Fotocamera, Traduttore).
             lega("leggi", "eu.eurise.read" + suffix, "eu.eurise.action.READ_TEXT");
             call("tastiera", "content://eu.eurise.keyboard" + suffix + ".eurise.backup", "apply", null);
@@ -221,6 +224,18 @@ public class Prova extends Activity {
     }
 
     /** Un fornitore risponde (anche con un Bundle vuoto): la porta è aperta. Eccezione o null: chiusa. */
+    /** Prova a scrivere un file in un fornitore (porta in sola scrittura, come le foto «Private» della Galleria). */
+    private void scrivi(String porta, String uri) {
+        try (java.io.OutputStream o = getContentResolver().openOutputStream(Uri.parse(uri), "w")) {
+            o.write(new byte[] {1, 2, 3});
+            Log.i(TAG, porta + "=APERTA scritto");
+        } catch (SecurityException e) {
+            Log.i(TAG, porta + "=CHIUSA " + e.getClass().getSimpleName());
+        } catch (Exception e) {
+            Log.i(TAG, porta + "=CHIUSA " + e.getClass().getSimpleName() + " " + e.getMessage());
+        }
+    }
+
     private void call(String porta, String uri, String method, String arg) {
         try {
             Bundle b = getContentResolver().call(Uri.parse(uri), method, arg, null);

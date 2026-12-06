@@ -44,6 +44,11 @@
     <string name="dest_remove">Togli dall\'elenco</string>
     <string name="dest_folder_sub">Foto in DCIM › Eurise › %1$s</string>
     <string name="dest_roll_sub">Foto in DCIM › Camera</string>
+    <string name="dest_private">Private</string>
+    <string name="dest_private_sub">Cifrate nella cartella protetta della Galleria: non passano dal Rullino e qui non si rivedono</string>
+    <string name="private_no_folder">Prima crea la cartella protetta nella Galleria (o aprila una volta)</string>
+    <string name="private_saved">Foto nella cartella protetta della Galleria</string>
+    <string name="private_photos_only">In «Private» solo foto: per video e scansioni scegli un\'altra destinazione</string>
     <string name="dest_help">Tocco breve sulla pillola: l\'ultima scelta. La stellina sceglie quella con cui si apre la Fotocamera.</string>
     <string name="dest_locked">Dal blocco schermo le foto vanno nel Rullino</string>
 

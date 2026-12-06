@@ -186,6 +186,9 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
     var confirm by remember { mutableStateOf<File?>(null) }
     val left = model.leftHanded.value
     val dest = if (setup.locked || setup.capture) null else model.destinations.value.current
+    val inPrivate = dest == eu.eurise.camera.data.Destinations.PRIVATE
+    // «Private»: si chiede alla Galleria se la cartella protetta è pronta (e si consegna ciò che era rimasto in coda).
+    LaunchedEffect(inPrivate) { if (inPrivate) model.checkPrivate() }
 
     val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         if (result.values.any { it }) model.setLocation(true)
@@ -220,6 +223,7 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
             })
             return
         }
+        if (inPrivate && !model.privateReady.value) { blink = false; model.checkPrivate(); toast(context, R.string.private_no_folder); return }
         val phone = mode == Mode.Night && controller.phoneNight
         val frames = when {
             phone -> null
@@ -234,6 +238,20 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
             return
         }
         val meta = ImageCapture.Metadata().apply { location = model.location() }
+        if (inPrivate) {
+            // Nella cache privata della Fotocamera, mai in MediaStore: onPrivate la cifra per la Galleria e la cancella.
+            val file = File(context.cacheDir, "privata/" + System.nanoTime() + ".jpg").apply { parentFile?.mkdirs() }
+            controller.takePicture(ImageCapture.OutputFileOptions.Builder(file).setMetadata(meta).build(), zoom?.zoomRatio ?: 1f, executor,
+                object : ImageCapture.OnImageSavedCallback {
+                    override fun onImageSaved(output: ImageCapture.OutputFileResults) {
+                        model.onPrivate(file, retouched = phone) { ok ->
+                            if (ok) { model.privateSaved.value++; toast(context, R.string.private_saved) } else toast(context, R.string.error_save)
+                        }
+                    }
+                    override fun onError(exception: ImageCaptureException) { file.delete(); toast(context, R.string.error_save) }
+                })
+            return
+        }
         val options = ImageCapture.OutputFileOptions.Builder(context.contentResolver, MediaStore.Images.Media.EXTERNAL_CONTENT_URI, MediaOut.photo(dest))
             .setMetadata(meta).build()
         controller.takePicture(options, zoom?.zoomRatio ?: 1f, executor, object : ImageCapture.OnImageSavedCallback {
@@ -244,6 +262,7 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
 
     fun startVideo() {
         if (recording != null || setup.capture) return
+        if (inPrivate) { toast(context, R.string.private_photos_only); return }
         val audio = has(context, Manifest.permission.RECORD_AUDIO)
         if (!audio) askAudio.launch(Manifest.permission.RECORD_AUDIO)
         val options = MediaStoreOutputOptions.Builder(context.contentResolver, MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
@@ -319,6 +338,7 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
     fun scansiona() {
         val hint = foglio ?: return
         if (model.scanning.value) return
+        if (inPrivate) { toast(context, R.string.private_photos_only); return }
         blink = true
         controller.takeBurst(1, zoom?.zoomRatio ?: 1f,
             done = { frames -> model.onScan(frames[0], hint, dest) { toast(context, R.string.scan_failed) } },
@@ -440,10 +460,15 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
             ZoomRow(zoom, Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp)) { controller.setZoomRatio(it) }
             if (!setup.capture) {
                 DestinationPill(
-                    name = dest ?: stringResource(R.string.dest_roll),
+                    name = when (dest) {
+                        null -> stringResource(R.string.dest_roll)
+                        eu.eurise.camera.data.Destinations.PRIVATE -> stringResource(R.string.dest_private)
+                        else -> dest
+                    },
                     modifier = Modifier.align(if (left) Alignment.BottomStart else Alignment.BottomEnd).padding(start = 12.dp, end = 12.dp, bottom = 64.dp),
                     onClick = { if (setup.locked) toast(context, R.string.dest_locked) else model.update { it.toggle() } },
                     onLongClick = { if (setup.locked) toast(context, R.string.dest_locked) else destSheet = true },
+                    locked = inPrivate,
                 )
             }
             if (showExposure) {
@@ -670,7 +695,7 @@ private fun ZoomRow(zoom: ZoomState?, modifier: Modifier, onZoom: (Float) -> Uni
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun DestinationPill(name: String, modifier: Modifier, onClick: () -> Unit, onLongClick: () -> Unit) {
+private fun DestinationPill(name: String, modifier: Modifier, onClick: () -> Unit, onLongClick: () -> Unit, locked: Boolean = false) {
     val label = stringResource(R.string.dest_label, name)
     Row(
         modifier.height(40.dp).clip(RoundedCornerShape(20.dp)).background(Veil)
@@ -679,7 +704,7 @@ private fun DestinationPill(name: String, modifier: Modifier, onClick: () -> Uni
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(EuriseIcons.folder(), null, tint = Accent, modifier = Modifier.size(18.dp))
+        Icon(if (locked) EuriseIcons.lock() else EuriseIcons.folder(), null, tint = Accent, modifier = Modifier.size(18.dp))
         Text(name, color = Color.White, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         Icon(EuriseIcons.chevronDown(), null, tint = Soft, modifier = Modifier.size(14.dp))
     }

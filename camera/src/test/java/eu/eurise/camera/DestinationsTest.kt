@@ -234,4 +234,17 @@ class QrTest {
         assertEquals("Casa", qr.wifiName("WIFI:T:WPA;S:Casa;P:segreta;;"))
         assertEquals("seg;reta", qr.wifiPassword("WIFI:S:Casa;T:WPA;P:seg\\;reta;;"))
     }
+
+    /** 6 dicembre 2026: «Private» si sceglie, si alterna con il tocco breve, si apre come preferita, non si crea a mano. */
+    @Test
+    fun privateDestination() {
+        val s = DestinationState().add("Verdi").select(Destinations.PRIVATE)
+        assertEquals(Destinations.PRIVATE, s.current)
+        assertEquals("Verdi", s.toggle().current)
+        assertEquals(Destinations.PRIVATE, s.toggle().toggle().current)
+        assertEquals(Destinations.PRIVATE, s.star(Destinations.PRIVATE).atStart().current)
+        // Scritta a mano diventa una cartella qualunque («privata»), mai la destinazione cifrata.
+        assertEquals("privata", Destinations.clean(Destinations.PRIVATE))
+        assertEquals(false, Destinations.PRIVATE in DestinationState().add(Destinations.PRIVATE).folders)
+    }
 }

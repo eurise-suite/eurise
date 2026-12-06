@@ -17,6 +17,7 @@
         <package android:name="eu.eurise.mail.debug" />
         <package android:name="eu.eurise.read.debug" />
         <package android:name="eu.eurise.chat.debug" />
+        <package android:name="eu.eurise.gallery.debug" />
     </queries>
     <application android:label="Curiosa">
         <!-- Con l'icona tra le app, come Vivaldi: così la schermata Home la vede (visibilità dei pacchetti). -->

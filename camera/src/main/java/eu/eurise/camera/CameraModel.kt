@@ -141,6 +141,60 @@ class CameraModel(app: Application) : AndroidViewModel(app) {
         Intent.createChooser(send, null)
     }
 
+    // --- Foto «Private» (6 dicembre 2026): cifrate in memoria per la cartella protetta della Galleria ---
+
+    /** La Galleria ha la chiave della cartella protetta: si può scattare in «Private». */
+    val privateReady = mutableStateOf(false)
+    /** Quante foto «Private» sono partite in questa sessione (il mirino lo dice al posto della miniatura). */
+    val privateSaved = mutableStateOf(0)
+
+    /** Si chiede alla Galleria la chiave (e si riprova a consegnare ciò che era rimasto in coda). */
+    fun checkPrivate() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val ok = eu.eurise.core.suite.PrivateDropContract.publicKey(getApplication()) != null
+            withContext(Dispatchers.Main) { privateReady.value = ok }
+            if (ok) retryPending()
+        }
+    }
+
+    /** Pacchetti già cifrati che la Galleria non ha preso (chiusa dal sistema, aggiornamento): la Fotocamera non li legge. */
+    private fun pendingDir() = File(getApplication<Application>().filesDir, "private-in-coda").apply { mkdirs() }
+
+    private fun retryPending() {
+        val app = getApplication<Application>()
+        pendingDir().listFiles().orEmpty().forEach { f ->
+            if (eu.eurise.core.suite.PrivateDropContract.deliver(app, f.readBytes())) f.delete()
+        }
+    }
+
+    /**
+     * Una foto «Privata»: ritocco come le altre, poi cifrata per la Galleria e consegnata; il file in chiaro (nella cache
+     * privata della Fotocamera) si cancella subito. Non entra in MediaStore e qui non si rivede. Se la Galleria non la
+     * prende, il pacchetto già cifrato resta in coda e riparte al prossimo scatto in «Private».
+     */
+    fun onPrivate(file: File, retouched: Boolean, done: (Boolean) -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val app = getApplication<Application>()
+            val fixed = File(file.parentFile, "privata-ritocco.jpg")
+            val ok = runCatching {
+                val src = if (!retouched && Ritocco.correctFile(file, fixed)) fixed else file
+                val bytes = src.readBytes()
+                val key = checkNotNull(eu.eurise.core.suite.PrivateDropContract.publicKey(app)) { "Galleria senza cartella protetta" }
+                val now = System.currentTimeMillis()
+                val meta = org.json.JSONObject().put("name", MediaOut.fileName("IMG", "jpg", now)).put("taken", now).put("mime", "image/jpeg").toString()
+                val box = eu.eurise.core.suite.PrivateBox.seal(key, meta, bytes)
+                bytes.fill(0)
+                if (!eu.eurise.core.suite.PrivateDropContract.deliver(app, box)) {
+                    File(pendingDir(), eu.eurise.core.suite.PrivateDropContract.newName()).writeBytes(box)
+                }
+                retryPending()
+            }.onFailure { android.util.Log.w(TAG, "Foto privata non consegnata", it) }.isSuccess
+            file.delete()
+            fixed.delete()
+            withContext(Dispatchers.Main) { done(ok) }
+        }
+    }
+
     /** I fotogrammi della Notte: si fondono in sottofondo e la foto finisce dove andrebbe uno scatto normale. */
     fun onNight(frames: List<ByteArray>, dest: String?, failed: () -> Unit) {
         night.value = NightStep.Working
@@ -152,6 +206,15 @@ class CameraModel(app: Application) : AndroidViewModel(app) {
                 val iso = NotteFoto.isoOf(frames[0], app.cacheDir)
                 check(NotteFoto.merge(frames, out, iso, app.cacheDir))
                 if (where != null) ExifInterface(out.path).apply { MediaOut.writeGps(this, where); saveAttributes() }
+                if (dest == eu.eurise.camera.data.Destinations.PRIVATE) {
+                    // «Private»: niente MediaStore; la foto cifrata va alla Galleria (onPrivate cancella il file).
+                    val copy = File(app.cacheDir, "notte-privata.jpg").also { out.renameTo(it) }
+                    withContext(Dispatchers.Main) {
+                        night.value = null
+                        onPrivate(copy, retouched = true) { ok -> if (!ok) failed() else privateSaved.value++ }
+                    }
+                    return@launch
+                }
                 val target = app.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, MediaOut.photo(dest))!!
                 app.contentResolver.openOutputStream(target, "w")!!.use { sink -> out.inputStream().use { it.copyTo(sink) } }
                 target

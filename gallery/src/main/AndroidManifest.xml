@@ -129,6 +129,13 @@
             android:name="androidx.work.impl.foreground.SystemForegroundService"
             android:foregroundServiceType="dataSync"
             tools:node="merge" />
+        <!-- Foto «Private» dalla Fotocamera (6 dicembre 2026): chiave pubblica della cartella protetta e consegna di foto già
+             cifrate; solo app della suite, solo scrittura di file nuovi (PrivateDropProvider). -->
+        <provider
+            android:name=".data.PrivateDropProvider"
+            android:authorities="${applicationId}.privata"
+            android:exported="true"
+            android:permission="${suitePermission}" />
         <!-- Backup della suite: cartella protetta (già cifrata), diari e impostazioni, solo verso l'app Eurise. -->
         <provider
             android:name=".backup.GalleryBackupProvider"

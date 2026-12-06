@@ -15,7 +15,7 @@ installa() { # cartella
   done
 }
 togli() {
-  for p in eu.eurise.hub.debug eu.eurise.password.debug eu.eurise.messages.debug eu.eurise.keyboard.debug eu.eurise.postazione.debug eu.eurise.phone.debug eu.eurise.mail.debug eu.eurise.read.debug eu.eurise.chat.debug eu.eurise.gallery.debug org.esempio.curiosa org.esempio.amica; do
+  for p in eu.eurise.hub.debug eu.eurise.password.debug eu.eurise.messages.debug eu.eurise.keyboard.debug eu.eurise.postazione.debug eu.eurise.phone.debug eu.eurise.mail.debug eu.eurise.read.debug eu.eurise.chat.debug eu.eurise.gallery.debug eu.eurise.camera.debug org.esempio.curiosa org.esempio.amica; do
     adb uninstall "$p" >/dev/null 2>&1 || true
   done
 }
@@ -346,6 +346,100 @@ prova_alfred() { # fase: prima | dopo
   adb shell input keyevent KEYCODE_BACK; adb shell input keyevent KEYCODE_HOME
 }
 
+# Foto «Private», 6 dicembre 2026 (voce di docs/MANCANTI.md): la Fotocamera cifra la foto per la cartella protetta della
+# Galleria e gliela consegna; non passa da MediaStore, la Fotocamera non la tiene, la Galleria la mette nella cartella
+# quando la apri. Si crea la cartella dalla Galleria, si sceglie «Private» nella Fotocamera, si scatta col volume.
+CAM=eu.eurise.camera.debug
+FRASE=provaprova123
+conta() { adb shell "ls $1 2>/dev/null" | tr -d '\r' | grep -c "$2"; }
+chiudi_tastiera() { adb shell dumpsys input_method 2>/dev/null | grep -q "mInputShown=true" && adb shell input keyevent KEYCODE_BACK; sleep 1; }
+campo() { # il campo di testo numero $1 (1, 2…) sullo schermo
+  adb shell uiautomator dump /sdcard/m.xml >/dev/null 2>&1
+  local b; b=$(adb shell cat /sdcard/m.xml 2>/dev/null | tr '>' '\n' | grep 'class="android.widget.EditText"' | sed -n "${1}p" | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/')
+  set -- $b; [ $# -eq 4 ] && { adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); return 0; }; return 1
+}
+prova_privata() { # fase: prima | dopo
+  local fase=$1 v t0 imgs enc meta b
+  esito_v() { if [ "$fase" = dopo ]; then if [ "$1" = ok ]; then ok "$2"; else ko "$2"; fi; else nota "prima: $2 → $1"; fi; }
+  adb shell am force-stop $CAM
+  adb shell am start -W -n $CAM/eu.eurise.camera.CameraActivity >/dev/null 2>&1; sleep 8
+  b=$(limiti 'text="Rullino"')
+  set -- $b
+  if [ $# -eq 4 ]; then adb shell input swipe $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )) $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )) 1200; sleep 3; fi
+  v=$(vista); foto "$fase-privata-1-destinazioni"
+  echo "  $fase, destinazioni della Fotocamera: $(echo "$v" | cut -c1-260)"
+  if ! echo "$v" | grep -q 'text="Private"'; then
+    esito_v ko "la Fotocamera offre la destinazione «Private»"
+    adb shell input keyevent KEYCODE_BACK; adb shell input keyevent KEYCODE_HOME; return
+  fi
+  echo "$v" | grep -q "Prima crea la cartella protetta" && esito_v ok "senza cartella protetta «Private» lo dice" || esito_v ko "senza cartella protetta «Private» lo dice"
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+  # La cartella protetta nella Galleria (la stessa strada di chi la usa).
+  adb shell am force-stop $GAL
+  adb shell monkey -p $GAL -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 6
+  tocca 'text="Album"' || tocca 'content-desc="Album"'; sleep 3
+  tocca 'text="Cartella protetta"'; sleep 3
+  campo 1; sleep 1; adb shell input text $FRASE; sleep 1
+  campo 2; sleep 1; adb shell input text $FRASE; sleep 1
+  chiudi_tastiera
+  tocca 'text="Crea la cartella"'; sleep 20
+  tocca "text=\"L'ho scritto\""; sleep 3
+  echo "  $fase, Galleria: $(vista | cut -c1-200)"
+  adb shell "ls /data/data/$GAL/files/secure/" 2>/dev/null | tr -d '\r' | tr '\n' ' ' | sed 's/^/  cartella: /'; echo
+  [ "$(conta /data/data/$GAL/files/secure/ arrivi.pub)" = 1 ] && esito_v ok "la cartella protetta ha la chiave per le foto «Private»" \
+    || esito_v ko "la cartella protetta ha la chiave per le foto «Private»"
+  adb shell input keyevent KEYCODE_HOME; sleep 2
+  # «Private» nella Fotocamera e uno scatto col volume.
+  adb shell am force-stop $CAM
+  adb shell am start -W -n $CAM/eu.eurise.camera.CameraActivity >/dev/null 2>&1; sleep 8
+  b=$(limiti 'text="Rullino"'); set -- $b
+  [ $# -eq 4 ] && adb shell input swipe $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )) $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )) 1200
+  sleep 3; foto "$fase-privata-2-pronta"
+  echo "  $fase, destinazioni con la cartella: $(vista | grep -o 'text="[^"]*Galleria[^"]*"' | head -2 | tr '\n' ' ')"
+  tocca 'text="Private"'; sleep 3
+  vista | grep -q 'text="Private"' && echo "  pillola: Private" || echo "  pillola: $(vista | cut -c1-160)"
+  t0=$(adb shell date +%s | tr -d '\r')
+  adb logcat -c
+  adb shell input keyevent KEYCODE_VOLUME_DOWN; sleep 25
+  foto "$fase-privata-3-scatto"
+  imgs=$(adb shell content query --uri content://media/external/images/media --projection _display_name --where "\"date_added>=$t0\"" 2>/dev/null | grep -c "IMG_")
+  enc=$(conta /data/data/$GAL/files/secure-arrivi/ '\.enc$')
+  meta=$(conta /data/data/$GAL/files/secure/ '\.meta$')
+  echo "  $fase, dopo lo scatto: foto nuove in MediaStore $imgs, consegne in arrivo $enc, foto nella cartella $meta"
+  echo "  $fase, cache della Fotocamera: $(adb shell "ls -R /data/data/$CAM/cache /data/data/$CAM/files" 2>/dev/null | tr -d '\r' | grep -E '\.jpg|private-in-coda/.' | tr '\n' ' ')"
+  adb logcat -d 2>/dev/null | grep -E "Foto privata|CameraModel|ImageCapture.*rror" | tail -5 | sed 's/^/  log: /'
+  if [ $((enc + meta)) -lt 1 ]; then
+    if adb logcat -d 2>/dev/null | grep -q "Foto privata non consegnata"; then esito_v ko "la foto «Privata» arriva alla Galleria"
+    else nota "$fase: la fotocamera simulata non ha consegnato lo scatto in 25 s: prova dello scatto da rivedere sul telefono"; fi
+  else
+    esito_v ok "la foto «Privata» arriva alla Galleria"
+  fi
+  [ "${imgs:-0}" = 0 ] && esito_v ok "la foto «Privata» non entra in MediaStore (Rullino)" || esito_v ko "la foto «Privata» non entra in MediaStore (Rullino)"
+  [ -z "$(adb shell "ls /data/data/$CAM/cache/privata/ /data/data/$CAM/files/private-in-coda/" 2>/dev/null | tr -d '\r' | grep -v '^$\|:$')" ] \
+    && esito_v ok "la Fotocamera non tiene copie della foto «Privata»" || esito_v ko "la Fotocamera non tiene copie della foto «Privata»"
+  if [ "$enc" -ge 1 ]; then
+    f=$(adb shell "ls /data/data/$GAL/files/secure-arrivi/" | tr -d '\r' | grep '\.enc$' | head -1)
+    adb pull "/data/data/$GAL/files/secure-arrivi/$f" arrivo.enc >/dev/null 2>&1
+    python3 - <<'PY' && esito_v ok "la consegna è cifrata (nessun JPEG in chiaro)" || esito_v ko "la consegna è cifrata (nessun JPEG in chiaro)"
+import sys
+b = open("arrivo.enc", "rb").read()
+print("     consegna:", len(b), "byte, inizio", b[:5])
+sys.exit(0 if b[:5] == b"EUPV1" and b"\xff\xd8\xff" not in b[5:200] and b"Exif" not in b else 1)
+PY
+    # La Galleria la mette nella cartella quando la apri.
+    adb shell monkey -p $GAL -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 5
+    vista | grep -q "Frase segreta o codice" || { tocca 'text="Album"'; sleep 2; tocca 'text="Cartella protetta"'; sleep 3; }
+    campo 1; sleep 1; adb shell input text $FRASE; sleep 1; chiudi_tastiera
+    tocca 'text="Apri"'; sleep 15
+    enc=$(conta /data/data/$GAL/files/secure-arrivi/ '\.enc$'); meta=$(conta /data/data/$GAL/files/secure/ '\.meta$')
+    echo "  $fase, aperta la cartella: consegne in arrivo $enc, foto nella cartella $meta"
+    [ "$enc" = 0 ] && [ "$meta" -ge 1 ] && esito_v ok "aprendo la cartella protetta la foto «Privata» entra" || esito_v ko "aprendo la cartella protetta la foto «Privata» entra"
+    foto "$fase-privata-4-nella-cartella"
+  fi
+  adb logcat -d -b crash 2>/dev/null | grep -A8 -E "$CAM|$GAL" | head -12 | sed 's/^/  crash: /'
+  adb shell input keyevent KEYCODE_HOME
+}
+
 echo "=== Prima: le app dell'ultimo giro di brand (senza correzioni) ==="
 if ls prima/*.apk >/dev/null 2>&1; then
   installa prima
@@ -361,6 +455,7 @@ if ls prima/*.apk >/dev/null 2>&1; then
   [ -f prima/$PASSW.apk ] && prova_password prima
   [ -f prima/$GAL.apk ] && prova_galleria prima
   [ -f prima/$GAL.apk ] && prova_galleria_pulita prima
+  [ -f prima/$CAM.apk ] && [ -f prima/$GAL.apk ] && prova_privata prima
   togli
 else
   nota "nessun APK «prima» scaricato"
@@ -408,6 +503,9 @@ attesa "$r" interruttori CHIUSA "la curiosa non legge né spegne gli interruttor
 attesa "$r" codici CHIUSA "la curiosa non legge i codici 2FA"
 attesa "$r" ponte CHIUSA "la curiosa non collega un suo computer al Ponte"
 attesa "$r" backup CHIUSA "la curiosa non legge il backup di Password"
+echo "$r" | grep -q "privata=CHIUSA.*\(Unknown\|not found\|No content provider\)" && ko "la porta delle foto «Private» non c'è: non è provata"
+attesa "$r" privata CHIUSA "la curiosa non chiede la chiave delle foto «Private» alla Galleria"
+attesa "$r" privatascrivi CHIUSA "la curiosa non scrive nella porta delle foto «Private»"
 # Webapp vere (1 dicembre 2026): la Postazione come schermata Home, la curiosa installa una webapp come Vivaldi; deve
 # comparire la conferma, e dopo «Aggiungi» la scorciatoia deve risultare fissata alla Postazione.
 adb shell cmd package set-home-activity eu.eurise.postazione.debug/eu.eurise.postazione.PostazioneActivity >/dev/null 2>&1
@@ -606,6 +704,7 @@ attesa "$r" ponte CHIUSA "nemmeno l'amica collega un computer da fuori (solo il 
 [ -f dopo/$PASSW.apk ] && prova_password dopo
 [ -f dopo/$GAL.apk ] && prova_galleria dopo
 [ -f dopo/$GAL.apk ] && prova_galleria_pulita dopo
+[ -f dopo/$CAM.apk ] && [ -f dopo/$GAL.apk ] && prova_privata dopo
 # Il «prima» della pulizia: la Galleria di brand al posto di quella del ramo, la foto toccata dove stava nel «dopo».
 if [ -f prima/$GAL.apk ] && [ -n "$CELLA" ]; then
   adb install -r -d prima/$GAL.apk >/dev/null 2>&1 && prova_galleria_pulita prima

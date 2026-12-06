@@ -51,8 +51,112 @@ class SecureFolder private constructor(context: Context, val dirName: String = M
     val isSetUp: Boolean get() = headerFile.exists()
     val isOpen: Boolean get() = key != null
 
-    /** Quante foto e video ci sono, anche a cartella chiusa (si contano i file, non si legge nulla). */
-    fun count(): Int = dir.listFiles { f -> f.name.endsWith(".meta") }?.size ?: 0
+    /** Quante foto e video ci sono, anche a cartella chiusa (si contano i file, non si legge nulla), foto «Private» in arrivo comprese. */
+    fun count(): Int = (dir.listFiles { f -> f.name.endsWith(".meta") }?.size ?: 0) + if (dirName == MAIN) arrivalsWaiting() else 0
+
+    // --- Foto «Private» dalla Fotocamera (6 dicembre 2026, eu.eurise.core.suite.PrivateBox) ---
+    // La cartella ha una coppia di chiavi P-256: la pubblica sta in chiaro (la chiede la Fotocamera, PrivateDropProvider),
+    // la privata è cifrata con la chiave della cartella, quindi si usa solo a cartella aperta. Le foto arrivano già cifrate
+    // in `secure-arrivi` e all'apertura diventano foto della cartella come le altre (ricifrate con la sua chiave).
+    private val arrivals = File(app.filesDir, ARRIVALS)
+    private val inboxPublic = File(dir, "arrivi.pub")
+    private val inboxPrivate = File(dir, "arrivi.key")
+
+    /** La chiave pubblica per le foto «Private» (X.509), o null se la cartella non è ancora stata creata o aperta una volta. */
+    fun inboxPublicKey(): ByteArray? = if (dirName == MAIN && inboxPublic.exists() && inboxPrivate.exists()) runCatching { inboxPublic.readBytes() }.getOrNull() else null
+
+    /** Le foto «Private» consegnate e non ancora messe nella cartella. */
+    fun arrivalsWaiting(): Int = arrivals.listFiles { f -> f.name.endsWith(".enc") }?.size ?: 0
+
+    /** Dove la porta delle foto «Private» scrive una consegna ([PrivateDropProvider]). */
+    internal fun arrivalFile(name: String, ready: Boolean): File = File(arrivals.apply { mkdirs() }, name + if (ready) ".enc" else ".part")
+
+    private fun afterOpen() {
+        if (dirName == MAIN) runCatching { ensureInbox(); importArrivals() }
+        reload()
+    }
+
+    private fun ensureInbox() {
+        val k = key ?: return
+        if (inboxPublic.exists() && inboxPrivate.exists()) return
+        val pair = eu.eurise.core.suite.PrivateBox.newKeyPair()
+        val secret = pair.private.encoded
+        inboxPrivate.outputStream().use { SecureStream.encrypt(k, "arrivi/key", ByteArrayInputStream(secret), it) }
+        secret.fill(0)
+        inboxPublic.writeBytes(pair.public.encoded)
+    }
+
+    /**
+     * Mette nella cartella (aperta) le foto «Private» arrivate. Una consegna rotta o non per questa chiave si scarta; una
+     * a metà (`.part`) di più di un giorno anche. Fuori dal thread principale.
+     */
+    @Synchronized
+    fun importArrivals(): Int {
+        val k = key ?: return 0
+        if (dirName != MAIN || !inboxPrivate.exists()) return 0
+        arrivals.listFiles { f -> f.name.endsWith(".part") && f.lastModified() < System.currentTimeMillis() - 86_400_000L }.orEmpty().forEach { it.delete() }
+        val waiting = arrivals.listFiles { f -> f.name.endsWith(".enc") }.orEmpty().sortedBy { it.lastModified() }
+        if (waiting.isEmpty()) return 0
+        val pkcs8 = ByteArrayOutputStream().also { o -> inboxPrivate.inputStream().use { SecureStream.decrypt(k, "arrivi/key", it, o) } }.toByteArray()
+        val own = eu.eurise.core.suite.PrivateBox.privateKey(pkcs8)
+        pkcs8.fill(0)
+        var added = 0
+        for (f in waiting) {
+            val opened = runCatching {
+                if (f.length() > eu.eurise.core.suite.PrivateBox.MAX_BYTES) throw IOException("troppo grande")
+                eu.eurise.core.suite.PrivateBox.open(own, f.readBytes())
+            }.getOrNull()
+            if (opened == null) { f.delete(); continue }
+            val ok = runCatching {
+                val j = JSONObject(opened.meta)
+                val mime = j.optString("mime", "image/jpeg").takeIf { it == "image/jpeg" } ?: throw IOException("tipo")
+                addBytes(safeName(j.optString("name")), j.optLong("taken", f.lastModified()), mime, opened.data)
+            }.isSuccess
+            opened.data.fill(0)
+            if (ok) { f.delete(); added++ }
+        }
+        return added
+    }
+
+    /** Il nome scelto da chi consegna: niente cartelle, caratteri di controllo o punti iniziali; sempre .jpg. */
+    private fun safeName(raw: String): String {
+        val base = raw.substringAfterLast('/').substringAfterLast('\\').filter { it >= ' ' && it != '\u007F' && it !in "<>:\"|?*" }
+            .trim().trimStart('.').substringBeforeLast('.').take(80)
+        return (base.ifBlank { "IMG_" + System.currentTimeMillis() }) + ".jpg"
+    }
+
+    /** Una foto già in memoria (arrivata «Privata»): cifrata, riletta e confrontata, poi miniatura e metadati. */
+    private fun addBytes(name: String, takenAt: Long, mime: String, bytes: ByteArray) {
+        val k = key ?: throw IOException("chiusa")
+        val id = UUID.randomUUID().toString()
+        try {
+            data(id).outputStream().use { SecureStream.encrypt(k, id, ByteArrayInputStream(bytes), it) }
+            val check = MessageDigest.getInstance("SHA-256")
+            data(id).inputStream().use { SecureStream.decrypt(k, id, it, DigestOutputStream(NullOutput, check)) }
+            if (!MessageDigest.getInstance("SHA-256").digest(bytes).contentEquals(check.digest())) throw IOException("copia diversa dall'originale")
+            runCatching {
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                var sample = 1
+                while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 512) sample *= 2
+                var small = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })!!
+                val turn = when (android.media.ExifInterface(ByteArrayInputStream(bytes)).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1)) {
+                    android.media.ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                    android.media.ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                    android.media.ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                    else -> 0f
+                }
+                if (turn != 0f) small = Bitmap.createBitmap(small, 0, 0, small.width, small.height, android.graphics.Matrix().apply { postRotate(turn) }, true)
+                val thumbBytes = ByteArrayOutputStream().also { small.compress(Bitmap.CompressFormat.JPEG, 80, it) }.toByteArray()
+                thumb(id).outputStream().use { SecureStream.encrypt(k, "$id/thumb", ByteArrayInputStream(thumbBytes), it) }
+            }
+            val json = JSONObject().put("name", name.ifEmpty { "$id.jpg" }).put("taken", takenAt).put("video", false).put("mime", mime).toString().toByteArray()
+            meta(id).outputStream().use { SecureStream.encrypt(k, "$id/meta", ByteArrayInputStream(json), it) }
+        } catch (e: Exception) {
+            data(id).delete(); thumb(id).delete(); meta(id).delete()
+            throw e
+        }
+    }
 
     /** Crea la cartella e restituisce il codice di recupero, da mostrare una volta sola. */
     fun setup(passphrase: String): String {
@@ -64,7 +168,7 @@ class SecureFolder private constructor(context: Context, val dirName: String = M
             JSONObject().put("v", 1).put("it", h.iterations).put("sp", b(h.saltPass)).put("wp", b(h.wrapPass)).put("sc", b(h.saltCode)).put("wc", b(h.wrapCode)).toString(),
         )
         key = keys.dataKey
-        reload()
+        afterOpen()
         return code
     }
 
@@ -74,7 +178,7 @@ class SecureFolder private constructor(context: Context, val dirName: String = M
         fun b(n: String) = Base64.decode(j.getString(n), Base64.NO_WRAP)
         val header = BackupCrypto.KeyHeader(j.getInt("it"), b("sp"), b("wp"), b("sc"), b("wc"))
         key = try { BackupCrypto.unlock(header, secret) } catch (e: BackupCrypto.WrongSecret) { return false }
-        reload()
+        afterOpen()
         return true
     }
 
@@ -123,7 +227,7 @@ class SecureFolder private constructor(context: Context, val dirName: String = M
     fun bioUnlock(approved: javax.crypto.Cipher): Boolean = runCatching {
         val j = JSONObject(bioFile.readText())
         key = approved.doFinal(Base64.decode(j.getString("k"), Base64.NO_WRAP))
-        reload()
+        afterOpen()
         true
     }.getOrDefault(false)
 
@@ -309,6 +413,8 @@ class SecureFolder private constructor(context: Context, val dirName: String = M
         const val MAIN = "secure"
         /** Il nome delle cartelle che arrivano dal backup: `secure-dal-backup`, poi `secure-dal-backup-2`… */
         const val FROM_BACKUP = "secure-dal-backup"
+        /** Le foto «Private» consegnate dalla Fotocamera, cifrate per la cartella, in attesa che si apra. */
+        const val ARRIVALS = "secure-arrivi"
 
         @Volatile private var instance: SecureFolder? = null
         private val backups = HashMap<String, SecureFolder>()

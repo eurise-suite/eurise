@@ -192,6 +192,14 @@ internal fun DestinationSheet(model: CameraModel, onDismiss: () -> Unit) {
             Text(stringResource(R.string.dest_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Column(Modifier.clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
                 DestRow(stringResource(R.string.dest_roll), stringResource(R.string.dest_roll_sub), null, state, model, onDismiss)
+                // «Private» (6 dicembre 2026): cifrate nella cartella protetta della Galleria, mai nel Rullino.
+                androidx.compose.runtime.LaunchedEffect(Unit) { model.checkPrivate() }
+                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f))
+                DestRow(
+                    stringResource(R.string.dest_private),
+                    stringResource(if (model.privateReady.value) R.string.dest_private_sub else R.string.private_no_folder),
+                    eu.eurise.camera.data.Destinations.PRIVATE, state, model, onDismiss,
+                )
                 state.folders.forEach { folder ->
                     HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f))
                     DestRow(folder, stringResource(R.string.dest_folder_sub, folder), folder, state, model, onDismiss)
@@ -230,7 +238,7 @@ private fun DestRow(title: String, sub: String, dest: String?, state: Destinatio
         Modifier.fillMaxWidth().clickable { model.update { it.select(dest) }; onDismiss() }.padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(EuriseIcons.folder(), null, tint = if (current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+        Icon(if (dest == eu.eurise.camera.data.Destinations.PRIVATE) EuriseIcons.lock() else EuriseIcons.folder(), null, tint = if (current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 15.sp, fontWeight = if (current) FontWeight.Bold else FontWeight.SemiBold)
             Text(sub, fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -239,7 +247,7 @@ private fun DestRow(title: String, sub: String, dest: String?, state: Destinatio
         IconButton(onClick = { model.update { it.star(if (fav) null else dest) } }) {
             Icon(EuriseIcons.star(), stringResource(R.string.dest_star), tint = if (fav) Color(0xFFD9A93F) else MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (dest != null) {
+        if (dest != null && dest != eu.eurise.camera.data.Destinations.PRIVATE) {
             val context = LocalContext.current
             val scope = rememberCoroutineScope()
             var making by remember { mutableStateOf(false) }
