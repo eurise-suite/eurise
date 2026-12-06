@@ -109,7 +109,14 @@ if echo "$s" | grep -q "localhost vuole usare: posizione"; then
   # il fornitore di rete, che sull'emulatore non c'è (la posizione finta arriva solo dal GPS).
   for _ in $(seq 1 12); do adb emu geo fix 9.19 45.46 >/dev/null 2>&1; leggi | grep -q "POSIZIONE-" && break; sleep 3; done
   if aspetta "POSIZIONE-OK" 10; then echo "OK: con «Solo questa volta» il sito riceve la posizione"
-  else echo "NO: con «Solo questa volta» il sito non riceve la posizione ($(leggi | cut -c1-200))"; fi
+  else
+    # Respinto si vede subito (codice 1); in attesa o in timeout (codice 3) vuol dire permesso dato e nessuna posizione
+    # dall'emulatore: la posizione finta di «geo fix» a Gecko non arriva (6 dicembre 2026), si guarda sul telefono.
+    p=$(leggi)
+    case "$p" in *"POSIZIONE-NO 1"*) echo "NO: con «Solo questa volta» il sito risulta respinto" ;;
+      *ATTESA*|*"POSIZIONE-NO 3"*|*"POSIZIONE-NO 2"*) echo "     con «Solo questa volta» il permesso passa (pagina in attesa, non respinta); l'emulatore non dà la posizione a Gecko: da vedere sul telefono" ;;
+      *) echo "NO: con «Solo questa volta» il sito non riceve la posizione ($(echo "$p" | cut -c1-200))" ;; esac
+  fi
   scatta 3-posizione-data
   # La pagina dopo: «Solo questa volta» non vale più, si chiede di nuovo; con «No» il sito non la riceve.
   adb shell am start -W -a android.intent.action.VIEW -d "http://localhost:8765/posizione.html?di-nuovo" "$pkg" >/dev/null 2>&1

@@ -249,7 +249,10 @@ prova_email_foto() { # fase: prima | dopo
   adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/prova-email.jpg >/dev/null 2>&1; sleep 3
   id=$(adb shell content query --uri content://media/external/images/media --projection _id --where "\"_display_name='prova-email.jpg'\"" 2>/dev/null | grep -o '_id=[0-9]*' | tail -1 | cut -d= -f2)
   echo "  $fase, foto nel telefono: ${id:-non trovata}"
+  # Come una vera «Condividi»: il permesso di lettura sulla foto. Dalla shell vale solo per l'indirizzo dei dati (le app lo
+  # danno con ClipData), quindi lo stesso indirizzo va anche in -d; senza, Email non ne legge nemmeno il nome.
   adb shell am start -W -a android.intent.action.SEND -t image/jpeg --grant-read-uri-permission \
+    -d "content://media/external/images/media/${id:-0}" \
     --eu android.intent.extra.STREAM "content://media/external/images/media/${id:-0}" -p $MAIL >/dev/null 2>&1; sleep 5
   v=$(vista); echo "  $fase, foto condivisa: $(echo "$v" | grep -o 'text="[^"]*\(✕\|foto\|Foto\)[^"]*"' | tr '\n' ' ')"
   foto "$fase-email-3-foto"

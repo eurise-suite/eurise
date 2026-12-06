@@ -10,7 +10,7 @@ aggiornato a ogni consegna: quando una voce è fatta si barra con il giro.
 | App | Cosa manca | Da dove |
 |---|---|---|
 | Fotocamera | ~~Foglio riconosciuto da solo e «Scansiona»~~ (giro 1188) | richiesta del 29 novembre |
-| Fotocamera | Foto «Private» direttamente nella cartella cifrata della Galleria (serve la chiave pubblica della Galleria) | FOTOCAMERA.md |
+| Fotocamera | ~~Foto «Private» direttamente nella cartella cifrata della Galleria (serve la chiave pubblica della Galleria)~~ (giro 1322, solo foto e Notte) | FOTOCAMERA.md |
 | Fotocamera | Destinazioni verso Attività (pratica, cliente) e Drive; proposta dal Calendario («sei al cantiere Verdi») | FOTOCAMERA.md |
 | Fotocamera | Annotazioni sulla foto, misure con oggetto di riferimento; Ritratto e Pro | FOTOCAMERA.md |
 | Galleria | ~~Usare `CleanMedia` della Fotocamera al posto della sua pulizia (un posto solo)~~ (giro 1314, anche nella Chat) | FOTOCAMERA.md |

@@ -164,5 +164,19 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
 - I link delle pagine verso altre app ora funzionano: `tel:`, `mailto:`, `sms:`, `geo:`, `intent:` e il ritorno degli
   accessi delle app (SSO della Chat). Toccati si aprono; se la pagina li apre da sola compare «<sito> vuole aprire
   un'altra app» con Apri e No (`External`, `Tab.externalAsk`, finestra in `PagePrompts`).
-- Da decidere: fotocamera, microfono, posizione e notifiche per i siti (oggi negati a tutti: manca `permissionDelegate`).
+- ~~Da decidere: fotocamera, microfono, posizione e notifiche per i siti~~: deciso e fatto il 6 dicembre (sotto).
 - Dettagli e prove in `docs/SICUREZZA.md`.
+
+## Permessi dei siti: 6 dicembre 2026 (giro 1322, dalla chat di Sicurezza)
+- Decisione del proprietario: fotocamera, microfono e posizione chiesti **sito per sito**; notifiche dei siti negate.
+- Il sito chiede con il suo nome («meet.jit.si vuole usare: fotocamera e microfono»): **Solo questa volta**, **Sempre su
+  questo sito** (non nelle schede private), **No**. Android chiede il suo permesso solo dopo il sì al sito; per la
+  posizione basta quella approssimativa. Solo la pagina principale: un riquadro di un altro sito non riceve fotocamera né
+  microfono. Schermo e audio del sistema mai.
+- La posizione la ricorda il motore («Sempre» e «No»); «Solo questa volta» vale fino alla pagina dopo (anche dopo una
+  chiusura dell'app). Fotocamera e microfono li ricorda il Browser (`SitePermissions`). Tutto si vede e si dimentica in
+  Impostazioni › Siti. Vale anche nelle webapp (`WebAppActivity`).
+- Permessi nuovi nel manifesto (runtime, spenti finché un sito non li chiede): CAMERA, RECORD_AUDIO,
+  MODIFY_AUDIO_SETTINGS, ACCESS_COARSE_LOCATION, ACCESS_FINE_LOCATION. Si installa sopra.
+- Codice: `SitePermissions.kt` (scelte, `SiteAsk`, `AndroidAsk`), `Tab.permissions()` in `Gecko.kt`, finestra in
+  `PagePrompts.kt`, elenco in `SettingsScreen.kt`. Test `SitePermissionsTest`; prova d'avvio sull'emulatore.

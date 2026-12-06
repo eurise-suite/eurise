@@ -298,7 +298,11 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
         else -> takePhoto()
     }
 
-    LaunchedEffect(Unit) { shutterKeys.collect { if (confirm == null && !review) shutter() } }
+    // Il tasto del volume scatta con la funzione di adesso (destinazione, modo): prima usava quella della prima apertura,
+    // e uno scatto col volume dopo aver scelto un'altra destinazione finiva in quella di partenza; con «Private» nel
+    // Rullino, in chiaro (trovato dalla prova sull'emulatore, 6 dicembre 2026).
+    val latestShutter by androidx.compose.runtime.rememberUpdatedState(::shutter)
+    LaunchedEffect(Unit) { shutterKeys.collect { if (confirm == null && !review) latestShutter() } }
     LaunchedEffect(blink) { if (blink) { delay(90); blink = false } }
 
     // Codici QR: un'occhiata al mirino ogni 0,7 s in Foto, sul telefono.

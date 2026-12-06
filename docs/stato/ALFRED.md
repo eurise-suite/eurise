@@ -236,3 +236,15 @@ Riccardo e Paola, Kokoro Nicola e Sara), 5 frasi con «Alfred» e 12 senza («Al
   due-tre); (b) un modello nostro della parola «Alfred», allenato con molte voci italiane sintetiche e rumori (metodo di
   openWakeWord), ~1 MB, che girerebbe con onnxruntime (libreria nuova in Voce) o con un modello compatibile con sherpa-onnx;
   (c) rimandare. Le prove vere con la voce del proprietario contano più di quelle sintetiche.
+
+## Alfred aperto da un'altra app: 6 dicembre 2026 (giro 1322, dalla chat di Sicurezza)
+- Decisione del proprietario: se Alfred non l'hai aperto tu, ogni azione si conferma con un **tocco**.
+- «L'hai aperto tu»: tasto home tenuto premuto o gesto dell'assistente (Android, SystemUI, schermata Home), riquadro,
+  parti dell'app Eurise (`AlfredTrust`), dock della Postazione e app della suite. Il pacchetto di chi apre lo dà Android
+  (`AlfredOrigin`, `Activity.getReferrer` senza gli extra che chi lancia può scrivere); prima di Android 11 vale solo il
+  segno dell'app Eurise.
+- Aperto da un'altra app (ACTION_ASSIST): in cima «Mi ha aperto ‹app›, non lei…»; il «sì» detto a voce non agisce;
+  le segnalazioni in guida passano dalla scheda; le risposte sui dati si leggono sullo schermo, non ad alta voce.
+  Torcia, volume, musica e timer restano immediati (si annullano da sé).
+- Prova sull'emulatore nella prova delle porte (la curiosa apre Alfred; la shell lo apre come il sistema). Da provare sul
+  telefono: tasto home tenuto premuto (non deve comparire l'avviso) e il «sì» a voce.

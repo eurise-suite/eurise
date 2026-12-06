@@ -457,3 +457,12 @@ Password con **R8 pieno** dal giro 1103: niente più «tieni tutto eu.eurise» (
   Ora passa da `CleanMedia` come la Fotocamera (stesse chiavi tolte; data, ora e dati di scatto restano). Il testo sotto
   la scelta lo dice. Le miniature hanno il nome del file per TalkBack.
 - Prova delle porte: foto con posizione, seriale, proprietario e identificativo, condivisa verso la curiosa (prima/dopo).
+
+## Galleria, foto «Private» dalla Fotocamera: 6 dicembre 2026 (giro 1322, dalla chat di Sicurezza)
+- La cartella protetta ha una coppia di chiavi P-256: la pubblica in chiaro (`secure/arrivi.pub`), la privata cifrata con
+  la chiave della cartella (`secure/arrivi.key`), creata alla prima apertura. Porta nuova `PrivateDropProvider`
+  (`<pacchetto>.privata`, solo suite): dà la chiave pubblica e accetta file nuovi già cifrati in `secure-arrivi`
+  (nome di 32 cifre esadecimali, consegna in due passi `.part` → `.enc`, massimo 64 MB). Non si legge nulla da fuori.
+- All'apertura della cartella (frase, codice o impronta) le foto arrivate entrano come le altre: aperte, ricifrate con la
+  chiave della cartella, rilette e confrontate, miniatura girata secondo l'EXIF; una consegna rotta si scarta. A cartella
+  aperta entrano subito. Il conteggio della cartella chiusa comprende quelle in arrivo.
