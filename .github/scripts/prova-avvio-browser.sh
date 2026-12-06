@@ -66,7 +66,7 @@ case "$d" in *dialer*|*Dialer*) echo "NO: una pagina apre un'altra app da sola, 
 cat > "$pagine/posizione.html" <<'HTML'
 <meta name="viewport" content="width=device-width"><h1 id="r">ATTESA</h1><script>
 navigator.geolocation.getCurrentPosition(function(p){r.textContent='POSIZIONE-OK '+p.coords.latitude.toFixed(1)},
-  function(e){r.textContent='POSIZIONE-NO '+e.code},{timeout:120000,maximumAge:600000});
+  function(e){r.textContent='POSIZIONE-NO '+e.code},{timeout:120000,maximumAge:600000,enableHighAccuracy:true});
 </script>
 HTML
 cat > "$pagine/fotocamera.html" <<'HTML'
@@ -105,7 +105,8 @@ if echo "$s" | grep -q "localhost vuole usare: posizione"; then
   echo "OK: un sito che chiede la posizione fa la domanda, con il nome del sito"
   premi 'text="Solo questa volta"'; sleep 3; scatta 2-posizione-android; consenti_android; sleep 2
   # L'emulatore dà una posizione solo quando gliene arriva una: la si rimanda mentre il motore ascolta (prima, una sola
-  # volta prima della domanda, la pagina andava in timeout, codice 3).
+  # volta prima della domanda, la pagina andava in timeout, codice 3). La pagina chiede l'alta precisione: senza, Gecko usa
+  # il fornitore di rete, che sull'emulatore non c'è (la posizione finta arriva solo dal GPS).
   for _ in $(seq 1 12); do adb emu geo fix 9.19 45.46 >/dev/null 2>&1; leggi | grep -q "POSIZIONE-" && break; sleep 3; done
   if aspetta "POSIZIONE-OK" 10; then echo "OK: con «Solo questa volta» il sito riceve la posizione"
   else echo "NO: con «Solo questa volta» il sito non riceve la posizione ($(leggi | cut -c1-200))"; fi
