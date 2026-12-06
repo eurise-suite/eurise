@@ -227,6 +227,7 @@ im.save(sys.argv[1], exif=ex.tobytes())
 chk = Image.open(sys.argv[1]).getexif()
 print("     foto di prova:", dict(chk.get_ifd(0x8769)), "gps:", dict(chk.get_ifd(0x8825)))
 PY
+CELLA=""
 prova_galleria_pulita() { # fase: prima | dopo
   local fase=$1 riga
   [ -f "$FOTO" ] || { nota "$fase: foto di prova mancante, prova della pulizia saltata"; return; }
@@ -238,13 +239,12 @@ prova_galleria_pulita() { # fase: prima | dopo
   adb shell am force-stop $GAL
   adb shell monkey -p $GAL -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 6
   echo "  $fase, Galleria: $(vista | cut -c1-300)"
-  # La miniatura ha il nome del file (dal 6 dicembre); prima no: la prima casella grande che si tocca.
-  if ! tocca "content-desc=\"$FOTO"; then
-    # Le miniature senza nome (giri vecchi): la prima casella sotto la fila delle schede (Tutte, Preferite, Video…).
-    local b; b=$(adb shell cat /sdcard/m.xml 2>/dev/null | tr '>' '\n' | grep -m1 'text="Tutte"' | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/')
-    set -- $b
-    if [ $# -eq 4 ]; then adb shell input tap 180 $(( $4 + 200 )); else nota "$fase: schede della Galleria non trovate"; fi
-  fi
+  # La miniatura ha il nome del file (dal 6 dicembre): se ne tiene la posizione. Le Gallerie vecchie non l'hanno: la
+  # prova «prima» si fa alla fine, con la Galleria di brand reinstallata, toccando la casella nello stesso posto.
+  local c; c=$(limiti "content-desc=\"$FOTO")
+  if [ -n "$c" ]; then CELLA=$c; fi
+  if [ -z "$CELLA" ]; then nota "$fase: miniatura senza nome, la prova si rifà alla fine con la posizione imparata"; adb shell input keyevent KEYCODE_HOME; return; fi
+  set -- $CELLA; adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
   sleep 4
   echo "  $fase, foto aperta: $(vista | cut -c1-250)"
   tocca 'text="Condividi"' || tocca 'content-desc="Condividi"'; sleep 3
@@ -252,7 +252,12 @@ prova_galleria_pulita() { # fase: prima | dopo
   tocca 'text="Senza la posizione"'; sleep 5
   echo "  $fase, scelta dell'app: $(vista | cut -c1-250)"
   adb logcat -c
-  tocca 'text="Curiosa"' || { sleep 3; tocca 'text="Curiosa"'; }
+  # «Curiosa» può stare più in basso nella scelta dell'app (Android 14): si scorre finché si vede.
+  local dim w h; dim=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); w=${dim%x*}; h=${dim#*x}
+  for _ in 1 2 3 4; do
+    tocca 'text="Curiosa"' && break
+    adb shell input swipe $((w / 2)) $((h * 4 / 5)) $((w / 2)) $((h / 3)) 400; sleep 2
+  done
   for _ in $(seq 1 15); do adb logcat -d -s EURISE-PROVA:I | grep -q "foto=" && break; sleep 1; done
   riga=$(adb logcat -d -s EURISE-PROVA:I | sed -n 's/.*EURISE-PROVA: //p' | grep -m1 "foto=")
   foto "galleria-pulita-$fase"
@@ -523,4 +528,8 @@ attesa "$r" ponte CHIUSA "nemmeno l'amica collega un computer da fuori (solo il 
 [ -f dopo/$PASSW.apk ] && prova_password dopo
 [ -f dopo/$GAL.apk ] && prova_galleria dopo
 [ -f dopo/$GAL.apk ] && prova_galleria_pulita dopo
+# Il «prima» della pulizia: la Galleria di brand al posto di quella del ramo, la foto toccata dove stava nel «dopo».
+if [ -f prima/$GAL.apk ] && [ -n "$CELLA" ]; then
+  adb install -r -d prima/$GAL.apk >/dev/null 2>&1 && prova_galleria_pulita prima
+fi
 exit $esito
