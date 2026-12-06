@@ -237,7 +237,7 @@ Riccardo e Paola, Kokoro Nicola e Sara), 5 frasi con «Alfred» e 12 senza («Al
   openWakeWord), ~1 MB, che girerebbe con onnxruntime (libreria nuova in Voce) o con un modello compatibile con sherpa-onnx;
   (c) rimandare. Le prove vere con la voce del proprietario contano più di quelle sintetiche.
 
-## Alfred aperto da un'altra app: 6 dicembre 2026 (giro 1322, dalla chat di Sicurezza)
+## Alfred aperto da un'altra app: 6 dicembre 2026 (giro 1324, dalla chat di Sicurezza)
 - Decisione del proprietario: se Alfred non l'hai aperto tu, ogni azione si conferma con un **tocco**.
 - «L'hai aperto tu»: tasto home tenuto premuto o gesto dell'assistente (Android, SystemUI, schermata Home), riquadro,
   parti dell'app Eurise (`AlfredTrust`), dock della Postazione e app della suite. Il pacchetto di chi apre lo dà Android

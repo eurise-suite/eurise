@@ -100,7 +100,7 @@ rifiuta un indirizzo verso i nostri file, il fornitore delle copie non si apre d
   fotogramma); soglia dei fantasmi al più 56. In «Software» della foto anche i riquadri scartati. Test in
   `NotteRiquadriTest`. Da guardare sul telefono: tempo della raffica, memoria (12-50 MP, `largeHeap`), grana.
 
-## Foto «Private»: 6 dicembre 2026 (giro 1322, dalla chat di Sicurezza)
+## Foto «Private»: 6 dicembre 2026 (giro 1324, dalla chat di Sicurezza)
 - Fatto il primo «Da fare»: destinazione **Private** (pillola con il lucchetto, riga nella scelta delle destinazioni).
   La foto si scatta nella cache privata della Fotocamera, si ritocca come le altre, si cifra in memoria per la cartella
   protetta della Galleria e si consegna; il file in chiaro si cancella subito. Non entra in MediaStore e la Fotocamera
@@ -111,3 +111,6 @@ rifiuta un indirizzo verso i nostri file, il fornitore delle copie non si apre d
 - Senza cartella protetta (o se non è mai stata aperta dopo l'aggiornamento) la riga dice «Prima crea la cartella
   protetta nella Galleria (o aprila una volta)» e lo scatto non parte.
 - Test `PrivateBoxTest`, `DestinationsTest`; prova sull'emulatore nella prova delle porte.
+- Errore trovato dalla prova: lo scatto col tasto del volume andava nella destinazione della prima apertura
+  (`LaunchedEffect(Unit)` teneva la funzione di allora); scelta un'altra cartella dopo, o «Private», la foto finiva in
+  quella di partenza (con «Private» nel Rullino, in chiaro). Ora `rememberUpdatedState` in `CameraScreen`.

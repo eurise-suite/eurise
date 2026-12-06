@@ -138,9 +138,9 @@ prova_email() { # fase: prima | dopo
   echo "  $fase, allegati: $(echo "$v" | grep -o 'text="[^"]*✕"' | tr '\n' ' ')"
   echo "$v" | grep -q "PrimoAllegato.pdf" && esito_e ok "un file condiviso mentre scrivi arriva tra gli allegati di Scrivi" \
     || esito_e ko "un file condiviso mentre scrivi arriva tra gli allegati di Scrivi"
-  prova_email_foto "$fase"
   adb logcat -d -b crash 2>/dev/null | grep -A8 "$MAIL" | head -12 | sed 's/^/  crash: /'
   adb shell input keyevent KEYCODE_HOME
+  [ -f prima/$GAL.apk ] || [ -f dopo/$GAL.apk ] && prova_email_foto "$fase"
 }
 
 # Password, revisione del 5 dicembre 2026 (AutoSpill): un'app qualunque mostra in una sua WebView una pagina di accesso con
@@ -251,9 +251,18 @@ prova_email_foto() { # fase: prima | dopo
   echo "  $fase, foto nel telefono: ${id:-non trovata}"
   # Come una vera «Condividi»: il permesso di lettura sulla foto. Dalla shell vale solo per l'indirizzo dei dati (le app lo
   # danno con ClipData), quindi lo stesso indirizzo va anche in -d; senza, Email non ne legge nemmeno il nome.
-  adb shell am start -W -a android.intent.action.SEND -t image/jpeg --grant-read-uri-permission \
-    -d "content://media/external/images/media/${id:-0}" \
-    --eu android.intent.extra.STREAM "content://media/external/images/media/${id:-0}" -p $MAIL >/dev/null 2>&1; sleep 5
+  # Dalla Galleria, come una persona: la foto aperta, Condividi › Originali, Email. (Dalla shell il permesso di lettura
+  # sulla foto non passa, ed Email non ne leggeva nemmeno il nome.)
+  adb shell monkey -p $GAL -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 6
+  tocca 'content-desc="prova-email.jpg' || { sleep 4; tocca 'content-desc="prova-email.jpg'; }; sleep 4
+  tocca 'text="Condividi"' || tocca 'content-desc="Condividi"'; sleep 3
+  tocca 'text="Originali"'; sleep 4
+  local dim w h; dim=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); w=${dim%x*}; h=${dim#*x}
+  for _ in 1 2 3 4; do
+    tocca 'text="Email"' && break
+    adb shell input swipe $((w / 2)) $((h * 4 / 5)) $((w / 2)) $((h / 3)) 400; sleep 2
+  done
+  sleep 5
   v=$(vista); echo "  $fase, foto condivisa: $(echo "$v" | grep -o 'text="[^"]*\(✕\|foto\|Foto\)[^"]*"' | tr '\n' ' ')"
   foto "$fase-email-3-foto"
   if ! echo "$v" | grep -q 'text="Togli posizione e dati dalle foto (1)"'; then
@@ -409,6 +418,8 @@ prova_privata() { # fase: prima | dopo
   enc=$(conta /data/data/$GAL/files/secure-arrivi/ '\.enc$')
   meta=$(conta /data/data/$GAL/files/secure/ '\.meta$')
   echo "  $fase, dopo lo scatto: foto nuove in MediaStore $imgs, consegne in arrivo $enc, foto nella cartella $meta"
+  adb logcat -d -s EURISE-FOTOCAMERA:I 2>/dev/null | sed -n 's/.*EURISE-FOTOCAMERA: /  fotocamera: /p' | tail -5
+  adb shell content query --uri content://media/external/images/media --projection _display_name:relative_path:owner_package_name --where "\"date_added>=$t0\"" 2>/dev/null | tr -d '\r' | sed 's/^/  mediastore: /' | head -5
   echo "  $fase, cache della Fotocamera: $(adb shell "ls -R /data/data/$CAM/cache /data/data/$CAM/files" 2>/dev/null | tr -d '\r' | grep -E '\.jpg|private-in-coda/.' | tr '\n' ' ')"
   adb logcat -d 2>/dev/null | grep -E "Foto privata|CameraModel|ImageCapture.*rror" | tail -5 | sed 's/^/  log: /'
   if [ $((enc + meta)) -lt 1 ]; then

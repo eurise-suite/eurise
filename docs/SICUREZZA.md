@@ -2,11 +2,15 @@
 
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
-### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1314** (6 dicembre: sezioni dell'app Eurise controllate; Galleria e Chat tolgono dalle
-  foto anche identificativo, seriale e proprietario con `CleanMedia`; vedi in fondo). **Prossimo**: il resto di
-  `docs/MANCANTI.md` (quasi tutte funzioni di altre aree: tavole o decisioni del proprietario); da decidere: permessi dei
-  siti nel Browser, foto allegate in Email, conferma di Alfred col tocco. Prima: **1308** (6 dicembre: revisione app per
+### Per ripartire (aggiornato il 6 dicembre 2026)
+- **Ultimo giro pubblicato**: **1324** (6 dicembre, pomeriggio: le tre decisioni del proprietario, cioè Email con il
+  pulsante che toglie i dati dalle foto, Alfred col tocco se aperto da un'altra app, Browser con fotocamera, microfono e
+  posizione sito per sito; foto «Private» dalla Fotocamera alla cartella protetta della Galleria; il volume della
+  Fotocamera scattava nella destinazione di partenza; vedi in fondo). **Prossimo**: le prove sul telefono elencate in
+  fondo; poi il resto di `docs/MANCANTI.md` (funzioni di altre aree che aspettano tavole o decisioni: «Di' Alfred»,
+  Password Famiglia, UnifiedPush della Chat, Alfred nel centro privacy). Prima: **1314** (6 dicembre: sezioni dell'app
+  Eurise controllate; Galleria e Chat tolgono dalle foto anche identificativo, seriale e proprietario con `CleanMedia`).
+  Prima: **1308** (6 dicembre: revisione app per
   app, secondo giro: Browser con i link verso altre app, Chat con i link toccabili). Prima: **1304** (6 dicembre, notte: Browser, indirizzi da altre app solo web). Prima:
   **1301** (5 dicembre, sera: revisione app per app, primo giro: Messaggi, Email, Password con AutoSpill chiuso,
   Galleria; vedi in fondo). Prima: **1293** (5 dicembre: Telefono a telefono bloccato e all'orecchio, icone delle sezioni
@@ -1382,3 +1386,56 @@ né telemetria trovata.
     fuori, conferma col tocco (non a voce) se Alfred non l'hai aperto tu (tasto home, riquadro, dock).
   - Orologio: `SET_ALARM`/`SET_TIMER` accettati anche da app senza il permesso `SET_ALARM` (Android lo prevede, ma è un
     permesso normale che chiunque ottiene): lasciato così per non rompere i timer della Postazione.
+
+### Le tre decisioni del proprietario e le foto «Private»: 6 dicembre 2026, pomeriggio (giro 1324)
+- Risposte del proprietario alle tre decisioni aperte del giro 1314; poi la voce di `docs/MANCANTI.md` più importante
+  per la privacy. Ogni punto con la prova sull'emulatore prima (app dell'ultimo giro di `brand`) e dopo.
+- **Email, foto allegate**: partono **originali** (decisione: a chi lavora data e luogo servono); in Scrivi, se tra gli
+  allegati c'è una foto JPEG o HEIF, «Togli posizione e dati dalle foto (N)» le sostituisce con copie `CleanMedia`
+  (via posizione, seriale, proprietario, identificativo unico; restano data e dati di scatto) e, toccato di nuovo, rimette
+  gli originali. Gli originali nel telefono non si toccano; se una foto non si pulisce restano tutti gli originali e lo
+  dice. Prova nuova nella prova delle porte: la foto di prova condivisa verso Scrivi, il pulsante, la copia che partirebbe
+  letta dalla cache di Email (con root) e l'originale riletto. Prima: nessun pulsante.
+- **Alfred aperto da un'altra app**: `ACTION_ASSIST` lo può lanciare chiunque e lo fa partire in ascolto. Ora
+  `AlfredOrigin` guarda chi l'ha aperto con il pacchetto che registra Android (`Activity.getReferrer` dopo aver tolto
+  `EXTRA_REFERRER`, che chi lancia può scrivere; da Android 11 il sistema lo controlla contro l'uid). Vale come «aperto da
+  te»: sistema (tasto home, SystemUI, `android`), schermata Home scelta, app della suite (permesso di firma), segno
+  `AlfredTrust` dell'app Eurise. Da un'altra app: avviso in cima, il «sì» a voce non agisce (ogni scheda vuole il tocco),
+  le segnalazioni in guida passano dalla scheda, i dati non si leggono ad alta voce. Prova: la curiosa apre Alfred →
+  «Mi ha aperto Curiosa…» (prima: niente); la shell, come il sistema, → nessun avviso (log: `aperto da com.android.shell`).
+  Verde su Android 14 e 16 già nel giro 1322.
+- **Browser, permessi dei siti**: c'è `permissionDelegate`. Fotocamera, microfono e posizione chiesti sito per sito con
+  il nome del sito (Solo questa volta, Sempre su questo sito, No; in privata niente «Sempre»); Android chiede il suo
+  permesso solo dopo il sì al sito (il motore chiede fotocamera e microfono per elencare i dispositivi prima di sapere il
+  sito: lì si risponde sì senza aprire finestre, e il permesso vero si chiede alla domanda del sito); posizione
+  approssimativa accettata; solo la pagina principale (un riquadro di un altro sito no); schermo e audio di sistema mai;
+  notifiche dei siti negate senza domande; gli altri permessi del motore come prima. La posizione la ricorda il motore;
+  «Solo questa volta» si rimette «da chiedere» alla pagina dopo (e all'avvio, se l'app si è chiusa); fotocamera e
+  microfono li ricorda il Browser (`SitePermissions`). Tutto in Impostazioni › Siti, anche nelle webapp. Permessi nuovi
+  nel manifesto (runtime, spenti finché un sito non li chiede): CAMERA, RECORD_AUDIO, MODIFY_AUDIO_SETTINGS,
+  ACCESS_COARSE/FINE_LOCATION; si installa sopra. Prova d'avvio del Browser (pagine su `localhost`, sito sicuro per
+  Gecko): prima la posizione respinta subito senza domande e la fotocamera muta; dopo la domanda «localhost vuole usare:
+  posizione/fotocamera», «Solo questa volta» che si richiede alla pagina dopo, «No» che respinge, «Sempre» che dà la
+  fotocamera anche alla pagina dopo senza chiedere, notifiche negate senza domande; avvio a freddo 780–910 ms come prima.
+  Sull'emulatore la posizione finta (`geo fix`) non arriva a Gecko: con «Solo questa volta» la pagina resta in attesa
+  (non respinta, quindi il permesso passa); la posizione vera si guarda sul telefono. Test `SitePermissionsTest`.
+- **Foto «Private»** (voce di `MANCANTI.md`, Fotocamera): destinazione nuova della Fotocamera. La foto si scatta nella
+  cache privata della Fotocamera, si ritocca, si cifra in memoria (`core/suite` `PrivateBox`: P-256 ECDH usa e getta,
+  HKDF-SHA256, AES-256-GCM, intestazione autenticata) per la chiave pubblica della cartella protetta della Galleria e si
+  consegna alla porta nuova `PrivateDropProvider` (`<galleria>.privata`: solo suite, chiave pubblica e scrittura di file
+  nuovi, nessuna lettura; la Fotocamera controlla che il fornitore sia della suite prima di scrivere). Il file in chiaro
+  si cancella; niente MediaStore; la Fotocamera non può rileggerla. La chiave privata della cartella è cifrata con la
+  chiave della cartella: le foto arrivate entrano (ricifrate, rilette, confrontate) solo quando apri la cartella. Se la
+  Galleria non risponde il pacchetto già cifrato resta in coda nella Fotocamera. Solo foto e Notte (video e scansioni
+  no). Test `PrivateBoxTest` (andata e ritorno, nessun JPEG o nome in chiaro, pacchetti sempre diversi, altra chiave e
+  nove manomissioni rifiutate) e `DestinationsTest`. Prova delle porte: la curiosa non ha la chiave né scrive nella porta;
+  la Fotocamera senza cartella lo dice; cartella creata dalla Galleria con la sua chiave; scatto in «Private» col volume.
+- **Errore trovato dalla prova, Fotocamera**: lo scatto col tasto del volume usava la funzione della prima apertura
+  (`LaunchedEffect(Unit)`), quindi la destinazione di partenza: scelta «Private», la foto col volume è finita nel
+  Rullino, in chiaro (giro 1322: «foto nuove in MediaStore 1»). Valeva anche per le cartelle dei clienti. Ora
+  `rememberUpdatedState`.
+- Nessun cambio di firma: tutto si installa sopra. Cambiano gli APK di Email, Eurise (Alfred), Browser, Fotocamera e
+  Galleria.
+- Da provare sul telefono: una foto allegata in Email pulita e no; Alfred dal tasto home (nessun avviso) e il «sì» a voce;
+  un sito con la posizione (Solo questa volta, poi la pagina dopo), una videochiamata nel Browser (Jitsi), Impostazioni ›
+  Siti; foto in «Private» (col tasto e col volume, anche Notte), poi la cartella protetta della Galleria.

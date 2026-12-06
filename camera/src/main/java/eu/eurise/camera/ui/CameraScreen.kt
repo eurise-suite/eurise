@@ -223,6 +223,8 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
             })
             return
         }
+        // Solo nelle versioni di prova: dove va lo scatto (la prova sull'emulatore lo legge).
+        if (eu.eurise.core.suite.SuiteAccess.isDebug(context)) android.util.Log.i("EURISE-FOTOCAMERA", "scatto destinazione=$dest privata=$inPrivate pronta=${model.privateReady.value} modo=$mode")
         if (inPrivate && !model.privateReady.value) { blink = false; model.checkPrivate(); toast(context, R.string.private_no_folder); return }
         val phone = mode == Mode.Night && controller.phoneNight
         val frames = when {

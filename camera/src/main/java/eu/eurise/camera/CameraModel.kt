@@ -189,6 +189,7 @@ class CameraModel(app: Application) : AndroidViewModel(app) {
                 }
                 retryPending()
             }.onFailure { android.util.Log.w(TAG, "Foto privata non consegnata", it) }.isSuccess
+            if (eu.eurise.core.suite.SuiteAccess.isDebug(app)) android.util.Log.i("EURISE-FOTOCAMERA", "privata consegnata=$ok")
             file.delete()
             fixed.delete()
             withContext(Dispatchers.Main) { done(ok) }
