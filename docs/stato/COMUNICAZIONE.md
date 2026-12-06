@@ -877,3 +877,5 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
 - Con Eurise Browser predefinito l'accesso SSO ora torna alla Chat (prima il Browser scartava `eurisechat://login`):
   il Browser chiede «… vuole aprire un'altra app», si tocca Apri. Da provare sul telefono con un server con SSO.
 - Dettagli in `docs/SICUREZZA.md` (giro 1308).
+- Chat, giro 1314: le foto (JPEG e HEIF) escono senza posizione, numero di serie, proprietario e identificativo
+  (`CleanMedia`); se la pulizia non riesce la foto non parte. Referti della Bussola identici, PNG e GIF com'erano.

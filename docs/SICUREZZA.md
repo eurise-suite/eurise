@@ -3,11 +3,11 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 27 novembre 2026)
-- **Ultimo giro pubblicato**: **1308** (6 dicembre: revisione app per app, secondo giro: Browser con i link delle pagine
-  verso altre app e la domanda per i rimandi, Chat con i link toccabili, Leggi, Voce, AI, Office, Mappe, Tastiera e
-  Postazione controllate; vedi in fondo). **Prossimo**: le sezioni dell'app Eurise (Agenda, Calendario, Attività, Note,
-  Contatti, File, Scanner, Backup, Meteo, Calcolatrice, Alfred), poi `docs/MANCANTI.md`; da decidere col proprietario i
-  permessi dei siti nel Browser. Prima: **1304** (6 dicembre, notte: Browser, indirizzi da altre app solo web). Prima:
+- **Ultimo giro pubblicato**: **1314** (6 dicembre: sezioni dell'app Eurise controllate; Galleria e Chat tolgono dalle
+  foto anche identificativo, seriale e proprietario con `CleanMedia`; vedi in fondo). **Prossimo**: il resto di
+  `docs/MANCANTI.md` (quasi tutte funzioni di altre aree: tavole o decisioni del proprietario); da decidere: permessi dei
+  siti nel Browser, foto allegate in Email, conferma di Alfred col tocco. Prima: **1308** (6 dicembre: revisione app per
+  app, secondo giro: Browser con i link verso altre app, Chat con i link toccabili). Prima: **1304** (6 dicembre, notte: Browser, indirizzi da altre app solo web). Prima:
   **1301** (5 dicembre, sera: revisione app per app, primo giro: Messaggi, Email, Password con AutoSpill chiuso,
   Galleria; vedi in fondo). Prima: **1293** (5 dicembre: Telefono a telefono bloccato e all'orecchio, icone delle sezioni
   dell'app Eurise che aprivano Backup, Drive o l'Agenda; vedi in fondo). Prima: **1289** (5 dicembre: Telefono, errori e mancanze trovati con una revisione; vedi in
@@ -1355,3 +1355,30 @@ né telemetria trovata.
   tutto OK, avvio a freddo 750–830 ms come prima.
 - Cambiano gli APK del Browser e della Chat. Da provare sul telefono: «Chiama» e «Scrivici» di un sito; l'accesso SSO
   della Chat con Eurise Browser predefinito (tocca Apri nella domanda); un link in un messaggio della Chat.
+
+### Sezioni dell'app Eurise e prime voci di MANCANTI: 6 dicembre 2026 (giro 1314)
+- **App Eurise, porte e sezioni**: tutte le attività, i fornitori e i ricevitori esportati (anche quelli dei moduli
+  `feature/*` e `core/*` uniti nell'APK) hanno il permesso della suite o controllano i file in arrivo (`isForeignUri`:
+  Calendario `.ics`, PDF, Condividi verso il viaggio). I ricevitori aperti per l'avvio del telefono ripianificano solo
+  promemoria e sveglie. Le cartelle dei FileProvider di tutta la suite sono strette (cache dedicate). Ogni sezione ha la
+  sua icona (la Rubrica sta nell'APK del Telefono). Il backup cifrato (`BackupCrypto`) regge: chiave dei dati casuale
+  chiusa due volte con PBKDF2 a 600 000 giri, AES-GCM a pezzi con l'intestazione autenticata in ogni pezzo, troncamenti,
+  scambi e pezzi in più rifiutati.
+- **Galleria, «Senza la posizione»** (privacy, voce di `MANCANTI.md`): toglieva di proposito solo GPS e XMP. Ora
+  `CleanMedia`, come la Fotocamera (anche nota del produttore, commento, autore, copyright). Prova nuova nella prova delle
+  porte: una foto con posizione, seriale, proprietario e identificativo unico, condivisa dalla Galleria verso la curiosa,
+  che scrive nel log cosa le arriva. Prima (Galleria di `brand`): seriale e proprietario già spariti per caso (Android li
+  perde riscrivendo l'EXIF), ma **l'identificativo unico arrivava** (`unico=0123…`, lega tra loro le copie della stessa
+  foto); dopo: niente, data dello scatto tenuta. Verde su Android 14 e 16. Le miniature hanno il nome del file (TalkBack,
+  e la prova le trova). La prova «prima» si fa alla fine, reinstallando la Galleria di `brand`.
+- **Chat, foto inviate** (privacy): partivano così com'erano, nelle stanze non cifrate anche sul server. Ora JPEG e HEIF
+  passano da `CleanMedia`; se la pulizia non riesce la foto non parte. Referti della Bussola identici. Messaggi ricomprime
+  già le foto degli MMS (niente metadati). Da provare sul telefono (sull'emulatore servirebbe un server Matrix).
+- **Aperti, da decidere**:
+  - Email: le foto allegate partono con i metadati, come in Gmail e Thunderbird. Per chi lavora l'originale può servire
+    (data e luogo di un sopralluogo): proposta un interruttore «Togli la posizione dalle foto allegate», acceso di base.
+  - Alfred: aperto da `ACTION_ASSIST` da qualunque app, ascolta subito e accetta «sì» a voce per mandare un messaggio o
+    chiamare. Un'app in primo piano che riproduce una frase potrebbe farlo agire. Proposta: quando l'azione manda qualcosa
+    fuori, conferma col tocco (non a voce) se Alfred non l'hai aperto tu (tasto home, riquadro, dock).
+  - Orologio: `SET_ALARM`/`SET_TIMER` accettati anche da app senza il permesso `SET_ALARM` (Android lo prevede, ma è un
+    permesso normale che chiunque ottiene): lasciato così per non rompere i timer della Postazione.

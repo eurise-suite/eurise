@@ -13,7 +13,7 @@ aggiornato a ogni consegna: quando una voce è fatta si barra con il giro.
 | Fotocamera | Foto «Private» direttamente nella cartella cifrata della Galleria (serve la chiave pubblica della Galleria) | FOTOCAMERA.md |
 | Fotocamera | Destinazioni verso Attività (pratica, cliente) e Drive; proposta dal Calendario («sei al cantiere Verdi») | FOTOCAMERA.md |
 | Fotocamera | Annotazioni sulla foto, misure con oggetto di riferimento; Ritratto e Pro | FOTOCAMERA.md |
-| Galleria | Usare `CleanMedia` della Fotocamera al posto della sua pulizia (un posto solo) | FOTOCAMERA.md |
+| Galleria | ~~Usare `CleanMedia` della Fotocamera al posto della sua pulizia (un posto solo)~~ (giro 1314, anche nella Chat) | FOTOCAMERA.md |
 | Chat | ~~Anteprime delle foto nella conversazione~~ (29 novembre) | COMUNICAZIONE.md, punto 5 |
 | Chat | Chiamate (ChatChiamata, poi ChatVideo con MatrixRTC e LiveKit); UnifiedPush al posto del controllo ogni 15 minuti | COMUNICAZIONE.md, punto 5 |
 | Chat | Gruppi di lavoro: ChatLavoro, ChatCondividi, commenti della squadra alle email | COMUNICAZIONE.md, punto 5 |

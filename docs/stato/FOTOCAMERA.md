@@ -55,7 +55,8 @@ rifiuta un indirizzo verso i nostri file, il fornitore delle copie non si apre d
 - Suggerimenti dal testo (Tesseract con modello scaricato a impronta, via Leggi) e QR con zxing.
 - Prima/dopo, rapporto fotografico, annotazioni, misure con oggetto di riferimento (senza ARCore).
 - Ritratto, Pro, Notte/HDR (estensioni CameraX dove il telefono le ha), scorciatoie dell'icona.
-- Galleria: usare `CleanMedia` al posto del suo codice di pulizia (stesso lavoro, un posto solo).
+- ~~Galleria: usare `CleanMedia` al posto del suo codice di pulizia (stesso lavoro, un posto solo).~~ Fatto nel giro 1314
+  (chat di Sicurezza): la Galleria toglieva solo GPS e XMP; anche la Chat ora pulisce le foto prima di mandarle.
 
 ## Consegne
 - 22 novembre: primo passo (v1) sul ramo `prova-fotocamera`, giro 1053 di Compila APK in `apk-prova` (`camera-debug.apk`, 5,4 MB). Prova sull'emulatore riuscita; lo scatto col volume parte (`takePictureInternal`) ma con la fotocamera simulata la foto non arriva nei 6 secondi della prova: da guardare sul telefono.

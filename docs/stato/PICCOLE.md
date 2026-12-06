@@ -451,3 +451,9 @@ Password con **R8 pieno** dal giro 1103: niente più «tieni tutto eu.eurise» (
 - Galleria: il visore «Apri con» apre solo file di altre app.
 - Dettagli e prove in `docs/SICUREZZA.md` (giro 1301).
 
+
+## Galleria, «Senza la posizione»: 6 dicembre 2026 (giro 1314, dalla chat di Sicurezza)
+- La copia «Senza la posizione» toglieva solo GPS e XMP: restavano numero di serie, proprietario e identificativo unico.
+  Ora passa da `CleanMedia` come la Fotocamera (stesse chiavi tolte; data, ora e dati di scatto restano). Il testo sotto
+  la scelta lo dice. Le miniature hanno il nome del file per TalkBack.
+- Prova delle porte: foto con posizione, seriale, proprietario e identificativo, condivisa verso la curiosa (prima/dopo).
