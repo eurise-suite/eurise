@@ -240,13 +240,17 @@ prova_galleria_pulita() { # fase: prima | dopo
   echo "  $fase, Galleria: $(vista | cut -c1-300)"
   # La miniatura ha il nome del file (dal 6 dicembre); prima no: la prima casella grande che si tocca.
   if ! tocca "content-desc=\"$FOTO"; then
-    local b; b=$(adb shell cat /sdcard/m.xml 2>/dev/null | tr '>' '\n' | grep 'clickable="true"' | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' \
-      | awk '{w=$3-$1; h=$4-$2; if (w>120 && h>120 && w<700 && $2>250) {print; exit}}')
-    set -- $b; [ $# -eq 4 ] && adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+    # Le miniature senza nome (giri vecchi): la prima casella sotto l'intestazione del giorno, «Oggi».
+    local b; b=$(adb shell cat /sdcard/m.xml 2>/dev/null | tr '>' '\n' | grep -m1 'text="Oggi"' | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/')
+    set -- $b
+    if [ $# -eq 4 ]; then adb shell input tap 140 $(( $4 + 140 )); else nota "$fase: intestazione «Oggi» non trovata"; fi
   fi
   sleep 4
+  echo "  $fase, foto aperta: $(vista | cut -c1-250)"
   tocca 'text="Condividi"' || tocca 'content-desc="Condividi"'; sleep 3
+  echo "  $fase, dopo Condividi: $(vista | cut -c1-250)"
   tocca 'text="Senza la posizione"'; sleep 5
+  echo "  $fase, scelta dell'app: $(vista | cut -c1-250)"
   adb logcat -c
   tocca 'text="Curiosa"' || { sleep 3; tocca 'text="Curiosa"'; }
   for _ in $(seq 1 15); do adb logcat -d -s EURISE-PROVA:I | grep -q "foto=" && break; sleep 1; done
