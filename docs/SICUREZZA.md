@@ -1432,8 +1432,9 @@ né telemetria trovata.
   la Fotocamera senza cartella lo dice; cartella creata dalla Galleria con la sua chiave; scatto in «Private» col volume.
 - **Errore trovato dalla prova, Fotocamera**: lo scatto col tasto del volume usava la funzione della prima apertura
   (`LaunchedEffect(Unit)`), quindi la destinazione di partenza: scelta «Private», la foto col volume è finita nel
-  Rullino, in chiaro (giro 1322: «foto nuove in MediaStore 1»). Valeva anche per le cartelle dei clienti. Ora
-  `rememberUpdatedState`.
+  Rullino, in chiaro (giro 1322: «foto nuove in MediaStore 1»). Valeva anche per le cartelle dei clienti. Ora lo scatto legge
+  la destinazione dallo stato del modello al momento (`destNow`): `rememberUpdatedState(::shutter)` non bastava, perché
+  Compose ricorda i riferimenti alle funzioni locali (provato: pillola su «Private», scatto ancora nel Rullino).
 - Nessun cambio di firma: tutto si installa sopra. Cambiano gli APK di Email, Eurise (Alfred), Browser, Fotocamera e
   Galleria.
 - Da provare sul telefono: una foto allegata in Email pulita e no; Alfred dal tasto home (nessun avviso) e il «sì» a voce;

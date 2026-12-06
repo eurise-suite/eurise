@@ -113,4 +113,6 @@ rifiuta un indirizzo verso i nostri file, il fornitore delle copie non si apre d
 - Test `PrivateBoxTest`, `DestinationsTest`; prova sull'emulatore nella prova delle porte.
 - Errore trovato dalla prova: lo scatto col tasto del volume andava nella destinazione della prima apertura
   (`LaunchedEffect(Unit)` teneva la funzione di allora); scelta un'altra cartella dopo, o «Private», la foto finiva in
-  quella di partenza (con «Private» nel Rullino, in chiaro). Ora `rememberUpdatedState` in `CameraScreen`.
+  quella di partenza (con «Private» nel Rullino, in chiaro). Ora lo scatto legge la destinazione dallo stato del modello al momento
+  (`destNow` in `CameraScreen`); `rememberUpdatedState(::shutter)` non bastava (Compose ricorda i riferimenti alle
+  funzioni locali).

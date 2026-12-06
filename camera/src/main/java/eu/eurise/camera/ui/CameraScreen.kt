@@ -187,6 +187,12 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
     val left = model.leftHanded.value
     val dest = if (setup.locked || setup.capture) null else model.destinations.value.current
     val inPrivate = dest == eu.eurise.camera.data.Destinations.PRIVATE
+    /**
+     * La destinazione nel momento dello scatto, letta dallo stato del modello: le funzioni di scatto possono essere quelle
+     * di una composizione vecchia (il tasto del volume, e Compose ricorda i riferimenti alle funzioni locali), e con la
+     * destinazione catturata allora una foto in «Private» finiva nel Rullino (prova sull'emulatore, 6 dicembre 2026).
+     */
+    fun destNow(): String? = if (setup.locked || setup.capture) null else model.destinations.value.current
     // «Private»: si chiede alla Galleria se la cartella protetta è pronta (e si consegna ciò che era rimasto in coda).
     LaunchedEffect(inPrivate) { if (inPrivate) model.checkPrivate() }
 
@@ -205,6 +211,8 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
     var fermo by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
 
     fun takePhoto() {
+        val dest = destNow()
+        val inPrivate = dest == eu.eurise.camera.data.Destinations.PRIVATE
         if (recording != null || model.night.value == CameraModel.NightStep.Hold) return
         blink = true
         if (setup.capture) {
@@ -263,6 +271,8 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
     }
 
     fun startVideo() {
+        val dest = destNow()
+        val inPrivate = dest == eu.eurise.camera.data.Destinations.PRIVATE
         if (recording != null || setup.capture) return
         if (inPrivate) { toast(context, R.string.private_photos_only); return }
         val audio = has(context, Manifest.permission.RECORD_AUDIO)
@@ -300,11 +310,9 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
         else -> takePhoto()
     }
 
-    // Il tasto del volume scatta con la funzione di adesso (destinazione, modo): prima usava quella della prima apertura,
-    // e uno scatto col volume dopo aver scelto un'altra destinazione finiva in quella di partenza; con «Private» nel
-    // Rullino, in chiaro (trovato dalla prova sull'emulatore, 6 dicembre 2026).
-    val latestShutter by androidx.compose.runtime.rememberUpdatedState(::shutter)
-    LaunchedEffect(Unit) { shutterKeys.collect { if (confirm == null && !review) latestShutter() } }
+    // Il tasto del volume: la funzione può essere quella della prima apertura, ma la destinazione la legge al momento
+    // ([destNow]); prima uno scatto col volume dopo aver scelto un'altra destinazione finiva in quella di partenza.
+    LaunchedEffect(Unit) { shutterKeys.collect { if (confirm == null && !review) shutter() } }
     LaunchedEffect(blink) { if (blink) { delay(90); blink = false } }
 
     // Codici QR: un'occhiata al mirino ogni 0,7 s in Foto, sul telefono.
@@ -342,6 +350,8 @@ private fun CameraScreen(setup: CameraSetup, shutterKeys: Flow<Unit>, onCaptured
         }
     }
     fun scansiona() {
+        val dest = destNow()
+        val inPrivate = dest == eu.eurise.camera.data.Destinations.PRIVATE
         val hint = foglio ?: return
         if (model.scanning.value) return
         if (inPrivate) { toast(context, R.string.private_photos_only); return }
