@@ -404,12 +404,21 @@ prova_privata() { # fase: prima | dopo
   # «Private» nella Fotocamera e uno scatto col volume.
   adb shell am force-stop $CAM
   adb shell am start -W -n $CAM/eu.eurise.camera.CameraActivity >/dev/null 2>&1; sleep 8
-  b=$(limiti 'text="Rullino"'); set -- $b
-  [ $# -eq 4 ] && adb shell input swipe $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )) $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )) 1200
-  sleep 3; foto "$fase-privata-2-pronta"
-  echo "  $fase, destinazioni con la cartella: $(vista | grep -o 'text="[^"]*Galleria[^"]*"' | head -2 | tr '\n' ' ')"
-  tocca 'text="Private"'; sleep 3
-  vista | grep -q 'text="Private"' && echo "  pillola: Private" || echo "  pillola: $(vista | cut -c1-160)"
+  # Il foglio delle destinazioni si apre con un'animazione: si tocca «Private» a foglio fermo e si controlla che il foglio
+  # si sia chiuso con la pillola su «Private» (prima la prova toccava durante l'animazione e scattava nel Rullino).
+  local scelta=no
+  for _ in 1 2 3; do
+    b=$(limiti 'text="Rullino"'); set -- $b
+    [ $# -eq 4 ] && adb shell input swipe $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )) $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )) 1200
+    sleep 4; foto "$fase-privata-2-pronta"
+    echo "  $fase, destinazioni con la cartella: $(vista | grep -o 'text="[^"]*Galleria[^"]*"' | head -2 | tr '\n' ' ')"
+    tocca 'text="Private"'; sleep 3
+    v=$(vista)
+    if echo "$v" | grep -q 'text="Private"' && ! echo "$v" | grep -q "Dove va la foto"; then scelta=si; break; fi
+    echo "$v" | grep -q "Dove va la foto" && adb shell input keyevent KEYCODE_BACK; sleep 2
+  done
+  echo "  pillola: $scelta ($(vista | grep -o 'text="[^"]*"' | head -6 | tr '\n' ' '))"
+  [ "$scelta" = si ] || { esito_v ko "nella Fotocamera si sceglie «Private»"; adb shell input keyevent KEYCODE_HOME; return; }
   t0=$(adb shell date +%s | tr -d '\r')
   adb logcat -c
   adb shell input keyevent KEYCODE_VOLUME_DOWN; sleep 25
