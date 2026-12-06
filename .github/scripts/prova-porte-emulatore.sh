@@ -240,10 +240,10 @@ prova_galleria_pulita() { # fase: prima | dopo
   echo "  $fase, Galleria: $(vista | cut -c1-300)"
   # La miniatura ha il nome del file (dal 6 dicembre); prima no: la prima casella grande che si tocca.
   if ! tocca "content-desc=\"$FOTO"; then
-    # Le miniature senza nome (giri vecchi): la prima casella sotto l'intestazione del giorno, «Oggi».
-    local b; b=$(adb shell cat /sdcard/m.xml 2>/dev/null | tr '>' '\n' | grep -m1 'text="Oggi"' | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/')
+    # Le miniature senza nome (giri vecchi): la prima casella sotto la fila delle schede (Tutte, Preferite, Video…).
+    local b; b=$(adb shell cat /sdcard/m.xml 2>/dev/null | tr '>' '\n' | grep -m1 'text="Tutte"' | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/')
     set -- $b
-    if [ $# -eq 4 ]; then adb shell input tap 140 $(( $4 + 140 )); else nota "$fase: intestazione «Oggi» non trovata"; fi
+    if [ $# -eq 4 ]; then adb shell input tap 180 $(( $4 + 200 )); else nota "$fase: schede della Galleria non trovate"; fi
   fi
   sleep 4
   echo "  $fase, foto aperta: $(vista | cut -c1-250)"
