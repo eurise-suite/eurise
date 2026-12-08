@@ -458,7 +458,17 @@ PY
   esito_z ok "sotto le schede c'è la maniglia per cambiarne l'altezza"
   echo "  $fase, schermo $(adb shell wm size | tr -d '\r' | tail -1), maniglia $(centro 'content-desc="Altezza delle schede"'), riga AI $(centro 'text=" Alfred \| Euria')"
   tocca 'content-desc="Altezza delle schede"'; sleep 3
+  pzp() { adb shell "$RUN_AS $PZ cat shared_prefs/postazione.xml" 2>/dev/null | tr -d '\r' | tr '\n' ' '; }
+  echo "  $fase, dopo il tocco: $(pzp | grep -o '<float name="foglio[^>]*>')"
+  if ! pzp | grep -q 'name="foglio.alto'; then
+    # Il tocco non è arrivato: si prova trascinando la maniglia verso l'alto.
+    set -- $(centro 'content-desc="Altezza delle schede"')
+    [ $# -eq 2 ] && adb shell input swipe $1 $2 $1 $(( $2 - 160 )) 800; sleep 3
+    echo "  $fase, dopo il trascinamento: $(pzp | grep -o '<float name="foglio[^>]*>')"
+  fi
   v=$(vista); foto "$fase-postazione-2-icone"
+  echo "  $fase, Home dopo la maniglia: $(echo "$v" | cut -c1-1800)"
+  echo "  $fase, griglia salvata: $(pzp | grep -o '<string name="pagina.app.home">[^<]*')"
   echo "$v" | grep -q "text=\"$na\"" && echo "$v" | grep -q "text=\"$nb\"" && esito_z ok "toccata la maniglia, le icone della Home compaiono sopra lo sfondo" \
     || esito_z ko "toccata la maniglia, le icone della Home non compaiono ($(echo "$v" | cut -c1-200))"
   pa=$(centro "text=\"$na\""); pb=$(centro "text=\"$nb\"")

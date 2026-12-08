@@ -26,11 +26,11 @@ aggiornato a ogni consegna: quando una voce è fatta si barra con il giro.
 | Rubrica | ~~Campi completi in `core/contacts` (titoli, etichette, PEC, indirizzi strutturati, azienda e ruolo, CF e P.IVA, date, relazioni), editor nell'APK Telefono, «Dove lo salvo?»~~ (giro 1208); CAP che riempie città e provincia, biglietto da visita fotografato | ORGANIZZAZIONE.md, punto 4 |
 | Note | ~~Foto e scansioni dentro le note~~ (29 novembre) | ORGANIZZAZIONE.md, punto 6 |
 | Collaborazione | Nota della riunione scritta a più mani; «Affida a…» con il trasporto della Chat al posto dell'email a mano | ORGANIZZAZIONE.md, punto 3 |
-| Alfred | Azione utile proposta dalla risposta libera («Timer 9 min»); Alfred nel centro privacy | ALFRED.md, punti 3 e 5 |
+| Alfred | Azione utile proposta dalla risposta libera («Timer 9 min»); ~~Alfred nel centro privacy~~ (giro 1334, ciò che ricorda) | ALFRED.md, punti 3 e 5 |
 | Mappe | Tempo di strada e «parti alle…» dagli impegni; «Avvisa» per l'impegno vicino | MAPPE.md |
 | Office | «I miei dati» anche nei moduli aperti nel motore (oggi solo nel PDF nativo) | OFFICE.md, punto 5 |
 | Computer | Note su WebDAV, Email IMAP/SMTP, una sola ripetizione e promemoria in Calendario, icona nella barra e avvio con la sessione | COMPUTER.md |
-| Postazione | ~~Tutte le bolle della Scrivania~~ (29 novembre); spostare le bolle trascinandole; pagine anche con le bolle; tablet | ORGANIZZAZIONE.md |
+| Postazione | ~~Tutte le bolle della Scrivania~~ (29 novembre); ~~icone sulla Home, app e cartelle spostate trascinandole~~ (giro 1334); spostare le bolle trascinandole; pagine anche con le bolle; tablet | ORGANIZZAZIONE.md |
 
 ## 2. Aspettano una decisione del proprietario
 

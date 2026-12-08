@@ -173,7 +173,8 @@ Alfred, Eurise AI (cervello sul telefono e sul computer), Voce (Kokoro, dettatur
    base, avviso sulla batteria, «solo in carica»), misura del consumo sul telefono.
 3. Dalla tavola AlfTelefono: azione utile proposta dalla risposta libera (es. «Timer 9 min»).
 4. Messaggi letti da Alfred segnati come letti (serve un metodo nel contratto di Messaggi, area Comunicazione).
-5. Alfred ricorda nel centro privacy (serve prima un elenco dei dati locali dove agganciarlo).
+5. ~~Alfred ricorda nel centro privacy~~ (giro 1334: in «Dove stanno i tuoi dati», voce per voce con la ×, «Dimentica tutto»,
+   interruttore che la spegne; si riaccende da Alfred › Cervello).
 6. **Il PC come cervello** (AlfComputer, PcAlfred): col Ponte, modello scelto sulla scheda video, risveglio dalla rete;
    insieme all'area Computer (`docs/stato/COMPUTER.md`).
 7. In attesa: Lumo con l'API ufficiale quando esce (oggi la finestra AI col suo account); musica classica scaricata per la

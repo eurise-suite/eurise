@@ -864,7 +864,7 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
     Pressione lunga su un'app: sposta prima/dopo, nuova cartella, metti in una cartella, togli. Cartelle: riquadro con le
     prime quattro app; il tocco la apre (app, +, rinomina; pressione lunga per spostarle, farle uscire o toglierle), la
     pressione lunga la rinomina o la scioglie. Il + della pagina e delle cartelle apre il cassetto sulle più usate.
-  - Prossimo: spostare app e cartelle trascinandole (oggi con il menu), trascinare un'app su un'altra per fare la cartella.
+  - ~~Prossimo: spostare app e cartelle trascinandole, trascinare un'app su un'altra per fare la cartella~~ (giro 1334).
 - 30 novembre, notte, correzioni del proprietario sulla Postazione (giro 1251):
   - **Webapp**: con la Postazione come schermata Home le webapp installate dai browser non arrivavano da nessuna parte
     (la Postazione non riceveva le richieste e non leggeva le scorciatoie fissate). Ora arrivano tra **tutte le app, dalla
@@ -884,4 +884,29 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
 - Dati: id `bolla.<linguetta>` con le chiavi delle pagine (`Griglia.bolla`, `Disposizione.BOLLA`, test in `GrigliaTest`).
 - Da vedere sul telefono: misure di partenza (quattro colonne, due righe, icone 48 dp) e se serve la bolla più di una per
   linguetta (oggi una, come gli altri tipi).
+
+## 8 dicembre 2026: Postazione, altezza delle schede e icone sulla Home (dalla chat di Sicurezza, giro 1334)
+- Richiesta del proprietario, con una schermata: aree delle schede regolabili in altezza; l'angolo bianco squadrato sotto
+  «Da rispondere»; nello spazio libero sopra lo sfondo icone a scelta con colonne, righe e misura, pallini delle
+  notifiche, webapp, icone da spostare facilmente, cartelle.
+- **Angolo squadrato**: il foglio delle bolle disegnava il fondo tondo ma tagliava il contenuto con un rettangolo; una
+  bolla tagliata in basso usciva dagli angoli. Ora il foglio è ritagliato con la sua forma (`FoglioBolle`).
+- **Maniglia** sotto il foglio (per linguetta, `PostazioneModel.altezzaFoglio`, chiave `foglio.alto.<linguetta>`):
+  trascinata sceglie l'altezza, da un quarto a tutto lo spazio; toccata passa da tutto a due terzi e indietro. In
+  modifica delle bolle il foglio torna intero. Sta 38 dp sopra la dock, fuori dal tocco della riga «^ Alfred».
+- **Icone della Home** nello spazio che resta, sopra lo sfondo (`Griglia.HOME`, salvata come una pagina con id `home`):
+  di partenza 5 colonne, 2 righe, icone 48 dp; «Griglia…» (pressione lunga su un'icona o sul +) per colonne 3–7, righe
+  1–6 (si dividono lo spazio), icone 36–72 dp, nomi. Il + apre il cassetto («Aggiungi a Home»): app, siti, webapp; da A–Z
+  «Copia» porta anche sulla Home. Nomi del colore del testo sul cielo.
+- **Trascinamento** (Home e pagine a sinistra, `GrigliaCaselle`): pressione lunga e via, l'icona segue il dito; lasciata
+  al posto di un'altra la sposta lì, lasciata **sopra** un'app fa una cartella con le due (cornice nell'accento mentre ci
+  si passa sopra), sopra una cartella ci entra (`Griglia.metti`, `Griglia.unisci`, test in `GrigliaTest`). Pressione
+  lunga senza muoversi: le scelte di prima (Prima, Dopo, Nuova cartella, In cartella, Togli, Griglia).
+- **Pallini delle notifiche** su icone e cartelle (somma), anche nelle pagine, nella bolla «Le mie app» e nel cassetto:
+  il numero delle notifiche dell'app, solo con l'accesso alle notifiche acceso, solo il conteggio e solo in memoria
+  (`AscoltoService.contate`). Niente pallino su siti, webapp (le loro notifiche sono del browser) e sezioni dell'app
+  Eurise (un pacchetto con più icone).
+- Da vedere sul telefono: la maniglia (tocco e trascinamento), le icone con i pallini, una cartella fatta trascinando.
+  Se per «schede» intendevi le singole bolle, l'altezza di ognuna oggi si sceglie con la misura (Piccola, Media, Larga,
+  Grande) in modifica: si può aggiungere una maniglia anche lì.
 

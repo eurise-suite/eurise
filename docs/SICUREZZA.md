@@ -1446,3 +1446,34 @@ né telemetria trovata.
 - Da provare sul telefono: una foto allegata in Email pulita e no; Alfred dal tasto home (nessun avviso) e il «sì» a voce;
   un sito con la posizione (Solo questa volta, poi la pagina dopo), una videochiamata nel Browser (Jitsi), Impostazioni ›
   Siti; foto in «Private» (col tasto e col volume, anche Notte), poi la cartella protetta della Galleria.
+
+### Alfred nel centro privacy, Postazione con le icone sulla Home: 8 dicembre 2026 (giro 1334)
+- Esito delle prove sul telefono del giro 1327: non ancora arrivato (chiesto al proprietario); questo giro prende le voci
+  di `docs/MANCANTI.md` che toccano la privacy e le richieste del proprietario sulla Postazione.
+- **Centro privacy, ciò che Alfred ricorda** (`MANCANTI`, ALFRED.md punto 5): tra «Dove stanno i tuoi dati» la memoria
+  di Alfred (`AlfredMemory`: chi intendi con un nome, l'app con cui scrivi a una persona, le frasi «ricorda che…», le
+  parole corrette). Si vede quante voci ci sono, toccando ognuna per intero (anche le abitudini non ancora sicure, che
+  Alfred tiene ma non usa), con la × per dimenticarla e «Dimentica tutto» con un secondo tocco di conferma;
+  l'interruttore la spegne senza conferme (si riaccende da Alfred › Cervello, dove c'è la spiegazione). Controllato:
+  il cervello a cui vanno i suggerimenti di Alfred è Eurise AI sul telefono (servizio legato solo con la firma della
+  suite), quindi la memoria non esce; resta nel backup cifrato, non nel backup di Android (`allowBackup=false`).
+- **Postazione** (richiesta del proprietario con una schermata; dettagli in `docs/stato/ORGANIZZAZIONE.md`): angolo
+  squadrato del foglio delle bolle corretto (ritaglio con la sua forma); maniglia sotto le schede per l'altezza del
+  foglio, per linguetta; nello spazio libero sopra lo sfondo le icone della Home (`Griglia.HOME`) con colonne, righe e
+  misura, app, siti e webapp, cartelle; icone spostate trascinandole anche nelle pagine a sinistra (sopra un'altra app
+  fanno una cartella); pallini con il numero delle notifiche.
+- Privacy dei pallini: servono all'accesso alle notifiche, già spento di base e nel centro privacy; di ogni notifica si
+  conta solo il pacchetto (niente titolo o testo), in memoria, mai su disco; la Postazione non ha la rete. Nessun
+  permesso nuovo, nessuna porta nuova.
+- **Office, macro nei documenti** (aperto dal giro 1308): il motore è compilato con Basic e lo scripting (moduli
+  `basic`, `scripting` nel registro della compilazione del 22 novembre) e Collabora Online passa a LibreOffice
+  `EnableMacrosExecution` e `MacroSecurityLevel` solo se la sessione li indica (`kit/Kit.cpp`, commit fissato in
+  `office-app.yml`): sul telefono vale il livello di LibreOffice, alto di base (le macro senza firma non partono). Da
+  decidere: forzare `DisableMacrosExecution` nel motore (nessuna macro, nemmeno firmata), come fa Collabora Online sui
+  server. Da guardare con il motore in mano: un documento con una macro all'apertura.
+- Prova delle porte del giro 1334: PROVA
+- Nessun cambio di firma: tutto si installa sopra. Cambiano gli APK di Eurise (centro privacy) e della Postazione.
+- Da provare sul telefono: Privacy › «Ciò che Alfred ricorda» (voci, ×, interruttore); nella Postazione la maniglia
+  (tocco e trascinamento), le icone sotto le schede con i pallini, una cartella fatta trascinando un'icona sopra
+  un'altra, una webapp aggiunta dal + della Home; le prove del giro 1327 ancora da fare.
+
