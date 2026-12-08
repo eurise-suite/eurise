@@ -508,7 +508,8 @@ prova_pallino_impostazioni() {
   adb shell cmd notification allow_listener $PZ/eu.eurise.postazione.data.AscoltoService >/dev/null 2>&1
   adb shell settings put system font_scale 1.3
   adb logcat -c
-  adb shell am start -W -n org.esempio.curiosa/.Prova --ei notifiche 12 2>&1 | tr -d '\r' | grep -E "Status|Error" | sed 's/^/  curiosa avviata: /'
+  # -S: la curiosa può essere ancora aperta da una prova di prima (il comando arriverebbe a onNewIntent).
+  adb shell am start -S -W -n org.esempio.curiosa/.Prova --ei notifiche 12 2>&1 | tr -d '\r' | grep -E "Status|Error" | sed 's/^/  curiosa avviata: /'
   sleep 3
   echo "  $fase, curiosa: $(adb logcat -d -s EURISE-PROVA:I | grep -o 'notifiche=.*' | tail -1) · permesso $(adb shell dumpsys package org.esempio.curiosa | grep -m1 -o 'POST_NOTIFICATIONS: granted=[a-z]*') · in lista $(adb shell cmd notification list 2>/dev/null | grep -c org.esempio.curiosa)"
   adb logcat -d -b crash 2>/dev/null | grep -A6 curiosa | head -8 | sed 's/^/  crash curiosa: /'
@@ -574,10 +575,13 @@ PY
     echo "  $fase, dopo la pressione lunga in $x,$y: $(echo "$v" | cut -c1-400)"
     echo "$v" | grep -q 'text="Accento"' && esito_z ok "tenendo premuto uno spazio vuoto della Home si aprono le impostazioni (accento, icone)" \
       || esito_z ko "tenendo premuto uno spazio vuoto della Home le impostazioni non si aprono"
+    # La finestra scorre: sullo schermo piccolo dell'emulatore la voce sta più in basso.
+    for _ in 1 2 3; do echo "$v" | grep -q 'Icone della Home' && break; adb shell input swipe $(( w / 2 )) $(( $2 + 40 )) $(( w / 2 )) $(( $2 / 3 )) 300; sleep 1; v=$(vista); done
+    foto "$fase-postazione-7-impostazioni-icone"
     echo "$v" | grep -q 'Icone della Home' && esito_z ok "nelle impostazioni c'è «Icone della Home»" || esito_z ko "nelle impostazioni manca «Icone della Home»"
     adb shell input keyevent KEYCODE_BACK; sleep 1
   else esito_z ko "l'icona della curiosa non si trova sulla Home"; fi
-  adb shell am start -W -n org.esempio.curiosa/.Prova --ei notifiche 0 >/dev/null 2>&1
+  adb shell am start -S -W -n org.esempio.curiosa/.Prova --ei notifiche 0 >/dev/null 2>&1
   adb shell cmd notification disallow_listener $PZ/eu.eurise.postazione.data.AscoltoService >/dev/null 2>&1
 }
 
@@ -957,8 +961,9 @@ attesa "$r" ponte CHIUSA "nemmeno l'amica collega un computer da fuori (solo il 
 # Il «prima» della Postazione: quella pubblicata in apk-prova (quella del telefono, firmata con la chiave nuova: si
 # disinstalla quella del ramo); se manca, quella di brand al posto di quella del ramo (stesse impostazioni).
 if [ -f pubblicata/$PZ.apk ] && [ -f dopo/eu.eurise.password.debug.apk ]; then
-  adb uninstall $PZ >/dev/null 2>&1
-  adb install -r pubblicata/$PZ.apk 2>&1 | tail -1 | sed 's/^/  Postazione pubblicata: /'
+  ls -la pubblicata/$PZ.apk | sed 's/^/  Postazione pubblicata: /'
+  adb uninstall $PZ 2>&1 | tr -d '\r' | sed 's/^/  disinstallata: /'
+  adb install -r pubblicata/$PZ.apk 2>&1 | tr -d '\r' | sed 's/^/  Postazione pubblicata: /'
   prova_postazione_home prima
 elif [ -f prima/$PZ.apk ] && [ -f dopo/eu.eurise.password.debug.apk ]; then
   adb install -r -d prima/$PZ.apk >/dev/null 2>&1 && prova_postazione_home prima
