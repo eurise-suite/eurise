@@ -2,8 +2,12 @@
 
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
-### Per ripartire (aggiornato il 6 dicembre 2026)
-- **Ultimo giro pubblicato**: **1339** (8 dicembre, sera: Postazione, cartella lasciando un'icona sopra un'altra).
+### Per ripartire (aggiornato l'8 dicembre 2026, notte)
+- **Ultimo giro pubblicato**: **1351** (8 dicembre, notte: Postazione con il pallino nell'accento e le impostazioni con
+  la pressione lunga sul vuoto; Office che non si chiude con i documenti in sola lettura; macro di Office trovate al
+  livello medio, **spegnimento non ancora riuscito**, vedi in fondo e `docs/stato/OFFICE.md`). **Prossimo**: macro di
+  Office (capire perché `DisableMacrosExecution` non vale sul motore, poi l'interruttore); prove sul telefono dei giri
+  1327, 1334 e 1351. Prima: **1339** (8 dicembre, sera: Postazione, cartella lasciando un'icona sopra un'altra).
   Prima: **1334** (8 dicembre: Alfred nel centro privacy, ciò che ricorda voce per voce;
   Postazione con la maniglia per l'altezza delle schede, le icone della Home sopra lo sfondo, i pallini delle notifiche,
   icone e cartelle trascinate; angolo squadrato del foglio corretto; vedi in fondo). **Prossimo**: le prove sul
@@ -1489,3 +1493,40 @@ né telemetria trovata.
   (tocco e trascinamento), le icone sotto le schede con i pallini, una cartella fatta trascinando un'icona sopra
   un'altra, una webapp aggiunta dal + della Home; le prove del giro 1327 ancora da fare.
 
+
+### Postazione dopo la prova sul telefono, macro di Office: 8 dicembre 2026, notte (giro 1351)
+- Esito delle prove del proprietario: giro 1339, la maniglia si trascina; il pallino delle notifiche deve avere il colore
+  d'accento e il numero era tagliato; le impostazioni (icone, accento) non si trovavano. Giro 1327: prove non ancora fatte.
+- **Postazione, pallino** (`Pallino`): colore d'accento, numero con misura fissata sul pallino (era in `sp` in un pallino
+  in `dp`: con il carattere grande di Android usciva dal bordo) e senza il margine del carattere.
+- **Postazione, impostazioni**: si arrivava solo da lente → ingranaggio. Ora pressione lunga su uno spazio vuoto della
+  Home (`pressioneLungaSulVuoto`: guarda gli eventi per ultimo, non parte se un'icona, una bolla o un testo hanno preso il
+  dito o se il dito si muove), voce «Impostazioni…» nel menu di un'icona della Home, voce «Icone della Home» nelle
+  impostazioni. Nessun permesso nuovo, nessuna porta nuova.
+- **Postazione, nomi sotto le icone della Home** (richiesta del proprietario, stessa sera): di base spenti
+  (`Disposizione.HOME`), si accendono da «Griglia…» o da «Icone della Home»; TalkBack legge comunque il nome. Una griglia
+  già salvata tiene la sua scelta. Test `GrigliaTest.homeSenzaNomiDiBase`; la prova delle porte accende i nomi nella sua
+  griglia per trovare le icone.
+- Prova delle porte, Android 14 e 16, «prima» = giro 1339 (input nuovo `prima_id` di `prova-porte.yml`): la curiosa,
+  messa nella griglia della Home, manda 12 notifiche (comando nuovo `notifiche`, permesso POST_NOTIFICATIONS solo nella
+  curiosa) con il carattere di Android a 1,3; il ritaglio dell'icona finisce nel registro in base64 (gli artefatti non si
+  leggono dalla chat). Prima: pallino rosso, «12» tagliato; nessuna impostazione con la pressione lunga. Dopo: pallino
+  nell'accento, «12» intero; pressione lunga → impostazioni con «Icone della Home». Limite della prova portato a 50 minuti.
+- **Office, macro nei documenti** (decisione del proprietario: spente di base con interruttore). **Trovato, non ancora
+  corretto.** Il motore (Collabora per Android, `--enable-android-lok`) ignora `EnableMacrosExecution` e apre ogni documento
+  con `MacroSecurityLevel=1`: provato sull'emulatore, un ODT con una macro all'apertura mostra «Security Warning» con
+  «Enable Macros». Il giro 1334 aveva scritto «livello alto»: era sbagliato. Due tentativi di spegnerle con
+  `DisableMacrosExecution` (profilo dell'utente; file di `COOLKITCONFIG_XCU`) non bastano: l'avviso compare ancora. Dopo
+  «Enable Macros» la macro di prova non è partita, quindi non è nemmeno dimostrato che una macro giri davvero sul motore.
+  L'interruttore in Office è tolto finché non funziona; il lavoro sul motore resta sul ramo, innocuo (dettagli e strade
+  successive in `docs/stato/OFFICE.md`). Rischio nel frattempo: un documento con macro chiede prima di farle partire,
+  e il motore non ha accesso a internet.
+- **Office, documento in sola lettura**: se il permesso di scrittura non si poteva passare al motore, Office si chiudeva
+  (SecurityException); ora apre in sola lettura, e se manca anche la lettura lo dice. Trovato perché la prova di Office,
+  dal 22 novembre con `adb root`, apriva i documenti con permessi concessi da root, che non arrivano alle app: ora le
+  aperture partono come utente shell.
+- Nessun cambio di firma: si installa sopra. Cambiano gli APK della Postazione e di Office.
+- `docs/MANCANTI.md`: le voci rimaste che toccano sicurezza e privacy aspettano una decisione del proprietario (UnifiedPush
+  della Chat: il server delle notifiche vede quando arrivano i messaggi; «Di' Alfred»; Password Famiglia).
+- Da provare sul telefono: il pallino (accento, numero intero) e la pressione lunga sul vuoto della Home; le prove dei giri
+  1327 e 1334 ancora da fare (elenco nelle sezioni sopra).

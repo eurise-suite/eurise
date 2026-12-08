@@ -4,12 +4,19 @@ import eu.eurise.postazione.data.Casella
 import eu.eurise.postazione.data.Disposizione
 import eu.eurise.postazione.data.Griglia
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class GrigliaTest {
     private val inst = setOf("a/A", "b/B", "c/C", "d/D")
     private fun app(k: String) = Casella.App(k)
+
+    /** Di base la Home non mostra i nomi sotto le icone (8 dicembre 2026); una griglia salvata senza il campo resta così. */
+    @Test fun homeSenzaNomiDiBase() {
+        assertFalse(Disposizione.HOME.nomi)
+        assertFalse(Disposizione.leggi("5\t2\t48", Disposizione.HOME).nomi)
+    }
 
     @Test fun leggePagineVecchieERiscrive() {
         val l = Griglia.leggi("a/A\nb/B\nx/X\nweb:https://eurise.eu\na/A", inst)!!

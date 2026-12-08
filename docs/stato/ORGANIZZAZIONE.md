@@ -911,7 +911,7 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
   Grande) in modifica: si può aggiungere una maniglia anche lì.
 
 
-## 8 dicembre 2026, sera: Postazione dopo la prova sul telefono del giro 1339 (dalla chat di Sicurezza, giro 1347)
+## 8 dicembre 2026, sera: Postazione dopo la prova sul telefono del giro 1339 (dalla chat di Sicurezza, giro 1351)
 - Esito della prova del proprietario: la maniglia si trascina; il **pallino** delle notifiche deve avere il colore
   d'accento e il numero era **tagliato**; le **impostazioni** (icone, accento) non si trovavano.
 - **Pallino** (`Pallino` in `PagineUi.kt`): colore d'accento (`col.accento`, testo chiaro o scuro secondo la luminanza),
@@ -929,3 +929,6 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
   «Icone della Home».
 - Domanda aperta al proprietario: «icone» comprende anche lo **stile** (icone a bolle o originali delle app)? Nella
   Postazione oggi non si sceglie (nella Scrivania sì, `AppearanceSheet`).
+- **Nomi sotto le icone della Home** (richiesta del proprietario, stessa sera): di base spenti (`Disposizione.HOME`,
+  `nomi = false`); si accendono da «Griglia…» o da Impostazioni › Icone della Home. Una griglia già salvata tiene la sua
+  scelta. Senza nome, TalkBack legge il nome dell'app sull'icona.

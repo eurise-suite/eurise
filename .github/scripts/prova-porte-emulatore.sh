@@ -451,6 +451,9 @@ s = open('pz.xml').read()
 s = re.sub(r'\s*<string name="pagina\.app\.home">.*?</string>', '', s, flags=re.S)
 s = re.sub(r'\s*<float name="foglio\.alto\.[^"]*" value="[^"]*" />', '', s)
 righe = [x for x in sys.argv[1:4] if x]
+# Di base la Home non mostra i nomi (8 dicembre 2026): la prova le trova per nome, quindi li accende nella sua griglia.
+s = re.sub(r'\s*<string name="pagina\.griglia\.home">.*?</string>', '', s, flags=re.S)
+s = s.replace('</map>', '    <string name="pagina.griglia.home">5\t2\t48\t1</string>\n</map>')
 s = s.replace('</map>', '    <string name="pagina.app.home">%s</string>\n</map>' % '\n'.join(righe))
 open('pz.xml', 'w').write(s)
 PY

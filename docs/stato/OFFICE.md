@@ -225,22 +225,31 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
 - Pezzi comuni in `core/designsystem` (`component/Fullscreen.kt`: `SystemBarsHidden`, `FullscreenHandle`,
   `ExitFullscreen`; icone `fullscreen` e `fullscreenExit`). Le diapositive hanno già «Presenta».
 
-## 8 dicembre 2026 (progetto Eurise Sicurezza): macro dei documenti spente di base (giro 1347)
+## 8 dicembre 2026 (progetto Eurise Sicurezza): macro dei documenti, trovato il problema, correzione non ancora riuscita
 - Decisione del proprietario: **spente di base, con un interruttore** in Impostazioni di Office.
-- Cosa succedeva: il motore è Collabora per Android compilato con `--enable-android-lok`; in quel caso LibreOffice
+- Cosa succede oggi: il motore è Collabora per Android compilato con `--enable-android-lok`; in quel caso LibreOffice
   ignora `EnableMacrosExecution` della sessione (`desktop/source/lib/init.cxx`: `MacroExecMode::USE_CONFIG`) e ogni
-  documento riceve `MacroSecurityLevel=1` dai valori predefiniti di COOLWSD: livello **medio**, chiede se attivarle e con
-  un sì fa partire anche le macro senza firma. (Il giro 1334 aveva scritto «alto di base»: era sbagliato.)
-- Ora: il guscio del motore (`EuriseSuite.macroPolicy`, chiamato in `LOActivity.loadDocument` prima di `createCOOLWSD`)
-  scrive nel profilo del motore (`$APP_DATA_DIR/user/registrymodifications.xcu`) `DisableMacrosExecution=true`, che
-  LibreOffice rispetta per Basic, Python e ogni script richiamato dal documento (apertura, pulsanti, eventi). Accese solo
-  se Office lo chiede con l'extra `eu.eurise.extra.MACROS` (LOActivity ha il permesso di firma della suite: nessun'altra
-  app lo può mettere). LibreOffice legge la chiave una volta per processo: se la scelta cambia con il motore già partito,
-  il motore si riavvia sullo stesso documento.
-- Interruttore «Macro nei documenti» in Impostazioni di Office (`OfficePrefs.macros`): accenderlo mostra prima la
-  spiegazione (cosa può fare una macro, il motore non ha internet, come si torna indietro); spegnerlo vale subito. Accese,
-  il motore chiede per ogni documento prima di farle partire.
-- Trovato con la prova: Office si chiudeva se il permesso di scrittura sul documento non si poteva passare al motore
-  (SecurityException). Ora apre in sola lettura; se manca anche la lettura lo dice.
-- Prova sull'emulatore: `office-prova.yml` con `macro=true` (ODT con una macro Basic all'apertura che scrive un file e
-  cambia il testo; prima = motore di apk-prova).
+  documento riceve `MacroSecurityLevel=1` dai valori predefiniti di COOLWSD: livello **medio**. Provato sull'emulatore
+  con un ODT che ha una macro Basic all'apertura: il motore mostra «Collabora Office - Security Warning» con
+  «Enable Macros». (Il giro 1334 aveva scritto «alto di base»: era sbagliato.) Toccato «Enable Macros» il documento si
+  apre, ma la macro di prova (scrive un file e cambia il testo) non è partita: non è ancora dimostrato che sul motore una
+  macro Basic giri davvero.
+- Tentativi di spegnerle con `DisableMacrosExecution=true` (che LibreOffice controlla prima dell'avviso,
+  `sfx2/source/doc/docmacromode.cxx`), scritti dal guscio del motore prima di avviare LibreOffice
+  (`EuriseSuite.macroPolicy`, in `LOActivity.loadDocument`):
+  1. nel profilo `$APP_DATA_DIR/user/registrymodifications.xcu`: non si legge (sul motore Android non c'è quello strato);
+  2. nel file indicato da `COOLKITCONFIG_XCU` (l'unico strato dell'utente di `kit/SetupKitEnvironment.hpp`, messo con
+     `Os.setenv`): il file c'è, il registro dice «spente», ma l'avviso compare lo stesso.
+  Da capire: se lo strato `user:*` viene davvero aggiunto (forse `CONFIGURATION_LAYERS` si legge prima, o da un `rc`),
+  oppure se un valore più in basso è «finalized». Strade successive: un `.xcd` nostro dentro gli asset del motore
+  (`share/registry`, quindi fisso: spente sempre, senza interruttore) o una modifica di `init.cxx` con il motore
+  ricompilato (`NEVER_EXECUTE` quando la sessione non le chiede).
+- Restano sul ramo, innocui finché Office non manda l'extra: `EuriseSuite.macroPolicy` (scrittura della scelta, riavvio del
+  motore se la scelta cambia con il motore già partito, provato: il processo cambia e il documento non si apre),
+  ricevitore `EuriseSuite$Macros` (permesso della suite), `Engine.macrosChanged`, `OfficePrefs.macros`. L'interruttore in
+  Impostazioni di Office è **tolto** finché lo spegnimento non funziona davvero.
+- Trovato con la prova e corretto: Office si chiudeva se il permesso di scrittura sul documento non si poteva passare al
+  motore (SecurityException); ora apre in sola lettura, e se manca anche la lettura lo dice. La prova di Office apre i
+  documenti come utente shell: i permessi concessi da root (dal 22 novembre) non arrivano alle app.
+- Prova sull'emulatore: `office-prova.yml` con `macro=true` (motore di apk-prova come «prima», Office tolto per
+  installarlo; schermate in `office-prova-schermate`).

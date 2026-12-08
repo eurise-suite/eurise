@@ -24,8 +24,10 @@ data class Disposizione(
         /**
          * Le icone sopra lo sfondo della Home, sotto le schede (richiesta del proprietario, 8 dicembre 2026): di partenza
          * cinque colonne e due righe; le righe vanno da una a sei e si dividono lo spazio lasciato libero dalle schede.
+         * Di base senza i nomi sotto le icone (richiesta del proprietario, 8 dicembre 2026, notte): si accendono da
+         * «Griglia…» o da Impostazioni › Icone della Home; TalkBack legge comunque il nome.
          */
-        val HOME = Disposizione(colonne = 5, righe = 2, icona = 48)
+        val HOME = Disposizione(colonne = 5, righe = 2, icona = 48, nomi = false)
 
         fun leggi(testo: String?, d: Disposizione = Disposizione(), righe: IntRange = RIGHE): Disposizione {
             val p = testo.orEmpty().split('\t')
