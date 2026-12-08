@@ -436,8 +436,13 @@ prova_postazione_home() { # fase: prima | dopo
   a=$(lancio eu.eurise.password.debug); b=$(lancio eu.eurise.messages.debug)
   na=$(etichetta dopo/eu.eurise.password.debug.apk); nb=$(etichetta dopo/eu.eurise.messages.debug.apk)
   echo "  $fase, icone per la Home: $a «$na», $b «$nb»"
-  adb shell cmd package set-home-activity $PZ/eu.eurise.postazione.PostazioneActivity >/dev/null 2>&1
-  adb shell input keyevent KEYCODE_HOME; sleep 5; adb shell am force-stop $PZ; sleep 1
+  # Con la Postazione come schermata Home, Android la riapre appena la si ferma e poi lei riscrive le sue impostazioni
+  # sopra le nostre: per scriverle si passa un momento a un'altra schermata Home.
+  altra=$(adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tr -d '\r' |
+    grep '/' | grep -v -e "$PZ" -e eu.eurise.hub -e FallbackHome | head -1)
+  echo "  $fase, altra schermata Home per un momento: ${altra:-nessuna}"
+  [ -n "$altra" ] && adb shell cmd package set-home-activity "$altra" >/dev/null 2>&1
+  adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell am force-stop $PZ; sleep 2
   adb shell "$RUN_AS $PZ cat shared_prefs/postazione.xml" 2>/dev/null | tr -d '\r' > pz.xml
   grep -q '</map>' pz.xml || printf "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n</map>\n" > pz.xml
   python3 - "$a" "$b" <<'PY'
@@ -449,7 +454,9 @@ s = s.replace('</map>', '    <string name="pagina.app.home">%s\n%s</string>\n</m
 open('pz.xml', 'w').write(s)
 PY
   adb shell "$RUN_AS $PZ sh -c 'cat > shared_prefs/postazione.xml'" < pz.xml
+  adb shell cmd package set-home-activity $PZ/eu.eurise.postazione.PostazioneActivity >/dev/null 2>&1
   adb shell input keyevent KEYCODE_HOME; sleep 7
+  echo "  $fase, griglia scritta: $(adb shell "$RUN_AS $PZ cat shared_prefs/postazione.xml" 2>/dev/null | tr -d '\r' | tr '\n' ' ' | grep -o '<string name="pagina.app.home">[^<]*')"
   v=$(vista); foto "$fase-postazione-1-schede"
   if ! echo "$v" | grep -q 'content-desc="Altezza delle schede"'; then
     esito_z ko "sotto le schede c'è la maniglia per cambiarne l'altezza"
