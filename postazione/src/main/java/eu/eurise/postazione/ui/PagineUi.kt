@@ -265,11 +265,15 @@ internal fun GrigliaCaselle(
             i to (kotlin.math.abs(dito.x - r.center.x) < r.width * 0.3f)
         }
     }
+    // «Togli» in cima mentre si trascina (richiesta del proprietario, 8 dicembre 2026: un modo facile per togliere).
+    var barraTogli by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     val lascia: () -> Unit = {
         val p = presa
-        val dove = trova()
+        val togli = p != null && barraTogli?.contains(dito) == true
+        val dove = if (togli) null else trova()
         presa = null
-        if (p != null && dove != null) {
+        if (togli && p != null) model.togliCasellaDaPagina(id, p)
+        else if (p != null && dove != null) {
             val bersaglio = voci.getOrNull(dove.first)
             when {
                 bersaglio == null -> model.mettiInPagina(id, p, lista.size)
@@ -280,7 +284,8 @@ internal fun GrigliaCaselle(
         }
     }
 
-    val sotto: Pair<Int, Boolean>? = if (presa != null) trova() else null
+    val sullaBarra = presa != null && barraTogli?.contains(dito) == true
+    val sotto: Pair<Int, Boolean>? = if (presa != null && !sullaBarra) trova() else null
     val lasciaOra by androidx.compose.runtime.rememberUpdatedState(lascia)
     val aggiungiOra by androidx.compose.runtime.rememberUpdatedState(onAggiungi)
 
@@ -365,6 +370,19 @@ internal fun GrigliaCaselle(
                     }
                     repeat(colonne - riga.size) { Spacer(Modifier.weight(1f)) }
                 }
+            }
+        }
+        if (presa != null) {
+            val testoTogli = stringResource(if (Griglia.eHome(id)) R.string.pg_togli_home else R.string.pg_togli_app)
+            Row(
+                Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(horizontal = 12.dp).height(44.dp)
+                    .onGloballyPositioned { barraTogli = it.boundsInRoot() }
+                    .background(if (sullaBarra) Color(0xFFC62828) else col.pieno.copy(alpha = 0.92f), RoundedCornerShape(22.dp))
+                    .semantics { contentDescription = testoTogli },
+                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(EuriseIcons.close(), null, Modifier.size(18.dp), tint = if (sullaBarra) Color.White else col.inchiostro)
+                Text(" " + testoTogli, color = if (sullaBarra) Color.White else col.inchiostro, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
         }
         // L'icona presa segue il dito, un po' più grande.

@@ -585,6 +585,24 @@ PY
     echo "$v" | grep -q 'Icone della Home' && esito_z ok "nelle impostazioni c'è «Icone della Home»" || esito_z ko "nelle impostazioni manca «Icone della Home»"
     adb shell input keyevent KEYCODE_BACK; sleep 1
   else esito_z ko "l'icona della curiosa non si trova sulla Home"; fi
+  # Togliere un'icona trascinandola su «Togli dalla Home», che compare in cima alla griglia mentre si trascina
+  # (8 dicembre 2026: prima solo dal menu della pressione lunga senza muoversi).
+  pc=$(centro 'text="Curiosa"'); set -- $pc
+  mg=$(centro 'content-desc="Altezza delle schede"')
+  dpi=$(adb shell wm density | grep -oE "[0-9]+" | tail -1)
+  if [ $# -eq 2 ] && [ -n "$mg" ]; then
+    ty=$(( $(echo "$mg" | cut -d' ' -f2) + 34 * dpi / 160 )); tx=$(( w / 2 ))
+    sy=$(( $2 - 30 * dpi / 160 ))
+    adb shell input motionevent DOWN $1 $sy; sleep 1.2
+    for f in 1 2 3 4 5 6 7 8; do adb shell input motionevent MOVE $(( $1 + (tx - $1) * f / 8 )) $(( sy + (ty - sy) * f / 8 )); done
+    sleep 0.6; v=$(vista); foto "$fase-postazione-8-togli"
+    echo "  $fase, mentre si trascina: $(echo "$v" | grep -o 'Togli dalla Home' | head -1)"
+    adb shell input motionevent UP $tx $ty; sleep 2
+    m=$(adb shell "$RUN_AS $PZ cat shared_prefs/postazione.xml" 2>/dev/null | tr -d '\r' | tr '\n' ' ' | grep -o '<string name="pagina.app.home">[^<]*' | head -1)
+    echo "  $fase, griglia dopo «Togli»: $m"
+    echo "$m" | grep -q "org.esempio.curiosa" && esito_z ko "un'icona trascinata su «Togli dalla Home» non sparisce" \
+      || esito_z ok "un'icona trascinata su «Togli dalla Home» sparisce dalla Home"
+  else esito_z ko "per «Togli» non si trovano l'icona della curiosa o la maniglia"; fi
   adb shell am start -S -W -n org.esempio.curiosa/.Prova --ei notifiche 0 >/dev/null 2>&1
   adb shell cmd notification disallow_listener $PZ/eu.eurise.postazione.data.AscoltoService >/dev/null 2>&1
 }

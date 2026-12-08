@@ -18,6 +18,14 @@ class GrigliaTest {
         assertFalse(Disposizione.leggi("5\t2\t48", Disposizione.HOME).nomi)
     }
 
+    /** Trascinata su «Togli»: l'app sparisce (anche da una cartella), una cartella sparisce intera. */
+    @Test fun togliCasella() {
+        val l = listOf(app("a/A"), Casella.Cartella("dir:1", "Foto", listOf("b/B", "c/C")), app("d/D"))
+        assertEquals(listOf(Casella.Cartella("dir:1", "Foto", listOf("b/B", "c/C")), app("d/D")), Griglia.togliCasella(l, "a/A"))
+        assertEquals(listOf(app("a/A"), app("d/D")), Griglia.togliCasella(l, "dir:1"))
+        assertEquals(l, Griglia.togliCasella(l, "z/Z"))
+    }
+
     @Test fun leggePagineVecchieERiscrive() {
         val l = Griglia.leggi("a/A\nb/B\nx/X\nweb:https://eurise.eu\na/A", inst)!!
         assertEquals(listOf(app("a/A"), app("b/B"), app("web:https://eurise.eu")), l)

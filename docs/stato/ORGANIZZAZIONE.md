@@ -911,7 +911,7 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
   Grande) in modifica: si può aggiungere una maniglia anche lì.
 
 
-## 8 dicembre 2026, sera: Postazione dopo la prova sul telefono del giro 1339 (dalla chat di Sicurezza, giro 1352)
+## 8 dicembre 2026, sera: Postazione dopo la prova sul telefono del giro 1339 (dalla chat di Sicurezza, giro 1353)
 - Esito della prova del proprietario: la maniglia si trascina; il **pallino** delle notifiche deve avere il colore
   d'accento e il numero era **tagliato**; le **impostazioni** (icone, accento) non si trovavano.
 - **Pallino** (`Pallino` in `PagineUi.kt`): colore d'accento (`col.accento`, testo chiaro o scuro secondo la luminanza),
@@ -939,3 +939,6 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
   una data). Gli appuntamenti del giorno: `PostazioneModel.appuntamentiDel` → app Eurise, `bubble` con
   `calendar:<giorno>` (`PostazioneProvider`: ciò che tocca il giorno, anche cominciato fino a un mese prima). TalkBack
   legge giorno, «con impegni» e quale è scelto.
+- **Togliere un'icona trascinandola** (richiesta del proprietario, stessa sera): mentre si trascina, in cima alla griglia
+  (Home e pagine) compare «Togli dalla Home»/«Togli dalla pagina», rosso con il dito sopra; lì l'app sparisce dalla
+  griglia (resta installata) e una cartella sparisce intera (`Griglia.togliCasella`). Resta la voce nel menu.

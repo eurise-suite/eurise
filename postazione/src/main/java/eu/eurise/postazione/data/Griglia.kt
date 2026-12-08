@@ -117,6 +117,13 @@ object Griglia {
     fun riempi(l: List<Casella>, chiavi: List<String>): List<Casella> = chiavi.fold(l) { acc, k -> aggiungi(acc, k) }
 
     /** Toglie l'app dalla pagina, anche da dentro una cartella; la cartella rimasta vuota sparisce. */
+    /**
+     * Trascinata su «Togli» (8 dicembre 2026): un'app sparisce dalla griglia (resta installata), una cartella sparisce con
+     * le sue icone, come nelle schermate Home di Android.
+     */
+    fun togliCasella(l: List<Casella>, id: String): List<Casella> =
+        if (eCartella(id)) l.filterNot { it.id == id } else togli(l, id)
+
     fun togli(l: List<Casella>, chiave: String): List<Casella> = l.mapNotNull { c ->
         when (c) {
             is Casella.App -> c.takeIf { it.chiave != chiave }

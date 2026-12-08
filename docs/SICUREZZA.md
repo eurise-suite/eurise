@@ -3,11 +3,11 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato l'8 dicembre 2026, notte)
-- **Ultimo giro pubblicato**: **1352** (8 dicembre, notte: Postazione con il pallino nell'accento e le impostazioni con
+- **Ultimo giro pubblicato**: **1353** (8 dicembre, notte: Postazione con il pallino nell'accento e le impostazioni con
   la pressione lunga sul vuoto; Office che non si chiude con i documenti in sola lettura; macro di Office trovate al
   livello medio, **spegnimento non ancora riuscito**, vedi in fondo e `docs/stato/OFFICE.md`). **Prossimo**: macro di
   Office (capire perché `DisableMacrosExecution` non vale sul motore, poi l'interruttore); prove sul telefono dei giri
-  1327, 1334 e 1352. Prima: **1339** (8 dicembre, sera: Postazione, cartella lasciando un'icona sopra un'altra).
+  1327, 1334 e 1353. Prima: **1339** (8 dicembre, sera: Postazione, cartella lasciando un'icona sopra un'altra).
   Prima: **1334** (8 dicembre: Alfred nel centro privacy, ciò che ricorda voce per voce;
   Postazione con la maniglia per l'altezza delle schede, le icone della Home sopra lo sfondo, i pallini delle notifiche,
   icone e cartelle trascinate; angolo squadrato del foglio corretto; vedi in fondo). **Prossimo**: le prove sul
@@ -1063,6 +1063,10 @@ né telemetria trovata.
   **Da sapere**: un telefono con una Chat più vecchia non legge più gli stati sigillati (aggiornare tutti i telefoni della
   famiglia); chi entra in una stanza dopo legge uno stato dal salvataggio successivo. Da provare sul telefono con due
   account (l'emulatore non ha un server Matrix).
+- **Postazione, togliere un'icona** (richiesta del proprietario, stessa sera: «non c'è un modo facile»): mentre si
+  trascina un'icona compare in cima alla griglia «Togli dalla Home» (o «Togli dalla pagina»), rosso quando ci si è sopra;
+  lasciata lì l'icona sparisce (l'app resta installata), una cartella sparisce intera (`Griglia.togliCasella`, test).
+  Resta anche la voce del menu. Prova delle porte: l'icona della curiosa trascinata su «Togli» sparisce dalla griglia.
 - **Postazione, bolla Calendario**: la porta `bubble` dell'app Eurise dà anche i giorni del mese con impegni
   (`KEY_B_DAYS`, solo giorni, nessun titolo in più); nessuna porta nuova.
 
@@ -1494,7 +1498,7 @@ né telemetria trovata.
   un'altra, una webapp aggiunta dal + della Home; le prove del giro 1327 ancora da fare.
 
 
-### Postazione dopo la prova sul telefono, macro di Office: 8 dicembre 2026, notte (giro 1352)
+### Postazione dopo la prova sul telefono, macro di Office: 8 dicembre 2026, notte (giro 1353)
 - Esito delle prove del proprietario: giro 1339, la maniglia si trascina; il pallino delle notifiche deve avere il colore
   d'accento e il numero era tagliato; le impostazioni (icone, accento) non si trovavano. Giro 1327: prove non ancora fatte.
 - **Postazione, pallino** (`Pallino`): colore d'accento, numero con misura fissata sul pallino (era in `sp` in un pallino

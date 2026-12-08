@@ -560,6 +560,8 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
 
     fun aggiungiAPagina(id: String, chiave: String) = griglia(id) { Griglia.aggiungi(it, chiave) }
     fun togliDaPagina(id: String, chiave: String) = griglia(id) { Griglia.togli(it, chiave) }
+    /** Trascinamento su «Togli»: l'app o la cartella intera ([Griglia.togliCasella]). */
+    fun togliCasellaDaPagina(id: String, casella: String) = griglia(id) { Griglia.togliCasella(it, casella) }
     fun spostaInPagina(id: String, casella: String, verso: Int) = griglia(id) { Griglia.sposta(it, casella, verso) }
     fun nuovaCartella(id: String, chiave: String, nome: String) = griglia(id) { Griglia.nuovaCartella(it, chiave, nome, Griglia.CARTELLA + System.currentTimeMillis()) }
     fun inCartella(id: String, chiave: String, cartella: String) = griglia(id) { Griglia.inCartella(it, chiave, cartella) }
