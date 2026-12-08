@@ -18,6 +18,9 @@ on:
       run_id:
         description: "Id del giro di Compila APK con le app «dopo» (vuoto = ultimo riuscito su prova-sicurezza)"
         required: false
+      prima_id:
+        description: "Id del giro di Compila APK con le app «prima» (vuoto = ultimo riuscito su brand)"
+        required: false
 
 permissions:
   contents: read
@@ -50,7 +53,8 @@ jobs:
             id=$(gh api "repos/${{ github.repository }}/actions/workflows/build.yml/runs?branch=prova-sicurezza&status=success&per_page=1" --jq '.workflow_runs[0].id')
           fi
           echo "id=$id" >> "$GITHUB_OUTPUT"
-          prima=$(gh api "repos/${{ github.repository }}/actions/workflows/build.yml/runs?branch=brand&status=success&per_page=1" --jq '.workflow_runs[0].id')
+          prima="${{ github.event.inputs.prima_id }}"
+          [ -z "$prima" ] && prima=$(gh api "repos/${{ github.repository }}/actions/workflows/build.yml/runs?branch=brand&status=success&per_page=1" --jq '.workflow_runs[0].id')
           echo "prima=$prima" >> "$GITHUB_OUTPUT"
 
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
@@ -87,9 +91,6 @@ jobs:
           }
           scegli scaricati prima
           scegli artefatti dopo
-          # La Postazione pubblicata (quella del telefono) per il «prima» delle sue prove.
-          mkdir -p pubblicata
-          gh release download apk-prova -R "${{ github.repository }}" -p postazione-debug.apk -O pubblicata/eu.eurise.postazione.debug.apk || true
 
           # Le due app di prova: lo stesso codice, due manifesti.
           mkdir -p classi

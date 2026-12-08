@@ -576,7 +576,8 @@ PY
     echo "$v" | grep -q 'text="Accento"' && esito_z ok "tenendo premuto uno spazio vuoto della Home si aprono le impostazioni (accento, icone)" \
       || esito_z ko "tenendo premuto uno spazio vuoto della Home le impostazioni non si aprono"
     # La finestra scorre: sullo schermo piccolo dell'emulatore la voce sta più in basso.
-    for _ in 1 2 3; do echo "$v" | grep -q 'Icone della Home' && break; adb shell input swipe $(( w / 2 )) $(( $2 + 40 )) $(( w / 2 )) $(( $2 / 3 )) 300; sleep 1; v=$(vista); done
+    hh=$(adb shell wm size | tr -d '\r' | tail -1 | sed 's/.*x//')
+    for _ in 1 2 3 4; do echo "$v" | grep -q 'Icone della Home' && break; adb shell input swipe $(( w / 2 )) $(( hh * 6 / 10 )) $(( w / 2 )) $(( hh / 4 )) 400; sleep 1; v=$(vista); done
     foto "$fase-postazione-7-impostazioni-icone"
     echo "$v" | grep -q 'Icone della Home' && esito_z ok "nelle impostazioni c'è «Icone della Home»" || esito_z ko "nelle impostazioni manca «Icone della Home»"
     adb shell input keyevent KEYCODE_BACK; sleep 1
@@ -958,14 +959,10 @@ attesa "$r" ponte CHIUSA "nemmeno l'amica collega un computer da fuori (solo il 
 [ -f dopo/$GAL.apk ] && prova_galleria_pulita dopo
 [ -f dopo/$CAM.apk ] && [ -f dopo/$GAL.apk ] && prova_privata dopo
 [ -f dopo/$PZ.apk ] && [ -f dopo/eu.eurise.password.debug.apk ] && [ -f dopo/eu.eurise.messages.debug.apk ] && prova_postazione_home dopo
-# Il «prima» della Postazione: quella pubblicata in apk-prova (quella del telefono, firmata con la chiave nuova: si
-# disinstalla quella del ramo); se manca, quella di brand al posto di quella del ramo (stesse impostazioni).
-if [ -f pubblicata/$PZ.apk ] && [ -f dopo/eu.eurise.password.debug.apk ]; then
-  ls -la pubblicata/$PZ.apk | sed 's/^/  Postazione pubblicata: /'
-  adb uninstall $PZ 2>&1 | tr -d '\r' | sed 's/^/  disinstallata: /'
-  adb install -r pubblicata/$PZ.apk 2>&1 | tr -d '\r' | sed 's/^/  Postazione pubblicata: /'
-  prova_postazione_home prima
-elif [ -f prima/$PZ.apk ] && [ -f dopo/eu.eurise.password.debug.apk ]; then
+# Il «prima» della Postazione: quella di brand (o del giro indicato con prima_id) al posto di quella del ramo (stesse
+# impostazioni). La Postazione pubblicata in apk-prova non si installa qui: ha la chiave nuova e il permesso della suite
+# è già dichiarato dalle app del giro con la chiave di prova (INSTALL_FAILED_DUPLICATE_PERMISSION).
+if [ -f prima/$PZ.apk ] && [ -f dopo/eu.eurise.password.debug.apk ]; then
   adb install -r -d prima/$PZ.apk >/dev/null 2>&1 && prova_postazione_home prima
 fi
 # Il «prima» della pulizia: la Galleria di brand al posto di quella del ramo, la foto toccata dove stava nel «dopo».
