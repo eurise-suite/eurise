@@ -8,6 +8,8 @@
     <permission android:name="eu.eurise.permission.SUITE" android:protectionLevel="normal" />
     <uses-permission android:name="eu.eurise.permission.SUITE" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Postazione (8 dicembre 2026): notifiche per il pallino sulle icone della Home. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <queries>
         <package android:name="eu.eurise.hub.debug" />
         <package android:name="eu.eurise.password.debug" />

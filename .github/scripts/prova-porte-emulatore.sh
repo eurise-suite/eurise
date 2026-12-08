@@ -433,7 +433,7 @@ centro() { # testo esatto → «x y» del centro della sua casella
 prova_postazione_home() { # fase: prima | dopo
   local fase=$1 v a b na nb pa pb m
   esito_z() { if [ "$fase" = dopo ]; then if [ "$1" = ok ]; then ok "$2"; else ko "$2"; fi; else nota "prima: $2 → $1"; fi; }
-  a=$(lancio eu.eurise.password.debug); b=$(lancio eu.eurise.messages.debug)
+  a=$(lancio eu.eurise.password.debug); b=$(lancio eu.eurise.messages.debug); cu=$(lancio org.esempio.curiosa)
   na=$(etichetta dopo/eu.eurise.password.debug.apk); nb=$(etichetta dopo/eu.eurise.messages.debug.apk)
   echo "  $fase, icone per la Home: $a «$na», $b «$nb»"
   # Con la Postazione come schermata Home, Android la riapre appena la si ferma e poi lei riscrive le sue impostazioni
@@ -445,12 +445,13 @@ prova_postazione_home() { # fase: prima | dopo
   adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell am force-stop $PZ; sleep 2
   adb shell "$RUN_AS $PZ cat shared_prefs/postazione.xml" 2>/dev/null | tr -d '\r' > pz.xml
   grep -q '</map>' pz.xml || printf "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n</map>\n" > pz.xml
-  python3 - "$a" "$b" <<'PY'
+  python3 - "$a" "$b" "$cu" <<'PY'
 import re, sys
 s = open('pz.xml').read()
 s = re.sub(r'\s*<string name="pagina\.app\.home">.*?</string>', '', s, flags=re.S)
 s = re.sub(r'\s*<float name="foglio\.alto\.[^"]*" value="[^"]*" />', '', s)
-s = s.replace('</map>', '    <string name="pagina.app.home">%s\n%s</string>\n</map>' % (sys.argv[1], sys.argv[2]))
+righe = [x for x in sys.argv[1:4] if x]
+s = s.replace('</map>', '    <string name="pagina.app.home">%s</string>\n</map>' % '\n'.join(righe))
 open('pz.xml', 'w').write(s)
 PY
   adb shell "$RUN_AS $PZ sh -c 'cat > shared_prefs/postazione.xml'" < pz.xml
@@ -492,8 +493,79 @@ PY
     echo "$m" | grep -q "dir:" && echo "$m" | grep -q "$a" && echo "$m" | grep -q "$b" \
       && esito_z ok "un'icona trascinata sopra un'altra fa una cartella con le due" || esito_z ko "un'icona trascinata sopra un'altra non fa la cartella"
   else esito_z ko "le icone della Home non si trovano sullo schermo"; fi
+  prova_pallino_impostazioni
   adb logcat -d -b crash 2>/dev/null | grep -A8 "$PZ" | head -12 | sed 's/^/  crash: /'
   adb shell input keyevent KEYCODE_HOME
+}
+
+# Dopo la prova sul telefono del giro 1339 (8 dicembre 2026): il pallino delle notifiche era rosso e con il numero
+# tagliato (carattere grande di Android); le impostazioni (accento, icone) non si trovavano. Si accende l'accesso alle
+# notifiche, la curiosa (nella griglia della Home) manda 12 notifiche, carattere 1,3: si guarda il pallino (foto
+# ritagliata, colore e misura del numero); poi pressione lunga sullo spazio vuoto a destra della sua icona.
+prova_pallino_impostazioni() {
+  local v pc x y w r
+  adb shell pm grant org.esempio.curiosa android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+  adb shell cmd notification allow_listener $PZ/eu.eurise.postazione.data.AscoltoService >/dev/null 2>&1
+  adb shell settings put system font_scale 1.3
+  adb shell am start -W -n org.esempio.curiosa/.Prova --ei notifiche 12 >/dev/null 2>&1; sleep 3
+  adb shell input keyevent KEYCODE_HOME; sleep 6
+  v=$(vista); foto "$fase-postazione-5-pallino"
+  pc=$(centro 'text="Curiosa"')
+  echo "  $fase, notifiche della curiosa: $(adb shell dumpsys notification --noredact 2>/dev/null | grep -c 'pkg=org.esempio.curiosa'), Curiosa a $pc"
+  r=$(adb shell cat /sdcard/c.xml 2>/dev/null | tr '>' '\n' | grep -E 'content-desc="[0-9]+ notific|text="1[0-9]"' | sed 's/.*\(text\|content-desc\)="\([^"]*\)".*bounds="\([^"]*\)".*/\2 \3/' | head -4 | tr '\n' ';')
+  echo "  $fase, pallino: $r"
+  if [ -n "$pc" ] && command -v python3 >/dev/null; then
+    set -- $pc
+    # Ritaglio intorno all'icona della curiosa e colore medio dei punti saturi nell'angolo in alto a destra.
+    python3 - "foto/$fase-postazione-5-pallino.png" "$1" "$2" "$fase" <<'PY' || true
+import sys, zlib, struct
+f, cx, cy, fase = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
+d = open(f, 'rb').read(); i = 8; w = h = 0; idat = b''
+while i < len(d):
+    n, t = struct.unpack('>I4s', d[i:i+8]); c = d[i+8:i+8+n]; i += 12 + n
+    if t == b'IHDR': w, h, bd, ct = struct.unpack('>IIBB', c[:10])
+    elif t == b'IDAT': idat += c
+raw = zlib.decompress(idat); bpp = 4 if ct == 6 else 3; st = w * bpp; rows = []; prev = bytearray(st); p = 0
+for _ in range(h):
+    ft = raw[p]; line = bytearray(raw[p+1:p+1+st]); p += 1 + st
+    for k in range(st):
+        a = line[k-bpp] if k >= bpp else 0; b = prev[k]; cc = prev[k-bpp] if k >= bpp else 0
+        if ft == 1: line[k] = (line[k] + a) & 255
+        elif ft == 2: line[k] = (line[k] + b) & 255
+        elif ft == 3: line[k] = (line[k] + (a + b) // 2) & 255
+        elif ft == 4:
+            pa, pb, pc = abs(b - cc), abs(a - cc), abs(a + b - 2 * cc)
+            line[k] = (line[k] + (a if pa <= pb and pa <= pc else b if pb <= pc else cc)) & 255
+    rows.append(line); prev = line
+# L'icona sta sopra il nome: il pallino in alto a destra dell'icona.
+x0, x1, y0, y1 = cx, min(w, cx + 110), max(0, cy - 190), cy - 40
+rossi = accento = 0
+for y in range(y0, y1):
+    for x in range(x0, x1):
+        r_, g_, b_ = rows[y][x*bpp:x*bpp+3]
+        if r_ > 180 and g_ < 90 and b_ < 90: rossi += 1
+        if b_ > 150 and r_ < 120: accento += 1
+print('  %s, angolo dell\'icona: punti rossi %d, punti azzurri (accento Ceruleo) %d' % (fase, rossi, accento))
+PY
+  fi
+  echo "$v" | grep -qE 'notifiche|notifica' && esito_z ok "sull'icona della curiosa c'è il pallino con il numero delle notifiche" \
+    || esito_z ko "sull'icona della curiosa manca il pallino delle notifiche"
+  adb shell settings put system font_scale 1.0; sleep 2
+  # Pressione lunga sullo spazio vuoto a destra delle icone (quarta colonna della prima riga).
+  w=$(adb shell wm size | tr -d '\r' | tail -1 | sed 's/.*: //; s/x.*//')
+  pc=$(centro 'text="Curiosa"'); set -- $pc
+  if [ $# -eq 2 ]; then
+    x=$(( w - w / 10 )); y=$(( $2 - 60 ))
+    adb shell input swipe $x $y $x $y 1200; sleep 2
+    v=$(vista); foto "$fase-postazione-6-impostazioni"
+    echo "  $fase, dopo la pressione lunga in $x,$y: $(echo "$v" | cut -c1-400)"
+    echo "$v" | grep -q 'text="Accento"' && esito_z ok "tenendo premuto uno spazio vuoto della Home si aprono le impostazioni (accento, icone)" \
+      || esito_z ko "tenendo premuto uno spazio vuoto della Home le impostazioni non si aprono"
+    echo "$v" | grep -q 'Icone della Home' && esito_z ok "nelle impostazioni c'è «Icone della Home»" || esito_z ko "nelle impostazioni manca «Icone della Home»"
+    adb shell input keyevent KEYCODE_BACK; sleep 1
+  else esito_z ko "l'icona della curiosa non si trova sulla Home"; fi
+  adb shell am start -W -n org.esempio.curiosa/.Prova --ei notifiche 0 >/dev/null 2>&1
+  adb shell cmd notification disallow_listener $PZ/eu.eurise.postazione.data.AscoltoService >/dev/null 2>&1
 }
 
 # Foto «Private», 6 dicembre 2026 (voce di docs/MANCANTI.md): la Fotocamera cifra la foto per la cartella protetta della

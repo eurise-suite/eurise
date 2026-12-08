@@ -1,6 +1,7 @@
 package eu.eurise.postazione.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -118,6 +119,29 @@ fun Modifier.gestiDita(onGesto: (Gesto) -> Unit): Modifier = pointerInput(Unit) 
             }
             verso?.let { v -> Gesto.di(massimo, v)?.let(onGesto) }
         }
+    }
+}
+
+/**
+ * Pressione lunga su uno spazio vuoto (prova sul telefono, 8 dicembre 2026: le impostazioni non si trovavano; nella
+ * Scrivania di prima si aprivano così, come in ogni schermata iniziale). Guarda gli eventi per ultimo ([PointerEventPass.Final]):
+ * se un figlio ha preso il dito (tocco di una bolla, di un testo, di un'icona) o il dito si muove (pagine, scorrimento,
+ * gesti a più dita) non fa nulla.
+ */
+fun Modifier.pressioneLungaSulVuoto(onLungo: () -> Unit): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        val giu = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Final)
+        if (giu.isConsumed) return@awaitEachGesture
+        val finito = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+            while (true) {
+                val e = awaitPointerEvent(PointerEventPass.Final)
+                val c = e.changes.firstOrNull { it.id == giu.id } ?: break
+                if (e.changes.count { it.pressed } > 1 || !c.pressed || c.isConsumed ||
+                    (c.position - giu.position).getDistance() > viewConfiguration.touchSlop) break
+            }
+            true
+        }
+        if (finito == null) onLungo()
     }
 }
 

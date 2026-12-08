@@ -119,6 +119,7 @@ fun PostazioneScreen(model: PostazioneModel, home: Flow<Unit>) {
     var aiAperta by remember { mutableStateOf(false) }
     var pagineAperte by remember { mutableStateOf(false) }
     var gestiAperti by remember { mutableStateOf(false) }
+    var grigliaHome by remember { mutableStateOf(false) }
 
     val homeIndex = model.pagine.size
     val pager = rememberPagerState(initialPage = homeIndex) { model.pagine.size + 2 }
@@ -187,12 +188,14 @@ fun PostazioneScreen(model: PostazioneModel, home: Flow<Unit>) {
                     i == homeIndex -> Column(
                         // 38 dp sopra la dock: la maniglia delle schede resta fuori dal tocco della riga «^ Alfred» (alta 32 dp
                         // con il suo margine), che sta sotto (prova sull'emulatore, 8 dicembre 2026: toccava l'AI).
-                        Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(bottom = if (largo) 14.dp else AltezzaDock + 38.dp),
+                        // Pressione lunga su uno spazio vuoto: le impostazioni (accento, icone, privacy).
+                        Modifier.fillMaxSize().pressioneLungaSulVuoto { impostazioni = true }.statusBarsPadding().navigationBarsPadding().padding(bottom = if (largo) 14.dp else AltezzaDock + 38.dp),
                     ) {
                         if (modificaBolle) BarraModifica(model, col) { modificaBolle = false } else Testata(model, suCielo, Modifier)
                         Linguette(model, col, suCielo, onBolle = { modificaBolle = true }, onAggiungiBolla = { modificaBolle = true; chiediBolla++ })
                         SchedeEIcone(
                             model, col, suCielo, largo, giri, modificaBolle, { modificaBolle = it }, chiediBolla, Modifier.weight(1f),
+                            onImpostazioni = { impostazioni = true },
                             onAggiungiIcona = { cartella ->
                                 scegliPer = if (cartella == null) "pagina:" + Griglia.HOME else "cartella:" + Griglia.HOME + "|" + cartella
                                 cercaSubito = false; cassetto = true
@@ -267,7 +270,9 @@ fun PostazioneScreen(model: PostazioneModel, home: Flow<Unit>) {
             model, onChiudi = { impostazioni = false },
             onPagine = { impostazioni = false; pagineAperte = true },
             onGesti = { impostazioni = false; gestiAperti = true },
+            onGriglia = { impostazioni = false; grigliaHome = true },
         )
+        if (grigliaHome) MisureGriglia(model, Griglia.HOME, onChiudi = { grigliaHome = false })
     }
 }
 
@@ -280,7 +285,7 @@ fun PostazioneScreen(model: PostazioneModel, home: Flow<Unit>) {
 @Composable
 private fun SchedeEIcone(
     model: PostazioneModel, col: Colori, suCielo: Color, largo: Boolean, giri: Int, modifica: Boolean, onModifica: (Boolean) -> Unit,
-    chiediBolla: Int, modifier: Modifier, onAggiungiIcona: (cartella: String?) -> Unit,
+    chiediBolla: Int, modifier: Modifier, onImpostazioni: () -> Unit, onAggiungiIcona: (cartella: String?) -> Unit,
 ) {
     val l = model.attiva
     var tira by remember(l.id) { mutableStateOf<Float?>(null) }
@@ -321,7 +326,7 @@ private fun SchedeEIcone(
                 GrigliaCaselle(
                     model, Griglia.HOME, col, suCielo, if (largo) d.colonne + 2 else d.colonne, sempreIlPiu = false,
                     modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp),
-                    onAggiungi = onAggiungiIcona, onGriglia = { misure = true },
+                    onAggiungi = onAggiungiIcona, onGriglia = { misure = true }, onImpostazioni = onImpostazioni,
                 )
             }
         }

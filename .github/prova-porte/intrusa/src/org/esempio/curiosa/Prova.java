@@ -65,6 +65,20 @@ public class Prova extends Activity {
             finish();
             return;
         }
+        // 8 dicembre 2026, Postazione: la curiosa manda N notifiche, per il pallino con il numero sulla sua icona nella Home.
+        if (getIntent().hasExtra("notifiche")) {
+            int n = getIntent().getIntExtra("notifiche", 1);
+            android.app.NotificationManager nm = getSystemService(android.app.NotificationManager.class);
+            nm.createNotificationChannel(new android.app.NotificationChannel("prova", "Prova", android.app.NotificationManager.IMPORTANCE_DEFAULT));
+            if (n == 0) nm.cancelAll();
+            for (int i = 1; i <= n; i++) {
+                nm.notify(i, new android.app.Notification.Builder(this, "prova").setSmallIcon(android.R.drawable.ic_dialog_info)
+                        .setContentTitle("Prova " + i).setContentText("Notifica di prova " + i).setGroup("g" + i).build());
+            }
+            Log.i(TAG, "notifiche=" + n);
+            finish();
+            return;
+        }
         if (getIntent().hasExtra("webapp")) {
             // Android vuole chi chiede in primo piano: si aspetta che la finestra sia davanti.
             getWindow().getDecorView().postDelayed(this::chiediWebapp, 1500);

@@ -453,7 +453,7 @@ private fun semplice(s: String): String =
  * Eurise). Accendere mostra prima la spiegazione; spegnere vale subito, senza conferme.
  */
 @Composable
-fun Impostazioni(model: PostazioneModel, onChiudi: () -> Unit, onPagine: () -> Unit = {}, onGesti: () -> Unit = {}) {
+fun Impostazioni(model: PostazioneModel, onChiudi: () -> Unit, onPagine: () -> Unit = {}, onGesti: () -> Unit = {}, onGriglia: () -> Unit = {}) {
     var nome by remember { mutableStateOf(model.nome) }
     var mancino by remember { mutableStateOf(model.mancino) }
     val context = LocalContext.current
@@ -517,6 +517,7 @@ fun Impostazioni(model: PostazioneModel, onChiudi: () -> Unit, onPagine: () -> U
                     }
                 }
                 Text(stringResource(R.string.imp_schermata), fontWeight = FontWeight.SemiBold)
+                TextButton(onGriglia) { Text(stringResource(R.string.imp_icone_home)) }
                 TextButton(onPagine) { Text(stringResource(R.string.pg_titolo)) }
                 TextButton(onGesti) { Text(stringResource(R.string.gs_titolo)) }
                 TextButton({

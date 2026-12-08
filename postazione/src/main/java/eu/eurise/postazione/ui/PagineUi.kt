@@ -84,6 +84,7 @@ import androidx.compose.ui.unit.Dp
 import eu.eurise.postazione.data.Casella
 import eu.eurise.postazione.data.Disposizione
 import eu.eurise.postazione.data.Griglia
+import androidx.compose.ui.graphics.luminance
 import kotlin.math.roundToInt
 
 /**
@@ -111,7 +112,7 @@ internal fun TesseraApp(
                 Modifier.size(20.dp).background(col.accento, CircleShape).border(2.dp, Color.White, CircleShape),
                 contentAlignment = Alignment.Center,
             ) { Icon(EuriseIcons.check(), null, Modifier.size(12.dp), tint = Color.White) }
-            else Pallino(model.numeroDi(chiave), dimensione)
+            else Pallino(model.numeroDi(chiave), dimensione, col.accento)
         }
         if (nomi) NomeSotto(model.nomeDi(chiave), testo, dimensione)
     }
@@ -120,19 +121,37 @@ internal fun TesseraApp(
 /**
  * Il pallino delle notifiche sull'angolo di un'icona (richiesta del proprietario, 8 dicembre 2026): il numero, «99+»
  * oltre. Solo con l'ascolto delle notifiche acceso; TalkBack lo legge insieme al nome.
+ * Colore d'accento della suite (prova sul telefono, 8 dicembre: era rosso e il numero si tagliava). Il numero ha una
+ * misura fissata sul pallino (non cresce con il carattere grande di Android) e niente margine del carattere, così sta
+ * sempre dentro; il testo è chiaro o scuro secondo l'accento.
  */
 @Composable
-internal fun Pallino(numero: Int, dimensione: Dp) {
+internal fun Pallino(numero: Int, dimensione: Dp, accento: Color) {
     if (numero <= 0) return
-    val lato = (dimensione * 0.38f).coerceIn(16.dp, 22.dp)
+    val lato = (dimensione * 0.40f).coerceIn(18.dp, 24.dp)
     val testo = if (numero > 99) "99+" else numero.toString()
     val descrizione = androidx.compose.ui.res.pluralStringResource(R.plurals.pg_notifiche, numero, numero)
+    val dens = androidx.compose.ui.platform.LocalDensity.current
+    val misura = with(dens) { (lato * 0.58f).toSp() } / dens.fontScale
+    val inchiostro = if (accento.luminance() > 0.55f) Color(0xFF14181F) else Color.White
     Box(
         Modifier.offset(x = lato * 0.25f, y = -lato * 0.2f).height(lato).widthIn(min = lato)
-            .background(Color(0xFFD93A3A), CircleShape).border(1.5.dp, Color.White, CircleShape).padding(horizontal = 4.dp)
+            .background(accento, CircleShape).border(1.5.dp, Color.White, CircleShape).padding(horizontal = 4.dp)
             .semantics { contentDescription = descrizione },
         contentAlignment = Alignment.Center,
-    ) { Text(testo, color = Color.White, fontSize = (lato.value * 0.55f).sp, fontWeight = FontWeight.Bold, maxLines = 1) }
+    ) {
+        Text(
+            testo, color = inchiostro, maxLines = 1, softWrap = false,
+            style = androidx.compose.ui.text.TextStyle(
+                fontSize = misura, lineHeight = misura, fontWeight = FontWeight.Bold,
+                platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false),
+                lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
+                    androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.Both,
+                ),
+                fontFeatureSettings = "tnum",
+            ),
+        )
+    }
 }
 
 @Composable
@@ -173,7 +192,7 @@ private fun TesseraCartella(
                 }
             }
         }
-        Pallino(c.chiavi.sumOf { model.numeroDi(it) }, lato)
+        Pallino(c.chiavi.sumOf { model.numeroDi(it) }, lato, col.accento)
         }
         if (d.nomi) NomeSotto(nome, testo, lato)
     }
@@ -219,7 +238,7 @@ fun PaginaUtente(
 @Composable
 internal fun GrigliaCaselle(
     model: PostazioneModel, id: String, col: Colori, testo: Color, colonne: Int, sempreIlPiu: Boolean,
-    modifier: Modifier, onAggiungi: (cartella: String?) -> Unit, onGriglia: () -> Unit,
+    modifier: Modifier, onAggiungi: (cartella: String?) -> Unit, onGriglia: () -> Unit, onImpostazioni: (() -> Unit)? = null,
 ) {
     val lista = model.appPagine[id].orEmpty()
     val d = model.disposizioneDi(id)
@@ -340,6 +359,7 @@ internal fun GrigliaCaselle(
                                     }
                                 }
                                 voce(stringResource(R.string.pg_griglia) + "…") { onGriglia() }
+                                onImpostazioni?.let { voce(stringResource(R.string.impostazioni) + "…") { it() } }
                             }
                         }
                     }
@@ -385,6 +405,8 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.gestiCas
 ) {
     awaitEachGesture {
         val giu = awaitFirstDown(requireUnconsumed = false)
+        // Preso: la pressione lunga sullo spazio vuoto della Home (impostazioni) non parte sopra un'icona.
+        giu.consume()
         var alzato: androidx.compose.ui.input.pointer.PointerInputChange? = null
         var lontano = false
         val fine = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
