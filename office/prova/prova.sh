@@ -9,6 +9,9 @@
 set -u
 # Office di prova non è più «debuggable»: si entra nei suoi dati con adb root (docs/SICUREZZA.md).
 source .github/scripts/emulatore-root.sh
+# Le aperture con un Uri content:// partono come utente shell (uid 2000), come prima di «adb root»: il permesso sul file
+# concesso da root non arriva a Office, che poi non lo può passare al motore (SecurityException, 8 dicembre 2026).
+COME_SHELL="su 2000"
 APK=$1
 OUT=$2
 PKG=${PKG:-eu.eurise.office.debug}
@@ -108,7 +111,7 @@ open_one() { # via nome uri tipo
 	adb logcat -c; adb logcat -b crash -c
 	echo "## $name ($via)" >> "$sum"
 	echo '```' >> "$sum"
-	adb shell am start -W -a android.intent.action.VIEW -t "$type" -d "'$uri'" \
+	adb shell $COME_SHELL am start -W -a android.intent.action.VIEW -t "$type" -d "'$uri'" \
 		--grant-read-uri-permission --grant-write-uri-permission -n "$PKG/$LO" 2>&1 | tee -a "$sum"
 	sleep "$WAIT"
 	adb exec-out screencap -p > "$OUT/$tag.png"
@@ -163,7 +166,7 @@ correggi() { # nome testo-da-toccare tasti-da-cancellare testo-nuovo voce-nel-fi
 	id=$(adb shell content query --uri content://media/external/file --projection _id --where "\"_display_name='$name'\"" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
 	[ -n "$id" ] || return 0
 	echo "## Correzione in $name" >> "$sum"
-	adb shell am start -W -a android.intent.action.VIEW -t "$type" -d "'content://media/external/file/$id'" \
+	adb shell $COME_SHELL am start -W -a android.intent.action.VIEW -t "$type" -d "'content://media/external/file/$id'" \
 		--grant-read-uri-permission --grant-write-uri-permission -n "$PKG/$LO" > /dev/null 2>&1
 	sleep 8
 	tocca "$target" || { adb shell am force-stop "$PKG"; return 0; }
@@ -192,7 +195,7 @@ usa_motore() { # nome scheda
 	read -r W H < <(adb shell wm size | grep -oE "[0-9]+x[0-9]+" | tail -1 | tr x ' ')
 	echo "## Uso nel motore: $name (${W}x$H)" >> "$sum"
 	adb logcat -c
-	adb shell am start -W -a android.intent.action.VIEW -t "$type" -d "'content://media/external/file/$id'" \
+	adb shell $COME_SHELL am start -W -a android.intent.action.VIEW -t "$type" -d "'content://media/external/file/$id'" \
 		--grant-read-uri-permission --grant-write-uri-permission -n "$PKG/$LO" > /dev/null 2>&1
 	sleep 12
 	adb exec-out screencap -p > "$OUT/$name-uso-0-aperto.png"
@@ -251,7 +254,7 @@ lavoro_lungo() { # nome
 	read -r W H < <(adb shell wm size | grep -oE "[0-9]+x[0-9]+" | tail -1 | tr x ' ')
 	echo "## Lavoro lungo nel motore: $name" >> "$sum"
 	adb logcat -c
-	adb shell am start -W -a android.intent.action.VIEW -t "$type" -d "'content://media/external/file/$id'" \
+	adb shell $COME_SHELL am start -W -a android.intent.action.VIEW -t "$type" -d "'content://media/external/file/$id'" \
 		--grant-read-uri-permission --grant-write-uri-permission -n "$PKG/$LO" > /dev/null 2>&1
 	# Il dialogo di caricamento del motore (nei colori della suite): si fotografa mentre il documento si apre.
 	sleep 1; adb exec-out screencap -p > "$OUT/$name-caricamento-1.png"
@@ -330,15 +333,16 @@ prova_macro() { # fase (prima | spente | accese | da-office) [extra per am start
 	local fase=$1 extra=${2:-} id v ok xcu
 	echo "## Macro nei documenti: $fase" >> "$sum"
 	adb shell "rm -f /data/data/$MOTORE_PKG/cache/macro-partita.txt"
-	id=$(adb shell content query --uri content://media/external/file --projection _id --where "\"_display_name='macro.odt'\"" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
-	[ -n "$id" ] || { echo "macro.odt non trovato in MediaStore" >> "$sum"; return; }
 	adb logcat -c
 	if [ "$fase" = da-office ]; then
-		adb shell am start -W -a android.intent.action.VIEW -t application/vnd.oasis.opendocument.text -d "'content://media/external/file/$id'" \
-			--grant-read-uri-permission -n "$PKG/$LO" > /dev/null 2>&1
+		id=$(adb shell content query --uri content://media/external/file --projection _id --where "\"_display_name='macro.odt'\"" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
+		adb shell $COME_SHELL am start -W -a android.intent.action.VIEW -t application/vnd.oasis.opendocument.text -d "'content://media/external/file/$id'" \
+			--grant-read-uri-permission --grant-write-uri-permission -n "$PKG/$LO" 2>&1 | grep -E "Status|Error" >> "$sum"
 	else
-		adb shell am start -W -a android.intent.action.VIEW -t application/vnd.oasis.opendocument.text -d "'content://media/external/file/$id'" \
-			--grant-read-uri-permission $extra -n "$MOTORE_PKG/org.libreoffice.androidlib.LOActivity" > /dev/null 2>&1
+		# Il documento nella cartella del motore, aperto con file:// (il ramo SCHEME_FILE di LOActivity).
+		adb shell "$RUN_AS $MOTORE_PKG sh -c 'mkdir -p files && cat /data/local/tmp/macro.odt > files/macro.odt'"
+		adb shell am start -W -a android.intent.action.VIEW -t application/vnd.oasis.opendocument.text \
+			-d "file:///data/user/0/$MOTORE_PKG/files/macro.odt" $extra -n "$MOTORE_PKG/org.libreoffice.androidlib.LOActivity" 2>&1 | grep -E "Status|Error" >> "$sum"
 	fi
 	sleep "$WAIT"
 	adb exec-out screencap -p > "$OUT/macro-$fase-1.png"
@@ -359,15 +363,12 @@ prova_macro() { # fase (prima | spente | accese | da-office) [extra per am start
 	xcu=$(adb shell "grep -o 'DisableMacrosExecution[^/]*<value>[a-z]*' /data/data/$MOTORE_PKG/user/registrymodifications.xcu" 2>/dev/null | tr -d '\r' | head -2 | tr '\n' ' ')
 	adb logcat -d > "$OUT/macro-$fase.log"
 	{
-		echo "**macro: $ok** · profilo del motore: ${xcu:-nessuna riga DisableMacrosExecution}"
+		echo "**macro: $ok** · profilo del motore: ${xcu:-nessuna riga DisableMacrosExecution} · motore: $(adb shell pidof "$MOTORE_PKG" || echo 'non c\x27è')"
 		echo '```'
-		grep -E "EuriseSuite: macro|BasicIDE|StarBasic|macro" "$OUT/macro-$fase.log" | grep -v EuriseDiag | cut -c1-220 | tail -8
+		grep -E "EuriseSuite: macro|BasicIDE|StarBasic|[Mm]acro|LOActivity: (SCHEME|Initializing)|AndroidRuntime" "$OUT/macro-$fase.log" | grep -v EuriseDiag | cut -c1-220 | tail -10
 		echo '```'
 	} >> "$sum"
 	echo "MACRO $fase: $ok"
-	adb shell am force-stop "$PKG"
-	adb shell am force-stop "$MOTORE_PKG"
-	sleep 3
 }
 if [ -n "${MACRO:-}" ]; then
 	macro_odt "$MOTORE_PKG"
@@ -378,40 +379,25 @@ if [ -n "${MACRO:-}" ]; then
 		# Prima: il motore pubblicato (firmato con la chiave nuova), al posto di quello del giro.
 		adb uninstall "$MOTORE_PKG" > /dev/null 2>&1
 		adb install -r -g "$MOTORE_PRIMA" 2>&1 | tail -1 >> "$sum"
-		prova_macro prima
+		adb shell "cat > /data/local/tmp/macro.odt" < macro.odt
+		prova_macro prima; adb shell am force-stop "$MOTORE_PKG"
 		adb uninstall "$MOTORE_PKG" > /dev/null 2>&1
 		adb install -r -g "$MOTORE_APK" 2>&1 | tail -1 >> "$sum"
 	fi
-	prova_macro spente
-	prova_macro accese "--ez eu.eurise.extra.MACROS true"
-	# Riaccese e rispente nello stesso processo del motore: si deve riavviare e tenerle spente.
-	adb shell am start -W -a android.intent.action.VIEW -t application/vnd.oasis.opendocument.text \
-		-d "'content://media/external/file/$(adb shell content query --uri content://media/external/file --projection _id --where "\"_display_name='testo.odt'\"" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)'" \
-		--grant-read-uri-permission --ez eu.eurise.extra.MACROS true -n "$MOTORE_PKG/org.libreoffice.androidlib.LOActivity" > /dev/null 2>&1
-	sleep 25
+	adb shell "cat > /data/local/tmp/macro.odt" < macro.odt
+	prova_macro spente; adb shell am force-stop "$MOTORE_PKG"
+	prova_macro accese "--ez eu.eurise.extra.MACROS true"; adb shell am force-stop "$MOTORE_PKG"
+	# Accese e poi spente nello stesso processo del motore (senza fermarlo): deve riavviarsi e tenerle spente.
+	prova_macro accese-ancora "--ez eu.eurise.extra.MACROS true"
 	adb shell input keyevent KEYCODE_HOME; sleep 2
-	echo "motore ancora vivo prima di «spente» nello stesso processo: $(adb shell pidof "$MOTORE_PKG" || echo no)" >> "$sum"
-	adb shell "rm -f /data/data/$MOTORE_PKG/cache/macro-partita.txt"
-	adb logcat -c
-	id=$(adb shell content query --uri content://media/external/file --projection _id --where "\"_display_name='macro.odt'\"" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
-	adb shell am start -W -a android.intent.action.VIEW -t application/vnd.oasis.opendocument.text -d "'content://media/external/file/$id'" \
-		--grant-read-uri-permission -n "$MOTORE_PKG/org.libreoffice.androidlib.LOActivity" > /dev/null 2>&1
-	sleep "$WAIT"
-	adb exec-out screencap -p > "$OUT/macro-stesso-processo.png"
-	adb shell uiautomator dump /sdcard/mac.xml > /dev/null 2>&1
-	v=$(adb shell cat /sdcard/mac.xml 2>/dev/null | grep -o '\(text\|content-desc\)="[^"]*"' | grep -v '=""' | tr '\n' ' ')
-	for t in "Abilita le macro" "Abilita macro" "Enable Macros" "Enable macros" "Abilita"; do echo "$v" | grep -q "$t" && { tocca "$t"; sleep 10; break; }; done
-	sleep 5
-	if adb shell "ls /data/data/$MOTORE_PKG/cache/macro-partita.txt" > /dev/null 2>&1; then ok=PARTITA; else ok="non partita"; fi
-	{ echo "## Macro: accese e poi spente nello stesso processo del motore"; echo "**macro: $ok**"; echo '```'
-	  adb logcat -d | grep -E "EuriseSuite: macro|Start proc .*motore" | cut -c1-200 | tail -6; echo '```'; } >> "$sum"
-	echo "MACRO stesso-processo: $ok"
+	echo "motore vivo prima di «spente» nello stesso processo: $(adb shell pidof "$MOTORE_PKG" || echo no)" >> "$sum"
+	prova_macro stesso-processo
 	adb shell am force-stop "$MOTORE_PKG"
 	# Da Office con l'interruttore acceso: l'extra arriva al motore (registro «macro: accese»).
 	adb shell "$RUN_AS $PKG mkdir -p shared_prefs"
 	echo '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="sempre_completa" value="true" /><boolean name="macro" value="true" /></map>' |
 		adb shell "$RUN_AS $PKG sh -c 'cat > shared_prefs/office.xml'"
-	prova_macro da-office
+	prova_macro da-office; adb shell am force-stop "$PKG"; adb shell am force-stop "$MOTORE_PKG"
 	grep -q "macro: accese" "$OUT/macro-da-office.log" && echo "Office con l'interruttore acceso passa la scelta al motore: sì" >> "$sum" \
 		|| echo "Office con l'interruttore acceso passa la scelta al motore: NO" >> "$sum"
 fi

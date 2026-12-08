@@ -69,7 +69,15 @@ object Engine {
                 .putExtra(EXTRA_ACCENT_DARK, Appearance.hex(accent.dark))
                 .putExtra(EXTRA_MACROS, eu.eurise.office.home.OfficePrefs.macros(context))
         }
-        context.startActivity(intent.addFlags(grants))
+        // Il permesso di scrittura che crediamo di avere può non essere girabile (Uri di MediaStore, permesso concesso a
+        // metà): allora il documento si apre in sola lettura invece di far chiudere Office (prova sull'emulatore,
+        // 8 dicembre 2026). Se manca anche la lettura, l'errore arriva a chi chiama.
+        try {
+            context.startActivity(intent.addFlags(grants))
+        } catch (e: SecurityException) {
+            if (!writable) throw e
+            context.startActivity(intent.setFlags(intent.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION.inv()))
+        }
         return true
     }
 

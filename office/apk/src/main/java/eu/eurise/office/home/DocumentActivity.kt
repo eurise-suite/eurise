@@ -35,12 +35,13 @@ class DocumentActivity : androidx.activity.ComponentActivity() {
             val opened = runCatching { Engine.open(this@DocumentActivity, uri, intent.type, kind, writable, info.name) }.getOrDefault(false)
             if (!opened) {
                 if (kind != DocKind.Pdf) Toast.makeText(this@DocumentActivity, R.string.office_engine_needed, Toast.LENGTH_LONG).show()
-                startActivity(
+                // Senza il permesso di leggere il documento non si apre nulla: lo si dice, senza chiudere Office.
+                runCatching { startActivity(
                     Intent(this@DocumentActivity, OfficeActivity::class.java)
                         .putExtra(OfficeActivity.EXTRA_ENGINE_FOR, uri.toString())
                         .setData(uri)
                         .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)),
-                )
+                ) }.onFailure { Toast.makeText(this@DocumentActivity, R.string.office_cannot_open, Toast.LENGTH_LONG).show() }
             }
             setResult(Activity.RESULT_OK)
             finish()
