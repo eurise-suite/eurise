@@ -238,12 +238,12 @@ internal fun GrigliaCaselle(
     val posti = colonne * d.righe
     // Il + resta nell'ultima casella: sulle pagine sempre, sulla Home solo se c'è posto nelle righe scelte (o è vuota).
     val voci: List<Casella?> = if (sempreIlPiu || lista.size < posti || lista.isEmpty()) lista + null else lista
-    // Dove cadrebbe adesso: la casella sotto il dito e se il dito è nel suo centro (cartella).
     // Letto al momento (non dalla composizione in cui è partito il gesto): dove sta il dito adesso.
     val trova: () -> Pair<Int, Boolean>? = {
         riquadri.entries.firstOrNull { (_, r) -> r.contains(dito) }?.let { (i, r) ->
-            val dentro = androidx.compose.ui.geometry.Rect(r.center, 0f).inflate(minOf(r.width, r.height) * 0.28f)
-            i to dentro.contains(dito)
+            // Sopra l'icona = la fascia centrale della casella, per tutta l'altezza: il riquadro può essere tagliato
+            // dallo scorrimento (centro spostato), la larghezza no. Verso i bordi la casella si sposta e basta.
+            i to (kotlin.math.abs(dito.x - r.center.x) < r.width * 0.3f)
         }
     }
     val lascia: () -> Unit = {
