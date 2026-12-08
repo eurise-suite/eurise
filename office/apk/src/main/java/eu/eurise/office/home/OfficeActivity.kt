@@ -14,9 +14,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import eu.eurise.core.designsystem.theme.EuriseTheme
@@ -42,8 +40,6 @@ class OfficeActivity : ComponentActivity(), HomeActions {
     private var query by mutableStateOf("")
     private var dialog by mutableStateOf<Int?>(null)
     private var showSettings by mutableStateOf(false)
-    private var macros by mutableStateOf(false)
-    private var askMacros by mutableStateOf(false)
     /** Tavola OffMotore aperta, e il documento che aspetta il motore (si apre da solo appena è installato). */
     private var engineSheet by mutableStateOf(false)
     private var pending by mutableStateOf<Uri?>(null)
@@ -166,19 +162,8 @@ class OfficeActivity : ComponentActivity(), HomeActions {
                                 if (reports.isNotEmpty()) TextButton(onClick = { showSettings = false; reportFirst = null; reportsOpen = true }) {
                                     Text(stringResource(R.string.report_settings, reports.size))
                                 }
-                                androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                    androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.weight(1f).padding(end = 8.dp)) {
-                                        Text(stringResource(R.string.office_macros))
-                                        Text(
-                                            stringResource(if (macros) R.string.office_macros_on else R.string.office_macros_off),
-                                            style = MaterialTheme.typography.bodySmall,
-                                        )
-                                    }
-                                    // Accendere passa dalla spiegazione; spegnere vale subito, senza conferme.
-                                    androidx.compose.material3.Switch(checked = macros, onCheckedChange = { on ->
-                                        if (on) askMacros = true else { macros = false; OfficePrefs.setMacros(this@OfficeActivity, false); Engine.macrosChanged(this@OfficeActivity, false) }
-                                    })
-                                }
+                                // «Macro nei documenti» (8 dicembre 2026): l'interruttore torna quando il motore rispetta davvero lo
+                                // spegnimento (prova sull'emulatore: l'avviso «Enable Macros» compare ancora; docs/SICUREZZA.md).
                                 AccentChooser(
                                     tints = accentTints,
                                     chosen = accentChoice,
@@ -193,18 +178,6 @@ class OfficeActivity : ComponentActivity(), HomeActions {
                                 )
                             }
                         },
-                    )
-                }
-                if (askMacros) {
-                    eu.eurise.core.designsystem.component.PrivacyConsentSheet(
-                        title = stringResource(R.string.office_macros_title),
-                        read = stringResource(R.string.office_macros_read),
-                        out = stringResource(R.string.office_macros_out),
-                        who = stringResource(R.string.office_macros_who),
-                        back = stringResource(R.string.office_macros_back),
-                        score = 7, where = eu.eurise.core.designsystem.component.Jurisdiction.Phone,
-                        onDismiss = { askMacros = false },
-                        onAccept = { askMacros = false; macros = true; OfficePrefs.setMacros(this@OfficeActivity, true); Engine.macrosChanged(this@OfficeActivity, true) },
                     )
                 }
                 if (cloudSheet) {
@@ -366,7 +339,6 @@ class OfficeActivity : ComponentActivity(), HomeActions {
     }
 
     override fun settings() {
-        macros = OfficePrefs.macros(this)
         showSettings = true
     }
 
