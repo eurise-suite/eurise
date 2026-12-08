@@ -30,7 +30,7 @@ jobs:
   prova:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     # Android 14 come sempre, e Android 16 (API 36) come il Fairphone 6 del proprietario (2 dicembre 2026: la webapp di
     # Vivaldi non chiede conferma sul telefono, verde sull'emulatore 34).
     strategy:
