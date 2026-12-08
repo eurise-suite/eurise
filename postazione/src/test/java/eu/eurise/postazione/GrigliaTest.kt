@@ -73,4 +73,25 @@ class GrigliaTest {
         assertEquals(3, Disposizione.leggi(Disposizione.scrivi(una)).righe)
         assertEquals(6, Disposizione.leggi("4\t40\t48\t1", Disposizione.BOLLA, Disposizione.RIGHE_BOLLA).righe)
     }
+
+    @Test fun trascinaAlPostoDiUnAltra() {
+        val l = listOf(app("a/A"), app("b/B"), app("c/C"), app("d/D"))
+        assertEquals(listOf(app("b/B"), app("c/C"), app("a/A"), app("d/D")), Griglia.metti(l, "a/A", 2))
+        assertEquals(listOf(app("a/A"), app("d/D"), app("b/B"), app("c/C")), Griglia.metti(l, "d/D", 1))
+        assertEquals(listOf(app("b/B"), app("c/C"), app("d/D"), app("a/A")), Griglia.metti(l, "a/A", 99))
+        assertEquals(l, Griglia.metti(l, "x/X", 0))
+    }
+
+    @Test fun trascinaSopraFaLaCartella() {
+        val l = listOf(app("a/A"), app("b/B"), app("c/C"))
+        // a sopra c: la cartella nasce al posto di c, con prima c e poi a.
+        assertEquals(listOf(app("b/B"), Casella.Cartella("dir:5", "", listOf("c/C", "a/A"))), Griglia.unisci(l, "a/A", "c/C", "dir:5"))
+        val conCartella = listOf(app("a/A"), Casella.Cartella("dir:1", "Foto", listOf("b/B")), app("c/C"))
+        assertEquals(listOf(Casella.Cartella("dir:1", "Foto", listOf("b/B", "c/C")), app("a/A")).toSet(),
+            Griglia.unisci(conCartella, "c/C", "dir:1", "dir:5").toSet())
+        // Sé stessa o una cartella trascinata: niente.
+        assertEquals(l, Griglia.unisci(l, "a/A", "a/A", "dir:5"))
+        assertEquals(conCartella, Griglia.unisci(conCartella, "dir:1", "a/A", "dir:5"))
+        assertEquals(Disposizione(5, 2, 48), Disposizione.HOME)
+    }
 }

@@ -332,7 +332,16 @@
     <string name="webapp_aggiungi">Aggiungi</string>
     <string name="webapp_togli">Togli la webapp</string>
     <string name="pg_griglia">Griglia</string>
-    <string name="pg_griglia_aiuto">Tieni premuta un\'app per spostarla, metterla in una cartella o toglierla; tieni premuta una cartella per rinominarla o scioglierla.</string>
+    <string name="pg_griglia_aiuto">Tieni premuta un\'icona e trascinala: al posto di un\'altra la sposta, sopra un\'altra app fa una cartella, sopra una cartella ci entra. Tenuta premuta senza muoverla: le scelte.</string>
+    <string name="pg_home">Home</string>
+    <string name="pg_home_aiuto">Le icone sotto le schede, sopra lo sfondo. Le righe si dividono lo spazio lasciato dalle schede: tira su la maniglia sotto le schede per fare più posto. Tieni premuta un\'icona e trascinala per spostarla o fare una cartella.</string>
+    <string name="pg_togli_home">Togli dalla Home</string>
+    <string name="foglio_maniglia">Altezza delle schede</string>
+    <string name="foglio_maniglia_azione">Tocca per fare spazio alle icone o per allungare le schede; trascina per scegliere l\'altezza.</string>
+    <plurals name="pg_notifiche">
+        <item quantity="one">%1$d notifica</item>
+        <item quantity="other">%1$d notifiche</item>
+    </plurals>
     <string name="pg_colonne">Colonne: %1$d</string>
     <string name="pg_righe">Righe per schermo: %1$d</string>
     <string name="pg_righe_bolla">Righe: %1$d</string>

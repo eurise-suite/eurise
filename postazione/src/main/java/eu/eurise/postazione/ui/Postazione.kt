@@ -7,6 +7,12 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import eu.eurise.postazione.data.Griglia
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -183,7 +189,13 @@ fun PostazioneScreen(model: PostazioneModel, home: Flow<Unit>) {
                     ) {
                         if (modificaBolle) BarraModifica(model, col) { modificaBolle = false } else Testata(model, suCielo, Modifier)
                         Linguette(model, col, suCielo, onBolle = { modificaBolle = true }, onAggiungiBolla = { modificaBolle = true; chiediBolla++ })
-                        FoglioBolle(model, model.attiva, col, giri, modificaBolle, { modificaBolle = it }, Modifier.weight(1f), chiediBolla)
+                        SchedeEIcone(
+                            model, col, suCielo, largo, giri, modificaBolle, { modificaBolle = it }, chiediBolla, Modifier.weight(1f),
+                            onAggiungiIcona = { cartella ->
+                                scegliPer = if (cartella == null) "pagina:" + Griglia.HOME else "cartella:" + Griglia.HOME + "|" + cartella
+                                cercaSubito = false; cassetto = true
+                            },
+                        )
                     }
                     else -> CassettoCategorie(model, col, giri, onModifica = { editor = it })
                 }
@@ -255,6 +267,64 @@ fun PostazioneScreen(model: PostazioneModel, home: Flow<Unit>) {
             onGesti = { impostazioni = false; gestiAperti = true },
         )
     }
+}
+
+/**
+ * Sotto le linguette: il foglio delle bolle, la maniglia che ne cambia l'altezza (per linguetta) e, nello spazio che
+ * resta sopra lo sfondo, le icone della Home (richiesta del proprietario, 8 dicembre 2026). Trascinare la maniglia
+ * sceglie l'altezza; toccarla passa da tutto il foglio a circa due terzi e indietro. Mentre si modificano le bolle il
+ * foglio torna alto quanto tutto lo spazio.
+ */
+@Composable
+private fun SchedeEIcone(
+    model: PostazioneModel, col: Colori, suCielo: Color, largo: Boolean, giri: Int, modifica: Boolean, onModifica: (Boolean) -> Unit,
+    chiediBolla: Int, modifier: Modifier, onAggiungiIcona: (cartella: String?) -> Unit,
+) {
+    val l = model.attiva
+    var tira by remember(l.id) { mutableStateOf<Float?>(null) }
+    var misure by remember { mutableStateOf(false) }
+    val quota = model.altezzaFoglio(l)
+    val q = if (modifica) 1f else tira ?: quota
+    val maniglia = 24.dp
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val spazio = (maxHeight - maniglia).coerceAtLeast(0.dp)
+        val spazioPx = with(androidx.compose.ui.platform.LocalDensity.current) { spazio.toPx() }.coerceAtLeast(1f)
+        Column(Modifier.fillMaxSize()) {
+            FoglioBolle(model, l, col, giri, modifica, onModifica, Modifier.height(spazio * q), chiediBolla)
+            if (!modifica) {
+                val nome = stringResource(R.string.foglio_maniglia)
+                val aiuto = stringResource(R.string.foglio_maniglia_azione)
+                val cambia = { model.impostaAltezzaFoglio(l, if (quota >= 1f) 0.62f else 1f) }
+                Box(
+                    Modifier.fillMaxWidth().height(maniglia)
+                        .pointerInput(l.id) { detectTapGestures { cambia() } }
+                        .pointerInput(l.id, spazioPx) {
+                            detectVerticalDragGestures(
+                                onDragStart = { tira = model.altezzaFoglio(l) },
+                                onDragEnd = { tira?.let { model.impostaAltezzaFoglio(l, it) }; tira = null },
+                                onDragCancel = { tira = null },
+                            ) { ch, dy ->
+                                ch.consume()
+                                tira = ((tira ?: quota) + dy / spazioPx).coerceIn(Griglia.FOGLIO_MIN, 1f)
+                            }
+                        }
+                        .semantics { contentDescription = nome; stateDescription = aiuto; onClick { cambia(); true } },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(Modifier.size(width = 40.dp, height = 5.dp).background(suCielo.copy(alpha = if (tira != null) 0.9f else 0.5f), CircleShape))
+                }
+            }
+            if (q < 1f && !modifica) {
+                val d = model.disposizioneDi(Griglia.HOME)
+                GrigliaCaselle(
+                    model, Griglia.HOME, col, suCielo, if (largo) d.colonne + 2 else d.colonne, sempreIlPiu = false,
+                    modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp),
+                    onAggiungi = onAggiungiIcona, onGriglia = { misure = true },
+                )
+            }
+        }
+    }
+    if (misure) MisureGriglia(model, Griglia.HOME, onChiudi = { misure = false })
 }
 
 /** Uno scorrimento verso l'alto di almeno 60 dp. */

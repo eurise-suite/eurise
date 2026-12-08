@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -37,6 +39,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.launch
@@ -85,12 +94,12 @@ import kotlin.math.roundToInt
 @Composable
 internal fun TesseraApp(
     model: PostazioneModel, chiave: String, col: Colori, testo: Color, scelta: Boolean = false,
-    dimensione: Dp = 52.dp, nomi: Boolean = true,
-    onTocco: () -> Unit, onLungo: () -> Unit,
+    dimensione: Dp = 52.dp, nomi: Boolean = true, gesti: Boolean = true,
+    onTocco: () -> Unit = {}, onLungo: () -> Unit = {},
 ) {
     val haptic = LocalHapticFeedback.current
     Column(
-        Modifier.combinedClickable(onClick = onTocco, onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onLungo() })
+        (if (gesti) Modifier.combinedClickable(onClick = onTocco, onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onLungo() }) else Modifier)
             .padding(vertical = 2.dp)
             .semantics { if (!nomi) contentDescription = model.nomeDi(chiave) },
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -102,9 +111,28 @@ internal fun TesseraApp(
                 Modifier.size(20.dp).background(col.accento, CircleShape).border(2.dp, Color.White, CircleShape),
                 contentAlignment = Alignment.Center,
             ) { Icon(EuriseIcons.check(), null, Modifier.size(12.dp), tint = Color.White) }
+            else Pallino(model.numeroDi(chiave), dimensione)
         }
         if (nomi) NomeSotto(model.nomeDi(chiave), testo, dimensione)
     }
+}
+
+/**
+ * Il pallino delle notifiche sull'angolo di un'icona (richiesta del proprietario, 8 dicembre 2026): il numero, «99+»
+ * oltre. Solo con l'ascolto delle notifiche acceso; TalkBack lo legge insieme al nome.
+ */
+@Composable
+internal fun Pallino(numero: Int, dimensione: Dp) {
+    if (numero <= 0) return
+    val lato = (dimensione * 0.38f).coerceIn(16.dp, 22.dp)
+    val testo = if (numero > 99) "99+" else numero.toString()
+    val descrizione = androidx.compose.ui.res.pluralStringResource(R.plurals.pg_notifiche, numero, numero)
+    Box(
+        Modifier.offset(x = lato * 0.25f, y = -lato * 0.2f).height(lato).widthIn(min = lato)
+            .background(Color(0xFFD93A3A), CircleShape).border(1.5.dp, Color.White, CircleShape).padding(horizontal = 4.dp)
+            .semantics { contentDescription = descrizione },
+        contentAlignment = Alignment.Center,
+    ) { Text(testo, color = Color.White, fontSize = (lato.value * 0.55f).sp, fontWeight = FontWeight.Bold, maxLines = 1) }
 }
 
 @Composable
@@ -118,17 +146,21 @@ private fun NomeSotto(nome: String, testo: Color, dimensione: Dp) {
 /** Una cartella nella griglia: un riquadro della misura delle icone con dentro le prime quattro app, e il suo nome. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TesseraCartella(model: PostazioneModel, c: Casella.Cartella, col: Colori, d: Disposizione, onTocco: () -> Unit, onLungo: () -> Unit) {
+private fun TesseraCartella(
+    model: PostazioneModel, c: Casella.Cartella, col: Colori, d: Disposizione, testo: Color = col.inchiostro, lato: Dp = d.icona.dp,
+    gesti: Boolean = true, evidenziata: Boolean = false, onTocco: () -> Unit = {}, onLungo: () -> Unit = {},
+) {
     val haptic = LocalHapticFeedback.current
-    val lato = d.icona.dp
     val nome = c.nome.ifBlank { stringResource(R.string.pg_cartella) }
     Column(
-        Modifier.combinedClickable(onClick = onTocco, onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onLungo() })
+        (if (gesti) Modifier.combinedClickable(onClick = onTocco, onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onLungo() }) else Modifier)
             .padding(vertical = 2.dp).semantics { contentDescription = nome },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        Box(contentAlignment = Alignment.TopEnd) {
         Column(
-            Modifier.size(lato).background(col.riquadro, RoundedCornerShape(lato * 0.3f)).padding(lato * 0.1f),
+            Modifier.size(lato).background(col.riquadro, RoundedCornerShape(lato * 0.3f))
+                .then(if (evidenziata) Modifier.border(2.5.dp, col.accento, RoundedCornerShape(lato * 0.3f)) else Modifier).padding(lato * 0.1f),
             verticalArrangement = Arrangement.SpaceEvenly,
         ) {
             c.chiavi.take(4).chunked(2).forEach { riga ->
@@ -141,7 +173,9 @@ private fun TesseraCartella(model: PostazioneModel, c: Casella.Cartella, col: Co
                 }
             }
         }
-        if (d.nomi) NomeSotto(nome, col.inchiostro, lato)
+        Pallino(c.chiavi.sumOf { model.numeroDi(it) }, lato)
+        }
+        if (d.nomi) NomeSotto(nome, testo, lato)
     }
 }
 
@@ -156,16 +190,9 @@ fun PaginaUtente(
     model: PostazioneModel, pagina: Pagina, col: Colori, suCielo: Color, largo: Boolean,
     onAggiungi: (cartella: String?) -> Unit, onModifica: () -> Unit,
 ) {
-    val lista = model.appPagine[pagina.id].orEmpty()
     val d = model.disposizioni[pagina.id] ?: Disposizione()
-    val cartelle = lista.filterIsInstance<Casella.Cartella>()
-    var menu by remember { mutableStateOf<String?>(null) }
-    var aperta by remember { mutableStateOf<String?>(null) }
     var misure by remember { mutableStateOf(false) }
-    var cartellaPer by remember { mutableStateOf<String?>(null) }
-    var rinomina by remember { mutableStateOf<String?>(null) }
     val colonne = if (largo) d.colonne + 2 else d.colonne
-    val cartellaNome = stringResource(R.string.pg_cartella)
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(bottom = if (largo) 14.dp else 124.dp)) {
         Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 10.dp, top = 14.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -173,66 +200,220 @@ fun PaginaUtente(
             Icon(EuriseIcons.sliders(), stringResource(R.string.pg_griglia), Modifier.size(44.dp).clickable { misure = true }.padding(12.dp), tint = suCielo.copy(alpha = 0.8f))
             Icon(EuriseIcons.pencil(), stringResource(R.string.pg_titolo), Modifier.size(44.dp).clickable { onModifica() }.padding(12.dp), tint = suCielo.copy(alpha = 0.8f))
         }
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 10.dp).background(col.foglio, RoundedCornerShape(28.dp))) {
-            // Le righe scelte riempiono lo schermo; oltre, la griglia scorre.
-            val alta = ((maxHeight - 24.dp) / d.righe).coerceAtLeast(d.icona.dp + 8.dp)
-            LazyVerticalGrid(
-                GridCells.Fixed(colonne), Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 12.dp),
-            ) {
-                if (lista.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(stringResource(R.string.pg_vuota), color = col.sotto, fontSize = 13.5.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(16.dp))
-                }
-                items(lista, key = { it.id }) { c ->
-                    Box(Modifier.height(alta), contentAlignment = Alignment.Center) {
-                        when (c) {
-                            is Casella.App -> TesseraApp(
-                                model, c.chiave, col, col.inchiostro, dimensione = d.icona.dp, nomi = d.nomi,
-                                onTocco = { model.apri(c.chiave) }, onLungo = { menu = c.id },
-                            )
-                            is Casella.Cartella -> TesseraCartella(model, c, col, d, onTocco = { aperta = c.id }, onLungo = { menu = c.id })
-                        }
-                        DropdownMenu(menu == c.id, onDismissRequest = { menu = null }) {
-                            val voce: @Composable (String, () -> Unit) -> Unit = { t, fai -> DropdownMenuItem(text = { Text(t) }, onClick = { menu = null; fai() }) }
-                            voce(stringResource(R.string.b_prima)) { model.spostaInPagina(pagina.id, c.id, -1) }
-                            voce(stringResource(R.string.b_dopo)) { model.spostaInPagina(pagina.id, c.id, 1) }
+        GrigliaCaselle(
+            model, pagina.id, col, col.inchiostro, colonne, sempreIlPiu = true,
+            modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 10.dp).background(col.foglio, RoundedCornerShape(28.dp)),
+            onAggiungi = onAggiungi, onGriglia = { misure = true },
+        )
+    }
+    if (misure) MisureGriglia(model, pagina.id, onChiudi = { misure = false })
+}
+
+/**
+ * La griglia di app e cartelle di una pagina a sinistra o della Home (richiesta del proprietario, 8 dicembre 2026: «le
+ * icone possono essere spostate facilmente»). Tocco apre; pressione lunga e trascinamento sposta l'icona al posto di
+ * un'altra, e lasciata **sopra** un'app fa una cartella con le due (sopra una cartella ci entra); pressione lunga senza
+ * muoversi apre le scelte (prima, dopo, cartella, togli, griglia). Le righe scelte si dividono l'altezza; oltre, la
+ * griglia scorre. Ogni icona ha il pallino delle notifiche.
+ */
+@Composable
+internal fun GrigliaCaselle(
+    model: PostazioneModel, id: String, col: Colori, testo: Color, colonne: Int, sempreIlPiu: Boolean,
+    modifier: Modifier, onAggiungi: (cartella: String?) -> Unit, onGriglia: () -> Unit,
+) {
+    val lista = model.appPagine[id].orEmpty()
+    val d = model.disposizioneDi(id)
+    val cartelle = lista.filterIsInstance<Casella.Cartella>()
+    var menu by remember { mutableStateOf<String?>(null) }
+    var aperta by remember { mutableStateOf<String?>(null) }
+    var cartellaPer by remember { mutableStateOf<String?>(null) }
+    var rinomina by remember { mutableStateOf<String?>(null) }
+    val cartellaNome = stringResource(R.string.pg_cartella)
+    val haptic = LocalHapticFeedback.current
+    // Il trascinamento: la casella presa, dove sta il dito (coordinate dello schermo), i riquadri delle caselle.
+    var presa by remember { mutableStateOf<String?>(null) }
+    var dito by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+    var origine by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+    val riquadri = remember(id) { HashMap<Int, androidx.compose.ui.geometry.Rect>() }
+    val posti = colonne * d.righe
+    // Il + resta nell'ultima casella: sulle pagine sempre, sulla Home solo se c'è posto nelle righe scelte (o è vuota).
+    val voci: List<Casella?> = if (sempreIlPiu || lista.size < posti || lista.isEmpty()) lista + null else lista
+    // Dove cadrebbe adesso: la casella sotto il dito e se il dito è nel suo centro (cartella).
+    // Letto al momento (non dalla composizione in cui è partito il gesto): dove sta il dito adesso.
+    val trova: () -> Pair<Int, Boolean>? = {
+        riquadri.entries.firstOrNull { (_, r) -> r.contains(dito) }?.let { (i, r) ->
+            val dentro = androidx.compose.ui.geometry.Rect(r.center, 0f).inflate(minOf(r.width, r.height) * 0.28f)
+            i to dentro.contains(dito)
+        }
+    }
+    val lascia: () -> Unit = {
+        val p = presa
+        val dove = trova()
+        presa = null
+        if (p != null && dove != null) {
+            val bersaglio = voci.getOrNull(dove.first)
+            when {
+                bersaglio == null -> model.mettiInPagina(id, p, lista.size)
+                bersaglio.id == p -> Unit
+                dove.second && !Griglia.eCartella(p) -> model.unisciInPagina(id, p, bersaglio.id)
+                else -> model.mettiInPagina(id, p, dove.first)
+            }
+        }
+    }
+
+    val sotto: Pair<Int, Boolean>? = if (presa != null) trova() else null
+    val lasciaOra by androidx.compose.runtime.rememberUpdatedState(lascia)
+    val aggiungiOra by androidx.compose.runtime.rememberUpdatedState(onAggiungi)
+
+    BoxWithConstraints(modifier.onGloballyPositioned { origine = it.positionInRoot() }) {
+        val nomeAlto = if (d.nomi) 22.dp else 0.dp
+        val alta = ((maxHeight - 16.dp) / d.righe).coerceAtLeast(d.icona.dp + nomeAlto + 6.dp)
+        val lato = d.icona.dp.coerceAtMost(maxWidth / colonne - 8.dp).coerceAtLeast(24.dp)
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState(), enabled = presa == null).padding(vertical = 8.dp)) {
+            if (lista.isEmpty() && sempreIlPiu) Text(
+                stringResource(R.string.pg_vuota), color = col.sotto, fontSize = 13.5.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+            )
+            voci.chunked(colonne).forEachIndexed { r, riga ->
+                Row(Modifier.fillMaxWidth().height(alta)) {
+                    riga.forEachIndexed { cIndice, c ->
+                        val indice = r * colonne + cIndice
+                        val sopra = sotto?.first == indice && presa != null && c?.id != presa
+                        Box(
+                            Modifier.weight(1f).fillMaxHeight()
+                                .onGloballyPositioned { riquadri[indice] = it.boundsInRoot() }
+                                .then(if (sopra && sotto?.second != true) Modifier.background(col.accento.copy(alpha = 0.10f), RoundedCornerShape(16.dp)) else Modifier)
+                                .graphicsLayer { alpha = if (c != null && c.id == presa) 0.25f else 1f }
+                                .pointerInput(c?.id ?: "+", indice) {
+                                    gestiCasella(
+                                        onTocco = {
+                                            when (c) {
+                                                null -> aggiungiOra(null)
+                                                is Casella.App -> model.apri(c.chiave)
+                                                is Casella.Cartella -> aperta = c.id
+                                            }
+                                        },
+                                        onPresa = { punto ->
+                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            if (c != null) { presa = c.id; dito = (riquadri[indice]?.topLeft ?: androidx.compose.ui.geometry.Offset.Zero) + punto }
+                                        },
+                                        onMuovi = { delta -> if (presa != null) dito += delta },
+                                        onLascia = { mosso -> if (mosso || c == null) { if (c == null) menu = "+" else lasciaOra() } else { presa = null; menu = c.id } },
+                                    )
+                                }
+                                .semantics(mergeDescendants = true) {
+                                    onClick { when (c) { null -> aggiungiOra(null); is Casella.App -> model.apri(c.chiave); is Casella.Cartella -> aperta = c.id }; true }
+                                    onLongClick { menu = c?.id ?: "+"; true }
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
                             when (c) {
-                                is Casella.App -> {
-                                    voce(stringResource(R.string.pg_cartella_nuova)) { cartellaPer = c.chiave }
-                                    cartelle.forEach { f -> voce(stringResource(R.string.pg_in_cartella, f.nome.ifBlank { cartellaNome })) { model.inCartella(pagina.id, c.chiave, f.id) } }
-                                    voce(stringResource(R.string.pg_togli_app)) { model.togliDaPagina(pagina.id, c.chiave) }
+                                null -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Box(Modifier.size(lato).border(1.5.dp, testo.copy(alpha = 0.45f), CircleShape), contentAlignment = Alignment.Center) {
+                                        Icon(EuriseIcons.plus(), stringResource(R.string.aggiungi_app), Modifier.size(lato * 0.42f), tint = testo.copy(alpha = 0.85f))
+                                    }
+                                    if (d.nomi) Text(stringResource(R.string.aggiungi_app), color = testo.copy(alpha = 0.85f), fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 5.dp))
                                 }
-                                is Casella.Cartella -> {
-                                    voce(stringResource(R.string.lg_rinomina)) { rinomina = c.id }
-                                    voce(stringResource(R.string.pg_sciogli)) { model.sciogliCartella(pagina.id, c.id) }
+                                is Casella.App -> TesseraApp(model, c.chiave, col, testo, dimensione = lato, nomi = d.nomi, gesti = false)
+                                is Casella.Cartella -> TesseraCartella(model, c, col, d, testo, lato, gesti = false, evidenziata = sopra && sotto?.second == true)
+                            }
+                            if (sopra && sotto?.second == true && c is Casella.App) Box(
+                                Modifier.size(lato + 10.dp).border(2.5.dp, col.accento, RoundedCornerShape((lato + 10.dp) * 0.3f)).align(Alignment.TopCenter),
+                            )
+                            DropdownMenu(menu == (c?.id ?: "+"), onDismissRequest = { menu = null }) {
+                                val voce: @Composable (String, () -> Unit) -> Unit = { t, fai -> DropdownMenuItem(text = { Text(t) }, onClick = { menu = null; fai() }) }
+                                when (c) {
+                                    null -> voce(stringResource(R.string.aggiungi_app)) { onAggiungi(null) }
+                                    is Casella.App -> {
+                                        voce(stringResource(R.string.b_prima)) { model.spostaInPagina(id, c.id, -1) }
+                                        voce(stringResource(R.string.b_dopo)) { model.spostaInPagina(id, c.id, 1) }
+                                        voce(stringResource(R.string.pg_cartella_nuova)) { cartellaPer = c.chiave }
+                                        cartelle.forEach { f -> voce(stringResource(R.string.pg_in_cartella, f.nome.ifBlank { cartellaNome })) { model.inCartella(id, c.chiave, f.id) } }
+                                        voce(stringResource(if (Griglia.eHome(id)) R.string.pg_togli_home else R.string.pg_togli_app)) { model.togliDaPagina(id, c.chiave) }
+                                    }
+                                    is Casella.Cartella -> {
+                                        voce(stringResource(R.string.b_prima)) { model.spostaInPagina(id, c.id, -1) }
+                                        voce(stringResource(R.string.b_dopo)) { model.spostaInPagina(id, c.id, 1) }
+                                        voce(stringResource(R.string.lg_rinomina)) { rinomina = c.id }
+                                        voce(stringResource(R.string.pg_sciogli)) { model.sciogliCartella(id, c.id) }
+                                    }
                                 }
+                                voce(stringResource(R.string.pg_griglia) + "…") { onGriglia() }
                             }
                         }
                     }
+                    repeat(colonne - riga.size) { Spacer(Modifier.weight(1f)) }
                 }
-                item(key = "+") {
-                    Box(Modifier.height(alta), contentAlignment = Alignment.Center) {
-                        Column(Modifier.clickable { onAggiungi(null) }.padding(vertical = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(Modifier.size(d.icona.dp).border(1.5.dp, col.accento.copy(alpha = 0.5f), CircleShape), contentAlignment = Alignment.Center) {
-                                Icon(EuriseIcons.plus(), stringResource(R.string.aggiungi_app), Modifier.size(d.icona.dp * 0.42f), tint = col.accento)
-                            }
-                            if (d.nomi) Text(stringResource(R.string.aggiungi_app), color = col.accento, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
-                                overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 5.dp))
-                        }
-                    }
+            }
+        }
+        // L'icona presa segue il dito, un po' più grande.
+        val k = presa
+        if (k != null) {
+            val c = lista.firstOrNull { it.id == k }
+            val dens = androidx.compose.ui.platform.LocalDensity.current
+            val meta = with(dens) { (lato / 2).toPx() }
+            Box(Modifier.offset { androidx.compose.ui.unit.IntOffset((dito.x - origine.x - meta).roundToInt(), (dito.y - origine.y - meta).roundToInt()) }
+                .graphicsLayer { scaleX = 1.12f; scaleY = 1.12f; shadowElevation = 12f; shape = CircleShape; clip = false }) {
+                when (c) {
+                    is Casella.App -> if (Siti.eSito(c.chiave)) IconaSito(model.nomeDi(c.chiave), col.accento, lato, col.notte) else IconaApp(model.telefono, c.chiave, lato, col.notte)
+                    is Casella.Cartella -> TesseraCartella(model, c, col, d.copy(nomi = false), testo, lato, gesti = false)
+                    null -> Unit
                 }
             }
         }
     }
     cartelle.firstOrNull { it.id == aperta }?.let { c ->
-        CartellaAperta(model, pagina.id, c, col, d, onAggiungi = { aperta = null; onAggiungi(c.id) }, onRinomina = { rinomina = c.id }, onChiudi = { aperta = null })
+        CartellaAperta(model, id, c, col, d, onAggiungi = { aperta = null; onAggiungi(c.id) }, onRinomina = { rinomina = c.id }, onChiudi = { aperta = null })
     }
-    if (misure) MisureGriglia(model, pagina.id, onChiudi = { misure = false })
     cartellaPer?.let { k ->
-        TestoDialog(stringResource(R.string.pg_cartella_nuova), "", onOk = { model.nuovaCartella(pagina.id, k, it) }, onChiudi = { cartellaPer = null })
+        TestoDialog(stringResource(R.string.pg_cartella_nuova), "", onOk = { model.nuovaCartella(id, k, it) }, onChiudi = { cartellaPer = null })
     }
     cartelle.firstOrNull { it.id == rinomina }?.let { c ->
-        TestoDialog(stringResource(R.string.lg_rinomina), c.nome, onOk = { model.rinominaCartella(pagina.id, c.id, it) }, onChiudi = { rinomina = null })
+        TestoDialog(stringResource(R.string.lg_rinomina), c.nome, onOk = { model.rinominaCartella(id, c.id, it) }, onChiudi = { rinomina = null })
+    }
+}
+
+/**
+ * I gesti di una casella: tocco breve; pressione lunga che prende l'icona ([onPresa], punto nella casella), poi i
+ * movimenti del dito ([onMuovi]) e il rilascio ([onLascia], vero se il dito si è mosso). Un dito che si muove prima della
+ * pressione lunga non è preso: lo usa lo scorrimento della griglia (o delle pagine).
+ */
+private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.gestiCasella(
+    onTocco: () -> Unit, onPresa: (androidx.compose.ui.geometry.Offset) -> Unit,
+    onMuovi: (androidx.compose.ui.geometry.Offset) -> Unit, onLascia: (Boolean) -> Unit,
+) {
+    awaitEachGesture {
+        val giu = awaitFirstDown(requireUnconsumed = false)
+        var alzato: androidx.compose.ui.input.pointer.PointerInputChange? = null
+        var lontano = false
+        val fine = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+            while (true) {
+                val e = awaitPointerEvent()
+                val c = e.changes.firstOrNull { it.id == giu.id } ?: break
+                if (!c.pressed) { alzato = c; break }
+                if (c.isConsumed || (c.position - giu.position).getDistance() > viewConfiguration.touchSlop) { lontano = true; break }
+            }
+        }
+        val su = alzato
+        when {
+            su != null -> { su.consume(); onTocco() }
+            lontano || fine != null -> Unit
+            else -> {
+                onPresa(giu.position)
+                var mosso = 0f
+                while (true) {
+                    val e = awaitPointerEvent()
+                    val c = e.changes.firstOrNull { it.id == giu.id } ?: break
+                    if (!c.pressed) { c.consume(); break }
+                    val delta = c.position - c.previousPosition
+                    mosso += delta.getDistance()
+                    c.consume()
+                    onMuovi(delta)
+                }
+                onLascia(mosso > viewConfiguration.touchSlop)
+            }
+        }
     }
 }
 
@@ -294,7 +475,8 @@ private fun CartellaAperta(
 @Composable
 internal fun MisureGriglia(model: PostazioneModel, pagina: String, onChiudi: () -> Unit) {
     val d = model.disposizioneDi(pagina)
-    val bolla = Griglia.eBolla(pagina)
+    val bolla = Griglia.piccola(pagina)
+    val home = Griglia.eHome(pagina)
     AlertDialog(
         onDismissRequest = onChiudi,
         title = { Text(stringResource(R.string.pg_griglia)) },
@@ -316,11 +498,11 @@ internal fun MisureGriglia(model: PostazioneModel, pagina: String, onChiudi: () 
                     Switch(d.nomi, onCheckedChange = { model.disponi(pagina, d.copy(nomi = it)) })
                 }
                 TextButton({ model.riempiConPiuUsate(pagina) }, Modifier.padding(top = 4.dp)) { Text("+ " + stringResource(R.string.pg_riempi)) }
-                Text(stringResource(if (bolla) R.string.b_mie_app_aiuto else R.string.pg_griglia_aiuto), fontSize = 12.sp)
+                Text(stringResource(when { home -> R.string.pg_home_aiuto; bolla -> R.string.b_mie_app_aiuto; else -> R.string.pg_griglia_aiuto }), fontSize = 12.sp)
             }
         },
         confirmButton = { TextButton(onChiudi) { Text(stringResource(R.string.imp_fatto)) } },
-        dismissButton = { TextButton({ model.disponi(pagina, if (bolla) Disposizione.BOLLA else Disposizione()) }) { Text(stringResource(R.string.pg_come_prima)) } },
+        dismissButton = { TextButton({ model.disponi(pagina, when { home -> Disposizione.HOME; bolla -> Disposizione.BOLLA; else -> Disposizione() }) }) { Text(stringResource(R.string.pg_come_prima)) } },
     )
 }
 
@@ -498,7 +680,10 @@ fun CassettoCategorie(model: PostazioneModel, col: Colori, giri: Int, onModifica
                                 model.spostaApp(scelte, categoria?.id, c.id, copia = true); scelte = emptyList(); destinazione = null
                             })
                         }
-                        // Anche nelle pagine a sinistra della Home.
+                        // Anche sulla Home, sotto le schede, e nelle pagine a sinistra.
+                        DropdownMenuItem(text = { Text(stringResource(R.string.pg_home)) }, leadingIcon = { Icon(EuriseIcons.grid(), null) }, onClick = {
+                            scelte.forEach { model.aggiungiAPagina(Griglia.HOME, it) }; scelte = emptyList(); destinazione = null
+                        })
                         model.pagine.forEach { p ->
                             DropdownMenuItem(text = { Text(p.nome) }, leadingIcon = { Icon(EuriseIcons.chevronLeft(), null) }, onClick = {
                                 scelte.forEach { model.aggiungiAPagina(p.id, it) }; scelte = emptyList(); destinazione = null

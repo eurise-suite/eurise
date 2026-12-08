@@ -99,7 +99,8 @@ data class InCoda(val id: Long, val titolo: String, val sotto: String)
 /**
  * «Da rispondere» e la musica che suona: servono l'accesso alle notifiche di Android, **spento di base**. Si accende
  * dalla Postazione dopo la spiegazione, si spegne da lì o dalle impostazioni di Android. Di ogni notifica si guardano
- * solo messaggi, posta e chiamate perse, e si tengono in memoria titolo, testo e ora finché la notifica c'è: niente
+ * solo messaggi, posta e chiamate perse, e si tengono in memoria titolo, testo e ora finché la notifica c'è (delle altre
+ * solo quante sono per app, per i pallini sulle icone): niente
  * viene scritto su disco e la Postazione non ha il permesso di rete.
  */
 class AscoltoService : NotificationListenerService() {
@@ -114,6 +115,7 @@ class AscoltoService : NotificationListenerService() {
     override fun onListenerDisconnected() {
         istanza = null
         avvisi.value = emptyList()
+        contate.value = emptyMap()
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) = aggiorna()
@@ -122,7 +124,7 @@ class AscoltoService : NotificationListenerService() {
 
     internal fun aggiorna() {
         // Spento dalla Postazione o dal centro privacy: nulla in memoria, anche se Android tiene ancora l'accesso.
-        if (!Uso.Notifiche.acceso(this)) { avvisi.value = emptyList(); return }
+        if (!Uso.Notifiche.acceso(this)) { avvisi.value = emptyList(); contate.value = emptyMap(); return }
         val attive = runCatching { activeNotifications }.getOrNull() ?: return
         val ora = System.currentTimeMillis()
         val pausa = ora < fino
@@ -138,9 +140,25 @@ class AscoltoService : NotificationListenerService() {
         // tutta la conversazione, e un messaggio nuovo arriva con un'ora più recente (prima restava nascosto per sempre).
         val chiavi = attive.mapTo(HashSet()) { it.key }
         nascosti.value = nascosti.value.filterKeys { it in chiavi }
+        contate.value = conta(visibili)
         avvisi.value = (visibili.mapNotNull { leggi(it) } + soloRiassunti(visibili))
             .filter { a -> nascosti.value[a.chiave]?.let { a.quando > it } ?: true }
             .sortedByDescending { it.quando }.take(MAX)
+    }
+
+    /**
+     * Quante notifiche ha ogni app, per i pallini sulle icone (richiesta del proprietario, 8 dicembre 2026): solo il
+     * numero, di nessuna si legge il contenuto. Non contano quelle fisse (musica, navigazione, servizi), né i riassunti
+     * di un gruppo che ha anche le notifiche singole, né quelle della Postazione stessa.
+     */
+    private fun conta(attive: List<StatusBarNotification>): Map<String, Int> {
+        val conFigli = attive.filter { it.isGroup && it.notification?.let { n -> n.flags and Notification.FLAG_GROUP_SUMMARY == 0 } == true }
+            .mapTo(HashSet()) { it.packageName + "|" + it.groupKey }
+        return attive.filter { sbn ->
+            val n = sbn.notification ?: return@filter false
+            !sbn.isOngoing && sbn.isClearable && sbn.packageName != packageName &&
+                !(n.flags and Notification.FLAG_GROUP_SUMMARY != 0 && (sbn.packageName + "|" + sbn.groupKey) in conFigli)
+        }.groupingBy { it.packageName }.eachCount()
     }
 
     /**
@@ -246,6 +264,9 @@ class AscoltoService : NotificationListenerService() {
 
         /** Solo in memoria: si svuota quando l'accesso si spegne o l'app si chiude. */
         val avvisi = MutableStateFlow<List<Avviso>>(emptyList())
+
+        /** Quante notifiche ha ogni app (pacchetto → numero), per i pallini sulle icone; solo in memoria. */
+        val contate = MutableStateFlow<Map<String, Int>>(emptyMap())
 
         /**
          * Gli avvisi «visti» (chiave e ora della notifica vista): spariscono dalla Postazione finché quella notifica c'è;

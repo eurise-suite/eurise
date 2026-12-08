@@ -135,6 +135,32 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
     private var manuale by mutableStateOf(prefs.getString(K_MANUALE_ID, null))
     private var autoAllaScelta by mutableStateOf(prefs.getString(K_AUTO, null)?.let { runCatching { Scheda.valueOf(it) }.getOrNull() })
 
+    /**
+     * Quanto è alto il foglio delle bolle di ogni linguetta, da 0 a 1 dello spazio sotto le linguette (richiesta del
+     * proprietario, 8 dicembre 2026); sotto, lo spazio libero tiene la griglia della Home. Di partenza tutto il foglio.
+     */
+    var altezzeFoglio by mutableStateOf(prefs.all.filterKeys { it.startsWith(K_FOGLIO) }.mapNotNull { (k, v) -> (v as? Float)?.let { k.removePrefix(K_FOGLIO) to it } }.toMap()); private set
+    fun altezzaFoglio(l: Linguetta): Float = (altezzeFoglio[l.id] ?: 1f).coerceIn(Griglia.FOGLIO_MIN, 1f)
+    fun impostaAltezzaFoglio(l: Linguetta, quota: Float) {
+        val q = quota.coerceIn(Griglia.FOGLIO_MIN, 1f).let { if (it > 0.96f) 1f else it }
+        altezzeFoglio = altezzeFoglio + (l.id to q)
+        prefs.edit().putFloat(K_FOGLIO + l.id, q).apply()
+    }
+
+    /** Quante notifiche ha ogni app (pacchetto → numero), per i pallini sulle icone; vuoto con l'ascolto spento. */
+    var notificheApp by mutableStateOf<Map<String, Int>>(emptyMap()); private set
+
+    /**
+     * Il numero sul pallino di un'icona: le notifiche del suo pacchetto. Niente per siti e webapp (le loro notifiche sono
+     * del browser) e per i pacchetti con più icone (le sezioni dell'app Eurise: non si sa di quale sia la notifica).
+     */
+    fun numeroDi(chiave: String): Int {
+        if (Siti.eSito(chiave) || Webapp.eWebapp(chiave)) return 0
+        val pkg = chiave.substringBefore('/')
+        val n = notificheApp[pkg] ?: return 0
+        return if (app.count { it.pacchetto == pkg } > 1) 0 else n
+    }
+
     /** Accesso alle notifiche acceso (da Android): «Da rispondere» e musica. */
     var ascolto by mutableStateOf(false); private set
     var avvisi by mutableStateOf<List<Avviso>>(emptyList()); private set
@@ -191,6 +217,7 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
     init {
         viewModelScope.launch { AscoltoService.avvisi.collect { notifiche = it; unisci() } }
         viewModelScope.launch { AscoltoService.fermate.collect { inAttesa = it.size } }
+        viewModelScope.launch { AscoltoService.contate.collect { notificheApp = it } }
     }
 
     fun aggiorna() {
@@ -321,7 +348,8 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
         gruppi = dock.associate { c -> c.id to appDi(c, chiavi, insieme) }
         ricalcolaMusica(chiavi)
         disposizioni = pagine.associate { p -> p.id to Disposizione.leggi(prefs.getString(K_PAGINA_GRIGLIA + p.id, null)) } +
-            linguette.associate { l -> Griglia.bolla(l.id).let { it to leggiDisposizione(it) } }
+            linguette.associate { l -> Griglia.bolla(l.id).let { it to leggiDisposizione(it) } } +
+            (Griglia.HOME to leggiDisposizione(Griglia.HOME))
         val riempi = prefs.getString(K_PAGINA_RIEMPI, null)
         appPagine = pagine.associate { p ->
             val lette = Griglia.leggi(prefs.getString(K_PAGINA_APP + p.id, null), insieme) ?: emptyList()
@@ -335,16 +363,20 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
         } + linguette.associate { l ->
             // La bolla «Le mie app» di ogni linguetta: solo le app scelte, nessun riempimento da solo.
             Griglia.bolla(l.id).let { it to (Griglia.leggi(prefs.getString(K_PAGINA_APP + it, null), insieme) ?: emptyList()) }
-        }
+        } + (Griglia.HOME to (Griglia.leggi(prefs.getString(K_PAGINA_APP + Griglia.HOME, null), insieme) ?: emptyList()))
     }
 
     private fun leggiDisposizione(id: String): Disposizione = prefs.getString(K_PAGINA_GRIGLIA + id, null).let {
-        if (Griglia.eBolla(id)) Disposizione.leggi(it, Disposizione.BOLLA, Disposizione.RIGHE_BOLLA) else Disposizione.leggi(it)
+        when {
+            Griglia.eBolla(id) -> Disposizione.leggi(it, Disposizione.BOLLA, Disposizione.RIGHE_BOLLA)
+            Griglia.eHome(id) -> Disposizione.leggi(it, Disposizione.HOME, Disposizione.RIGHE_BOLLA)
+            else -> Disposizione.leggi(it)
+        }
     }
 
     /** Le misure della griglia [id] (pagina o bolla «Le mie app»), quelle di partenza se non sono mai state cambiate. */
     fun disposizioneDi(id: String): Disposizione =
-        disposizioni[id] ?: if (Griglia.eBolla(id)) Disposizione.BOLLA else Disposizione()
+        disposizioni[id] ?: when { Griglia.eBolla(id) -> Disposizione.BOLLA; Griglia.eHome(id) -> Disposizione.HOME; else -> Disposizione() }
 
     /**
      * Una bolla chiede di scegliere un'app nel cassetto (`pagina:bolla.<linguetta>`): la Postazione apre il cassetto e
@@ -534,6 +566,10 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
     fun fuoriDaCartella(id: String, cartella: String, chiave: String) = griglia(id) { Griglia.fuori(it, cartella, chiave) }
     fun spostaInCartella(id: String, cartella: String, chiave: String, verso: Int) = griglia(id) { Griglia.spostaDentro(it, cartella, chiave, verso) }
     fun sciogliCartella(id: String, cartella: String) = griglia(id) { Griglia.sciogli(it, cartella) }
+    /** Trascinamento: la casella al posto [indice] della griglia [id]. */
+    fun mettiInPagina(id: String, casella: String, indice: Int) = griglia(id) { Griglia.metti(it, casella, indice) }
+    /** Trascinamento: l'app sopra un'altra (cartella nuova) o sopra una cartella (ci entra). */
+    fun unisciInPagina(id: String, app: String, su: String) = griglia(id) { Griglia.unisci(it, app, su, Griglia.CARTELLA + System.currentTimeMillis()) }
     fun rinominaCartella(id: String, cartella: String, nome: String) = griglia(id) { Griglia.rinomina(it, cartella, nome) }
 
     /** Aggiunge in fondo alla pagina le più usate che mancano, quante ne stanno in uno schermo. */
@@ -1028,5 +1064,6 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
         const val K_CRONO = "orologio.cronometro"
         const val K_TIMER = "orologio.timer"
         const val K_OROLOGIO_IN_BOLLA = "orologio.in.bolla"
+        const val K_FOGLIO = "foglio.alto."
     }
 }

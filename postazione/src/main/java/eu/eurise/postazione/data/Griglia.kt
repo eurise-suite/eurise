@@ -21,6 +21,12 @@ data class Disposizione(
         val BOLLA = Disposizione(colonne = 4, righe = 2, icona = 48)
         val RIGHE_BOLLA = 1..6
 
+        /**
+         * Le icone sopra lo sfondo della Home, sotto le schede (richiesta del proprietario, 8 dicembre 2026): di partenza
+         * cinque colonne e due righe; le righe vanno da una a sei e si dividono lo spazio lasciato libero dalle schede.
+         */
+        val HOME = Disposizione(colonne = 5, righe = 2, icona = 48)
+
         fun leggi(testo: String?, d: Disposizione = Disposizione(), righe: IntRange = RIGHE): Disposizione {
             val p = testo.orEmpty().split('\t')
             return Disposizione(
@@ -55,6 +61,17 @@ sealed interface Casella {
 object Griglia {
     const val CARTELLA = "dir:"
     private const val BOLLA = "bolla."
+
+    /** La griglia della Home, sotto le schede: si salva come una pagina con questo id. */
+    const val HOME = "home"
+
+    fun eHome(id: String) = id == HOME
+
+    /** Il foglio delle bolle sopra la griglia della Home non scende sotto un quarto dello spazio. */
+    const val FOGLIO_MIN = 0.25f
+
+    /** Le griglie piccole (bolla «Le mie app» e Home): righe da una a sei, misure di partenza loro. */
+    fun piccola(id: String) = eBolla(id) || eHome(id)
 
     /**
      * La griglia della bolla «Le mie app» di una linguetta: si salva come una pagina con questo id (stesse chiavi
@@ -109,6 +126,39 @@ object Griglia {
     fun sposta(l: List<Casella>, id: String, verso: Int): List<Casella> {
         val i = l.indexOfFirst { it.id == id }
         return Pagine.sposta(l, i, verso)
+    }
+
+    /**
+     * Trascinamento: la casella [id] va al posto [indice] (contato prima di toglierla); oltre la fine va in fondo.
+     */
+    fun metti(l: List<Casella>, id: String, indice: Int): List<Casella> {
+        val da = l.indexOfFirst { it.id == id }
+        if (da < 0) return l
+        val c = l[da]
+        val senza = l.toMutableList().apply { removeAt(da) }
+        senza.add(indice.coerceIn(0, senza.size), c)
+        return senza
+    }
+
+    /**
+     * Trascinamento di un'app sopra un'altra casella: sopra un'app nasce una cartella al posto di quella, con dentro
+     * prima lei e poi l'app trascinata; sopra una cartella l'app va in fondo alla cartella. Una cartella trascinata
+     * sopra un'altra casella non si unisce (si sposta e basta: lo decide chi chiama).
+     */
+    fun unisci(l: List<Casella>, trascinata: String, su: String, idNuova: String): List<Casella> {
+        val app = l.firstOrNull { it.id == trascinata } as? Casella.App ?: return l
+        val bersaglio = l.firstOrNull { it.id == su } ?: return l
+        if (bersaglio.id == app.id) return l
+        return when (bersaglio) {
+            is Casella.Cartella -> inCartella(l, app.chiave, bersaglio.id)
+            is Casella.App -> l.mapNotNull { c ->
+                when (c.id) {
+                    app.id -> null
+                    bersaglio.id -> Casella.Cartella(idNuova, "", listOf(bersaglio.chiave, app.chiave))
+                    else -> c
+                }
+            }
+        }
     }
 
     /** Una cartella nuova al posto dell'app [chiave], con dentro quell'app. */

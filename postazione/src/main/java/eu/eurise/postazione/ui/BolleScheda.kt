@@ -122,7 +122,9 @@ fun FoglioBolle(
     LaunchedEffect(chiediAggiungi) { if (chiediAggiungi > 0) aggiungi = true }
     // Con la tastiera aperta (risposta scritta in una notifica aperta) il foglio si accorcia e il campo resta in vista.
     LazyColumn(
-        modifier.fillMaxWidth().imePadding().padding(horizontal = 10.dp).background(col.foglio, forma), state = stato,
+        // Ritagliato con la sua forma: una bolla tagliata dal bordo in basso non esce più dagli angoli tondi (prova del
+        // proprietario, 8 dicembre 2026: angolo bianco squadrato sotto «Da rispondere»).
+        modifier.fillMaxWidth().imePadding().padding(horizontal = 10.dp).clip(forma).background(col.foglio), state = stato,
         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
