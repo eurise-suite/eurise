@@ -35,6 +35,16 @@
             android:exported="false"
             android:screenOrientation="sensorLandscape" />
 
+        <!-- Office avvisa quando cambia l'interruttore delle macro: il motore inattivo si chiude (solo app della suite). -->
+        <receiver
+            android:name="org.libreoffice.androidlib.EuriseSuite$Macros"
+            android:exported="true"
+            android:permission="${suitePermission}">
+            <intent-filter>
+                <action android:name="eu.eurise.action.OFFICE_MACROS" />
+            </intent-filter>
+        </receiver>
+
         <!-- Le ultime uscite del motore per il rapporto del problema di Office (OffRapporto): solo app della suite. -->
         <provider
             android:name="eu.eurise.office.motore.Uscite"

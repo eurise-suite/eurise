@@ -176,7 +176,7 @@ class OfficeActivity : ComponentActivity(), HomeActions {
                                     }
                                     // Accendere passa dalla spiegazione; spegnere vale subito, senza conferme.
                                     androidx.compose.material3.Switch(checked = macros, onCheckedChange = { on ->
-                                        if (on) askMacros = true else { macros = false; OfficePrefs.setMacros(this@OfficeActivity, false) }
+                                        if (on) askMacros = true else { macros = false; OfficePrefs.setMacros(this@OfficeActivity, false); Engine.macrosChanged(this@OfficeActivity, false) }
                                     })
                                 }
                                 AccentChooser(
@@ -204,7 +204,7 @@ class OfficeActivity : ComponentActivity(), HomeActions {
                         back = stringResource(R.string.office_macros_back),
                         score = 7, where = eu.eurise.core.designsystem.component.Jurisdiction.Phone,
                         onDismiss = { askMacros = false },
-                        onAccept = { askMacros = false; macros = true; OfficePrefs.setMacros(this@OfficeActivity, true) },
+                        onAccept = { askMacros = false; macros = true; OfficePrefs.setMacros(this@OfficeActivity, true); Engine.macrosChanged(this@OfficeActivity, true) },
                     )
                 }
                 if (cloudSheet) {

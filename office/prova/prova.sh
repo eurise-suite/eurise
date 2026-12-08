@@ -329,8 +329,8 @@ with zipfile.ZipFile("macro.odt", "w") as z:
         z.writestr(f, t, zipfile.ZIP_DEFLATED)
 PY
 }
-prova_macro() { # fase (prima | spente | accese | da-office) [extra per am start]
-	local fase=$1 extra=${2:-} id v ok xcu
+prova_macro() { # fase (prima | spente | accese | da-office) [extra per am start] [nome del documento]
+	local fase=$1 extra=${2:-} doc=${3:-macro.odt} id v ok xcu W H
 	echo "## Macro nei documenti: $fase" >> "$sum"
 	adb shell "rm -f /data/data/$MOTORE_PKG/cache/macro-partita.txt"
 	adb logcat -c
@@ -340,32 +340,29 @@ prova_macro() { # fase (prima | spente | accese | da-office) [extra per am start
 			--grant-read-uri-permission --grant-write-uri-permission -n "$PKG/$LO" 2>&1 | grep -E "Status|Error" >> "$sum"
 	else
 		# Il documento nella cartella del motore, aperto con file:// (il ramo SCHEME_FILE di LOActivity).
-		adb shell "$RUN_AS $MOTORE_PKG sh -c 'mkdir -p files && cat /data/local/tmp/macro.odt > files/macro.odt'"
+		adb shell "$RUN_AS $MOTORE_PKG sh -c 'mkdir -p files && cat /data/local/tmp/macro.odt > files/$doc'"
 		adb shell am start -W -a android.intent.action.VIEW -t application/vnd.oasis.opendocument.text \
-			-d "file:///data/user/0/$MOTORE_PKG/files/macro.odt" $extra -n "$MOTORE_PKG/org.libreoffice.androidlib.LOActivity" 2>&1 | grep -E "Status|Error" >> "$sum"
+			-d "file:///data/user/0/$MOTORE_PKG/files/$doc" $extra -n "$MOTORE_PKG/org.libreoffice.androidlib.LOActivity" 2>&1 | grep -E "Status|Error" >> "$sum"
 	fi
 	sleep "$WAIT"
 	adb exec-out screencap -p > "$OUT/macro-$fase-1.png"
 	adb shell uiautomator dump /sdcard/mac.xml > /dev/null 2>&1
 	v=$(adb shell cat /sdcard/mac.xml 2>/dev/null | grep -o '\(text\|content-desc\)="[^"]*"' | grep -v '=""' | tr '\n' ' ')
 	echo "schermo: $(echo "$v" | cut -c1-500)" >> "$sum"
-	# L'avviso delle macro (livello medio di LibreOffice): si accetta, come farebbe chi non sa.
-	for t in "Abilita le macro" "Abilita macro" "Enable Macros" "Enable macros" "Abilita"; do
-		if echo "$v" | grep -q "$t"; then
-			echo "avviso delle macro sullo schermo: tocco «$t»" >> "$sum"
-			tocca "$t"; sleep 10
-			adb exec-out screencap -p > "$OUT/macro-$fase-2-abilitate.png"
-			break
-		fi
-	done
-	sleep 5
+	# L'avviso delle macro (livello medio di LibreOffice) sta nella pagina web del motore, che uiautomator non legge: si
+	# tocca dove sta «Enable Macros» (in fondo alla finestra, al 76% dell'altezza), come farebbe chi non sa. Se l'avviso
+	# non c'è il tocco cade sul documento e non fa nulla.
+	read -r W H < <(adb shell wm size | grep -oE "[0-9]+x[0-9]+" | tail -1 | tr x ' ')
+	adb shell input tap $((W / 2)) $((H * 761 / 1000))
+	sleep 12
+	adb exec-out screencap -p > "$OUT/macro-$fase-2-dopo-il-tocco.png"
 	if adb shell "ls /data/data/$MOTORE_PKG/cache/macro-partita.txt" > /dev/null 2>&1; then ok=PARTITA; else ok="non partita"; fi
-	xcu=$(adb shell "grep -o 'DisableMacrosExecution[^/]*<value>[a-z]*' /data/data/$MOTORE_PKG/user/registrymodifications.xcu" 2>/dev/null | tr -d '\r' | head -2 | tr '\n' ' ')
+	xcu=$(adb shell "grep -o 'DisableMacrosExecution[^/]*<value>[a-z]*' /data/data/$MOTORE_PKG/eurise-kit.xcu" 2>/dev/null | tr -d '\r' | sed 's/.*<value>//' | head -1)
 	adb logcat -d > "$OUT/macro-$fase.log"
 	{
-		echo "**macro: $ok** · profilo del motore: ${xcu:-nessuna riga DisableMacrosExecution} · motore: $(adb shell pidof "$MOTORE_PKG" || echo 'non c\x27è')"
+		echo "**macro: $ok** · profilo del motore: DisableMacrosExecution=${xcu:-nessuna} · motore: $(adb shell pidof "$MOTORE_PKG" || echo 'non c\x27è')"
 		echo '```'
-		grep -E "EuriseSuite: macro|BasicIDE|StarBasic|[Mm]acro|LOActivity: (SCHEME|Initializing)|AndroidRuntime" "$OUT/macro-$fase.log" | grep -v EuriseDiag | cut -c1-220 | tail -10
+		grep -E "EuriseSuite: macro|BasicIDE|StarBasic|LOActivity: (SCHEME|Initializing)|AndroidRuntime|ANR in" "$OUT/macro-$fase.log" | grep -v EuriseDiag | cut -c1-220 | tail -10
 		echo '```'
 	} >> "$sum"
 	echo "MACRO $fase: $ok"
@@ -377,12 +374,16 @@ if [ -n "${MACRO:-}" ]; then
 	sleep 5
 	if [ -n "${MOTORE_PRIMA:-}" ] && [ -f "$MOTORE_PRIMA" ]; then
 		# Prima: il motore pubblicato (firmato con la chiave nuova), al posto di quello del giro.
+		# Office e il motore del giro dichiarano il permesso della suite con la chiave di prova vecchia: si tolgono, così il
+		# motore pubblicato (chiave nuova) si installa; Office torna dopo.
+		adb uninstall "$PKG" > /dev/null 2>&1
 		adb uninstall "$MOTORE_PKG" > /dev/null 2>&1
 		adb install -r -g "$MOTORE_PRIMA" 2>&1 | tail -1 >> "$sum"
 		adb shell "cat > /data/local/tmp/macro.odt" < macro.odt
 		prova_macro prima; adb shell am force-stop "$MOTORE_PKG"
 		adb uninstall "$MOTORE_PKG" > /dev/null 2>&1
 		adb install -r -g "$MOTORE_APK" 2>&1 | tail -1 >> "$sum"
+		adb install -r -g "$APK" 2>&1 | tail -1 >> "$sum"
 	fi
 	adb shell "cat > /data/local/tmp/macro.odt" < macro.odt
 	prova_macro spente; adb shell am force-stop "$MOTORE_PKG"
@@ -391,7 +392,10 @@ if [ -n "${MACRO:-}" ]; then
 	prova_macro accese-ancora "--ez eu.eurise.extra.MACROS true"
 	adb shell input keyevent KEYCODE_HOME; sleep 2
 	echo "motore vivo prima di «spente» nello stesso processo: $(adb shell pidof "$MOTORE_PKG" || echo no)" >> "$sum"
-	prova_macro stesso-processo
+	prova_macro stesso-processo "" macro2.odt
+	sleep 3
+	echo "motore dopo «stesso-processo»: $(adb shell pidof "$MOTORE_PKG" || echo 'chiuso (riavvio)')" >> "$sum"
+	prova_macro dopo-il-riavvio "" macro2.odt
 	adb shell am force-stop "$MOTORE_PKG"
 	# Da Office con l'interruttore acceso: l'extra arriva al motore (registro «macro: accese»).
 	adb shell "$RUN_AS $PKG mkdir -p shared_prefs"

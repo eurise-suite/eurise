@@ -26,6 +26,19 @@ object Engine {
     /** Macro nei documenti: senza questo extra (o false) il motore le tiene spente (EuriseSuite.macroPolicy). */
     const val EXTRA_MACROS = "eu.eurise.extra.MACROS"
 
+    /**
+     * L'interruttore delle macro è cambiato: il motore, se è partito con l'altra scelta e non ha documenti aperti, si
+     * chiude e alla prossima apertura legge quella nuova (ricevitore protetto dal permesso della suite).
+     */
+    fun macrosChanged(context: Context, on: Boolean) {
+        runCatching {
+            context.sendBroadcast(
+                Intent("eu.eurise.action.OFFICE_MACROS").setClassName(packageName, "org.libreoffice.androidlib.EuriseSuite\$Macros")
+                    .putExtra(EXTRA_MACROS, on),
+            )
+        }
+    }
+
     val packageName: String get() = BuildConfig.ENGINE_PACKAGE
 
     fun available(context: Context): Boolean = runCatching {

@@ -910,3 +910,22 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
   Se per «schede» intendevi le singole bolle, l'altezza di ognuna oggi si sceglie con la misura (Piccola, Media, Larga,
   Grande) in modifica: si può aggiungere una maniglia anche lì.
 
+
+## 8 dicembre 2026, sera: Postazione dopo la prova sul telefono del giro 1339 (dalla chat di Sicurezza, giro 1347)
+- Esito della prova del proprietario: la maniglia si trascina; il **pallino** delle notifiche deve avere il colore
+  d'accento e il numero era **tagliato**; le **impostazioni** (icone, accento) non si trovavano.
+- **Pallino** (`Pallino` in `PagineUi.kt`): colore d'accento (`col.accento`, testo chiaro o scuro secondo la luminanza),
+  bordo bianco come prima. Il numero si tagliava perché era in `sp` dentro un pallino in `dp`: con il carattere grande di
+  Android il testo superava l'altezza. Ora la misura del testo è fissata sul pallino (non cresce con il carattere), senza
+  il margine del carattere, centrata.
+- **Impostazioni**: c'erano solo dietro lente → ingranaggio del cassetto. Ora anche con la **pressione lunga su uno
+  spazio vuoto della Home** (come la Scrivania di prima e le schermate Home di Android; `pressioneLungaSulVuoto` in
+  `Gestione.kt`, guarda gli eventi per ultimo e non parte se un'icona, una bolla o un testo hanno preso il dito, o se il
+  dito si muove) e con la voce «Impostazioni…» nel menu di un'icona della Home. Nelle impostazioni, sotto «Schermata», la
+  voce nuova **«Icone della Home»** (colonne, righe, misura, nomi). L'aiuto della griglia della Home lo dice.
+- Prova delle porte (Android 14 e 16, prima = giro 1339): la curiosa nella griglia della Home manda 12 notifiche,
+  carattere di Android a 1,3. Prima: pallino rosso con il «12» tagliato; dopo: pallino nell'accento con il «12» intero
+  (ritaglio stampato nel registro della prova). Pressione lunga sullo spazio vuoto: prima nulla, dopo le impostazioni con
+  «Icone della Home».
+- Domanda aperta al proprietario: «icone» comprende anche lo **stile** (icone a bolle o originali delle app)? Nella
+  Postazione oggi non si sceglie (nella Scrivania sì, `AppearanceSheet`).

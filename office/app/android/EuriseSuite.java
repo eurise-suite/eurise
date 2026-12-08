@@ -40,7 +40,7 @@ import java.util.ArrayList;
 import java.util.UUID;
 import java.util.Locale;
 
-final class EuriseSuite {
+public final class EuriseSuite {
     private static final String TAG = "EuriseSuite";
 
     // Accordi della suite (core/suite: HubBridge, TranslateContract; voice: DictateActivity).
@@ -108,99 +108,98 @@ final class EuriseSuite {
     // Macro nei documenti (decisione del proprietario, 8 dicembre 2026: spente di base, interruttore in Office).
     // Collabora per Android è compilato con --enable-android-lok: LibreOffice ignora EnableMacrosExecution della sessione
     // (desktop/source/lib/init.cxx, MacroExecMode::USE_CONFIG) e ogni documento riceve MacroSecurityLevel=1 dai valori
-    // predefiniti di COOLWSD, cioè «medio»: chiede e, con un sì, fa partire anche le macro senza firma. Si spegne con la
-    // chiave DisableMacrosExecution del profilo del motore (UserInstallation=$APP_DATA_DIR), che vale per Basic, Python
-    // e ogni script richiamato dal documento (apertura, pulsanti, eventi). LibreOffice la legge una volta per processo.
+    // predefiniti di COOLWSD, cioè «medio»: chiede e, con un sì, fa partire anche le macro senza firma. Si spengono con
+    // DisableMacrosExecution (Basic, Python e ogni script richiamato dal documento: apertura, pulsanti, eventi). Sul motore
+    // l'unico strato di configurazione dell'utente è il file indicato da COOLKITCONFIG_XCU (kit/SetupKitEnvironment.hpp:
+    // il profilo registrymodifications.xcu non si legge, provato sull'emulatore). LibreOffice lo legge una volta per
+    // processo, alla prima apertura.
     static final String EXTRA_MACROS = "eu.eurise.extra.MACROS";
-    private static final String MACRO_ITEM_START =
-            "<item oor:path=\"/org.openoffice.Office.Common/Security/Scripting\"><prop oor:name=\"DisableMacrosExecution\"";
-    /** Il valore con cui LibreOffice è partito in questo processo (null = non ancora partito). */
+    /** Office lo manda quando l'interruttore cambia: il motore inattivo si chiude, e alla prossima apertura legge la scelta. */
+    public static final String ACTION_MACROS = "eu.eurise.action.OFFICE_MACROS";
+    /** La scelta con cui LibreOffice è partito in questo processo (null = non ancora partito). */
     private static Boolean macrosApplied;
+    /** Il documento aperto adesso nel motore, se c'è. */
+    private static java.lang.ref.WeakReference<android.app.Activity> current;
 
     /**
-     * Prima di avviare il motore: scrive nel profilo se le macro sono spente (di base) o accese, come chiede Office con
-     * [EXTRA_MACROS]. LOActivity è protetta dal permesso della suite, quindi il valore arriva solo da Office (o da
-     * un'altra app della suite, che non lo mette: spente). Se LibreOffice è già partito in questo processo con l'altra
-     * scelta, il motore si riavvia sullo stesso documento invece di aprirlo con la scelta vecchia. Restituisce false se
-     * si riavvia (non aprire il documento qui).
+     * Prima di avviare il motore: scrive la scelta (spente se Office non chiede altro con [EXTRA_MACROS]; LOActivity ha
+     * il permesso di firma della suite, quindi l'extra arriva solo da Office) e la indica a LibreOffice. Se LibreOffice è
+     * già partito in questo processo con le macro accese e ora vanno spente, il documento non si apre: il motore lo dice
+     * e si chiude, e alla prossima apertura parte con le macro spente. Il contrario (spente, ora accese) apre il documento
+     * con le macro ancora spente e lo dice. Restituisce false se il documento non va aperto.
      */
-    static boolean macroPolicy(android.app.Activity a, String dataDir) {
+    static boolean macroPolicy(final android.app.Activity a, String dataDir) {
         Intent i = a.getIntent();
         boolean want = i != null && i.getBooleanExtra(EXTRA_MACROS, false);
-        if (macrosApplied != null && macrosApplied != want && i != null) {
-            Log.i(TAG, "macro: scelta cambiata (" + macrosApplied + " → " + want + "), riavvio del motore");
-            writeMacroConfig(dataDir, want);
-            a.startActivity(new Intent(i));
-            a.finish();
-            android.os.Process.killProcess(android.os.Process.myPid());
-            return false;
-        }
+        current = new java.lang.ref.WeakReference<>(a);
         if (macrosApplied == null) {
-            writeMacroConfig(dataDir, want);
+            writeKitConfig(dataDir, want);
             macrosApplied = want;
+        } else if (macrosApplied && !want) {
+            Log.i(TAG, "macro: spente in Office mentre il motore le aveva accese, riavvio senza aprire");
+            writeKitConfig(dataDir, false);
+            android.widget.Toast.makeText(a, t("Il motore si riavvia per spegnere le macro: riapri il documento.",
+                    "The engine restarts to turn macros off: open the document again."), android.widget.Toast.LENGTH_LONG).show();
+            new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                @Override public void run() {
+                    a.finishAndRemoveTask();
+                    android.os.Process.killProcess(android.os.Process.myPid());
+                }
+            }, 1800);
+            return false;
+        } else if (!macrosApplied && want) {
+            writeKitConfig(dataDir, true);
+            android.widget.Toast.makeText(a, t("Le macro restano spente fino al prossimo avvio del motore.",
+                    "Macros stay off until the engine restarts."), android.widget.Toast.LENGTH_LONG).show();
         }
-        Log.i(TAG, "macro: " + (want ? "accese (il motore chiede per ogni documento)" : "spente"));
+        Log.i(TAG, "macro: " + (macrosApplied ? "accese (il motore chiede per ogni documento)" : "spente"));
         return true;
     }
 
-    /** Toglie dal profilo ogni riga di DisableMacrosExecution e mette la nostra (il resto del profilo resta com'è). */
-    static void writeMacroConfig(String dataDir, boolean allowed) {
-        File xcu = new File(dataDir, "user/registrymodifications.xcu");
-        String line = MACRO_ITEM_START + " oor:op=\"fuse\"><value>" + (allowed ? "false" : "true") + "</value></prop></item>";
+    /** Il file di configurazione del motore con la scelta, indicato a LibreOffice con COOLKITCONFIG_XCU. */
+    static void writeKitConfig(String dataDir, boolean allowed) {
+        File xcu = new File(dataDir, "eurise-kit.xcu");
+        String text = kitConfig(allowed);
         try {
-            String text;
-            if (xcu.isFile()) {
-                java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
-                try (java.io.InputStream in = new java.io.FileInputStream(xcu)) {
-                    byte[] buffer = new byte[8192];
-                    int n;
-                    while ((n = in.read(buffer)) > 0)
-                        bytes.write(buffer, 0, n);
-                }
-                text = bytes.toString("UTF-8");
-            } else {
-                File dir = xcu.getParentFile();
-                if (dir != null && !dir.isDirectory() && !dir.mkdirs())
-                    throw new IOException("cartella del profilo non creata");
-                text = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<oor:items xmlns:oor=\"http://openoffice.org/2001/registry\""
-                        + " xmlns:xs=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n"
-                        + "</oor:items>\n";
+            File tmp = new File(dataDir, "eurise-kit.xcu.nuovo");
+            try (java.io.OutputStream out = new java.io.FileOutputStream(tmp)) {
+                out.write(text.getBytes("UTF-8"));
             }
-            String fixed = macroConfig(text, line);
-            if (fixed == null) {
-                Log.w(TAG, "macro: profilo non riconosciuto, lasciato com'è");
-                return;
-            }
-            if (!fixed.equals(text)) {
-                File tmp = new File(xcu.getPath() + ".eurise");
-                try (java.io.OutputStream out = new java.io.FileOutputStream(tmp)) {
-                    out.write(fixed.getBytes("UTF-8"));
-                }
-                if (!tmp.renameTo(xcu))
-                    throw new IOException("profilo non sostituito");
-            }
-            Log.i(TAG, "macro: profilo del motore con DisableMacrosExecution=" + !allowed);
-        } catch (IOException | RuntimeException e) {
-            Log.w(TAG, "macro: profilo non scritto: " + e);
+            if (!tmp.renameTo(xcu))
+                throw new IOException("file non sostituito");
+            android.system.Os.setenv("COOLKITCONFIG_XCU", xcu.getAbsolutePath(), true);
+            Log.i(TAG, "macro: configurazione del motore con DisableMacrosExecution=" + !allowed);
+        } catch (IOException | RuntimeException | android.system.ErrnoException e) {
+            Log.w(TAG, "macro: configurazione non scritta: " + e);
         }
     }
 
-    /** Il testo del profilo con [line] al posto delle righe di DisableMacrosExecution; null se non è un profilo. */
-    static String macroConfig(String text, String line) {
-        int end = text.lastIndexOf("</oor:items>");
-        if (end < 0)
-            return null;
-        StringBuilder out = new StringBuilder();
-        for (String l : text.substring(0, end).split("\n", -1)) {
-            if (l.trim().startsWith(MACRO_ITEM_START))
-                continue;
-            out.append(l).append('\n');
+    /** Il contenuto del file: solo DisableMacrosExecution (sul motore non c'era nessun altro strato dell'utente). */
+    static String kitConfig(boolean allowed) {
+        return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+                + "<oor:items xmlns:oor=\"http://openoffice.org/2001/registry\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\""
+                + " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n"
+                + "<item oor:path=\"/org.openoffice.Office.Common/Security/Scripting\"><prop oor:name=\"DisableMacrosExecution\""
+                + " oor:op=\"fuse\"><value>" + (allowed ? "false" : "true") + "</value></prop></item>\n"
+                + "</oor:items>\n";
+    }
+
+    /**
+     * Office ha cambiato l'interruttore. Se LibreOffice è partito con l'altra scelta e nessun documento è aperto, il
+     * motore si chiude subito: alla prossima apertura parte con la scelta nuova. Con un documento aperto non si tocca
+     * nulla (si perderebbe il lavoro): ci pensa [macroPolicy] alla prossima apertura. Solo app della suite (permesso di
+     * firma sul ricevitore).
+     */
+    public static final class Macros extends BroadcastReceiver {
+        @Override
+        public void onReceive(Context c, Intent intent) {
+            boolean want = intent.getBooleanExtra(EXTRA_MACROS, false);
+            android.app.Activity a = current != null ? current.get() : null;
+            boolean open = a != null && !a.isFinishing() && !a.isDestroyed();
+            Log.i(TAG, "macro: Office chiede " + (want ? "accese" : "spente") + ", motore partito con " + macrosApplied + (open ? ", documento aperto" : ""));
+            if (macrosApplied != null && macrosApplied != want && !open)
+                android.os.Process.killProcess(android.os.Process.myPid());
         }
-        // L'ultima riga (vuota o con l'inizio di </oor:items>) non vuole il ritorno a capo in più.
-        out.setLength(out.length() - 1);
-        if (out.length() > 0 && out.charAt(out.length() - 1) != '\n')
-            out.append('\n');
-        return out + line + "\n" + text.substring(end);
     }
 
     /**
