@@ -3,11 +3,11 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 6 dicembre 2026)
-- **Ultimo giro pubblicato**: **1334** (8 dicembre: Alfred nel centro privacy, ciò che ricorda voce per voce;
+- **Ultimo giro pubblicato**: **1339** (8 dicembre, sera: Postazione, cartella lasciando un'icona sopra un'altra).
+  Prima: **1334** (8 dicembre: Alfred nel centro privacy, ciò che ricorda voce per voce;
   Postazione con la maniglia per l'altezza delle schede, le icone della Home sopra lo sfondo, i pallini delle notifiche,
-  icone e cartelle trascinate; angolo squadrato del foglio corretto; vedi in fondo). **Prossimo**: la cartella fatta
-  lasciando un'icona sopra un'altra (corretta nel giro dopo il 1334, da pubblicare); le prove sul telefono del 1334 e
-  del 1327; poi `docs/MANCANTI.md` (Office: forzare le macro spente? «Di' Alfred», Password Famiglia, UnifiedPush).
+  icone e cartelle trascinate; angolo squadrato del foglio corretto; vedi in fondo). **Prossimo**: le prove sul
+  telefono del 1339 e del 1327; poi `docs/MANCANTI.md` (Office: forzare le macro spente? «Di' Alfred», Password Famiglia, UnifiedPush).
   Prima: **1327** (6 dicembre, pomeriggio: le tre decisioni del proprietario, cioè Email con il
   pulsante che toglie i dati dalle foto, Alfred col tocco se aperto da un'altra app, Browser con fotocamera, microfono e
   posizione sito per sito; foto «Private» dalla Fotocamera alla cartella protetta della Galleria; il volume della
@@ -1481,8 +1481,10 @@ né telemetria trovata.
   maniglia presente, toccata porta il foglio a 0,62 e le icone della Home compaiono; trascinata un'icona, si sposta. Due
   errori trovati dalla prova e corretti: la maniglia stava sotto il tocco della riga «^ Alfred» (apriva l'AI: ora 38 dp
   sopra la dock); un'icona lasciata sopra un'altra la spostava invece di fare la cartella (il centro dell'icona si
-  cercava nel riquadro della casella, tagliato dallo scorrimento: corretto nel giro dopo). Unico NO rimasto, quello.
-- Nessun cambio di firma: tutto si installa sopra. Cambiano gli APK di Eurise (centro privacy) e della Postazione.
+  cercava nel riquadro della casella, tagliato dallo scorrimento). Corretto nel **giro 1339** (conta la fascia centrale
+  della casella): prova delle porte verde su Android 14 e 16, la griglia salvata diventa una cartella con le due app.
+- Nessun cambio di firma: tutto si installa sopra. Cambiano gli APK di Eurise (centro privacy, giro 1334) e della
+  Postazione (giro 1339).
 - Da provare sul telefono: Privacy › «Ciò che Alfred ricorda» (voci, ×, interruttore); nella Postazione la maniglia
   (tocco e trascinamento), le icone sotto le schede con i pallini, una cartella fatta trascinando un'icona sopra
   un'altra, una webapp aggiunta dal + della Home; le prove del giro 1327 ancora da fare.

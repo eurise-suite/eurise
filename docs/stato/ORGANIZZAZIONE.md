@@ -885,7 +885,7 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
 - Da vedere sul telefono: misure di partenza (quattro colonne, due righe, icone 48 dp) e se serve la bolla più di una per
   linguetta (oggi una, come gli altri tipi).
 
-## 8 dicembre 2026: Postazione, altezza delle schede e icone sulla Home (dalla chat di Sicurezza, giro 1334)
+## 8 dicembre 2026: Postazione, altezza delle schede e icone sulla Home (dalla chat di Sicurezza, giri 1334 e 1339)
 - Richiesta del proprietario, con una schermata: aree delle schede regolabili in altezza; l'angolo bianco squadrato sotto
   «Da rispondere»; nello spazio libero sopra lo sfondo icone a scelta con colonne, righe e misura, pallini delle
   notifiche, webapp, icone da spostare facilmente, cartelle.
