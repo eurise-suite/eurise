@@ -358,6 +358,60 @@ prova_alfred() { # fase: prima | dopo
   adb shell input keyevent KEYCODE_BACK; adb shell input keyevent KEYCODE_HOME
 }
 
+# Alfred nel centro privacy, 8 dicembre 2026 (voce di docs/MANCANTI.md, ALFRED.md punto 5): ciò che Alfred ricorda deve
+# comparire tra «Dove stanno i tuoi dati», ogni voce si vede e si dimentica, e la memoria si spegne da lì. Si piantano
+# due voci nelle impostazioni di Alfred (com'è dopo «ricorda che…» e una chiamata a «Marco»).
+memoria_alfred() { adb shell "$RUN_AS $HUB cat shared_prefs/eurise_alfred_memory.xml 2>/dev/null" | tr -d '\r'; }
+cerca_scorrendo() { # testo: scorre il centro privacy finché lo trova (max 6 volte)
+  local i v
+  for i in 1 2 3 4 5 6; do
+    v=$(vista); echo "$v" | grep -q -- "$1" && return 0
+    adb shell input swipe 540 1700 540 900 400; sleep 1
+  done
+  return 1
+}
+prova_alfred_privacy() { # fase: prima | dopo
+  local fase=$1 v m
+  esito_r() { if [ "$fase" = dopo ]; then if [ "$1" = ok ]; then ok "$2"; else ko "$2"; fi; else nota "prima: $2 → $1"; fi; }
+  adb shell am force-stop $HUB
+  cat > memoria.xml <<'XML'
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="enabled" value="true" />
+    <string name="facts">[{&quot;id&quot;:&quot;prova001&quot;,&quot;kind&quot;:&quot;Person&quot;,&quot;key&quot;:&quot;marco&quot;,&quot;value&quot;:&quot;Marco Ferri&quot;,&quot;since&quot;:&quot;2026-12-01&quot;,&quot;count&quot;:2},{&quot;id&quot;:&quot;prova002&quot;,&quot;kind&quot;:&quot;Said&quot;,&quot;key&quot;:&quot;il codice del cancello e 4711&quot;,&quot;value&quot;:&quot;Il codice del cancello è 4711&quot;,&quot;since&quot;:&quot;2026-12-02&quot;,&quot;count&quot;:1}]</string>
+</map>
+XML
+  adb shell "$RUN_AS $HUB sh -c 'mkdir -p shared_prefs && cat > shared_prefs/eurise_alfred_memory.xml'" < memoria.xml
+  adb shell am start -W -n $HUB/eu.eurise.hub.MainActivity --es eu.eurise.extra.SECTION privacy -f 0x34000000 >/dev/null 2>&1; sleep 6
+  vista | grep -q "BENVENUTO" && { adb shell input keyevent KEYCODE_BACK; sleep 2; adb shell am start -W -n $HUB/eu.eurise.hub.MainActivity --es eu.eurise.extra.SECTION privacy -f 0x34000000 >/dev/null 2>&1; sleep 5; }
+  if ! cerca_scorrendo "Ciò che Alfred ricorda"; then
+    foto "$fase-alfred-privacy-1"
+    echo "  $fase, centro privacy: $(vista | cut -c1-300)"
+    esito_r ko "il centro privacy mostra ciò che Alfred ricorda"
+    adb shell input keyevent KEYCODE_HOME; return
+  fi
+  v=$(vista); foto "$fase-alfred-privacy-1"
+  echo "$v" | grep -q "2 voci" && esito_r ok "il centro privacy mostra ciò che Alfred ricorda (2 voci)" \
+    || esito_r ko "il centro privacy mostra ciò che Alfred ricorda, ma non il numero giusto di voci: $(echo "$v" | grep -o 'Solo telefono e backup[^"]*')"
+  tocca 'text="Ciò che Alfred ricorda'; sleep 2
+  cerca_scorrendo "Marco Ferri" >/dev/null; v=$(vista); foto "$fase-alfred-privacy-2-voci"
+  echo "$v" | grep -q "Marco Ferri" && echo "$v" | grep -q "codice del cancello" && esito_r ok "si vedono le voci per intero" || esito_r ko "le voci non si vedono"
+  # La × della prima voce (la più recente: il codice del cancello).
+  tocca 'content-desc="Dimentica questa voce"'; sleep 2
+  m=$(memoria_alfred)
+  echo "$m" | grep -q "cancello" && esito_r ko "la × dimentica la voce" || esito_r ok "la × dimentica la voce (resta: $(echo "$m" | grep -o 'Marco Ferri' | head -1))"
+  # L'interruttore spegne la memoria senza conferme; la voce rimasta resta visibile e si può dimenticare.
+  cerca_scorrendo "Ciò che Alfred ricorda" >/dev/null
+  adb shell uiautomator dump /sdcard/m.xml >/dev/null 2>&1
+  b=$(adb shell cat /sdcard/m.xml | tr '>' '\n' | grep -A30 'text="Ciò che Alfred ricorda' | grep -m1 'class="android.widget.Switch"\|checkable="true"' | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/')
+  set -- $b; [ $# -eq 4 ] && adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); sleep 2
+  m=$(memoria_alfred); v=$(vista); foto "$fase-alfred-privacy-3-spenta"
+  echo "$m" | grep -q 'name="enabled" value="false"' && echo "$v" | grep -q "Spenta" && esito_r ok "la memoria di Alfred si spegne dal centro privacy" \
+    || esito_r ko "la memoria di Alfred non si spegne dal centro privacy"
+  adb logcat -d -b crash 2>/dev/null | grep -A8 "$HUB" | head -12 | sed 's/^/  crash: /'
+  adb shell input keyevent KEYCODE_HOME
+}
+
 # Foto «Private», 6 dicembre 2026 (voce di docs/MANCANTI.md): la Fotocamera cifra la foto per la cartella protetta della
 # Galleria e gliela consegna; non passa da MediaStore, la Fotocamera non la tiene, la Galleria la mette nella cartella
 # quando la apri. Si crea la cartella dalla Galleria, si sceglie «Private» nella Fotocamera, si scatta col volume.
@@ -473,6 +527,7 @@ if ls prima/*.apk >/dev/null 2>&1; then
     [ "$s" = "APERTA" ] && nota "prima: $porta era APERTA a un'app qualunque" || nota "prima: $porta $s"
   done
   [ -f prima/$HUB.apk ] && prova_alfred prima
+  [ -f prima/$HUB.apk ] && prova_alfred_privacy prima
   [ -f prima/$MSG.apk ] && prova_messaggi prima
   [ -f prima/$MAIL.apk ] && prova_email prima
   [ -f prima/$PASSW.apk ] && prova_password prima
@@ -722,6 +777,7 @@ attesa "$r" backup CHIUSA "nemmeno l'amica (stessa chiave) legge il backup di Pa
 attesa "$r" codici APERTA "l'amica (stessa chiave) legge ancora i codici 2FA"
 attesa "$r" ponte CHIUSA "nemmeno l'amica collega un computer da fuori (solo il lettore QR dell'app Eurise)"
 [ -f dopo/$HUB.apk ] && prova_alfred dopo
+[ -f dopo/$HUB.apk ] && prova_alfred_privacy dopo
 [ -f dopo/$MSG.apk ] && prova_messaggi dopo
 [ -f dopo/$MAIL.apk ] && prova_email dopo
 [ -f dopo/$PASSW.apk ] && prova_password dopo

@@ -18,6 +18,24 @@
     <string name="pv_data_calendar">Calendario e contatti</string>
     <string name="pv_data_medicines">Farmaci e Date importanti</string>
     <string name="pv_data_links">Collegamenti tra le cose</string>
+    <string name="pv_alfred">Ciò che Alfred ricorda</string>
+    <plurals name="pv_alfred_on">
+        <item quantity="one">Solo telefono e backup cifrato: %1$d voce. Tocca per vederla.</item>
+        <item quantity="other">Solo telefono e backup cifrato: %1$d voci. Tocca per vederle.</item>
+    </plurals>
+    <string name="pv_alfred_off">Spenta: Alfred non impara e non usa nulla. Si riaccende da Alfred › Cervello.</string>
+    <plurals name="pv_alfred_off_kept">
+        <item quantity="one">Spenta: Alfred non impara e non la usa, ma %1$d voce è ancora sul telefono. Tocca per vederla o dimenticarla.</item>
+        <item quantity="other">Spenta: Alfred non impara e non le usa, ma %1$d voci sono ancora sul telefono. Tocca per vederle o dimenticarle.</item>
+    </plurals>
+    <string name="pv_alfred_person">«%1$s» è %2$s</string>
+    <string name="pv_alfred_channel">Con %1$s scrivi su %2$s</string>
+    <string name="pv_alfred_channel_unsure">Con %1$s hai scritto su %2$s (non ancora un\'abitudine)</string>
+    <string name="pv_alfred_word">«%1$s» si scrive «%2$s»</string>
+    <string name="pv_alfred_since">dal %1$s</string>
+    <string name="pv_alfred_forget_one">Dimentica questa voce</string>
+    <string name="pv_alfred_forget">Dimentica tutto</string>
+    <string name="pv_alfred_forget_sure">Tocca ancora per dimenticare tutto</string>
     <string name="pv_services">Servizi esterni contattati</string>
     <string name="pv_other_apps">Altre app della suite</string>
     <string name="pv_gallery">Galleria</string>

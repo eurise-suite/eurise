@@ -50,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.eurise.core.cloud.CloudAccounts
 import eu.eurise.core.cloud.CloudKind
 import eu.eurise.core.cloud.CloudSync
+import eu.eurise.core.data.alfred.AlfredMemory
 import eu.eurise.core.data.docs.DocReading
 import eu.eurise.core.designsystem.component.DataOut
 import eu.eurise.core.designsystem.component.Jurisdiction
@@ -300,6 +301,8 @@ private fun Overview(onBack: () -> Unit, onLog: () -> Unit) {
                         Text(place, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
+                Line()
+                AlfredMemoryRows(resumed)
             }
         }
         item(key = "services") {
@@ -391,6 +394,68 @@ private fun Overview(onBack: () -> Unit, onLog: () -> Unit) {
 
 @Composable
 private fun Spacer8() = Column(Modifier.height(2.dp)) {}
+
+/**
+ * «Ciò che Alfred ricorda» tra i dati del telefono (ALFRED.md, punto 5): quante voci, e toccando ognuna per intero, con
+ * la × per dimenticarla e «Dimentica tutto» (secondo tocco di conferma). Qui si vedono anche le abitudini non ancora
+ * certe (canale usato meno di 3 volte), che Alfred tiene ma non usa ancora. L'interruttore spegne senza conferme; si
+ * riaccende da Alfred › Cervello, dove c'è la spiegazione.
+ */
+@Composable
+private fun AlfredMemoryRows(resumed: Int) {
+    val context = LocalContext.current
+    val memory = remember { AlfredMemory(context) }
+    var tick by remember { mutableStateOf(0) }
+    val state by produceState<Pair<Boolean, List<AlfredMemory.Fact>>?>(null, tick, resumed) {
+        value = withContext(Dispatchers.IO) { memory.enabled to memory.all().sortedByDescending { it.since } }
+    }
+    val (enabled, facts) = state ?: return
+    var open by remember { mutableStateOf(false) }
+    var sure by remember { mutableStateOf(false) }
+    val day = remember { java.time.format.DateTimeFormatter.ofPattern("d MMMM", java.util.Locale.ITALIAN) }
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 58.dp).clickable(enabled = facts.isNotEmpty()) { open = !open; sure = false },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TwoLines(
+            stringResource(R.string.pv_alfred),
+            if (enabled) pluralStringResource(R.plurals.pv_alfred_on, facts.size, facts.size)
+            else if (facts.isEmpty()) stringResource(R.string.pv_alfred_off) else pluralStringResource(R.plurals.pv_alfred_off_kept, facts.size, facts.size),
+            Modifier.weight(1f).padding(end = 8.dp), 10, Jurisdiction.Phone,
+        )
+        Switch(enabled, enabled = enabled, onCheckedChange = { if (!it) { memory.enabled = false; tick++ } })
+    }
+    if (!open || facts.isEmpty()) return
+    facts.forEach { f ->
+        Line()
+        Row(Modifier.fillMaxWidth().padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            val text = when (f.kind) {
+                AlfredMemory.Kind.Person -> stringResource(R.string.pv_alfred_person, f.key.replaceFirstChar { it.uppercase() }, f.value)
+                AlfredMemory.Kind.Channel -> stringResource(
+                    if (f.count >= 3) R.string.pv_alfred_channel else R.string.pv_alfred_channel_unsure,
+                    f.key.split(' ').joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } },
+                    if (f.value == "Sms") "SMS" else f.value,
+                )
+                AlfredMemory.Kind.Said -> f.value
+                AlfredMemory.Kind.Word -> stringResource(R.string.pv_alfred_word, f.key, f.value)
+            }
+            TwoLines(text, stringResource(R.string.pv_alfred_since, f.since.format(day)), Modifier.weight(1f))
+            IconButton(onClick = { memory.forget(f.id); tick++ }) {
+                Icon(EuriseIcons.close(), stringResource(R.string.pv_alfred_forget_one), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+            }
+        }
+    }
+    Line()
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { if (sure) { memory.forgetAll(); sure = false; open = false; tick++ } else sure = true },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(if (sure) R.string.pv_alfred_forget_sure else R.string.pv_alfred_forget),
+            fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error,
+        )
+    }
+}
 
 @Composable
 private fun LogScreen(onBack: () -> Unit) {
