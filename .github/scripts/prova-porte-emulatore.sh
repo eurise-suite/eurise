@@ -412,6 +412,71 @@ XML
   adb shell input keyevent KEYCODE_HOME
 }
 
+# Postazione, 8 dicembre 2026 (richiesta del proprietario): sotto le schede una maniglia ne cambia l'altezza; nello spazio
+# libero, sopra lo sfondo, le icone della Home; un'icona tenuta premuta e trascinata sopra un'altra fa una cartella.
+# Due app della suite si mettono nella griglia della Home scrivendo le impostazioni della Postazione.
+PZ=eu.eurise.postazione.debug
+lancio() { # pacchetto → «pacchetto/classe» dell'icona nel cassetto
+  local r; r=$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$1" | tr -d '\r' | tail -1)
+  case "$r" in */.*) echo "${r%%/*}/${r%%/*}${r#*/}";; *) echo "$r";; esac
+}
+etichetta() { # apk → etichetta dell'app
+  local aapt; aapt=$(ls "$ANDROID_HOME"/build-tools/*/aapt 2>/dev/null | tail -1)
+  [ -n "$aapt" ] && "$aapt" dump badging "$1" 2>/dev/null | sed -n "s/^application-label:'\(.*\)'$/\1/p" | head -1
+}
+centro() { # testo esatto → «x y» del centro della sua casella
+  adb shell uiautomator dump /sdcard/c.xml >/dev/null 2>&1
+  adb shell cat /sdcard/c.xml 2>/dev/null | tr '>' '\n' | grep -m1 -- "$1" | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/' |
+    awk 'NF==4 { printf "%d %d", ($1+$3)/2, ($2+$4)/2 }'
+}
+prova_postazione_home() { # fase: prima | dopo
+  local fase=$1 v a b na nb pa pb m
+  esito_z() { if [ "$fase" = dopo ]; then if [ "$1" = ok ]; then ok "$2"; else ko "$2"; fi; else nota "prima: $2 → $1"; fi; }
+  a=$(lancio eu.eurise.password.debug); b=$(lancio eu.eurise.messages.debug)
+  na=$(etichetta dopo/eu.eurise.password.debug.apk); nb=$(etichetta dopo/eu.eurise.messages.debug.apk)
+  echo "  $fase, icone per la Home: $a «$na», $b «$nb»"
+  adb shell cmd package set-home-activity $PZ/eu.eurise.postazione.PostazioneActivity >/dev/null 2>&1
+  adb shell input keyevent KEYCODE_HOME; sleep 5; adb shell am force-stop $PZ; sleep 1
+  adb shell "$RUN_AS $PZ cat shared_prefs/postazione.xml" 2>/dev/null | tr -d '\r' > pz.xml
+  grep -q '</map>' pz.xml || printf "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n</map>\n" > pz.xml
+  python3 - "$a" "$b" <<'PY'
+import re, sys
+s = open('pz.xml').read()
+s = re.sub(r'\s*<string name="pagina\.app\.home">.*?</string>', '', s, flags=re.S)
+s = re.sub(r'\s*<float name="foglio\.alto\.[^"]*" value="[^"]*" />', '', s)
+s = s.replace('</map>', '    <string name="pagina.app.home">%s\n%s</string>\n</map>' % (sys.argv[1], sys.argv[2]))
+open('pz.xml', 'w').write(s)
+PY
+  adb shell "$RUN_AS $PZ sh -c 'cat > shared_prefs/postazione.xml'" < pz.xml
+  adb shell input keyevent KEYCODE_HOME; sleep 7
+  v=$(vista); foto "$fase-postazione-1-schede"
+  if ! echo "$v" | grep -q 'content-desc="Altezza delle schede"'; then
+    esito_z ko "sotto le schede c'è la maniglia per cambiarne l'altezza"
+    echo "  $fase, Postazione: $(echo "$v" | cut -c1-240)"; adb shell input keyevent KEYCODE_HOME; return
+  fi
+  esito_z ok "sotto le schede c'è la maniglia per cambiarne l'altezza"
+  tocca 'content-desc="Altezza delle schede"'; sleep 3
+  v=$(vista); foto "$fase-postazione-2-icone"
+  echo "$v" | grep -q "text=\"$na\"" && echo "$v" | grep -q "text=\"$nb\"" && esito_z ok "toccata la maniglia, le icone della Home compaiono sopra lo sfondo" \
+    || esito_z ko "toccata la maniglia, le icone della Home non compaiono ($(echo "$v" | cut -c1-200))"
+  pa=$(centro "text=\"$na\""); pb=$(centro "text=\"$nb\"")
+  echo "  $fase, centri: $na=$pa $nb=$pb"
+  if [ -n "$pa" ] && [ -n "$pb" ]; then
+    set -- $pa $pb
+    adb shell input motionevent DOWN $1 $2; sleep 1.2
+    for f in 1 2 3 4 5 6 7 8; do adb shell input motionevent MOVE $(( $1 + ($3 - $1) * f / 8 )) $(( $2 + ($4 - $2) * f / 8 )); done
+    sleep 0.6; foto "$fase-postazione-3-trascina"
+    adb shell input motionevent UP $3 $4; sleep 3
+    m=$(adb shell "$RUN_AS $PZ cat shared_prefs/postazione.xml" 2>/dev/null | tr -d '\r' | tr '\n' ' ' | grep -o '<string name="pagina.app.home">[^<]*' | head -1)
+    v=$(vista); foto "$fase-postazione-4-cartella"
+    echo "  $fase, griglia della Home: $m"
+    echo "$m" | grep -q "dir:" && echo "$m" | grep -q "$a" && echo "$m" | grep -q "$b" \
+      && esito_z ok "un'icona trascinata sopra un'altra fa una cartella con le due" || esito_z ko "un'icona trascinata sopra un'altra non fa la cartella"
+  else esito_z ko "le icone della Home non si trovano sullo schermo"; fi
+  adb logcat -d -b crash 2>/dev/null | grep -A8 "$PZ" | head -12 | sed 's/^/  crash: /'
+  adb shell input keyevent KEYCODE_HOME
+}
+
 # Foto «Private», 6 dicembre 2026 (voce di docs/MANCANTI.md): la Fotocamera cifra la foto per la cartella protetta della
 # Galleria e gliela consegna; non passa da MediaStore, la Fotocamera non la tiene, la Galleria la mette nella cartella
 # quando la apri. Si crea la cartella dalla Galleria, si sceglie «Private» nella Fotocamera, si scatta col volume.
@@ -784,6 +849,11 @@ attesa "$r" ponte CHIUSA "nemmeno l'amica collega un computer da fuori (solo il 
 [ -f dopo/$GAL.apk ] && prova_galleria dopo
 [ -f dopo/$GAL.apk ] && prova_galleria_pulita dopo
 [ -f dopo/$CAM.apk ] && [ -f dopo/$GAL.apk ] && prova_privata dopo
+[ -f dopo/$PZ.apk ] && [ -f dopo/eu.eurise.password.debug.apk ] && [ -f dopo/eu.eurise.messages.debug.apk ] && prova_postazione_home dopo
+# Il «prima» della Postazione: quella di brand al posto di quella del ramo (stesse impostazioni).
+if [ -f prima/$PZ.apk ] && [ -f dopo/eu.eurise.password.debug.apk ]; then
+  adb install -r -d prima/$PZ.apk >/dev/null 2>&1 && prova_postazione_home prima
+fi
 # Il «prima» della pulizia: la Galleria di brand al posto di quella del ramo, la foto toccata dove stava nel «dopo».
 if [ -f prima/$GAL.apk ] && [ -n "$CELLA" ]; then
   adb install -r -d prima/$GAL.apk >/dev/null 2>&1 && prova_galleria_pulita prima
