@@ -333,7 +333,6 @@
     <string name="webapp_togli">Togli la webapp</string>
     <string name="pg_griglia">Griglia</string>
     <string name="pg_griglia_aiuto">Tieni premuta un\'icona e trascinala: al posto di un\'altra la sposta, sopra un\'altra app fa una cartella, sopra una cartella ci entra. Tenuta premuta senza muoverla: le scelte.</string>
-    <string name="pg_home">Home</string>
     <string name="pg_home_aiuto">Le icone sotto le schede, sopra lo sfondo. Le righe si dividono lo spazio lasciato dalle schede: tira su la maniglia sotto le schede per fare più posto. Tieni premuta un\'icona e trascinala per spostarla o fare una cartella.</string>
     <string name="pg_togli_home">Togli dalla Home</string>
     <string name="foglio_maniglia">Altezza delle schede</string>
