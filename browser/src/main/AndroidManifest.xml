@@ -103,9 +103,12 @@
             </intent-filter>
         </activity>
         <!-- Webapp da «In home»: una finestra per sito, nelle recenti con il suo nome. -->
+        <!-- Webapp: dal Browser («In home») e dalle app della suite (la Postazione, «Aggiungi un sito» come webapp,
+             8 dicembre 2026); permesso di firma, e si aprono solo indirizzi http e https. -->
         <activity
             android:name=".WebAppActivity"
-            android:exported="false"
+            android:exported="true"
+            android:permission="${suitePermission}"
             android:documentLaunchMode="intoExisting"
             android:taskAffinity=""
             android:autoRemoveFromRecents="true"

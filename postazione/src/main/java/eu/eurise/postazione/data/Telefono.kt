@@ -156,6 +156,20 @@ class Telefono(private val context: Context) {
         return avvia(intent)
     }
 
+    /** Il Browser Eurise installato (della variante giusta), se c'è. */
+    fun browserEurise(): String? = listOf("eu.eurise.browser", "eu.eurise.browser.debug").firstOrNull { pm.getLaunchIntentForPackage(it) != null }
+
+    /**
+     * Un sito come webapp (8 dicembre 2026): nella finestra sua del Browser Eurise, senza barra degli indirizzi, con il suo
+     * posto tra le app recenti. Senza il Browser Eurise, il sito nel browser del telefono.
+     */
+    fun apriWebapp(indirizzo: String, nome: String): Boolean {
+        val b = browserEurise() ?: return apriSito(indirizzo)
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(indirizzo)).setClassName(b, "eu.eurise.browser.WebAppActivity")
+            .putExtra("name", nome).addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
+        return avvia(intent) || apriSito(indirizzo)
+    }
+
     fun avviaPacchetto(pkg: String): Intent? = pm.getLaunchIntentForPackage(pkg)
 
     /** Prima l'app della suite (attività esatta), se c'è; altrimenti [riserva]. */

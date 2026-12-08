@@ -258,8 +258,9 @@ fun PostazioneScreen(model: PostazioneModel, home: Flow<Unit>) {
         }
         sitoPer?.let { g ->
             NuovoSito(
-                onAggiungi = { indirizzo, nome ->
-                    model.aggiungiSito(g, indirizzo, nome).also { ok ->
+                webappPossibili = model.webappPossibili,
+                onAggiungi = { indirizzo, nome, webapp ->
+                    model.aggiungiSito(g, indirizzo, nome, webapp).also { ok ->
                         if (ok) { sitoPer = null; cassetto = false; scegliPer = null; if (!g.startsWith("pagina:") && !g.startsWith("cartella:")) ventaglio = g }
                     }
                 },

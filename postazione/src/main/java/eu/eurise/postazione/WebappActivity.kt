@@ -11,7 +11,8 @@ import eu.eurise.postazione.data.nomeWebapp
 /**
  * Riceve da Android la richiesta di un browser di installare una webapp («In home» del Browser di Eurise, «Installa» di
  * Firefox, «Aggiungi a schermata Home»). La webapp finisce tra tutte le app, dalla A alla Z (richiesta del proprietario,
- * 30 novembre 2026); da lì si sposta in una categoria o in una pagina.
+ * 30 novembre 2026), e dall'8 dicembre anche sulla Home, tra le icone sotto le schede (non si trovava: «non compaiono da
+ * nessuna parte»).
  *
  * Sicurezza: la richiesta vera la crea solo Android (`getPinItemRequest`), un'app non può fingerla. Le app della suite
  * (permesso di firma) le aggiungono subito: la persona ha appena toccato «In home». Le altre app passano da una conferma
@@ -27,6 +28,7 @@ class WebappActivity : Activity() {
         val nome = nomeWebapp(info)
         val accetta = {
             if (runCatching { richiesta.accept() }.getOrDefault(false)) {
+                eu.eurise.postazione.data.Webapp.daMettereInHome(this, eu.eurise.postazione.data.Webapp.chiave(info.`package`, info.id))
                 Toast.makeText(this, getString(R.string.webapp_aggiunta, nome), Toast.LENGTH_LONG).show()
             }
             finish()

@@ -425,8 +425,9 @@ private fun RigaAi(model: PostazioneModel, q: String, col: Colori) {
 
 /** Un sito da mettere in un gruppo: indirizzo (solo web) e nome. */
 @Composable
-fun NuovoSito(onAggiungi: (String, String) -> Boolean, onChiudi: () -> Unit) {
+fun NuovoSito(onAggiungi: (String, String, Boolean) -> Boolean, onChiudi: () -> Unit, webappPossibili: Boolean = false) {
     var indirizzo by remember { mutableStateOf("") }
+    var webapp by remember { mutableStateOf(webappPossibili) }
     var nome by remember { mutableStateOf("") }
     var errore by remember { mutableStateOf(false) }
     AlertDialog(
@@ -437,9 +438,18 @@ fun NuovoSito(onAggiungi: (String, String) -> Boolean, onChiudi: () -> Unit) {
                 OutlinedTextField(indirizzo, { indirizzo = it; errore = false }, label = { Text(stringResource(R.string.sito_indirizzo)) }, singleLine = true, isError = errore)
                 OutlinedTextField(nome, { nome = it }, label = { Text(stringResource(R.string.sito_nome)) }, singleLine = true)
                 if (errore) Text(stringResource(R.string.sito_errore), color = Color(0xFFB3261E), fontSize = 13.sp)
+                // Webapp (8 dicembre 2026): con il Browser Eurise, il sito nella sua finestra, senza barra degli indirizzi.
+                if (webappPossibili) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                        Text(stringResource(R.string.sito_webapp), fontSize = 14.sp)
+                        Text(stringResource(R.string.sito_webapp_d), fontSize = 11.5.sp, lineHeight = 15.sp)
+                    }
+                    Switch(webapp, { webapp = it })
+                }
+                Text(stringResource(R.string.sito_webapp_browser), fontSize = 11.5.sp, lineHeight = 15.sp)
             }
         },
-        confirmButton = { TextButton({ if (!onAggiungi(indirizzo, nome)) errore = true }) { Text(stringResource(R.string.aggiungi)) } },
+        confirmButton = { TextButton({ if (!onAggiungi(indirizzo, nome, webapp && webappPossibili)) errore = true }) { Text(stringResource(R.string.aggiungi)) } },
         dismissButton = { TextButton(onChiudi) { Text(stringResource(R.string.annulla)) } },
     )
 }

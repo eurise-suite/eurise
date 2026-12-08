@@ -22,6 +22,12 @@ sleep 20; vivo "riapertura con le schede salvate"
 out=$(adb shell su 2000 content call --uri "content://$pkg.sync" --method sync --extra computer:s:intruso --extra bm:s:'[]' 2>&1)
 echo "content call da fuori: $out" | head -3
 case "$out" in *SecurityException*|*"not have permission"*|*Permission*) echo "OK: la sincronizzazione respinge chi non è della suite" ;; *) echo "NO: la sincronizzazione risponde a chi non è della suite" ;; esac
+# Webapp (8 dicembre 2026): WebAppActivity ora è raggiungibile dalle app della suite (la Postazione), con il permesso di
+# firma. Da fuori (shell, uid 2000) deve essere respinta.
+out=$(adb shell su 2000 am start -W -a android.intent.action.VIEW -d "https://example.com" -n "$pkg/eu.eurise.browser.WebAppActivity" 2>&1)
+echo "webapp da fuori: $(echo "$out" | tr -d '\r' | grep -m1 -E "Error|Security|Permission|Status")"
+case "$out" in *SecurityException*|*"Permission Denial"*|*"not have permission"*) echo "OK: la webapp del Browser respinge chi non è della suite" ;; *) echo "NO: la webapp del Browser si apre da fuori" ;; esac
+adb shell am force-stop "$pkg"; sleep 2
 # Indirizzi da un'altra app (5 dicembre 2026): un «file:» condiviso non deve aprire i file privati del Browser.
 adb shell am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "file:///data/data/$pkg/shared_prefs/" \
   -n "$pkg/eu.eurise.browser.BrowserActivity" >/dev/null 2>&1

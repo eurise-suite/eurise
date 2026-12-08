@@ -3,11 +3,11 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato l'8 dicembre 2026, notte)
-- **Ultimo giro pubblicato**: **1353** (8 dicembre, notte: Postazione con il pallino nell'accento e le impostazioni con
+- **Ultimo giro pubblicato**: **1354** (8 dicembre, notte: Postazione con il pallino nell'accento e le impostazioni con
   la pressione lunga sul vuoto; Office che non si chiude con i documenti in sola lettura; macro di Office trovate al
   livello medio, **spegnimento non ancora riuscito**, vedi in fondo e `docs/stato/OFFICE.md`). **Prossimo**: macro di
   Office (capire perché `DisableMacrosExecution` non vale sul motore, poi l'interruttore); prove sul telefono dei giri
-  1327, 1334 e 1353. Prima: **1339** (8 dicembre, sera: Postazione, cartella lasciando un'icona sopra un'altra).
+  1327, 1334 e 1354. Prima: **1339** (8 dicembre, sera: Postazione, cartella lasciando un'icona sopra un'altra).
   Prima: **1334** (8 dicembre: Alfred nel centro privacy, ciò che ricorda voce per voce;
   Postazione con la maniglia per l'altezza delle schede, le icone della Home sopra lo sfondo, i pallini delle notifiche,
   icone e cartelle trascinate; angolo squadrato del foglio corretto; vedi in fondo). **Prossimo**: le prove sul
@@ -1067,6 +1067,16 @@ né telemetria trovata.
   trascina un'icona compare in cima alla griglia «Togli dalla Home» (o «Togli dalla pagina»), rosso quando ci si è sopra;
   lasciata lì l'icona sparisce (l'app resta installata), una cartella sparisce intera (`Griglia.togliCasella`, test).
   Resta anche la voce del menu. Prova delle porte: l'icona della curiosa trascinata su «Togli» sparisce dalla griglia.
+- **Webapp** (richiesta del proprietario, stessa sera: «le creo da Vivaldi o Brave e non compaiono da nessuna parte»):
+  - accettata da un browser, ora va **anche sulla Home** (prima solo in A–Z); se le icone erano nascoste dalle schede a
+    tutta altezza, le schede si accorciano. Il caso di Vivaldi e Brave resta quello del 2 dicembre (Chromium decide
+    all'avvio se la Home accetta le webapp e, se no, usa un metodo che Android 16 scarta dicendo «aggiunta»): l'aiuto
+    nella finestra «Aggiungi un sito» spiega l'arresto forzato del browser;
+  - dal + della Home, «Aggiungi un sito» con **«Come webapp»** (acceso di base se c'è il Browser Eurise): il sito si apre
+    nella sua finestra (`WebAppActivity` del Browser, senza barra, posto suo tra le recenti). **Porta nuova**:
+    `WebAppActivity` del Browser esportata **con il permesso di firma della suite**, e solo indirizzi http/https con un
+    host (prima non era esportata; mai `file:`, `data:`, `javascript:`, `about:`). Prova d'avvio del Browser: da fuori
+    (shell, uid 2000) respinta.
 - **Postazione, bolla Calendario**: la porta `bubble` dell'app Eurise dà anche i giorni del mese con impegni
   (`KEY_B_DAYS`, solo giorni, nessun titolo in più); nessuna porta nuova.
 
@@ -1498,7 +1508,7 @@ né telemetria trovata.
   un'altra, una webapp aggiunta dal + della Home; le prove del giro 1327 ancora da fare.
 
 
-### Postazione dopo la prova sul telefono, macro di Office: 8 dicembre 2026, notte (giro 1353)
+### Postazione dopo la prova sul telefono, macro di Office: 8 dicembre 2026, notte (giro 1354)
 - Esito delle prove del proprietario: giro 1339, la maniglia si trascina; il pallino delle notifiche deve avere il colore
   d'accento e il numero era tagliato; le impostazioni (icone, accento) non si trovavano. Giro 1327: prove non ancora fatte.
 - **Postazione, pallino** (`Pallino`): colore d'accento, numero con misura fissata sul pallino (era in `sp` in un pallino

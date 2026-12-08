@@ -45,7 +45,9 @@ class WebAppActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val url = intent?.dataString ?: return finish()
+        // Solo siti web: la porta è aperta anche alle app della suite (Postazione), mai file:, data:, javascript:, about:.
+        val url = intent?.dataString?.takeIf { val u = Uri.parse(it); (u.scheme == "https" || u.scheme == "http") && !u.host.isNullOrBlank() }
+            ?: return finish()
         val name = intent.getStringExtra(EXTRA_NAME) ?: Links.host(url)
         Logins.init(this, if (BuildConfig.SUITE_DEBUG) "eu.eurise.password.debug" else "eu.eurise.password")
         setTaskDescription(ActivityManager.TaskDescription(name, letterIcon(this, name, 96)))

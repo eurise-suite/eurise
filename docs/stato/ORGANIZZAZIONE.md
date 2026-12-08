@@ -911,7 +911,7 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
   Grande) in modifica: si può aggiungere una maniglia anche lì.
 
 
-## 8 dicembre 2026, sera: Postazione dopo la prova sul telefono del giro 1339 (dalla chat di Sicurezza, giro 1353)
+## 8 dicembre 2026, sera: Postazione dopo la prova sul telefono del giro 1339 (dalla chat di Sicurezza, giro 1354)
 - Esito della prova del proprietario: la maniglia si trascina; il **pallino** delle notifiche deve avere il colore
   d'accento e il numero era **tagliato**; le **impostazioni** (icone, accento) non si trovavano.
 - **Pallino** (`Pallino` in `PagineUi.kt`): colore d'accento (`col.accento`, testo chiaro o scuro secondo la luminanza),
@@ -942,3 +942,7 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
 - **Togliere un'icona trascinandola** (richiesta del proprietario, stessa sera): mentre si trascina, in cima alla griglia
   (Home e pagine) compare «Togli dalla Home»/«Togli dalla pagina», rosso con il dito sopra; lì l'app sparisce dalla
   griglia (resta installata) e una cartella sparisce intera (`Griglia.togliCasella`). Resta la voce nel menu.
+- **Webapp** (richiesta del proprietario, stessa sera): accettata da un browser va anche sulla Home
+  (`Webapp.daMettereInHome`, presa da `aggiorna`; schede accorciate se coprivano le icone). «Aggiungi un sito» ha
+  «Come webapp» (con il Browser Eurise: `Telefono.apriWebapp` → `WebAppActivity`, chiave `sito.webapp.<sito>`) e
+  l'aiuto per Vivaldi e Brave (arresto forzato del browser se la webapp non arriva).

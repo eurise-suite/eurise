@@ -230,6 +230,12 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
             val (lista, r) = withContext(Dispatchers.Default) { telefono.app() to telefono.ruoli() }
             app = lista; ruoli = r
             ricalcolaGruppi()
+            // Le webapp accettate da un browser vanno anche sulla Home; se le icone sono nascoste (schede a tutta
+            // altezza) le schede si accorciano, così la webapp si vede.
+            eu.eurise.postazione.data.Webapp.prendiDaMettere(prefs).forEach { k ->
+                aggiungiAPagina(Griglia.HOME, k)
+                if (altezzaFoglio(attiva) >= 1f) impostaAltezzaFoglio(attiva, 0.62f)
+            }
             giornata = withContext(Dispatchers.IO) { LettoreGiornata.leggi(contesto, BuildConfig.HUB_PACKAGE) }
             preferiti = withContext(Dispatchers.IO) { Preferiti.leggi(contesto) }
             leggiSuite()
@@ -600,6 +606,9 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
      * Dove finisce un'app scelta nel cassetto per una pagina: `pagina:<id>` sulla pagina, `cartella:<pagina>|<cartella>`
      * dentro una cartella.
      */
+    /** C'è il Browser Eurise: un sito si può aggiungere come webapp. */
+    val webappPossibili: Boolean get() = telefono.browserEurise() != null
+
     fun aggiungiPer(g: String, chiave: String) {
         when {
             g.startsWith("pagina:") -> aggiungiAPagina(g.removePrefix("pagina:"), chiave)
@@ -761,17 +770,21 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
     }
 
     /** Un sito in un gruppo; falso se l'indirizzo non è un indirizzo web. */
-    fun aggiungiSito(g: String, indirizzo: String, nomeSito: String): Boolean {
+    fun aggiungiSito(g: String, indirizzo: String, nomeSito: String, webapp: Boolean = false): Boolean {
         val pulito = Siti.normalizza(indirizzo) ?: return false
         val chiave = Siti.chiave(pulito)
-        prefs.edit().putString(K_SITO + chiave, nomeSito.trim().ifEmpty { Siti.nomeDa(pulito) }).apply()
+        prefs.edit().putString(K_SITO + chiave, nomeSito.trim().ifEmpty { Siti.nomeDa(pulito) }).putBoolean(K_SITO_APP + chiave, webapp).apply()
         aggiungiPer(g, chiave)
         return true
     }
 
     /** Apre un'app o un sito e se lo ricorda per «Più usate» e «Recenti». */
     fun apri(chiave: String): Boolean {
-        val ok = if (Siti.eSito(chiave)) telefono.apriSito(Siti.indirizzo(chiave)) else telefono.apri(chiave)
+        val ok = when {
+            Siti.eSito(chiave) && prefs.getBoolean(K_SITO_APP + chiave, false) -> telefono.apriWebapp(Siti.indirizzo(chiave), nomeDi(chiave))
+            Siti.eSito(chiave) -> telefono.apriSito(Siti.indirizzo(chiave))
+            else -> telefono.apri(chiave)
+        }
         if (ok && !Siti.eSito(chiave)) {
             usi = usi + (chiave to (usi[chiave] ?: 0) + 1)
             recenti = (listOf(chiave) + recenti.filter { it != chiave }).take(8)
@@ -1078,6 +1091,7 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
         const val K_DOCK = "dock"
         const val K_AI = "ai"
         const val K_SITO = "sito."
+        const val K_SITO_APP = "sito.webapp."
         const val K_USI = "usi"
         const val K_RECENTI = "recenti"
         const val K_CHIUSA = "giornata.chiusa"
