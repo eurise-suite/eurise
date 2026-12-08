@@ -34,6 +34,15 @@
     <string name="office_search">Cerca</string>
     <string name="office_search_hint">Cerca tra i documenti</string>
     <string name="office_settings">Impostazioni di Office</string>
+    <!-- 8 dicembre 2026: macro nei documenti, spente di base (docs/SICUREZZA.md) -->
+    <string name="office_macros">Macro nei documenti</string>
+    <string name="office_macros_off">Spente: nessuna macro parte, nemmeno firmata. I documenti si aprono lo stesso; i pulsanti delle macro non fanno nulla.</string>
+    <string name="office_macros_on">Accese: per ogni documento con macro il motore chiede prima di farle partire. Vale dal prossimo documento.</string>
+    <string name="office_macros_title">Accendere le macro dei documenti?</string>
+    <string name="office_macros_read">Una macro è un programma dentro il documento: se le dai il via può leggere e cambiare il documento e i file che Office tiene aperti.</string>
+    <string name="office_macros_out">Nulla dal motore: non ha accesso a internet. Ma una macro scritta male o di proposito può rovinare il documento o i suoi dati.</string>
+    <string name="office_macros_who">Chi ha scritto il documento decide cosa fa la macro. Accendile solo se ti servono e per documenti di cui ti fidi.</string>
+    <string name="office_macros_back">Spegni l\'interruttore: dal documento dopo nessuna macro parte più.</string>
     <string name="office_accent">Colore d\'accento delle icone</string>
     <string name="office_accent_desk">Come la Scrivania</string>
     <string name="office_tab_recent">Recenti</string>

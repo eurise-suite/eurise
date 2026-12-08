@@ -23,6 +23,9 @@ object Engine {
     const val EXTRA_ACCENT_LIGHT = "eu.eurise.extra.ACCENT_LIGHT"
     const val EXTRA_ACCENT_DARK = "eu.eurise.extra.ACCENT_DARK"
 
+    /** Macro nei documenti: senza questo extra (o false) il motore le tiene spente (EuriseSuite.macroPolicy). */
+    const val EXTRA_MACROS = "eu.eurise.extra.MACROS"
+
     val packageName: String get() = BuildConfig.ENGINE_PACKAGE
 
     fun available(context: Context): Boolean = runCatching {
@@ -64,6 +67,7 @@ object Engine {
             Intent(Intent.ACTION_VIEW).setClassName(packageName, LO_ACTIVITY).setDataAndType(uri, mime ?: mimeOf(kind))
                 .putExtra(EXTRA_ACCENT_LIGHT, Appearance.hex(accent.light))
                 .putExtra(EXTRA_ACCENT_DARK, Appearance.hex(accent.dark))
+                .putExtra(EXTRA_MACROS, eu.eurise.office.home.OfficePrefs.macros(context))
         }
         context.startActivity(intent.addFlags(grants))
         return true

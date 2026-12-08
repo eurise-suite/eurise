@@ -20,6 +20,10 @@ on:
         type: choice
         options: [telefono, grande, tablet]
         default: telefono
+      macro:
+        description: "Prova delle macro nei documenti: motore pubblicato in apk-prova (prima) e motore del giro (dopo)"
+        type: boolean
+        default: false
   push:
     branches: [prova-office]
     paths:
@@ -127,6 +131,14 @@ jobs:
           fi
           ls -la apk/office.apk
 
+      - name: Motore «prima» per la prova delle macro
+        if: inputs.macro
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download apk-prova -R "${{ github.repository }}" -p eurise-office-motore-debug.apk -O apk/motore-prima.apk || true
+          ls -la apk/motore-prima.apk || true
+
       - name: Abilita KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -143,7 +155,7 @@ jobs:
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: true
-          script: LO="${{ env.LO }}" HOME_ACTIVITY="${{ env.HOME_ACTIVITY }}" SIMBOLI="${{ github.workspace }}/apk/simboli" PKG="${{ env.PKG }}" SOLO="${{ env.SOLO }}" MOTORE_APK="${{ github.workspace }}/apk/motore.apk" COMPLETA="${{ inputs.fonte == 'motore' && '1' || '' }}" SCHERMO="${{ inputs.schermo }}" bash office/prova/prova.sh apk/office.apk prova-office
+          script: LO="${{ env.LO }}" HOME_ACTIVITY="${{ env.HOME_ACTIVITY }}" SIMBOLI="${{ github.workspace }}/apk/simboli" PKG="${{ env.PKG }}" SOLO="${{ inputs.macro && 'testo.odt' || env.SOLO }}" MOTORE_APK="${{ github.workspace }}/apk/motore.apk" COMPLETA="${{ inputs.fonte == 'motore' && !inputs.macro && '1' || '' }}" SCHERMO="${{ inputs.schermo }}" MACRO="${{ inputs.macro && '1' || '' }}" MOTORE_PRIMA="${{ github.workspace }}/apk/motore-prima.apk" bash office/prova/prova.sh apk/office.apk prova-office
 
       - name: Riassunto
         if: always()

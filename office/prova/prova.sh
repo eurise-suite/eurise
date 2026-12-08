@@ -289,6 +289,133 @@ if [ -n "${COMPLETA:-}" ]; then
 	usa_motore conti.xlsx Celle
 fi
 
+# Macro nei documenti (8 dicembre 2026, docs/SICUREZZA.md): un ODT con una macro Basic all'apertura che scrive un file
+# nella cache del motore e cambia il testo in «MACRO PARTITA». Il motore si apre direttamente (adb root supera il permesso
+# della suite), con o senza l'extra che Office mette quando l'interruttore è acceso. Se il motore mostra l'avviso delle
+# macro si tocca «Abilita» (come farebbe chi non sa): conta solo se la macro parte.
+macro_odt() { # pacchetto del motore -> crea macro.odt nella cartella corrente
+	python3 - "$1" <<'PY'
+import sys, zipfile
+pkg = sys.argv[1]
+dest = "/data/data/%s/cache/macro-partita.txt" % pkg
+basic = ('Sub Avvio\n  Dim n As Integer\n  n = FreeFile()\n  Open &quot;%s&quot; For Output As #n\n  Print #n, &quot;partita&quot;\n'
+         '  Close #n\n  ThisComponent.getText().setString(&quot;MACRO PARTITA&quot;)\nEnd Sub\n') % dest
+files = {
+    "content.xml": '<?xml version="1.0" encoding="UTF-8"?>\n<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" '
+        'xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:script="urn:oasis:names:tc:opendocument:xmlns:script:1.0" '
+        'xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ooo="http://openoffice.org/2004/office" office:version="1.3">'
+        '<office:scripts><office:event-listeners><script:event-listener script:language="ooo:script" script:event-name="dom:load" '
+        'xlink:href="vnd.sun.star.script:Standard.Modulo.Avvio?language=Basic&amp;location=document" xlink:type="simple"/>'
+        '</office:event-listeners></office:scripts><office:body><office:text><text:p>Documento con una macro all\'apertura.</text:p>'
+        '</office:text></office:body></office:document-content>\n',
+    "Basic/script-lc.xml": '<?xml version="1.0" encoding="UTF-8"?>\n<library:libraries xmlns:library="http://openoffice.org/2000/library" '
+        'xmlns:xlink="http://www.w3.org/1999/xlink"><library:library library:name="Standard" library:link="false"/></library:libraries>\n',
+    "Basic/Standard/script-lb.xml": '<?xml version="1.0" encoding="UTF-8"?>\n<library:library xmlns:library="http://openoffice.org/2000/library" '
+        'library:name="Standard" library:readonly="false" library:passwordprotected="false"><library:element library:name="Modulo"/></library:library>\n',
+    "Basic/Standard/Modulo.xml": '<?xml version="1.0" encoding="UTF-8"?>\n<script:module xmlns:script="http://openoffice.org/2000/script" '
+        'script:name="Modulo" script:language="StarBasic" script:moduleType="normal">' + basic + '</script:module>\n',
+}
+man = ['<?xml version="1.0" encoding="UTF-8"?>\n<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3">',
+       '<manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.text"/>']
+man += ['<manifest:file-entry manifest:full-path="%s" manifest:media-type="text/xml"/>' % f for f in files]
+man.append('</manifest:manifest>\n')
+with zipfile.ZipFile("macro.odt", "w") as z:
+    z.writestr(zipfile.ZipInfo("mimetype"), "application/vnd.oasis.opendocument.text")
+    z.writestr("META-INF/manifest.xml", "\n".join(man), zipfile.ZIP_DEFLATED)
+    for f, t in files.items():
+        z.writestr(f, t, zipfile.ZIP_DEFLATED)
+PY
+}
+prova_macro() { # fase (prima | spente | accese | da-office) [extra per am start]
+	local fase=$1 extra=${2:-} id v ok xcu
+	echo "## Macro nei documenti: $fase" >> "$sum"
+	adb shell "rm -f /data/data/$MOTORE_PKG/cache/macro-partita.txt"
+	id=$(adb shell content query --uri content://media/external/file --projection _id --where "\"_display_name='macro.odt'\"" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
+	[ -n "$id" ] || { echo "macro.odt non trovato in MediaStore" >> "$sum"; return; }
+	adb logcat -c
+	if [ "$fase" = da-office ]; then
+		adb shell am start -W -a android.intent.action.VIEW -t application/vnd.oasis.opendocument.text -d "'content://media/external/file/$id'" \
+			--grant-read-uri-permission -n "$PKG/$LO" > /dev/null 2>&1
+	else
+		adb shell am start -W -a android.intent.action.VIEW -t application/vnd.oasis.opendocument.text -d "'content://media/external/file/$id'" \
+			--grant-read-uri-permission $extra -n "$MOTORE_PKG/org.libreoffice.androidlib.LOActivity" > /dev/null 2>&1
+	fi
+	sleep "$WAIT"
+	adb exec-out screencap -p > "$OUT/macro-$fase-1.png"
+	adb shell uiautomator dump /sdcard/mac.xml > /dev/null 2>&1
+	v=$(adb shell cat /sdcard/mac.xml 2>/dev/null | grep -o '\(text\|content-desc\)="[^"]*"' | grep -v '=""' | tr '\n' ' ')
+	echo "schermo: $(echo "$v" | cut -c1-500)" >> "$sum"
+	# L'avviso delle macro (livello medio di LibreOffice): si accetta, come farebbe chi non sa.
+	for t in "Abilita le macro" "Abilita macro" "Enable Macros" "Enable macros" "Abilita"; do
+		if echo "$v" | grep -q "$t"; then
+			echo "avviso delle macro sullo schermo: tocco «$t»" >> "$sum"
+			tocca "$t"; sleep 10
+			adb exec-out screencap -p > "$OUT/macro-$fase-2-abilitate.png"
+			break
+		fi
+	done
+	sleep 5
+	if adb shell "ls /data/data/$MOTORE_PKG/cache/macro-partita.txt" > /dev/null 2>&1; then ok=PARTITA; else ok="non partita"; fi
+	xcu=$(adb shell "grep -o 'DisableMacrosExecution[^/]*<value>[a-z]*' /data/data/$MOTORE_PKG/user/registrymodifications.xcu" 2>/dev/null | tr -d '\r' | head -2 | tr '\n' ' ')
+	adb logcat -d > "$OUT/macro-$fase.log"
+	{
+		echo "**macro: $ok** · profilo del motore: ${xcu:-nessuna riga DisableMacrosExecution}"
+		echo '```'
+		grep -E "EuriseSuite: macro|BasicIDE|StarBasic|macro" "$OUT/macro-$fase.log" | grep -v EuriseDiag | cut -c1-220 | tail -8
+		echo '```'
+	} >> "$sum"
+	echo "MACRO $fase: $ok"
+	adb shell am force-stop "$PKG"
+	adb shell am force-stop "$MOTORE_PKG"
+	sleep 3
+}
+if [ -n "${MACRO:-}" ]; then
+	macro_odt "$MOTORE_PKG"
+	adb push macro.odt /sdcard/Download/macro.odt > /dev/null
+	adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Download/macro.odt" > /dev/null
+	sleep 5
+	if [ -n "${MOTORE_PRIMA:-}" ] && [ -f "$MOTORE_PRIMA" ]; then
+		# Prima: il motore pubblicato (firmato con la chiave nuova), al posto di quello del giro.
+		adb uninstall "$MOTORE_PKG" > /dev/null 2>&1
+		adb install -r -g "$MOTORE_PRIMA" 2>&1 | tail -1 >> "$sum"
+		prova_macro prima
+		adb uninstall "$MOTORE_PKG" > /dev/null 2>&1
+		adb install -r -g "$MOTORE_APK" 2>&1 | tail -1 >> "$sum"
+	fi
+	prova_macro spente
+	prova_macro accese "--ez eu.eurise.extra.MACROS true"
+	# Riaccese e rispente nello stesso processo del motore: si deve riavviare e tenerle spente.
+	adb shell am start -W -a android.intent.action.VIEW -t application/vnd.oasis.opendocument.text \
+		-d "'content://media/external/file/$(adb shell content query --uri content://media/external/file --projection _id --where "\"_display_name='testo.odt'\"" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)'" \
+		--grant-read-uri-permission --ez eu.eurise.extra.MACROS true -n "$MOTORE_PKG/org.libreoffice.androidlib.LOActivity" > /dev/null 2>&1
+	sleep 25
+	adb shell input keyevent KEYCODE_HOME; sleep 2
+	echo "motore ancora vivo prima di «spente» nello stesso processo: $(adb shell pidof "$MOTORE_PKG" || echo no)" >> "$sum"
+	adb shell "rm -f /data/data/$MOTORE_PKG/cache/macro-partita.txt"
+	adb logcat -c
+	id=$(adb shell content query --uri content://media/external/file --projection _id --where "\"_display_name='macro.odt'\"" | sed -n 's/.*_id=\([0-9]*\).*/\1/p' | head -1)
+	adb shell am start -W -a android.intent.action.VIEW -t application/vnd.oasis.opendocument.text -d "'content://media/external/file/$id'" \
+		--grant-read-uri-permission -n "$MOTORE_PKG/org.libreoffice.androidlib.LOActivity" > /dev/null 2>&1
+	sleep "$WAIT"
+	adb exec-out screencap -p > "$OUT/macro-stesso-processo.png"
+	adb shell uiautomator dump /sdcard/mac.xml > /dev/null 2>&1
+	v=$(adb shell cat /sdcard/mac.xml 2>/dev/null | grep -o '\(text\|content-desc\)="[^"]*"' | grep -v '=""' | tr '\n' ' ')
+	for t in "Abilita le macro" "Abilita macro" "Enable Macros" "Enable macros" "Abilita"; do echo "$v" | grep -q "$t" && { tocca "$t"; sleep 10; break; }; done
+	sleep 5
+	if adb shell "ls /data/data/$MOTORE_PKG/cache/macro-partita.txt" > /dev/null 2>&1; then ok=PARTITA; else ok="non partita"; fi
+	{ echo "## Macro: accese e poi spente nello stesso processo del motore"; echo "**macro: $ok**"; echo '```'
+	  adb logcat -d | grep -E "EuriseSuite: macro|Start proc .*motore" | cut -c1-200 | tail -6; echo '```'; } >> "$sum"
+	echo "MACRO stesso-processo: $ok"
+	adb shell am force-stop "$MOTORE_PKG"
+	# Da Office con l'interruttore acceso: l'extra arriva al motore (registro «macro: accese»).
+	adb shell "$RUN_AS $PKG mkdir -p shared_prefs"
+	echo '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><boolean name="sempre_completa" value="true" /><boolean name="macro" value="true" /></map>' |
+		adb shell "$RUN_AS $PKG sh -c 'cat > shared_prefs/office.xml'"
+	prova_macro da-office
+	grep -q "macro: accese" "$OUT/macro-da-office.log" && echo "Office con l'interruttore acceso passa la scelta al motore: sì" >> "$sum" \
+		|| echo "Office con l'interruttore acceso passa la scelta al motore: NO" >> "$sum"
+fi
+
 if [ -z "${SOLO:-}" ] && [ -z "${COMPLETA:-}" ] && [ "$PKG" = eu.eurise.office.debug ]; then
 	correggi lettera.docx "Gentile cliente" 1 "%sCORRETTO." word/document.xml "IBAN IT60X0542811101000000123456 CORRETTO."
 	correggi conti.xlsx "750" 3 "800" xl/worksheets/sheet1.xml "<v>1260</v>"

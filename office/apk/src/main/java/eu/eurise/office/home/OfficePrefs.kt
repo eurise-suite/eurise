@@ -39,6 +39,13 @@ object OfficePrefs {
         Triple(it.getString("motore_nome", "").orEmpty(), it.getString("motore_tipo", "").orEmpty(), it.getLong("motore_ora", 0L))
     }
 
+    /**
+     * Macro nei documenti (decisione del proprietario, 8 dicembre 2026): spente di base. Accese, il motore le chiede per
+     * ogni documento; viaggia verso il motore con l'apertura (Engine.EXTRA_MACROS).
+     */
+    fun macros(context: Context): Boolean = prefs(context).getBoolean("macro", false)
+    fun setMacros(context: Context, value: Boolean) = prefs(context).edit().putBoolean("macro", value).apply()
+
     /** Il nome con cui si firmano i commenti. */
     fun author(context: Context): String = prefs(context).getString("autore", "").orEmpty()
     fun setAuthor(context: Context, value: String) = prefs(context).edit().putString("autore", value).apply()
