@@ -507,11 +507,15 @@ prova_pallino_impostazioni() {
   adb shell pm grant org.esempio.curiosa android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
   adb shell cmd notification allow_listener $PZ/eu.eurise.postazione.data.AscoltoService >/dev/null 2>&1
   adb shell settings put system font_scale 1.3
-  adb shell am start -W -n org.esempio.curiosa/.Prova --ei notifiche 12 >/dev/null 2>&1; sleep 3
-  adb shell input keyevent KEYCODE_HOME; sleep 6
+  adb logcat -c
+  adb shell am start -W -n org.esempio.curiosa/.Prova --ei notifiche 12 2>&1 | tr -d '\r' | grep -E "Status|Error" | sed 's/^/  curiosa avviata: /'
+  sleep 3
+  echo "  $fase, curiosa: $(adb logcat -d -s EURISE-PROVA:I | grep -o 'notifiche=.*' | tail -1) · permesso $(adb shell dumpsys package org.esempio.curiosa | grep -m1 -o 'POST_NOTIFICATIONS: granted=[a-z]*') · in lista $(adb shell cmd notification list 2>/dev/null | grep -c org.esempio.curiosa)"
+  adb logcat -d -b crash 2>/dev/null | grep -A6 curiosa | head -8 | sed 's/^/  crash curiosa: /'
+  adb shell input keyevent KEYCODE_HOME; sleep 8
   v=$(vista); foto "$fase-postazione-5-pallino"
   pc=$(centro 'text="Curiosa"')
-  echo "  $fase, notifiche della curiosa: $(adb shell dumpsys notification --noredact 2>/dev/null | grep -c 'pkg=org.esempio.curiosa'), Curiosa a $pc"
+  echo "  $fase, notifiche della curiosa: $(adb shell cmd notification list 2>/dev/null | grep -c org.esempio.curiosa), ascolto della Postazione: $(adb shell cmd notification list_listeners 2>/dev/null | tr -d '\r' | grep -c postazione 2>/dev/null; adb shell dumpsys notification 2>/dev/null | grep -m1 -o 'eu.eurise.postazione.debug/eu.eurise.postazione.data.AscoltoService[^ ]*'), Curiosa a $pc"
   r=$(adb shell cat /sdcard/c.xml 2>/dev/null | tr '>' '\n' | grep -E 'content-desc="[0-9]+ notific|text="1[0-9]"' | sed 's/.*\(text\|content-desc\)="\([^"]*\)".*bounds="\([^"]*\)".*/\2 \3/' | head -4 | tr '\n' ';')
   echo "  $fase, pallino: $r"
   if [ -n "$pc" ] && command -v python3 >/dev/null; then
@@ -546,16 +550,25 @@ for y in range(y0, y1):
         if r_ > 180 and g_ < 90 and b_ < 90: rossi += 1
         if b_ > 150 and r_ < 120: accento += 1
 print('  %s, angolo dell\'icona: punti rossi %d, punti azzurri (accento Ceruleo) %d' % (fase, rossi, accento))
+# Il ritaglio dell'icona con il pallino, in PNG base64 nel registro (gli artefatti non si leggono da ogni posto).
+def png(x0, y0, x1, y1):
+    raw = b''.join(b'\x00' + bytes(rows[y][x0*bpp:x1*bpp]) for y in range(y0, y1))
+    def ch(t, c): return struct.pack('>I', len(c)) + t + c + struct.pack('>I', zlib.crc32(t + c) & 0xffffffff)
+    return b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', x1 - x0, y1 - y0, 8, ct, 0, 0, 0)) + ch(b'IDAT', zlib.compress(raw, 9)) + ch(b'IEND', b'')
+import base64
+X0, X1, Y0, Y1 = max(0, cx - 70), min(w, cx + 70), max(0, cy - 90), min(h, cy + 20)
+print('  %s, RITAGLIO %s' % (fase, base64.b64encode(png(X0, Y0, X1, Y1)).decode()))
 PY
   fi
-  echo "$v" | grep -qE 'notifiche|notifica' && esito_z ok "sull'icona della curiosa c'è il pallino con il numero delle notifiche" \
+  echo "$v" | grep -qE 'content-desc="[0-9]+ notific' && esito_z ok "sull'icona della curiosa c'è il pallino con il numero delle notifiche" \
     || esito_z ko "sull'icona della curiosa manca il pallino delle notifiche"
   adb shell settings put system font_scale 1.0; sleep 2
   # Pressione lunga sullo spazio vuoto a destra delle icone (quarta colonna della prima riga).
   w=$(adb shell wm size | tr -d '\r' | tail -1 | sed 's/.*: //; s/x.*//')
   pc=$(centro 'text="Curiosa"'); set -- $pc
   if [ $# -eq 2 ]; then
-    x=$(( w - w / 10 )); y=$(( $2 - 60 ))
+    # Sulla riga del nome della curiosa (non sulla maniglia, poco sopra), nella quarta colonna, vuota.
+    x=$(( w - w / 10 )); y=$2
     adb shell input swipe $x $y $x $y 1200; sleep 2
     v=$(vista); foto "$fase-postazione-6-impostazioni"
     echo "  $fase, dopo la pressione lunga in $x,$y: $(echo "$v" | cut -c1-400)"
@@ -941,8 +954,13 @@ attesa "$r" ponte CHIUSA "nemmeno l'amica collega un computer da fuori (solo il 
 [ -f dopo/$GAL.apk ] && prova_galleria_pulita dopo
 [ -f dopo/$CAM.apk ] && [ -f dopo/$GAL.apk ] && prova_privata dopo
 [ -f dopo/$PZ.apk ] && [ -f dopo/eu.eurise.password.debug.apk ] && [ -f dopo/eu.eurise.messages.debug.apk ] && prova_postazione_home dopo
-# Il «prima» della Postazione: quella di brand al posto di quella del ramo (stesse impostazioni).
-if [ -f prima/$PZ.apk ] && [ -f dopo/eu.eurise.password.debug.apk ]; then
+# Il «prima» della Postazione: quella pubblicata in apk-prova (quella del telefono, firmata con la chiave nuova: si
+# disinstalla quella del ramo); se manca, quella di brand al posto di quella del ramo (stesse impostazioni).
+if [ -f pubblicata/$PZ.apk ] && [ -f dopo/eu.eurise.password.debug.apk ]; then
+  adb uninstall $PZ >/dev/null 2>&1
+  adb install -r pubblicata/$PZ.apk 2>&1 | tail -1 | sed 's/^/  Postazione pubblicata: /'
+  prova_postazione_home prima
+elif [ -f prima/$PZ.apk ] && [ -f dopo/eu.eurise.password.debug.apk ]; then
   adb install -r -d prima/$PZ.apk >/dev/null 2>&1 && prova_postazione_home prima
 fi
 # Il «prima» della pulizia: la Galleria di brand al posto di quella del ramo, la foto toccata dove stava nel «dopo».

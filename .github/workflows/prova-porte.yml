@@ -87,6 +87,9 @@ jobs:
           }
           scegli scaricati prima
           scegli artefatti dopo
+          # La Postazione pubblicata (quella del telefono) per il «prima» delle sue prove.
+          mkdir -p pubblicata
+          gh release download apk-prova -R "${{ github.repository }}" -p postazione-debug.apk -O pubblicata/eu.eurise.postazione.debug.apk || true
 
           # Le due app di prova: lo stesso codice, due manifesti.
           mkdir -p classi
