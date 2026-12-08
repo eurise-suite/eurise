@@ -57,6 +57,14 @@ import eu.eurise.postazione.data.Misura
 import eu.eurise.postazione.data.RigaSuite
 import java.text.DateFormat
 import java.util.Date
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.material3.Icon
 
 /** Una riga di una bolla della Scrivania (documento, nota, impegno, ricetta, video, titolo, misura della salute). */
 @Composable
@@ -71,27 +79,56 @@ internal fun RigaSuiteVista(r: RigaSuite, col: Colori, onApri: () -> Unit) {
  * La bolla «Calendario» (richiesta del proprietario, 29 novembre 2026): il mese in sette colonne da lunedì, oggi
  * nell'accento e un puntino sui giorni con impegni, e accanto gli appuntamenti che vengono come nella bolla
  * Appuntamenti (orari, barretta, titolo, giorno e luogo; una linea tra l'uno e l'altro). Larga, la bolla è alta quanto il
- * mese e gli appuntamenti in più scorrono; stretta, il mese sopra e i primi appuntamenti sotto. Tocco sul mese: apre il
- * Calendario; su un appuntamento: lo apre.
+ * mese e gli appuntamenti in più scorrono; stretta, il mese sopra e i primi appuntamenti sotto.
+ * Tocco su un giorno (richiesta del proprietario, 8 dicembre 2026): il giorno si cerchia e sotto (o accanto) ci sono i
+ * suoi appuntamenti, chiesti all'app Eurise; di nuovo sullo stesso giorno, o la × del titolo, si torna ai prossimi.
+ * Pressione lunga su un giorno o tocco sul nome del mese: il Calendario. Tocco su un appuntamento: lo apre.
  */
 @Composable
 internal fun BollaCalendario(model: PostazioneModel, c: eu.eurise.postazione.data.BollaSuite, col: Colori, largo: Boolean, n: Int) {
     val oggi = model.adesso.toLocalDate()
+    var scelto by remember { mutableStateOf<java.time.LocalDate?>(null) }
+    var delGiorno by remember { mutableStateOf<List<RigaSuite>?>(null) }
+    LaunchedEffect(scelto, c.righe) {
+        val g = scelto
+        delGiorno = null
+        if (g != null) delGiorno = model.appuntamentiDel(g, c.righe)
+    }
+    val scegli: (java.time.LocalDate) -> Unit = { g -> scelto = if (scelto == g) null else g }
     val elenco: @Composable (Modifier, Int) -> Unit = { modifier, quante ->
         Column(modifier) {
-            if (c.righe.isEmpty()) Text(stringResource(R.string.b_niente), color = col.sotto, fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
-            else c.righe.take(quante).forEachIndexed { i, r ->
-                if (i > 0) Box(Modifier.padding(start = 50.dp).fillMaxWidth().height(1.dp).background(col.riga))
-                RigaAppuntamento(r, model.adesso, col) { model.apriRigaSuite(r) }
+            val g = scelto
+            if (g != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    g.format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", java.util.Locale.ITALIAN)).replaceFirstChar { it.uppercase() },
+                    color = col.accento, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(EuriseIcons.close(), stringResource(R.string.cal_torna_prossimi), Modifier.size(32.dp).clickable { scelto = null }.padding(8.dp), tint = col.sotto)
+            }
+            val righe = if (g == null) c.righe else delGiorno
+            when {
+                righe == null -> Text(stringResource(R.string.cal_carico), color = col.sotto, fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
+                righe.isEmpty() -> Text(
+                    stringResource(if (g == null) R.string.b_niente else R.string.cal_giorno_libero), color = col.sotto, fontSize = 13.sp,
+                    modifier = Modifier.padding(vertical = 8.dp),
+                )
+                else -> righe.take(if (g == null) quante else righe.size).forEachIndexed { i, r ->
+                    if (i > 0) Box(Modifier.padding(start = 50.dp).fillMaxWidth().height(1.dp).background(col.riga))
+                    RigaAppuntamento(r, model.adesso, col) { model.apriRigaSuite(r) }
+                }
             }
         }
+    }
+    val mese: @Composable (Modifier) -> Unit = { m ->
+        MiniMese(oggi, c.giorni, col, m, scelto, onGiorno = scegli, onApri = { g -> model.apriCalendarioIl(g) }, onMese = { model.apriSezione("calendar") })
     }
     if (largo) {
         val scorri = androidx.compose.foundation.rememberScrollState()
         // Il mese decide l'altezza: gli appuntamenti hanno la stessa e, se sono di più, scorrono dentro la bolla.
         androidx.compose.ui.layout.Layout(
             content = {
-                MiniMese(oggi, c.giorni, col, Modifier.clickable { model.apriSezione("calendar") })
+                mese(Modifier)
                 elenco(Modifier.verticalScroll(scorri), c.righe.size)
             },
         ) { misure, vincoli ->
@@ -99,12 +136,12 @@ internal fun BollaCalendario(model: PostazioneModel, c: eu.eurise.postazione.dat
             val larga = vincoli.maxWidth
             val wMese = ((larga - spazio) / 2.1f).toInt()
             val wElenco = (larga - spazio - wMese).coerceAtLeast(0)
-            val mese = misure[0].measure(androidx.compose.ui.unit.Constraints.fixedWidth(wMese))
-            val lista = misure[1].measure(androidx.compose.ui.unit.Constraints.fixed(wElenco, mese.height))
-            layout(larga, mese.height) { mese.place(0, 0); lista.place(wMese + spazio, 0) }
+            val mm = misure[0].measure(androidx.compose.ui.unit.Constraints.fixedWidth(wMese))
+            val lista = misure[1].measure(androidx.compose.ui.unit.Constraints.fixed(wElenco, mm.height))
+            layout(larga, mm.height) { mm.place(0, 0); lista.place(wMese + spazio, 0) }
         }
     } else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        MiniMese(oggi, c.giorni, col, Modifier.fillMaxWidth().clickable { model.apriSezione("calendar") })
+        mese(Modifier.fillMaxWidth())
         elenco(Modifier.fillMaxWidth(), maxOf(n, 2))
     }
 }
@@ -134,16 +171,26 @@ private fun RigaAppuntamento(r: RigaSuite, adesso: java.time.LocalDateTime, col:
     }
 }
 
-/** Il mese corrente da lunedì: oggi nell'accento, un puntino sotto i giorni con impegni. */
+/**
+ * Il mese corrente da lunedì: oggi nell'accento, un puntino sotto i giorni con impegni, il giorno [scelto] cerchiato.
+ * Ogni giorno si tocca ([onGiorno]) o si tiene premuto ([onApri]); il nome del mese apre il Calendario ([onMese]).
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun MiniMese(oggi: java.time.LocalDate, impegnati: Set<java.time.LocalDate>, col: Colori, modifier: Modifier) {
+private fun MiniMese(
+    oggi: java.time.LocalDate, impegnati: Set<java.time.LocalDate>, col: Colori, modifier: Modifier, scelto: java.time.LocalDate?,
+    onGiorno: (java.time.LocalDate) -> Unit, onApri: (java.time.LocalDate) -> Unit, onMese: () -> Unit,
+) {
     val primo = oggi.withDayOfMonth(1)
     val vuoti = primo.dayOfWeek.value - 1
     val giorni = oggi.lengthOfMonth()
+    val formato = java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", java.util.Locale.ITALIAN)
+    val impegniTesto = stringResource(R.string.cal_con_impegni)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
             oggi.month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, java.util.Locale.ITALIAN).replaceFirstChar { it.uppercase() },
             color = col.inchiostro, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.clickable(onClickLabel = stringResource(R.string.calendario), onClick = onMese),
         )
         Row {
             java.time.DayOfWeek.entries.forEach { d ->
@@ -156,17 +203,24 @@ private fun MiniMese(oggi: java.time.LocalDate, impegnati: Set<java.time.LocalDa
         for (settimana in 0 until (vuoti + giorni + 6) / 7) Row {
             for (k in 0 until 7) {
                 val g = settimana * 7 + k - vuoti + 1
-                Box(Modifier.weight(1f).aspectRatio(1f), contentAlignment = Alignment.Center) {
-                    if (g in 1..giorni) {
-                        val data = primo.withDayOfMonth(g)
-                        val eOggi = data == oggi
-                        if (eOggi) Box(Modifier.size(22.dp).background(col.accento, CircleShape))
-                        Text(
-                            "$g", fontSize = 11.sp, fontWeight = if (eOggi) FontWeight.Bold else FontWeight.Medium,
-                            color = if (eOggi) Color.White else if (data < oggi) col.sotto else col.inchiostro,
-                        )
-                        if (!eOggi && data in impegnati) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 1.dp).size(4.dp).background(col.accento, CircleShape))
-                    }
+                if (g !in 1..giorni) { Box(Modifier.weight(1f).aspectRatio(1f)); continue }
+                val data = primo.withDayOfMonth(g)
+                val eOggi = data == oggi
+                val eScelto = data == scelto
+                val descrizione = data.format(formato) + if (data in impegnati) ", $impegniTesto" else ""
+                Box(
+                    Modifier.weight(1f).aspectRatio(1f).clip(CircleShape)
+                        .combinedClickable(onClick = { onGiorno(data) }, onLongClick = { onApri(data) })
+                        .semantics { contentDescription = descrizione; selected = eScelto },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (eOggi) Box(Modifier.size(22.dp).background(col.accento, CircleShape))
+                    if (eScelto) Box(Modifier.size(24.dp).border(2.dp, if (eOggi) col.inchiostro else col.accento, CircleShape))
+                    Text(
+                        "$g", fontSize = 11.sp, fontWeight = if (eOggi || eScelto) FontWeight.Bold else FontWeight.Medium,
+                        color = if (eOggi) Color.White else if (eScelto) col.accento else if (data < oggi) col.sotto else col.inchiostro,
+                    )
+                    if (!eOggi && data in impegnati) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 1.dp).size(4.dp).background(col.accento, CircleShape))
                 }
             }
         }

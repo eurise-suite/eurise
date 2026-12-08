@@ -960,6 +960,28 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
     }
 
     /** Una riga di una bolla della Scrivania: un indirizzo web nel browser, il resto nell'app Eurise. */
+    /**
+     * Gli appuntamenti di un giorno toccato nel mese della bolla Calendario (dall'app Eurise, solo suite); null se l'app
+     * Eurise non risponde. Un'app Eurise più vecchia risponde vuoto: allora le righe della bolla di quel giorno.
+     */
+    suspend fun appuntamentiDel(giorno: java.time.LocalDate, ripiego: List<RigaSuite>): List<RigaSuite> {
+        val b = withContext(Dispatchers.IO) {
+            LettoreGiornata.bolla(contesto, BuildConfig.HUB_PACKAGE, PostazioneContract.BUBBLE_CALENDAR_DAY + giorno.toEpochDay())
+        }
+        val zona = java.time.ZoneId.systemDefault()
+        val suoi = ripiego.filter { r -> r.inizio > 0 && java.time.Instant.ofEpochMilli(r.inizio).atZone(zona).toLocalDate() == giorno }
+        return b?.righe?.takeIf { it.isNotEmpty() } ?: suoi
+    }
+
+    /** Il Calendario dell'app Eurise (o quello del telefono) aperto su un giorno. */
+    fun apriCalendarioIl(giorno: java.time.LocalDate) {
+        val ms = giorno.atTime(9, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        telefono.apriSuiteO(
+            BuildConfig.HUB_PACKAGE, "eu.eurise.hub.CalendarApp",
+            Intent(Intent.ACTION_VIEW, android.provider.CalendarContract.CONTENT_URI.buildUpon().appendPath("time").appendPath(ms.toString()).build()),
+        )
+    }
+
     fun apriRigaSuite(r: RigaSuite) {
         when (r.tipo) {
             PostazioneContract.B_LINK -> eu.eurise.postazione.data.Siti.normalizza(r.link)?.let { telefono.apriSito(it) }

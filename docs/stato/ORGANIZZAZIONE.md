@@ -911,7 +911,7 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
   Grande) in modifica: si può aggiungere una maniglia anche lì.
 
 
-## 8 dicembre 2026, sera: Postazione dopo la prova sul telefono del giro 1339 (dalla chat di Sicurezza, giro 1351)
+## 8 dicembre 2026, sera: Postazione dopo la prova sul telefono del giro 1339 (dalla chat di Sicurezza, giro 1352)
 - Esito della prova del proprietario: la maniglia si trascina; il **pallino** delle notifiche deve avere il colore
   d'accento e il numero era **tagliato**; le **impostazioni** (icone, accento) non si trovavano.
 - **Pallino** (`Pallino` in `PagineUi.kt`): colore d'accento (`col.accento`, testo chiaro o scuro secondo la luminanza),
@@ -932,3 +932,10 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
 - **Nomi sotto le icone della Home** (richiesta del proprietario, stessa sera): di base spenti (`Disposizione.HOME`,
   `nomi = false`); si accendono da «Griglia…» o da Impostazioni › Icone della Home. Una griglia già salvata tiene la sua
   scelta. Senza nome, TalkBack legge il nome dell'app sull'icona.
+- **Bolla Calendario, giorni da toccare** (richiesta del proprietario, stessa sera; `BollaCalendario`, `MiniMese` in
+  `Nuove.kt`): tocco su un giorno → cerchiato, e gli appuntamenti di quel giorno al posto dei prossimi (titolo con il
+  giorno e la × per tornare); di nuovo sullo stesso giorno si torna ai prossimi. Pressione lunga su un giorno o tocco sul
+  nome del mese → Calendario (quello del telefono si apre sul giorno; quello dell'app Eurise non sa ancora aprirsi su
+  una data). Gli appuntamenti del giorno: `PostazioneModel.appuntamentiDel` → app Eurise, `bubble` con
+  `calendar:<giorno>` (`PostazioneProvider`: ciò che tocca il giorno, anche cominciato fino a un mese prima). TalkBack
+  legge giorno, «con impegni» e quale è scelto.

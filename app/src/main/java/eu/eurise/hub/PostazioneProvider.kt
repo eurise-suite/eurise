@@ -123,7 +123,11 @@ class PostazioneProvider : ContentProvider() {
      * Le bolle della Scrivania per la Postazione: gli stessi dati e gli stessi interruttori del centro privacy (spento,
      * la bolla lo dice e non si contatta nulla). Ogni risposta ha al massimo [C.MAX_BUBBLE] righe.
      */
-    private fun bubble(context: android.content.Context, kind: String?): Bundle {
+    private fun bubble(context: android.content.Context, request: String?): Bundle {
+        // «calendar:<giorno>»: gli appuntamenti di un giorno toccato nel mese della bolla Calendario.
+        val day = request?.takeIf { it.startsWith(C.BUBBLE_CALENDAR_DAY) }?.removePrefix(C.BUBBLE_CALENDAR_DAY)?.toLongOrNull()
+            ?.let { runCatching { java.time.LocalDate.ofEpochDay(it) }.getOrNull() }
+        val kind = if (day != null) C.BUBBLE_CALENDAR else request
         val app = context.applicationContext
         val titles = ArrayList<String>(); val subs = ArrayList<String>(); val kinds = ArrayList<String>()
         val ids = ArrayList<Long>(); val begins = ArrayList<Long>(); val links = ArrayList<String>()
@@ -158,7 +162,19 @@ class PostazioneProvider : ContentProvider() {
             C.BUBBLE_CALENDAR -> {
                 val data = EuriseData.create(context)
                 if (!data.calendar.hasPermission()) state = C.B_PERM
-                else {
+                else if (day != null) {
+                    // Il giorno scelto: ciò che lo tocca, anche se è cominciato prima (fino a un mese) o è già passato.
+                    val inizio = day.atStartOfDay(zone).toInstant().toEpochMilli()
+                    val fine = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+                    wait(4_000L) { data.calendar.startingBetween(inizio - 31 * 86_400_000L, fine) }.orEmpty().sortedBy { it.start }
+                        .filter { it.end.atZone(zone).toInstant().toEpochMilli() > inizio || it.start.atZone(zone).toInstant().toEpochMilli() >= inizio }
+                        .forEach { e ->
+                            val begin = e.start.atZone(zone).toInstant().toEpochMilli()
+                            if (row(e.title, (if (e.allDay) giorno.format(e.start) else ora.format(e.start)) + if (e.location.isNotBlank()) " · " + e.location else "", C.KIND_EVENT, e.eventId, begin)) {
+                                ends += e.end.atZone(zone).toInstant().toEpochMilli(); allDays += e.allDay; places += e.location
+                            }
+                        }
+                } else {
                     val now = System.currentTimeMillis()
                     // Dal primo del mese (per i puntini del mese nella bolla) fino a fine mese o almeno due settimane avanti.
                     val today = java.time.LocalDate.now(zone)

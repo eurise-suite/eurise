@@ -99,6 +99,6 @@ class GrigliaTest {
         // Sé stessa o una cartella trascinata: niente.
         assertEquals(l, Griglia.unisci(l, "a/A", "a/A", "dir:5"))
         assertEquals(conCartella, Griglia.unisci(conCartella, "dir:1", "a/A", "dir:5"))
-        assertEquals(Disposizione(5, 2, 48), Disposizione.HOME)
+        assertEquals(Disposizione(5, 2, 48, nomi = false), Disposizione.HOME)
     }
 }

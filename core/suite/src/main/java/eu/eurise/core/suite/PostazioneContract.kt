@@ -207,6 +207,13 @@ object PostazioneContract {
     const val KEY_B_ALLDAY = "bAllDay"
     const val KEY_B_PLACE = "bPlace"
     const val MAX_BUBBLE_CALENDAR = 20
+
+    /**
+     * Gli appuntamenti di un giorno per la bolla Calendario (8 dicembre 2026: si tocca un giorno del mese): arg
+     * `calendar:<LocalDate.toEpochDay>`, risposta come [BUBBLE_CALENDAR] con le righe di quel giorno (anche già passate,
+     * e quelle di più giorni che lo toccano). Un'app Eurise più vecchia risponde vuoto: la Postazione usa le righe che ha.
+     */
+    const val BUBBLE_CALENDAR_DAY = "calendar:"
     /**
      * Solo per [BUBBLE_HEALTH] (29 novembre 2026, notte): i valori per disegnare la bolla, oltre alle righe di testo per
      * le Postazioni più vecchie. Ognuno c'è solo se Health Connect lo ha: Long passi e Int kcal di oggi; Int battito più

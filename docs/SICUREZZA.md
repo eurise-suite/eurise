@@ -3,11 +3,11 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato l'8 dicembre 2026, notte)
-- **Ultimo giro pubblicato**: **1351** (8 dicembre, notte: Postazione con il pallino nell'accento e le impostazioni con
+- **Ultimo giro pubblicato**: **1352** (8 dicembre, notte: Postazione con il pallino nell'accento e le impostazioni con
   la pressione lunga sul vuoto; Office che non si chiude con i documenti in sola lettura; macro di Office trovate al
   livello medio, **spegnimento non ancora riuscito**, vedi in fondo e `docs/stato/OFFICE.md`). **Prossimo**: macro di
   Office (capire perché `DisableMacrosExecution` non vale sul motore, poi l'interruttore); prove sul telefono dei giri
-  1327, 1334 e 1351. Prima: **1339** (8 dicembre, sera: Postazione, cartella lasciando un'icona sopra un'altra).
+  1327, 1334 e 1352. Prima: **1339** (8 dicembre, sera: Postazione, cartella lasciando un'icona sopra un'altra).
   Prima: **1334** (8 dicembre: Alfred nel centro privacy, ciò che ricorda voce per voce;
   Postazione con la maniglia per l'altezza delle schede, le icone della Home sopra lo sfondo, i pallini delle notifiche,
   icone e cartelle trascinate; angolo squadrato del foglio corretto; vedi in fondo). **Prossimo**: le prove sul
@@ -1494,7 +1494,7 @@ né telemetria trovata.
   un'altra, una webapp aggiunta dal + della Home; le prove del giro 1327 ancora da fare.
 
 
-### Postazione dopo la prova sul telefono, macro di Office: 8 dicembre 2026, notte (giro 1351)
+### Postazione dopo la prova sul telefono, macro di Office: 8 dicembre 2026, notte (giro 1352)
 - Esito delle prove del proprietario: giro 1339, la maniglia si trascina; il pallino delle notifiche deve avere il colore
   d'accento e il numero era tagliato; le impostazioni (icone, accento) non si trovavano. Giro 1327: prove non ancora fatte.
 - **Postazione, pallino** (`Pallino`): colore d'accento, numero con misura fissata sul pallino (era in `sp` in un pallino
@@ -1507,6 +1507,12 @@ né telemetria trovata.
   (`Disposizione.HOME`), si accendono da «Griglia…» o da «Icone della Home»; TalkBack legge comunque il nome. Una griglia
   già salvata tiene la sua scelta. Test `GrigliaTest.homeSenzaNomiDiBase`; la prova delle porte accende i nomi nella sua
   griglia per trovare le icone.
+- **Postazione, bolla Calendario** (richiesta del proprietario, stessa sera): i giorni del mese si toccano; il giorno
+  scelto si cerchia e accanto (o sotto) ci sono i suoi appuntamenti, anche passati o oltre le due settimane; di nuovo sul
+  giorno o la × si torna ai prossimi. Pressione lunga su un giorno o tocco sul nome del mese: il Calendario. Gli
+  appuntamenti del giorno li dà l'app Eurise dalla porta che c'era già (`bubble`, solo suite) con l'argomento nuovo
+  `calendar:<giorno>` (`PostazioneContract.BUBBLE_CALENDAR_DAY`); un'app Eurise più vecchia risponde vuoto e la bolla usa
+  le righe che ha. Nessun permesso nuovo. Da vedere sul telefono (sull'emulatore il calendario è vuoto).
 - Prova delle porte, Android 14 e 16, «prima» = giro 1339 (input nuovo `prima_id` di `prova-porte.yml`): la curiosa,
   messa nella griglia della Home, manda 12 notifiche (comando nuovo `notifiche`, permesso POST_NOTIFICATIONS solo nella
   curiosa) con il carattere di Android a 1,3; il ritaglio dell'icona finisce nel registro in base64 (gli artefatti non si
