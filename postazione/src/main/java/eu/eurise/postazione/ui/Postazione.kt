@@ -185,7 +185,9 @@ fun PostazioneScreen(model: PostazioneModel, home: Flow<Unit>) {
                         onModifica = { pagineAperte = true },
                     )
                     i == homeIndex -> Column(
-                        Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(bottom = if (largo) 14.dp else AltezzaDock + 28.dp),
+                        // 38 dp sopra la dock: la maniglia delle schede resta fuori dal tocco della riga «^ Alfred» (alta 32 dp
+                        // con il suo margine), che sta sotto (prova sull'emulatore, 8 dicembre 2026: toccava l'AI).
+                        Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(bottom = if (largo) 14.dp else AltezzaDock + 38.dp),
                     ) {
                         if (modificaBolle) BarraModifica(model, col) { modificaBolle = false } else Testata(model, suCielo, Modifier)
                         Linguette(model, col, suCielo, onBolle = { modificaBolle = true }, onAggiungiBolla = { modificaBolle = true; chiediBolla++ })

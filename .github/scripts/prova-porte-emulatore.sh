@@ -362,11 +362,12 @@ prova_alfred() { # fase: prima | dopo
 # comparire tra «Dove stanno i tuoi dati», ogni voce si vede e si dimentica, e la memoria si spegne da lì. Si piantano
 # due voci nelle impostazioni di Alfred (com'è dopo «ricorda che…» e una chiamata a «Marco»).
 memoria_alfred() { adb shell "$RUN_AS $HUB cat shared_prefs/eurise_alfred_memory.xml 2>/dev/null" | tr -d '\r'; }
-cerca_scorrendo() { # testo: scorre il centro privacy finché lo trova (max 6 volte)
-  local i v
-  for i in 1 2 3 4 5 6; do
+cerca_scorrendo() { # testo: scorre il centro privacy finché lo trova (max 8 volte)
+  local i v w h
+  read -r w h <<< "$(adb shell wm size | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p' | tail -1)"
+  for i in 1 2 3 4 5 6 7 8; do
     v=$(vista); echo "$v" | grep -q -- "$1" && return 0
-    adb shell input swipe 540 1700 540 900 400; sleep 1
+    adb shell input swipe $(( w / 2 )) $(( h * 3 / 4 )) $(( w / 2 )) $(( h * 3 / 10 )) 500; sleep 1
   done
   return 1
 }
@@ -455,6 +456,7 @@ PY
     echo "  $fase, Postazione: $(echo "$v" | cut -c1-240)"; adb shell input keyevent KEYCODE_HOME; return
   fi
   esito_z ok "sotto le schede c'è la maniglia per cambiarne l'altezza"
+  echo "  $fase, schermo $(adb shell wm size | tr -d '\r' | tail -1), maniglia $(centro 'content-desc="Altezza delle schede"'), riga AI $(centro 'text=" Alfred \| Euria')"
   tocca 'content-desc="Altezza delle schede"'; sleep 3
   v=$(vista); foto "$fase-postazione-2-icone"
   echo "$v" | grep -q "text=\"$na\"" && echo "$v" | grep -q "text=\"$nb\"" && esito_z ok "toccata la maniglia, le icone della Home compaiono sopra lo sfondo" \
