@@ -911,7 +911,7 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
   Grande) in modifica: si può aggiungere una maniglia anche lì.
 
 
-## 8 dicembre 2026, sera: Postazione dopo la prova sul telefono del giro 1339 (dalla chat di Sicurezza, giro 1354)
+## 8 dicembre 2026, sera: Postazione dopo la prova sul telefono del giro 1339 (dalla chat di Sicurezza, giro 1355)
 - Esito della prova del proprietario: la maniglia si trascina; il **pallino** delle notifiche deve avere il colore
   d'accento e il numero era **tagliato**; le **impostazioni** (icone, accento) non si trovavano.
 - **Pallino** (`Pallino` in `PagineUi.kt`): colore d'accento (`col.accento`, testo chiaro o scuro secondo la luminanza),
@@ -946,3 +946,6 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
   (`Webapp.daMettereInHome`, presa da `aggiorna`; schede accorciate se coprivano le icone). «Aggiungi un sito» ha
   «Come webapp» (con il Browser Eurise: `Telefono.apriWebapp` → `WebAppActivity`, chiave `sito.webapp.<sito>`) e
   l'aiuto per Vivaldi e Brave (arresto forzato del browser se la webapp non arriva).
+- **Webapp accettate subito** (dopo la seconda segnalazione: con la Scrivania funzionavano): la conferma per le app fuori
+  dalla suite si chiudeva da sola dietro il browser (`noHistory`); ora `WebappActivity` accetta come la Scrivania, con
+  l'avviso «… (da Vivaldi)».

@@ -79,6 +79,10 @@ public class Prova extends Activity {
             finish();
             return;
         }
+        if (getIntent().hasExtra("fermo")) {
+            Log.i(TAG, "davanti");
+            return;
+        }
         if (getIntent().hasExtra("webapp")) {
             // Android vuole chi chiede in primo piano: si aspetta che la finestra sia davanti.
             getWindow().getDecorView().postDelayed(this::chiediWebapp, 1500);
@@ -204,6 +208,13 @@ public class Prova extends Activity {
         }
         Log.i(TAG, "webapp=" + (ok ? "RICHIESTA" : "RIFIUTATA") + " supportato=" + sup + " " + err);
         Log.i(TAG, "fine");
+        // 8 dicembre 2026: come Vivaldi e Brave, che dopo la richiesta tornano davanti (avviso «aggiunta»): la conferma
+        // della Postazione, se c'è, finisce dietro e si chiude senza che nessuno la veda.
+        if ("torna".equals(getIntent().getStringExtra("webapp"))) {
+            getWindow().getDecorView().postDelayed(() -> startActivity(new Intent(this, Prova.class)
+                .putExtra("fermo", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)), 400);
+            return;
+        }
         finish();
     }
 

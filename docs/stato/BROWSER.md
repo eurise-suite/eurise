@@ -181,6 +181,6 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
 - Codice: `SitePermissions.kt` (scelte, `SiteAsk`, `AndroidAsk`), `Tab.permissions()` in `Gecko.kt`, finestra in
   `PagePrompts.kt`, elenco in `SettingsScreen.kt`. Test `SitePermissionsTest`; prova d'avvio sull'emulatore.
 
-## 8 dicembre 2026 (dalla chat di Sicurezza, giro 1354)
+## 8 dicembre 2026 (dalla chat di Sicurezza, giro 1355)
 - `WebAppActivity` esportata con il permesso di firma della suite: la Postazione apre i siti aggiunti «come webapp».
   Solo indirizzi http/https con un host. Prova d'avvio: dalla shell (uid 2000) respinta.

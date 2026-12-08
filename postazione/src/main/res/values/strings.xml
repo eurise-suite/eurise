@@ -381,9 +381,10 @@
     <string name="cat_togli">Togli la categoria</string>
     <string name="cat_posto_aiuto">Le prime %1$d stanno nella dock della Home; tutte nel cassetto.</string>
     <string name="imp_schermata">Schermata</string>
+    <string name="webapp_aggiunta_da">«%1$s» (da %2$s) è sulla Home, sotto le schede, e tra tutte le app dalla A alla Z.</string>
     <string name="sito_webapp">Come webapp</string>
     <string name="sito_webapp_d">Si apre nella sua finestra con il Browser Eurise, senza barra degli indirizzi, con il suo posto tra le app recenti.</string>
-    <string name="sito_webapp_browser">Da Vivaldi, Brave o Chrome («Aggiungi a schermata Home»): la webapp arriva qui sulla Home. Se il browser dice «aggiunta» ma non compare, chiudilo del tutto (Impostazioni di Android › App › il browser › Arresto forzato) e riprova: il browser aveva deciso prima che la Postazione fosse la Home.</string>
+    <string name="sito_webapp_browser">Da Vivaldi, Brave o Chrome («Aggiungi a schermata Home»): la webapp arriva qui sulla Home. Se non compare, chiudi del tutto il browser (Impostazioni di Android › App › il browser › Arresto forzato) e riprova.</string>
     <string name="cal_torna_prossimi">Torna ai prossimi appuntamenti</string>
     <string name="cal_carico">Cerco gli appuntamenti…</string>
     <string name="cal_giorno_libero">Nessun appuntamento in questo giorno.</string>

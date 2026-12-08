@@ -779,49 +779,35 @@ attesa "$r" backup CHIUSA "la curiosa non legge il backup di Password"
 echo "$r" | grep -q "privata=CHIUSA.*\(Unknown\|not found\|No content provider\)" && ko "la porta delle foto «Private» non c'è: non è provata"
 attesa "$r" privata CHIUSA "la curiosa non chiede la chiave delle foto «Private» alla Galleria"
 attesa "$r" privatascrivi CHIUSA "la curiosa non scrive nella porta delle foto «Private»"
-# Webapp vere (1 dicembre 2026): la Postazione come schermata Home, la curiosa installa una webapp come Vivaldi; deve
-# comparire la conferma, e dopo «Aggiungi» la scorciatoia deve risultare fissata alla Postazione.
-adb shell cmd package set-home-activity eu.eurise.postazione.debug/eu.eurise.postazione.PostazioneActivity >/dev/null 2>&1
-adb shell input keyevent KEYCODE_HOME; sleep 3
-adb logcat -c
-adb shell am start -W -n org.esempio.curiosa/org.esempio.curiosa.Prova --es webapp 1 >/dev/null 2>&1
-sleep 6
-w=$(adb logcat -d -s EURISE-PROVA:I | sed -n 's/.*EURISE-PROVA: //p' | grep "^webapp=")
-echo "  curiosa: $w"
-adb shell uiautomator dump /sdcard/finestra.xml >/dev/null 2>&1
-finestra=$(adb shell cat /sdcard/finestra.xml 2>/dev/null)
-if echo "$finestra" | grep -q "vuole aggiungere una webapp"; then
-  ok "installare una webapp da un'app fuori dalla suite chiede conferma alla Postazione"
-  b=$(echo "$finestra" | tr '>' '\n' | grep -m1 'text="Aggiungi"' | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/')
-  set -- $b
-  [ $# -eq 4 ] && adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
-  sleep 3
-  if adb shell dumpsys shortcut 2>/dev/null | grep -A30 "Package: org.esempio.curiosa" | grep -q "webapp-prova"; then
-    adb shell dumpsys shortcut 2>/dev/null | grep -B2 -A12 "webapp-prova" | grep -iE "flags|pinned|launcher" | head -5 | sed 's/^/  /'
-    ok "dopo «Aggiungi» la webapp è fissata alla Postazione"
-    # Tornando alla Home la Postazione rilegge le app: la webapp deve essere nell'elenco (log delle versioni di prova).
-    adb logcat -c; adb shell am start -W -a android.settings.SETTINGS >/dev/null 2>&1; sleep 2
-    adb shell input keyevent KEYCODE_HOME
-    for _ in $(seq 1 30); do adb logcat -d -s EURISE-POSTAZIONE:I | grep -q "webapp" && break; sleep 1; done
-    l=$(adb logcat -d -s EURISE-POSTAZIONE:I | sed -n 's/.*EURISE-POSTAZIONE: //p' | tail -3)
-    echo "$l" | sed 's/^/  postazione: /'
-    adb shell dumpsys activity activities 2>/dev/null | grep -m2 -E "topResumedActivity|mResumedActivity" | sed 's/^/  davanti: /'
-    adb shell dumpsys package eu.eurise.postazione.debug 2>/dev/null | grep -m2 -E "versionCode|lastUpdateTime" | sed 's/^/  installata: /'
-    for a in prima/eu.eurise.postazione.debug.apk dopo/eu.eurise.postazione.debug.apk; do
-      [ -f "$a" ] || { echo "  $a: non c'è ($(ls prima dopo 2>/dev/null | tr '\n' ' '))"; continue; }
-      echo "  $a: dex $(unzip -l "$a" | grep -c '\.dex'), WebappActivity $(unzip -p "$a" '*.dex' | grep -ac WebappActivity), log $(unzip -p "$a" '*.dex' | grep -ac EURISE-POSTAZIONE)"
-    done
-    adb logcat -d 2>/dev/null | grep -E "EURISE-POSTAZIONE|webapp=" | tail -5 | sed 's/^/  tutto: /'
-    pp=$(adb shell pidof eu.eurise.postazione.debug | tr -d '\r')
-    echo "  pid postazione: ${pp:-nessuno}"
-    [ -n "$pp" ] && adb logcat -d --pid="$pp" 2>/dev/null | tail -25 | sed 's/^/  plog: /'
-    echo "$l" | grep -q "org.esempio.curiosa" && ok "la Postazione mette la webapp tra tutte le app" \
-      || ko "la Postazione non legge la webapp fissata"
-  else ko "dopo «Aggiungi» la webapp non risulta fissata"; fi
-else
-  ko "la richiesta di webapp non mostra la conferma della Postazione ($w)"
-  echo "$finestra" | grep -o 'text="[^"]*"' | head -15 | sed 's/^/  schermo: /'
-fi
+# Webapp vere (1 dicembre 2026; 8 dicembre: senza conferma, come la Scrivania): la Postazione come schermata Home, la
+# curiosa chiede una webapp come Vivaldi e torna subito davanti, come fa Chromium dopo «Aggiungi a schermata Home».
+# La Postazione deve accettarla subito (una conferma finirebbe dietro e si chiuderebbe da sola: la prova del proprietario,
+# «le webapp non compaiono»), metterla tra tutte le app e sulla Home.
+prova_webapp() { # fase
+  local fase=$1 w
+  esito_w() { if [ "$fase" = dopo ]; then if [ "$1" = ok ]; then ok "$2"; else ko "$2"; fi; else nota "prima: $2 → $1"; fi; }
+  adb shell cmd package set-home-activity eu.eurise.postazione.debug/eu.eurise.postazione.PostazioneActivity >/dev/null 2>&1
+  adb shell input keyevent KEYCODE_HOME; sleep 3
+  adb shell cmd shortcut reset-throttling >/dev/null 2>&1
+  adb shell pm clear org.esempio.curiosa >/dev/null 2>&1
+  adb logcat -c
+  adb shell am start -S -W -n org.esempio.curiosa/org.esempio.curiosa.Prova --es webapp torna >/dev/null 2>&1
+  sleep 8
+  w=$(adb logcat -d -s EURISE-PROVA:I | sed -n 's/.*EURISE-PROVA: //p' | grep -E "^webapp=|^davanti" | tr '\n' ' ')
+  echo "  $fase, curiosa: $w"
+  foto "$fase-webapp-1"
+  if adb shell dumpsys shortcut 2>/dev/null | grep -A40 "Package: org.esempio.curiosa" | grep -A12 "webapp-prova" | grep -qiE "flags=.*(Pin|PIN)|pinned"; then
+    esito_w ok "una webapp chiesta da un browser che torna davanti viene fissata alla Postazione"
+  else
+    adb shell dumpsys shortcut 2>/dev/null | grep -A40 "Package: org.esempio.curiosa" | grep -B1 -A8 "webapp-prova" | head -10 | sed 's/^/  scorciatoia: /'
+    esito_w ko "una webapp chiesta da un browser che torna davanti viene fissata alla Postazione"
+  fi
+  adb shell input keyevent KEYCODE_HOME; sleep 5
+  m=$(adb shell "$RUN_AS eu.eurise.postazione.debug cat shared_prefs/postazione.xml" 2>/dev/null | tr -d '\r' | tr '\n' ' ' | grep -o '<string name="pagina.app.home">[^<]*' | head -1)
+  echo "  $fase, griglia della Home: $m"
+  echo "$m" | grep -q "pin:org.esempio.curiosa" && esito_w ok "la webapp accettata va sulla Home" || esito_w ko "la webapp accettata va sulla Home"
+}
+prova_webapp dopo
 adb logcat -d 2>/dev/null | grep -iE "ShortcutService|PinItem|CONFIRM_PIN|WebappActivity|postazione" | tail -15 | sed 's/^/  log: /'
 
 # Icona Scanner dell'app Eurise (2 dicembre 2026: il proprietario finisce nell'Agenda). Senza permesso deve chiedere la
@@ -986,6 +972,8 @@ attesa "$r" ponte CHIUSA "nemmeno l'amica collega un computer da fuori (solo il 
 if [ -f prima/$PZ.apk ] && [ -f dopo/eu.eurise.password.debug.apk ]; then
   adb install -r -d prima/$PZ.apk >/dev/null 2>&1 && prova_postazione_home prima
 fi
+# Il «prima» delle webapp: la Postazione di prima (installata qui sopra per la sua prova) con lo stesso browser finto.
+[ -f prima/$PZ.apk ] && prova_webapp prima
 # Il «prima» della pulizia: la Galleria di brand al posto di quella del ramo, la foto toccata dove stava nel «dopo».
 if [ -f prima/$GAL.apk ] && [ -n "$CELLA" ]; then
   adb install -r -d prima/$GAL.apk >/dev/null 2>&1 && prova_galleria_pulita prima
