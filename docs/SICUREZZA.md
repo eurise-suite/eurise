@@ -2,8 +2,11 @@
 
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
-### Per ripartire (aggiornato l'8 dicembre 2026, notte)
-- **Ultimo giro pubblicato**: **1355** (8 dicembre, notte: Postazione con il pallino nell'accento e le impostazioni con
+### Per ripartire (aggiornato il 9 dicembre 2026)
+- **Ultimo giro pubblicato**: **1357** (9 dicembre: Postazione con il **tema delle icone**, richiesta del proprietario; vedi
+  in fondo). **Prossimo**: macro di Office con la strada trovata (`MacroSecurityLevel=3` a ogni apertura, piano in
+  `docs/stato/OFFICE.md`), poi gli esiti delle prove sul telefono dei giri 1327, 1334, 1355 e 1357 (chiesti al
+  proprietario, non ancora arrivati). Prima: **1355** (8 dicembre, notte: Postazione con il pallino nell'accento e le impostazioni con
   la pressione lunga sul vuoto; Office che non si chiude con i documenti in sola lettura; macro di Office trovate al
   livello medio, **spegnimento non ancora riuscito**, vedi in fondo e `docs/stato/OFFICE.md`). **Prossimo**: macro di
   Office (capire perché `DisableMacrosExecution` non vale sul motore, poi l'interruttore); prove sul telefono dei giri
@@ -1555,3 +1558,29 @@ né telemetria trovata.
   della Chat: il server delle notifiche vede quando arrivano i messaggi; «Di' Alfred»; Password Famiglia).
 - Da provare sul telefono: il pallino (accento, numero intero) e la pressione lunga sul vuoto della Home; le prove dei giri
   1327 e 1334 ancora da fare (elenco nelle sezioni sopra).
+
+### Postazione con il tema delle icone: 9 dicembre 2026 (giro 1357)
+- Esiti delle prove sul telefono dei giri 1327, 1334 e 1355: chiesti al proprietario, non ancora arrivati. Il lavoro sulle
+  macro di Office è sospeso su sua richiesta; la strada trovata è scritta in `docs/stato/OFFICE.md` (9 dicembre).
+- **Tema delle icone nella Postazione** (richiesta del proprietario; era la domanda aperta del giro 1355): nelle
+  impostazioni, sotto l'accento, Bolle (chiare di giorno e scure di notte, di base), Bolle chiare, Bolle scure, Originali
+  delle app e i pacchetti di icone installati (formato `appfilter.xml` dei launcher), ognuna con tre icone di prova; vale
+  subito. Nei pacchetti le app non coperte tengono la loro icona; i siti restano l'iniziale nella bolla.
+- **Parte comune**: la lettura dei pacchetti di icone passa da `feature/launcher` (`IconThemes`) a `core/designsystem`
+  (`IconPacks`), usata da Scrivania e Postazione. Del pacchetto si leggono solo risorse; i disegni si gonfiano con il
+  caricatore di classi di chi li chiede (nessun codice del pacchetto); un disegno rotto o enorme (anche
+  `OutOfMemoryError`) dà null e si torna all'icona dell'app; `appfilter.xml` letto al massimo per 50 000 voci. Un
+  pacchetto tolto mentre è scelto: la Postazione torna alle bolle al rientro.
+- Nessun permesso nuovo: nel manifesto della Postazione solo `<queries>` con le sei azioni dei pacchetti di icone (senza,
+  da Android 11 non si vedono). Nessuna porta nuova, nessun dato che esce.
+- Prova delle porte (Android 14 e 16; prima = giro 1356 di `brand`, dopo = giro 1357), con un **pacchetto di icone di
+  prova** costruito nella prova (`org.esempio.icone`, solo risorse, chiave sua): alla curiosa un disegno rosso, a Password
+  un'immagine verde da 4000 × 4000, a Messaggi un disegno che non esiste, più voci rotte. Prima: nelle impostazioni non c'è
+  il tema. Dopo: «Tema delle icone» con il pacchetto tra le scelte; scelto toccandolo, la curiosa è rossa e Password ha
+  l'immagine grande ridotta, Messaggi la sua icona, Postazione mai caduta (stesso processo, nessun crash); «Originali
+  delle app» toglie le bolle (ritagli nel registro, `ritaglio_icona.py`). Tolto il pacchetto mentre è scelto (errore della prova al primo giro: `adb shell uninstall` non esiste,
+  corretto), la scelta torna «bolle» e la curiosa perde il rosso. Prova verde su entrambe le versioni.
+- Nessun cambio di firma: si installa sopra. Cambiano gli APK della Postazione e dell'app Eurise (Scrivania, solo lo
+  spostamento della lettura dei pacchetti).
+- Da provare sul telefono: Impostazioni della Postazione › Tema delle icone, i cinque temi e un pacchetto di icone vero
+  (per esempio da F-Droid); le prove dei giri 1327, 1334 e 1355 ancora da fare.

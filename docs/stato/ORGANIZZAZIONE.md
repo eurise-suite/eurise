@@ -927,7 +927,7 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
   carattere di Android a 1,3. Prima: pallino rosso con il «12» tagliato; dopo: pallino nell'accento con il «12» intero
   (ritaglio stampato nel registro della prova). Pressione lunga sullo spazio vuoto: prima nulla, dopo le impostazioni con
   «Icone della Home».
-- Domanda aperta al proprietario: «icone» comprende anche lo **stile** (icone a bolle o originali delle app)? Nella
+- (Risposta il 9 dicembre: sì, tema delle icone nella Postazione, vedi in fondo.) Domanda aperta al proprietario: «icone» comprende anche lo **stile** (icone a bolle o originali delle app)? Nella
   Postazione oggi non si sceglie (nella Scrivania sì, `AppearanceSheet`).
 - **Nomi sotto le icone della Home** (richiesta del proprietario, stessa sera): di base spenti (`Disposizione.HOME`,
   `nomi = false`); si accendono da «Griglia…» o da Impostazioni › Icone della Home. Una griglia già salvata tiene la sua
@@ -949,3 +949,13 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
 - **Webapp accettate subito** (dopo la seconda segnalazione: con la Scrivania funzionavano): la conferma per le app fuori
   dalla suite si chiudeva da sola dietro il browser (`noHistory`); ora `WebappActivity` accetta come la Scrivania, con
   l'avviso «… (da Vivaldi)».
+
+## 9 dicembre 2026: Postazione, tema delle icone (dalla chat di Sicurezza, giro 1357)
+- Risposta alla domanda aperta del giro 1355: sì, nella Postazione si sceglie lo stile delle icone. Impostazioni › «Tema
+  delle icone» (sotto l'accento): Bolle (di base, chiare di giorno e scure di notte), Bolle chiare, Bolle scure, Originali
+  delle app, pacchetti di icone installati; tre icone di prova accanto a ogni scelta (`TemaDelleIcone` in `Cassetto.kt`).
+- Codice: `data/TemaIcone.kt` (valori, `LocalTemaIcone` dato da `PostazioneActivity`), `Telefono.icona(chiave, px, tema)`
+  con `Icona.Libera` per i temi senza bolla, `IconaApp`/`IconaSito` in `Barra.kt`, `PostazioneModel.temaIcone`
+  (preferenza `tema.icone`; pacchetto tolto → bolle). Test `TemaIconeTest`.
+- Parte comune toccata: `core/designsystem/.../icon/IconPacks.kt` (lettura dei pacchetti, prima in
+  `feature/launcher/.../apps/IconThemes.kt`, che ora la usa). La Scrivania non cambia comportamento.
