@@ -694,7 +694,7 @@ prova_tema_icone() {
   icone_home 1-bolle
   if ! apri_impostazioni_tema; then
     esito_z ko "nelle impostazioni c'è «Tema delle icone» ($(vista | cut -c1-300))"
-    adb shell input keyevent KEYCODE_BACK; adb shell uninstall org.esempio.icone >/dev/null 2>&1; return
+    adb shell input keyevent KEYCODE_BACK; adb uninstall org.esempio.icone >/dev/null 2>&1; return
   fi
   esito_z ok "nelle impostazioni c'è «Tema delle icone»"
   adb shell input keyevent KEYCODE_BACK; sleep 2
@@ -730,7 +730,7 @@ prova_tema_icone() {
   # Pacchetto tolto dal telefono mentre è scelto: la Postazione torna alle bolle senza cadere.
   scegli_tema "Icone di prova"
   echo "  $fase, tema prima di togliere il pacchetto: $(adb shell "$RUN_AS $PZ cat shared_prefs/postazione.xml" 2>/dev/null | tr -d '\r' | grep -o '<string name="tema.icone">[^<]*')"
-  adb shell uninstall org.esempio.icone >/dev/null 2>&1
+  adb uninstall org.esempio.icone >/dev/null 2>&1
   adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am start -W -n org.esempio.curiosa/.Prova >/dev/null 2>&1; sleep 2
   adb shell input keyevent KEYCODE_HOME; sleep 5
   echo "  $fase, tema dopo aver tolto il pacchetto: $(adb shell "$RUN_AS $PZ cat shared_prefs/postazione.xml" 2>/dev/null | tr -d '\r' | grep -o '<string name="tema.icone">[^<]*')"
