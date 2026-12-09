@@ -656,14 +656,14 @@ PY
   "$bt/aapt2" compile --no-crunch --dir "$d/res" -o "$d/res.zip" &&
     "$bt/aapt2" link -o "$d/grezza.apk" --manifest "$d/AndroidManifest.xml" -I "$jar" --min-sdk-version 26 --target-sdk-version 34 "$d/res.zip" &&
     "$bt/zipalign" -f 4 "$d/grezza.apk" icone.apk &&
-    { [ -f icone.p12 ] || keytool -genkeypair -keystore icone.p12 -storetype PKCS12 -storepass icone -keypass icone -alias icone \
+    { [ -f icone.p12 ] || keytool -genkeypair -keystore icone.p12 -storetype PKCS12 -storepass iconeprova -keypass iconeprova -alias icone \
         -keyalg EC -groupname secp256r1 -validity 365 -dname "CN=Icone" 2>/dev/null; } &&
-    "$bt/apksigner" sign --ks icone.p12 --ks-pass pass:icone --ks-key-alias icone icone.apk
+    "$bt/apksigner" sign --ks icone.p12 --ks-pass pass:iconeprova --ks-key-alias icone icone.apk
 }
-icone_home() { # passo → ritagli delle tre icone (curiosa, Password, Messaggi)
+icone_home() { # passo → ritagli delle icone (curiosa, la cartella con Password e Messaggi, o le due app se sono fuori)
   local n p
   foto "$fase-postazione-tema-$1"
-  for n in Curiosa "$na" "$nb"; do
+  for n in Curiosa Cartella "$na" "$nb"; do
     p=$(centro "text=\"$n\"")
     [ -n "$p" ] && python3 .github/scripts/ritaglio_icona.py "foto/$fase-postazione-tema-$1.png" $p "$fase $1 $n" 2>&1 | sed 's/^/  /'
   done
