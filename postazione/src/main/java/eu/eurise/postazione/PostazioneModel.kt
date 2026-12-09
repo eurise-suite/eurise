@@ -13,6 +13,7 @@ import eu.eurise.postazione.data.Casella
 import eu.eurise.postazione.data.Disposizione
 import eu.eurise.postazione.data.Griglia
 import eu.eurise.postazione.data.Webapp
+import eu.eurise.postazione.data.TemaIcone
 import eu.eurise.postazione.data.App
 import eu.eurise.postazione.data.Auto
 import eu.eurise.postazione.data.Intervallo
@@ -132,6 +133,8 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
     var adesso by mutableStateOf(LocalDateTime.now()); private set
     var nome by mutableStateOf(prefs.getString(K_NOME, "").orEmpty()); private set
     var mancino by mutableStateOf(prefs.getBoolean(K_MANCINO, false)); private set
+    /** Il tema delle icone ([TemaIcone]): bolle di base, oppure bolle chiare o scure, originali, un pacchetto di icone. */
+    var temaIcone by mutableStateOf(TemaIcone.valido(prefs.getString(K_TEMA_ICONE, null))); private set
     private var manuale by mutableStateOf(prefs.getString(K_MANUALE_ID, null))
     private var autoAllaScelta by mutableStateOf(prefs.getString(K_AUTO, null)?.let { runCatching { Scheda.valueOf(it) }.getOrNull() })
 
@@ -229,6 +232,10 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             val (lista, r) = withContext(Dispatchers.Default) { telefono.app() to telefono.ruoli() }
             app = lista; ruoli = r
+            // Un pacchetto di icone tolto dal telefono: si torna alle bolle (si risceglie dalle impostazioni).
+            TemaIcone.pacchettoDi(temaIcone)?.let { pk ->
+                if (!withContext(Dispatchers.IO) { telefono.pacchettoPresente(pk) }) impostaTemaIcone(TemaIcone.BOLLE)
+            }
             ricalcolaGruppi()
             // Le webapp accettate da un browser vanno anche sulla Home; se le icone sono nascoste (schede a tutta
             // altezza) le schede si accorciano, così la webapp si vede.
@@ -1062,6 +1069,13 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
     fun impostaNome(n: String) { nome = n.trim(); prefs.edit().putString(K_NOME, nome).apply() }
     fun impostaMancino(m: Boolean) { mancino = m; prefs.edit().putBoolean(K_MANCINO, m).apply() }
 
+    fun impostaTemaIcone(t: String) {
+        temaIcone = TemaIcone.valido(t)
+        // Scelto di nuovo, un pacchetto si rilegge (può essere stato aggiornato).
+        TemaIcone.pacchettoDi(temaIcone)?.let { eu.eurise.core.designsystem.icon.IconPacks.forget(it) }
+        prefs.edit().putString(K_TEMA_ICONE, temaIcone).apply()
+    }
+
     /** Alfred: l'app AI della suite se c'è, altrimenti l'assistente che il telefono usa. */
     fun alfred() {
         val ai = app.firstOrNull { it.pacchetto == "eu.eurise.ai" || it.pacchetto == "eu.eurise.ai.debug" }
@@ -1077,6 +1091,7 @@ class PostazioneModel(application: Application) : AndroidViewModel(application) 
     private companion object {
         const val K_NOME = "nome"
         const val K_MANCINO = "mancino"
+        const val K_TEMA_ICONE = "tema.icone"
         const val K_MANUALE_ID = "linguetta.manuale"
         const val K_LINGUETTE = "linguette"
         const val K_BOLLE = "bolle."

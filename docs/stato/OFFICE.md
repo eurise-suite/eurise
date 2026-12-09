@@ -253,3 +253,17 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
   documenti come utente shell: i permessi concessi da root (dal 22 novembre) non arrivano alle app.
 - Prova sull'emulatore: `office-prova.yml` con `macro=true` (motore di apk-prova come «prima», Office tolto per
   installarlo; schermate in `office-prova-schermate`).
+
+## 9 dicembre 2026 (progetto Eurise Sicurezza): macro, la strada trovata (lavoro sospeso per il tema delle icone)
+- Perché `DisableMacrosExecution` non serve sul motore: non è chiaro dove lo strato `COOLKITCONFIG_XCU` si perda (l'ambiente
+  si scrive prima di `createCOOLWSD`, `fundamentalrc` di online non fissa `CONFIGURATION_LAYERS`), ma non importa: c'è
+  una strada che non passa dalla configurazione. `documentLoad` (`desktop/source/lib/init.cxx`) chiama
+  `SvtSecurityOptions::SetMacroSecurityLevel` con il `MacroSecurityLevel` delle opzioni a **ogni** apertura (ed è per
+  questo che oggi vale «medio», 1: il predefinito di COOLWSD, `security.macro_security_level`; quello di LibreOffice
+  sarebbe 2). Con **3** («molto alto») `adjustMacroMode` usa `FROM_LIST_NO_WARN`: partono solo le macro dei percorsi
+  fidati (`SecureURL`, vuoto di base), firmate o no, **senza avviso**; nessun'altra.
+- Piano: `eurise_online.py` corregge `kit/Kit.cpp` (opzioni di `load`) perché su Android il livello venga da una
+  variabile d'ambiente scritta da `EuriseSuite.macroPolicy` prima di ogni apertura (3 = spente, 1 = accese con la
+  domanda); si toglie `COOLKITCONFIG_XCU` e il riavvio del motore, perché il livello vale documento per documento. Solo
+  `office-app.yml` (circa 25 minuti), il motore non si ricompila. Poi la prova con `office-prova.yml` `macro=true`, con
+  i ritagli delle schermate nel registro, e l'interruttore in Impostazioni di Office.

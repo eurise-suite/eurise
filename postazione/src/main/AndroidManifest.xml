@@ -48,6 +48,13 @@
         <intent><action android:name="android.intent.action.SHOW_ALARMS" /></intent>
         <!-- La lente: «Cerca sul web» con il browser scelto. -->
         <intent><action android:name="android.intent.action.WEB_SEARCH" /></intent>
+        <!-- Pacchetti di icone per launcher (tema delle icone, 9 dicembre 2026; IconPacks.actions): si leggono solo le loro risorse. -->
+        <intent><action android:name="org.adw.launcher.THEMES" /></intent>
+        <intent><action android:name="com.novalauncher.THEME" /></intent>
+        <intent><action android:name="com.teslacoilsw.launcher.THEME" /></intent>
+        <intent><action android:name="com.anddoes.launcher.THEME" /></intent>
+        <intent><action android:name="com.gau.go.launcherex.theme" /></intent>
+        <intent><action android:name="app.lawnchair.icons.THEMED_ICON" /></intent>
     </queries>
 
     <application

@@ -5,6 +5,7 @@ import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.draw.clip
@@ -69,6 +70,8 @@ import eu.eurise.postazione.data.Ascolto
 import eu.eurise.postazione.data.Posto
 import eu.eurise.postazione.data.Preferiti
 import eu.eurise.postazione.data.Uso
+import eu.eurise.postazione.data.LocalTemaIcone
+import eu.eurise.postazione.data.TemaIcone
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -509,6 +512,7 @@ fun Impostazioni(model: PostazioneModel, onChiudi: () -> Unit, onPagine: () -> U
                         Text(stringResource(when (a) { Accento.Ceruleo -> R.string.acc_ceruleo; Accento.Petrolio -> R.string.acc_petrolio; Accento.Ottone -> R.string.acc_ottone }), fontSize = 13.sp)
                     }
                 }
+                TemaDelleIcone(model)
                 Text(stringResource(R.string.imp_privacy), fontWeight = FontWeight.SemiBold)
                 listOf(
                     Triple(Uso.Notifiche, model.ascolto, R.string.cp_notifiche to R.string.cp_notifiche_d),
@@ -567,3 +571,45 @@ fun Impostazioni(model: PostazioneModel, onChiudi: () -> Unit, onPagine: () -> U
 
 @Composable
 private fun col(model: PostazioneModel) = colori(androidx.compose.foundation.isSystemInDarkTheme(), model.accento, model.accentoSuite)
+
+/**
+ * Il tema delle icone (richiesta del proprietario, 9 dicembre 2026): i tre temi a bolle, le icone originali e i pacchetti
+ * di icone installati. Ogni scelta ha accanto tre icone di prova nel suo tema e vale subito, come l'accento.
+ */
+@Composable
+private fun TemaDelleIcone(model: PostazioneModel) {
+    val notte = androidx.compose.foundation.isSystemInDarkTheme()
+    val pacchetti by androidx.compose.runtime.produceState(emptyList<eu.eurise.core.designsystem.icon.IconPack>()) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { model.telefono.pacchettiDiIcone() }
+    }
+    // Per la prova: una nostra app (se c'è) e due delle altre, sempre le stesse.
+    val prova = remember(model.app) {
+        val (nostre, altre) = model.app.filterNot { eu.eurise.postazione.data.Webapp.eWebapp(it.chiave) }.partition { it.pacchetto.startsWith("eu.eurise.") }
+        (nostre.take(1) + altre.take(3 - nostre.take(1).size)).map { it.chiave }
+    }
+    val scelte = listOf(
+        TemaIcone.BOLLE to stringResource(R.string.ti_bolle),
+        TemaIcone.CHIARE to stringResource(R.string.ti_chiare),
+        TemaIcone.SCURE to stringResource(R.string.ti_scure),
+        TemaIcone.ORIGINALI to stringResource(R.string.ti_originali),
+    ) + pacchetti.map { TemaIcone.pacchetto(it.packageName) to it.label }
+    Text(stringResource(R.string.ti_titolo), fontWeight = FontWeight.SemiBold)
+    scelte.forEach { (tema, nome) ->
+        Row(
+            Modifier.fillMaxWidth().clickable(onClickLabel = nome) { model.impostaTemaIcone(tema) },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(model.temaIcone == tema, { model.impostaTemaIcone(tema) })
+            Text(nome, fontSize = 13.sp, modifier = Modifier.weight(1f))
+            androidx.compose.runtime.CompositionLocalProvider(LocalTemaIcone provides tema) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.clearAndSetSemantics { }) {
+                    prova.forEach { IconaApp(model.telefono, it, 24.dp, notte) }
+                }
+            }
+        }
+    }
+    Text(
+        stringResource(if (pacchetti.isEmpty()) R.string.ti_nessun_pacchetto else R.string.ti_pacchetti),
+        fontSize = 11.5.sp, lineHeight = 15.sp, color = col(model).sotto,
+    )
+}

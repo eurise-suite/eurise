@@ -525,4 +525,11 @@
     <string name="b_unisci">Unisci</string>
     <string name="b_dividi">Dividi</string>
     <string name="riapri">Riapri</string>
+    <string name="ti_titolo">Tema delle icone</string>
+    <string name="ti_bolle">Bolle (chiare di giorno, scure di notte)</string>
+    <string name="ti_chiare">Bolle chiare</string>
+    <string name="ti_scure">Bolle scure</string>
+    <string name="ti_originali">Originali delle app</string>
+    <string name="ti_pacchetti">I pacchetti di icone installati sono in fondo all\'elenco; le app che non coprono tengono la loro icona.</string>
+    <string name="ti_nessun_pacchetto">Con un pacchetto di icone installato (quelli per Nova, Lawnchair…) lo trovi qui.</string>
 </resources>

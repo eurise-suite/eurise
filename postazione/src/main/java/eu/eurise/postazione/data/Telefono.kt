@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.drawable.toBitmap
 import eu.eurise.core.designsystem.icon.AppSymbols
+import eu.eurise.core.designsystem.icon.IconPacks
 import eu.eurise.core.designsystem.icon.SuiteDrawings
 import eu.eurise.core.designsystem.icon.SuiteKeys
 import java.text.Collator
@@ -40,6 +41,8 @@ sealed interface Icona {
     class Nostra(val disegno: SuiteDrawings.Drawing) : Icona
     /** L'icona originale dell'app: a tutto tondo ([pieno]) con [fondo] sotto, oppure un disegno da mettere al centro. */
     class Originale(val immagine: ImageBitmap, val fondo: Color?, val pieno: Boolean) : Icona
+    /** Temi «Originali» e pacchetti di icone (9 dicembre 2026): l'icona così com'è, senza la bolla. */
+    class Libera(val immagine: ImageBitmap) : Icona
 }
 
 /** Le app del telefono e le loro icone, solo con le API di Android (nessuna lettura di dati delle app). */
@@ -115,8 +118,12 @@ class Telefono(private val context: Context) {
         }.toMap()
     }
 
-    /** Da chiamare fuori dal thread principale: legge l'icona che Android già mostra e ne ricava simbolo e colore. */
-    fun icona(chiave: String, px: Int): Icona? {
+    /**
+     * Da chiamare fuori dal thread principale: l'icona di [chiave] nel tema [tema] ([TemaIcone]). Nei temi a bolle legge
+     * l'icona che Android già mostra e ne ricava simbolo e colore; negli altri la dà così com'è.
+     */
+    fun icona(chiave: String, px: Int, tema: String = TemaIcone.BOLLE): Icona? {
+        if (!TemaIcone.aBolle(tema)) return libera(chiave, px, tema)
         icone.get("$chiave@$px")?.let { return it }
         if (Webapp.eWebapp(chiave)) {
             val info = fissate(chiave).firstOrNull() ?: return null
@@ -133,6 +140,38 @@ class Telefono(private val context: Context) {
         icone.put("$chiave@$px", letta)
         return letta
     }
+
+    /**
+     * L'icona senza bolla: quella del pacchetto di icone se il tema è un pacchetto e copre l'app, altrimenti quella che
+     * Android mostra (per le webapp, quella data dal browser). Un pacchetto rotto o tolto non fa cadere nulla: si torna
+     * all'originale.
+     */
+    private fun libera(chiave: String, px: Int, tema: String): Icona? {
+        val k = "$chiave@$px@$tema"
+        icone.get(k)?.let { return it }
+        val d = if (Webapp.eWebapp(chiave)) {
+            val info = fissate(chiave).firstOrNull() ?: return null
+            runCatching { lanciatore?.getShortcutIconDrawable(info, context.resources.displayMetrics.densityDpi) }.getOrNull()
+        } else {
+            val cn = ComponentName.unflattenFromString(chiave) ?: return null
+            TemaIcone.pacchettoDi(tema)?.let { IconPacks.drawable(context, it, cn) }
+                ?: runCatching { pm.getActivityIcon(cn) }.getOrNull()
+        } ?: return null
+        val b = try {
+            d.toBitmap(px, px).asImageBitmap()
+        } catch (e: Exception) {
+            return null
+        } catch (e: OutOfMemoryError) {
+            return null
+        }
+        return Icona.Libera(b).also { icone.put(k, it) }
+    }
+
+    /** I pacchetti di icone installati (per la scelta del tema). */
+    fun pacchettiDiIcone() = IconPacks.installed(context)
+
+    /** Vero se il pacchetto di icone c'è ancora. */
+    fun pacchettoPresente(nome: String) = IconPacks.exists(context, nome)
 
     fun apri(chiave: String): Boolean {
         if (Webapp.eWebapp(chiave)) {

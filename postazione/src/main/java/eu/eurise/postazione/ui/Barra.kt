@@ -66,6 +66,8 @@ import eu.eurise.postazione.data.Categoria
 import eu.eurise.postazione.data.Gruppi
 import eu.eurise.postazione.data.Gruppo
 import eu.eurise.postazione.data.Icona
+import eu.eurise.postazione.data.LocalTemaIcone
+import eu.eurise.postazione.data.TemaIcone
 import eu.eurise.postazione.data.Siti
 import eu.eurise.postazione.data.Telefono
 import kotlinx.coroutines.Dispatchers
@@ -312,15 +314,18 @@ fun EditorCategoria(model: PostazioneModel, id: String, onChiudi: () -> Unit) {
 }
 
 /**
- * L'icona di un'app nella fisionomia della suite: bolla chiara di giorno e scura di notte, dentro il disegno nel colore
- * dell'app (il nostro per le app di Eurise, il simbolo dell'app per le altre). Letta fuori dal thread principale.
+ * L'icona di un'app nel tema scelto ([LocalTemaIcone]). Nei temi a bolle: bolla chiara di giorno e scura di notte (o
+ * fissa, «Bolle chiare»/«Bolle scure»), dentro il disegno nel colore dell'app (il nostro per le app di Eurise, il simbolo
+ * dell'app per le altre). Negli altri temi l'icona così com'è. Letta fuori dal thread principale.
  */
 @Composable
 fun IconaApp(telefono: Telefono, chiave: String, misura: Dp, notte: Boolean) {
+    val tema = LocalTemaIcone.current
     val px = with(LocalDensity.current) { misura.roundToPx() }
-    val icona by produceState<Icona?>(null, chiave, px) { value = withContext(Dispatchers.IO) { telefono.icona(chiave, px) } }
-    val serie = if (notte) SuiteSeries.Dark else SuiteSeries.Light
+    val icona by produceState<Icona?>(null, chiave, px, tema) { value = withContext(Dispatchers.IO) { telefono.icona(chiave, px, tema) } }
+    val serie = if (TemaIcone.scura(tema, notte)) SuiteSeries.Dark else SuiteSeries.Light
     when (val i = icona) {
+        is Icona.Libera -> Image(i.immagine, null, Modifier.size(misura))
         // Le app non nostre: l'originale a tutto tondo, nella bolla piatta della suite (filo e ombra appena accennata).
         is Icona.Originale -> if (i.pieno) {
             SuiteBubble(serie, misura, CircleShape, emptyList(), Color.White, fill = i.fondo ?: Color.White, flat = true) {
@@ -331,18 +336,20 @@ fun IconaApp(telefono: Telefono, chiave: String, misura: Dp, notte: Boolean) {
                 Image(i.immagine, null, Modifier.size(misura * 0.78f))
             }
         }
-        else -> SuiteBubble(serie, misura, CircleShape, emptyList(), Color.White, flat = true) {
+        // Mentre si legge, nei temi senza bolla non si disegna nulla (niente bolla che poi sparisce).
+        else -> if (TemaIcone.aBolle(tema)) SuiteBubble(serie, misura, CircleShape, emptyList(), Color.White, flat = true) {
             if (i is Icona.Nostra) SuiteDrawingCanvas(i.disegno, serie, Modifier.size(misura))
-        }
+        } else Box(Modifier.size(misura))
     }
 }
 
 /** Un sito messo in un gruppo: l'iniziale nel colore del gruppo, nella stessa bolla delle app. */
 @Composable
 fun IconaSito(nome: String, tinta: Color, misura: Dp, notte: Boolean) {
-    SuiteBubble(if (notte) SuiteSeries.Dark else SuiteSeries.Light, misura, CircleShape, emptyList(), Color.White, flat = true) {
+    val scura = TemaIcone.scura(LocalTemaIcone.current, notte)
+    SuiteBubble(if (scura) SuiteSeries.Dark else SuiteSeries.Light, misura, CircleShape, emptyList(), Color.White, flat = true) {
         Text(
-            (nome.firstOrNull() ?: '?').uppercase(), color = shimmer(tinta, notte)[1],
+            (nome.firstOrNull() ?: '?').uppercase(), color = shimmer(tinta, scura)[1],
             fontSize = (misura.value * 0.42f).sp, fontWeight = FontWeight.Bold,
         )
     }

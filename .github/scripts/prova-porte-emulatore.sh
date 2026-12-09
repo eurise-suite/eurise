@@ -585,6 +585,7 @@ PY
     echo "$v" | grep -q 'Icone della Home' && esito_z ok "nelle impostazioni c'è «Icone della Home»" || esito_z ko "nelle impostazioni manca «Icone della Home»"
     adb shell input keyevent KEYCODE_BACK; sleep 1
   else esito_z ko "l'icona della curiosa non si trova sulla Home"; fi
+  prova_tema_icone
   # Togliere un'icona trascinandola su «Togli dalla Home», che compare in cima alla griglia mentre si trascina
   # (8 dicembre 2026: prima solo dal menu della pressione lunga senza muoversi).
   pc=$(centro 'text="Curiosa"'); set -- $pc
@@ -605,6 +606,126 @@ PY
   else esito_z ko "per «Togli» non si trovano l'icona della curiosa o la maniglia"; fi
   adb shell am start -S -W -n org.esempio.curiosa/.Prova --ei notifiche 0 >/dev/null 2>&1
   adb shell cmd notification disallow_listener $PZ/eu.eurise.postazione.data.AscoltoService >/dev/null 2>&1
+}
+
+# Tema delle icone della Postazione (richiesta del proprietario, 9 dicembre 2026). Un pacchetto di icone di prova
+# («Icone di prova», org.esempio.icone, solo risorse, chiave sua) dà alla curiosa un disegno rosso, a Password un'immagine
+# verde da 4000 × 4000 (pesante: non deve far cadere la Postazione) e a Messaggi un disegno che non esiste (resta la sua
+# icona); in più voci rotte nell'appfilter. Nelle impostazioni si sceglie il pacchetto toccandolo, poi «Originali delle
+# app», poi si torna alle bolle. Si guardano le icone sopra i nomi (ritaglio nel registro) e il registro dei crash.
+pacchetto_icone() { # → icone.apk nella cartella corrente
+  local bt jar d
+  bt="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+  jar="$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)/android.jar"
+  d=$(mktemp -d)
+  mkdir -p "$d/res/drawable" "$d/res/drawable-nodpi" "$d/res/xml"
+  cat > "$d/AndroidManifest.xml" <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.esempio.icone">
+    <application android:label="Icone di prova" android:hasCode="false">
+        <activity android:name=".Tema" android:exported="true">
+            <intent-filter>
+                <action android:name="org.adw.launcher.THEMES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+XML
+  printf '<?xml version="1.0" encoding="utf-8"?>\n<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#FFFF0000" /></shape>\n' > "$d/res/drawable/rosso.xml"
+  python3 - "$d/res/drawable-nodpi/grande.png" <<'PY'
+import struct, sys, zlib
+w = h = 4000
+row = b'\x00' + bytes([0, 200, 40]) * w
+def ch(t, c): return struct.pack('>I', len(c)) + t + c + struct.pack('>I', zlib.crc32(t + c) & 0xffffffff)
+z = zlib.compressobj(9); data = b''.join(z.compress(row) for _ in range(h)) + z.flush()
+open(sys.argv[1], 'wb').write(b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + ch(b'IDAT', data) + ch(b'IEND', b''))
+PY
+  {
+    echo '<?xml version="1.0" encoding="utf-8"?>'
+    echo '<resources>'
+    echo "  <item component=\"ComponentInfo{$cu}\" drawable=\"rosso\" />"
+    echo "  <item component=\"ComponentInfo{$a}\" drawable=\"grande\" />"
+    echo "  <item component=\"ComponentInfo{$b}\" drawable=\"non_esiste\" />"
+    echo '  <item component="ComponentInfo{rotto}" drawable="rosso" />'
+    echo '  <item component=":LAUNCHER_ACTION_APP_DIALER" drawable="rosso" />'
+    echo '  <item drawable="rosso" />'
+    echo '</resources>'
+  } > "$d/res/xml/appfilter.xml"
+  "$bt/aapt2" compile --dir "$d/res" -o "$d/res.zip" &&
+    "$bt/aapt2" link -o "$d/grezza.apk" --manifest "$d/AndroidManifest.xml" -I "$jar" --min-sdk-version 26 --target-sdk-version 34 "$d/res.zip" &&
+    "$bt/zipalign" -f 4 "$d/grezza.apk" icone.apk &&
+    { [ -f icone.p12 ] || keytool -genkeypair -keystore icone.p12 -storetype PKCS12 -storepass icone -keypass icone -alias icone \
+        -keyalg EC -groupname secp256r1 -validity 365 -dname "CN=Icone" 2>/dev/null; } &&
+    "$bt/apksigner" sign --ks icone.p12 --ks-pass pass:icone --ks-key-alias icone icone.apk
+}
+icone_home() { # passo → ritagli delle tre icone (curiosa, Password, Messaggi)
+  local n p
+  foto "$fase-postazione-tema-$1"
+  for n in Curiosa "$na" "$nb"; do
+    p=$(centro "text=\"$n\"")
+    [ -n "$p" ] && python3 .github/scripts/ritaglio_icona.py "foto/$fase-postazione-tema-$1.png" $p "$fase $1 $n" 2>&1 | sed 's/^/  /'
+  done
+}
+apri_impostazioni_tema() { # → 0 se «Tema delle icone» è sullo schermo
+  local w hh pc v
+  w=$(adb shell wm size | tr -d '\r' | tail -1 | sed 's/.*: //; s/x.*//'); hh=$(adb shell wm size | tr -d '\r' | tail -1 | sed 's/.*x//')
+  pc=$(centro 'text="Curiosa"'); set -- $pc
+  [ $# -eq 2 ] || return 1
+  adb shell input swipe $(( w - w / 10 )) $2 $(( w - w / 10 )) $2 1200; sleep 2
+  for _ in 1 2 3 4 5; do v=$(vista); echo "$v" | grep -q 'text="Tema delle icone"' && break; adb shell input swipe $(( w / 2 )) $(( hh * 6 / 10 )) $(( w / 2 )) $(( hh * 4 / 10 )) 400; sleep 1; done
+  echo "$v" | grep -q 'text="Tema delle icone"'
+}
+prova_tema_icone() {
+  local v pid1 pid2 r
+  adb shell am start -S -W -n org.esempio.curiosa/.Prova --ei notifiche 0 >/dev/null 2>&1
+  adb shell input keyevent KEYCODE_HOME; sleep 3
+  pacchetto_icone >/dev/null 2>&1 && adb install -r icone.apk 2>&1 | tail -1 | sed 's/^/  pacchetto di icone di prova: /'
+  adb logcat -c; adb logcat -b crash -c 2>/dev/null
+  adb shell input keyevent KEYCODE_HOME; sleep 4
+  pid1=$(adb shell pidof $PZ | tr -d '\r')
+  icone_home 1-bolle
+  if ! apri_impostazioni_tema; then
+    esito_z ko "nelle impostazioni c'è «Tema delle icone» ($(vista | cut -c1-300))"
+    adb shell input keyevent KEYCODE_BACK; adb shell uninstall org.esempio.icone >/dev/null 2>&1; return
+  fi
+  esito_z ok "nelle impostazioni c'è «Tema delle icone»"
+  v=$(vista); foto "$fase-postazione-tema-0-scelte"
+  echo "  $fase, scelte: $(echo "$v" | grep -o 'text="\(Bolle[^"]*\|Originali delle app\|Icone di prova\)"' | tr '\n' ' ')"
+  echo "$v" | grep -q 'text="Icone di prova"' && esito_z ok "il pacchetto di icone installato è tra le scelte" || esito_z ko "il pacchetto di icone installato è tra le scelte"
+  tocca 'text="Icone di prova"'; sleep 2
+  adb shell input keyevent KEYCODE_BACK; sleep 5
+  v=$(vista)
+  echo "  $fase, tema salvato: $(adb shell "$RUN_AS $PZ cat shared_prefs/postazione.xml" 2>/dev/null | tr -d '\r' | grep -o '<string name="tema.icone">[^<]*')"
+  r=$(icone_home 2-pacchetto); echo "$r"
+  echo "$r" | grep -q "2-pacchetto Curiosa: rossi [0-9]\{3,\}" && esito_z ok "con il pacchetto di icone la curiosa ha il disegno del pacchetto (rosso)" \
+    || esito_z ko "con il pacchetto di icone la curiosa ha il disegno del pacchetto (rosso)"
+  echo "$r" | grep -q "2-pacchetto $na: rossi [0-9]* verdi [0-9]\{3,\}" && esito_z ok "l'immagine da 4000 × 4000 del pacchetto arriva ridotta sull'icona di $na" \
+    || nota "$fase: l'immagine grande del pacchetto non si vede su $na (va bene anche così, purché non cada nulla)"
+  pid2=$(adb shell pidof $PZ | tr -d '\r')
+  if [ -n "$pid2" ] && [ "$pid1" = "$pid2" ] && ! adb logcat -d -b crash 2>/dev/null | grep -q "$PZ"; then
+    esito_z ok "con il pacchetto (immagine enorme, disegno che manca, voci rotte) la Postazione non cade"
+  else
+    esito_z ko "con il pacchetto la Postazione è caduta (processo $pid1 → ${pid2:-nessuno})"
+    adb logcat -d -b crash 2>/dev/null | grep -A8 "$PZ" | head -12 | sed 's/^/  crash: /'
+  fi
+  # Originali delle app: niente bolla e niente rosso.
+  if apri_impostazioni_tema; then
+    tocca 'text="Originali delle app"'; sleep 2; adb shell input keyevent KEYCODE_BACK; sleep 4
+    r=$(icone_home 3-originali); echo "$r"
+    echo "$r" | grep -q "3-originali Curiosa: rossi [0-9]\{3,\}" && esito_z ko "con «Originali delle app» la curiosa ha ancora il disegno del pacchetto" \
+      || esito_z ok "con «Originali delle app» la curiosa torna alla sua icona"
+    apri_impostazioni_tema && { tocca 'text="Bolle (chiare di giorno, scure di notte)"'; sleep 2; adb shell input keyevent KEYCODE_BACK; sleep 3; }
+  fi
+  # Pacchetto tolto dal telefono mentre è scelto: la Postazione torna alle bolle senza cadere.
+  if apri_impostazioni_tema; then tocca 'text="Icone di prova"'; sleep 2; adb shell input keyevent KEYCODE_BACK; sleep 2; fi
+  adb shell uninstall org.esempio.icone >/dev/null 2>&1
+  adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am start -W -n org.esempio.curiosa/.Prova >/dev/null 2>&1; sleep 2
+  adb shell input keyevent KEYCODE_HOME; sleep 5
+  echo "  $fase, tema dopo aver tolto il pacchetto: $(adb shell "$RUN_AS $PZ cat shared_prefs/postazione.xml" 2>/dev/null | tr -d '\r' | grep -o '<string name="tema.icone">[^<]*')"
+  r=$(icone_home 4-tolto); echo "$r"
+  [ -n "$(adb shell pidof $PZ | tr -d '\r')" ] && ! echo "$r" | grep -q "4-tolto Curiosa: rossi [0-9]\{3,\}" \
+    && esito_z ok "tolto il pacchetto, la Postazione resta su e le icone tornano" || esito_z ko "tolto il pacchetto, la Postazione non torna alle icone"
 }
 
 # Foto «Private», 6 dicembre 2026 (voce di docs/MANCANTI.md): la Fotocamera cifra la foto per la cartella protetta della
