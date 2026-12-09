@@ -652,7 +652,8 @@ PY
     echo '  <item drawable="rosso" />'
     echo '</resources>'
   } > "$d/res/xml/appfilter.xml"
-  "$bt/aapt2" compile --dir "$d/res" -o "$d/res.zip" &&
+  # --no-crunch: l'immagine grande resta com'è (la si vuole pesante).
+  "$bt/aapt2" compile --no-crunch --dir "$d/res" -o "$d/res.zip" &&
     "$bt/aapt2" link -o "$d/grezza.apk" --manifest "$d/AndroidManifest.xml" -I "$jar" --min-sdk-version 26 --target-sdk-version 34 "$d/res.zip" &&
     "$bt/zipalign" -f 4 "$d/grezza.apk" icone.apk &&
     { [ -f icone.p12 ] || keytool -genkeypair -keystore icone.p12 -storetype PKCS12 -storepass icone -keypass icone -alias icone \
@@ -667,20 +668,26 @@ icone_home() { # passo → ritagli delle tre icone (curiosa, Password, Messaggi)
     [ -n "$p" ] && python3 .github/scripts/ritaglio_icona.py "foto/$fase-postazione-tema-$1.png" $p "$fase $1 $n" 2>&1 | sed 's/^/  /'
   done
 }
-apri_impostazioni_tema() { # → 0 se «Tema delle icone» è sullo schermo
-  local w hh pc v
+apri_impostazioni_tema() { # [voce da portare sullo schermo] → 0 se la voce («Tema delle icone» di base) è sullo schermo
+  local w hh pc v voce=${1:-Tema delle icone}
   w=$(adb shell wm size | tr -d '\r' | tail -1 | sed 's/.*: //; s/x.*//'); hh=$(adb shell wm size | tr -d '\r' | tail -1 | sed 's/.*x//')
   pc=$(centro 'text="Curiosa"'); set -- $pc
   [ $# -eq 2 ] || return 1
   adb shell input swipe $(( w - w / 10 )) $2 $(( w - w / 10 )) $2 1200; sleep 2
-  for _ in 1 2 3 4 5; do v=$(vista); echo "$v" | grep -q 'text="Tema delle icone"' && break; adb shell input swipe $(( w / 2 )) $(( hh * 6 / 10 )) $(( w / 2 )) $(( hh * 4 / 10 )) 400; sleep 1; done
-  echo "$v" | grep -q 'text="Tema delle icone"'
+  for _ in 1 2 3 4 5 6 7; do v=$(vista); echo "$v" | grep -q "text=\"$voce\"" && break; adb shell input swipe $(( w / 2 )) $(( hh * 6 / 10 )) $(( w / 2 )) $(( hh * 45 / 100 )) 400; sleep 1; done
+  echo "$v" | grep -q "text=\"$voce\""
+}
+scegli_tema() { # voce dell'elenco dei temi: aperte le impostazioni, la si porta sullo schermo, la si tocca e si chiude
+  if apri_impostazioni_tema "$1"; then tocca "text=\"$1\""; sleep 2; adb shell input keyevent KEYCODE_BACK; sleep 4; return 0; fi
+  nota "$fase: la voce «$1» non si trova nelle impostazioni"; adb shell input keyevent KEYCODE_BACK; sleep 2; return 1
 }
 prova_tema_icone() {
   local v pid1 pid2 r
   adb shell am start -S -W -n org.esempio.curiosa/.Prova --ei notifiche 0 >/dev/null 2>&1
   adb shell input keyevent KEYCODE_HOME; sleep 3
-  pacchetto_icone >/dev/null 2>&1 && adb install -r icone.apk 2>&1 | tail -1 | sed 's/^/  pacchetto di icone di prova: /'
+  if pacchetto_icone > icone.log 2>&1; then adb install -r icone.apk 2>&1 | tail -1 | sed 's/^/  pacchetto di icone di prova: /'
+  else echo "  pacchetto di icone di prova non costruito:"; tail -15 icone.log | sed 's/^/    /'; fi
+  echo "  pacchetto visto dal sistema: $(adb shell cmd package query-activities --brief -a org.adw.launcher.THEMES | tr -d '\r' | grep -c org.esempio.icone)"
   adb logcat -c; adb logcat -b crash -c 2>/dev/null
   adb shell input keyevent KEYCODE_HOME; sleep 4
   pid1=$(adb shell pidof $PZ | tr -d '\r')
@@ -690,10 +697,13 @@ prova_tema_icone() {
     adb shell input keyevent KEYCODE_BACK; adb shell uninstall org.esempio.icone >/dev/null 2>&1; return
   fi
   esito_z ok "nelle impostazioni c'è «Tema delle icone»"
-  v=$(vista); foto "$fase-postazione-tema-0-scelte"
-  echo "  $fase, scelte: $(echo "$v" | grep -o 'text="\(Bolle[^"]*\|Originali delle app\|Icone di prova\)"' | tr '\n' ' ')"
-  echo "$v" | grep -q 'text="Icone di prova"' && esito_z ok "il pacchetto di icone installato è tra le scelte" || esito_z ko "il pacchetto di icone installato è tra le scelte"
-  tocca 'text="Icone di prova"'; sleep 2
+  adb shell input keyevent KEYCODE_BACK; sleep 2
+  if apri_impostazioni_tema "Icone di prova"; then
+    v=$(vista); foto "$fase-postazione-tema-0-scelte"
+    echo "  $fase, scelte: $(echo "$v" | grep -o 'text="\(Bolle[^"]*\|Originali delle app\|Icone di prova\)"' | tr '\n' ' ')"
+    esito_z ok "il pacchetto di icone installato è tra le scelte"
+    tocca 'text="Icone di prova"'; sleep 2
+  else esito_z ko "il pacchetto di icone installato è tra le scelte"; fi
   adb shell input keyevent KEYCODE_BACK; sleep 5
   v=$(vista)
   echo "  $fase, tema salvato: $(adb shell "$RUN_AS $PZ cat shared_prefs/postazione.xml" 2>/dev/null | tr -d '\r' | grep -o '<string name="tema.icone">[^<]*')"
@@ -710,15 +720,16 @@ prova_tema_icone() {
     adb logcat -d -b crash 2>/dev/null | grep -A8 "$PZ" | head -12 | sed 's/^/  crash: /'
   fi
   # Originali delle app: niente bolla e niente rosso.
-  if apri_impostazioni_tema; then
-    tocca 'text="Originali delle app"'; sleep 2; adb shell input keyevent KEYCODE_BACK; sleep 4
+  if scegli_tema "Originali delle app"; then
+    echo "  $fase, tema salvato: $(adb shell "$RUN_AS $PZ cat shared_prefs/postazione.xml" 2>/dev/null | tr -d '\r' | grep -o '<string name="tema.icone">[^<]*')"
     r=$(icone_home 3-originali); echo "$r"
     echo "$r" | grep -q "3-originali Curiosa: rossi [0-9]\{3,\}" && esito_z ko "con «Originali delle app» la curiosa ha ancora il disegno del pacchetto" \
       || esito_z ok "con «Originali delle app» la curiosa torna alla sua icona"
-    apri_impostazioni_tema && { tocca 'text="Bolle (chiare di giorno, scure di notte)"'; sleep 2; adb shell input keyevent KEYCODE_BACK; sleep 3; }
+    scegli_tema "Bolle (chiare di giorno, scure di notte)"
   fi
   # Pacchetto tolto dal telefono mentre è scelto: la Postazione torna alle bolle senza cadere.
-  if apri_impostazioni_tema; then tocca 'text="Icone di prova"'; sleep 2; adb shell input keyevent KEYCODE_BACK; sleep 2; fi
+  scegli_tema "Icone di prova"
+  echo "  $fase, tema prima di togliere il pacchetto: $(adb shell "$RUN_AS $PZ cat shared_prefs/postazione.xml" 2>/dev/null | tr -d '\r' | grep -o '<string name="tema.icone">[^<]*')"
   adb shell uninstall org.esempio.icone >/dev/null 2>&1
   adb shell input keyevent KEYCODE_HOME; sleep 2; adb shell am start -W -n org.esempio.curiosa/.Prova >/dev/null 2>&1; sleep 2
   adb shell input keyevent KEYCODE_HOME; sleep 5
