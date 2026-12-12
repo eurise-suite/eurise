@@ -115,6 +115,12 @@ patch(lo, '        createCOOLWSD(dataDir, cacheDir, apkFile, assetManager, urlTo
       '        createCOOLWSD(dataDir, cacheDir, apkFile, assetManager, urlToLoad, uiMode, userName);\n',
       "l'avvio di COOLWSD")
 
+# Il livello delle macro passa al kit con questo metodo nativo (androidapp.cpp, corretto da eurise_online.py).
+patch(lo, '    public native void createCOOLWSD(',
+      '    /** Eurise: livello di sicurezza delle macro per il prossimo documento (1 chiede, altrimenti spente). */\n'
+      '    public native void euriseMacroLevel(int level);\n\n'
+      '    public native void createCOOLWSD(', "la dichiarazione di createCOOLWSD")
+
 # «Apri da…»: il pulsante Apri della schermata iniziale passa da Eurise File (cartelle della suite, server, cloud);
 # senza l'app Eurise resta il selettore di sistema. Gli Uri di Eurise File non sono persistenti: niente eccezione.
 ui = android / "app" / "src" / "main" / "java" / "org" / "libreoffice" / "androidapp" / "ui" / "LibreOfficeUIActivity.java"

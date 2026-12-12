@@ -106,29 +106,27 @@ public final class EuriseSuite {
     }
 
     // Macro nei documenti (decisione del proprietario, 8 dicembre 2026: spente di base, interruttore in Office).
-    // Collabora per Android è compilato con --enable-android-lok: LibreOffice ignora EnableMacrosExecution della sessione
-    // (desktop/source/lib/init.cxx, MacroExecMode::USE_CONFIG) e a ogni apertura fissa il livello di sicurezza delle
-    // macro con il MacroSecurityLevel delle opzioni. Il kit (corretto da office/app/eurise_online.py) lo legge da
-    // EURISE_MACRO_SECURITY_LEVEL: 1 («medio», chiede prima di farle partire) solo se Office lo chiede, altrimenti 3
-    // («molto alto»: partono solo le macro dei percorsi fidati, che sul motore non ci sono, e senza avviso). Vale
-    // documento per documento: niente riavvii del motore. (12 dicembre 2026; la strada di DisableMacrosExecution nel
-    // file di COOLKITCONFIG_XCU non funzionava, docs/stato/OFFICE.md.)
+    // Collabora per Android ignora EnableMacrosExecution e a ogni apertura fissa il livello di sicurezza delle macro con
+    // il MacroSecurityLevel delle opzioni. Il kit (corretto da office/app/eurise_online.py) prende il livello da
+    // LOActivity.euriseMacroLevel: 1 («medio», chiede prima di farle partire) solo se Office lo chiede, altrimenti 3
+    // («molto alto»: solo i percorsi fidati, che sul motore non ci sono, senza avviso). Vale documento per documento.
+    // Chiamata JNI e non variabile d'ambiente: sull'emulatore (librerie arm64 tradotte) l'ambiente scritto da Java non
+    // è quello che legge il codice nativo (prova del 12 dicembre 2026).
     static final String EXTRA_MACROS = "eu.eurise.extra.MACROS";
-    private static final String MACRO_LEVEL = "EURISE_MACRO_SECURITY_LEVEL";
 
     /**
      * Prima di ogni apertura nel motore: macro accese (con la domanda) solo se l'apertura viene da Office con
      * [EXTRA_MACROS]; LOActivity ha il permesso di firma della suite, quindi l'extra arriva solo da app della suite.
-     * Il valore è sempre di un carattere: dopo la prima volta la variabile si riscrive al suo posto.
+     * Se la chiamata non riesce il kit resta al suo valore di base, 3: macro spente.
      */
-    static void macroPolicy(android.app.Activity a, String dataDir) {
+    static void macroPolicy(LOActivity a, String dataDir) {
         Intent i = a.getIntent();
         boolean want = i != null && i.getBooleanExtra(EXTRA_MACROS, false);
         try {
-            android.system.Os.setenv(MACRO_LEVEL, want ? "1" : "3", true);
-        } catch (android.system.ErrnoException | RuntimeException e) {
-            // Senza la variabile il kit tiene le macro spente: va bene anche così.
-            Log.w(TAG, "macro: livello non scritto: " + e);
+            a.euriseMacroLevel(want ? 1 : 3);
+        } catch (UnsatisfiedLinkError | RuntimeException e) {
+            want = false;
+            Log.w(TAG, "macro: livello non passato al motore, restano spente: " + e);
         }
         // Il file della strada vecchia (giri 1355-1357) non serve più.
         File old = new File(dataDir, "eurise-kit.xcu");
