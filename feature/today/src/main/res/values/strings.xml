@@ -11,6 +11,8 @@
     <string name="agenda_tomorrow">Domani</string>
     <string name="agenda_yesterday">Ieri</string>
     <string name="agenda_back_to_today">Torna a oggi</string>
+    <string name="agenda_month_line">%1$s %2$d · settimana %3$d</string>
+    <string name="agenda_day_of_year">%1$d° giorno</string>
     <string name="agenda_year_line">%1$d · settimana %2$d · %3$d° giorno</string>
     <string name="agenda_events">Appuntamenti</string>
     <string name="agenda_no_events">Nessun appuntamento.</string>

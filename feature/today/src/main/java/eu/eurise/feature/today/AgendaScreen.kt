@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -229,7 +230,7 @@ private fun DayHeader(
                 )
             }
             if (meteo != null) Row(
-                Modifier.weight(1f, fill = false).height(36.dp).satin(CircleShape, 3.dp).clickable(onClick = onWeather).padding(horizontal = 12.dp),
+                Modifier.widthIn(max = 230.dp).height(36.dp).satin(CircleShape, 3.dp).clickable(onClick = onWeather).padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(7.dp),
             ) {
@@ -241,7 +242,8 @@ private fun DayHeader(
         DayHead(
             day = date.dayOfMonth,
             weekday = weekday,
-            line = month + " " + stringResource(R.string.agenda_year_line, date.year, AgendaText.week(date), AgendaText.dayOfYear(date)),
+            line = stringResource(R.string.agenda_month_line, month, date.year, AgendaText.week(date)),
+            aside = stringResource(R.string.agenda_day_of_year, AgendaText.dayOfYear(date)),
             ink = scheme.onSurface,
             numberColor = tint,
             weekdayColor = tint,

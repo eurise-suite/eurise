@@ -37,6 +37,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import eu.eurise.core.designsystem.component.satin
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -386,7 +387,7 @@ private fun Testata(model: PostazioneModel, colore: Color, modifier: Modifier) {
             val meteo = model.giornata.meteo
             val sera = model.cielo.fase.let { it == eu.eurise.postazione.data.Fase.Notte || it == eu.eurise.postazione.data.Fase.Sera }
             Row(
-                Modifier.weight(1f, fill = false).height(36.dp).satin(CircleShape, 3.dp)
+                Modifier.widthIn(max = 230.dp).height(36.dp).satin(CircleShape, 3.dp)
                     .clickable { if (!model.apriSezione("weather")) tel.avviaPacchetto(hub)?.let { tel.avvia(it) } }
                     .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp),
@@ -403,8 +404,11 @@ private fun Testata(model: PostazioneModel, colore: Color, modifier: Modifier) {
         eu.eurise.core.designsystem.component.DayHead(
             day = oggi.dayOfMonth,
             weekday = oggi.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale.ITALIAN).replaceFirstChar { it.uppercase(Locale.ITALIAN) },
-            line = oggi.month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, Locale.ITALIAN).replaceFirstChar { it.uppercase(Locale.ITALIAN) } + " " +
-                stringResource(R.string.testata_anno, oggi.year, oggi.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR), oggi.dayOfYear),
+            line = stringResource(
+                R.string.testata_mese, oggi.month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, Locale.ITALIAN).replaceFirstChar { it.uppercase(Locale.ITALIAN) },
+                oggi.year, oggi.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR),
+            ),
+            aside = stringResource(R.string.testata_giorno, oggi.dayOfYear),
             ink = colore, numberColor = tinta, weekdayColor = tinta,
             modifier = Modifier.fillMaxWidth().clickable {
                 tel.apriSuiteO(hub, "eu.eurise.hub.CalendarApp",

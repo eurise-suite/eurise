@@ -61,7 +61,7 @@ internal fun MonthPickerDialog(selected: LocalDate, today: LocalDate, onPick: (L
     val scheme = MaterialTheme.colorScheme
     val shown = start.plusMonths((pager.currentPage - MONTHS_AROUND).toLong())
     Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(28.dp), 10.dp).padding(horizontal = 12.dp, vertical = 14.dp)) {
+        Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(28.dp), 10.dp).background(androidx.compose.material3.MaterialTheme.colorScheme.surface).padding(horizontal = 12.dp, vertical = 14.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Arrow(false, stringResource(R.string.cal_previous)) { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }
                 Text(

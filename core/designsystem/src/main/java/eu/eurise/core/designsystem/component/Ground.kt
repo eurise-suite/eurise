@@ -93,7 +93,7 @@ fun GroundPattern(icons: List<ImageVector>, modifier: Modifier = Modifier) {
 /**
  * La testata del giorno di Agenda e Postazione: numero grande e leggero, un filo verticale, accanto il giorno e sotto
  * mese, anno e settimana. [ink] è il colore del testo (sul cielo della Postazione cambia con l'ora); [numberColor] e
- * [weekdayColor] servono a prefestivi e festivi.
+ * [weekdayColor] servono a prefestivi e festivi; [aside] è una nota piccola in fondo alla riga del giorno («346° giorno»).
  */
 @Composable
 fun DayHead(
@@ -104,6 +104,7 @@ fun DayHead(
     modifier: Modifier = Modifier,
     numberColor: Color = ink,
     weekdayColor: Color = ink,
+    aside: String? = null,
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -116,8 +117,11 @@ fun DayHead(
         )
         Box(Modifier.padding(horizontal = 14.dp).width(1.dp).height(40.dp).background(ink.copy(alpha = 0.14f)))
         Column(Modifier.weight(1f)) {
-            Text(weekday, color = weekdayColor, fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.3).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(line, color = ink.copy(alpha = 0.7f), fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(weekday, color = weekdayColor, fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.3).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                if (aside != null) Text(aside, color = ink.copy(alpha = 0.6f), fontSize = 11.5.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            }
+            Text(line, color = ink.copy(alpha = 0.7f), fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
         }
     }
 }
