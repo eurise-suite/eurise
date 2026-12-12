@@ -3,7 +3,7 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 9 dicembre 2026)
-- **Ultimo giro pubblicato**: **1357** con **Mappe MAPPE_GIRO** (12 dicembre: Android Auto senza la bolla del meteo, colonna in
+- **Ultimo giro pubblicato**: **1357** con **Mappe 148** (12 dicembre: Android Auto senza la bolla del meteo, colonna in
   alto a sinistra; vedi in fondo). Prima: 1357 (9 dicembre: Postazione con il **tema delle icone**, richiesta del proprietario). **Prossimo**: macro di Office con la strada trovata (`MacroSecurityLevel=3` a ogni apertura, piano in
   `docs/stato/OFFICE.md`), poi gli esiti delle prove sul telefono dei giri 1327, 1334, 1355 e 1357 (chiesti al
   proprietario, non ancora arrivati). Prima: **1355** (8 dicembre, notte: Postazione con il pallino nell'accento e le impostazioni con
@@ -1585,7 +1585,7 @@ né telemetria trovata.
 - Da provare sul telefono: Impostazioni della Postazione › Tema delle icone, i cinque temi e un pacchetto di icone vero
   (per esempio da F-Droid); le prove dei giri 1327, 1334 e 1355 ancora da fare.
 
-### Android Auto: bolla del meteo tolta, colonna in alto a sinistra: 12 dicembre 2026 (Mappe MAPPE_GIRO)
+### Android Auto: bolla del meteo tolta, colonna in alto a sinistra: 12 dicembre 2026 (Mappe 148)
 - Richiesta del proprietario con foto dall'auto: la scheda con musica e chiamate deve stare in alto a sinistra (anche alla
   fine di una chiamata), la bolla «☀ · 5°» va tolta. Causa: il messaggio della mappa dell'auto (senza destinazione) occupava
   l'angolo e spingeva la colonna di Eurise al centro o sotto. Tolto; «Sei su», meteo e soccorsi stanno nella pillola della
