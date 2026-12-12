@@ -3,7 +3,8 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 12 dicembre 2026)
-- **In attesa del proprietario**: la scelta dello stile per il design unico della suite (tela «Eurise · un solo design»,
+- **In attesa del proprietario**: il giudizio sulla pagina **«F2 · Seta compatta»** (Seta con le schede compatte di
+  Ardesia, testata senza colore, tasti senza contorno) per il design unico della suite (tela «Eurise · un solo design»,
   sezione in fondo). Finché non sceglie, nessun codice di interfaccia si tocca per questo lavoro.
 - **Ultimo giro pubblicato**: **1357** con **Mappe 148** (12 dicembre: Android Auto senza la bolla del meteo, colonna in
   alto a sinistra; vedi in fondo). Prima: 1357 (9 dicembre: Postazione con il **tema delle icone**, richiesta del proprietario). **Prossimo**: macro di Office con la strada trovata (`MacroSecurityLevel=3` a ogni apertura, piano in
@@ -1615,3 +1616,12 @@ né telemetria trovata.
 - Nessun codice toccato. Prossimi passi, dopo la scelta: tavole di dettaglio app per app, poi `core/designsystem`
   (gettoni dei colori, superfici satinate, barra delle azioni e menù «Altro» comuni) e le app una alla volta, con una
   riga nei file di stato di ogni area.
+- **Prima risposta del proprietario** (stessa sera): vuole vedere **Seta** con le **schede compatte di Ardesia** e la
+  **testata senza colore**; gli piacciono le superfici senza bordi, staccate dall'ombra intorno, e chiede lo stesso per i
+  **tasti**, dove il contorno si vedeva troppo, soprattutto colore su colore. Causa trovata: il «bordo» era il filo di luce
+  bianco in alto (e nelle pastiglie la riga scura in basso), che su un fondo colorato si legge come contorno. Nuova pagina
+  **«F2 · Seta compatta»** sulla tela (28 schermate, stesse app e stessa griglia): impianto di Ardesia (un solo foglio per
+  elenco, più righe), colori, fondo e barra flottante di Seta, angoli più morbidi; tasti, chip, pastiglie, avatar, cerchi da
+  spuntare e superfici blu senza filo di luce né anello, solo ombra morbida tutt'intorno (di notte anche le schede).
+  Le schermate nascono da uno script che trasforma quelle di Ardesia (fuori dal repository, come le altre tavole).
+  In attesa del giudizio su F2; nessun codice toccato.
