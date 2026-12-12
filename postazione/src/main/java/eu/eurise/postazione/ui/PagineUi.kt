@@ -768,13 +768,13 @@ fun CassettoCategorie(model: PostazioneModel, col: Colori, giri: Int, onModifica
                     verticalArrangement = Arrangement.Center,
                 ) {
                     // Solo icone, senza scritte (28 novembre): il nome lo legge TalkBack.
-                    Box(Modifier.height(30.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
                         if (c != null) {
                             val a = aspetto(c)
-                            Icon(a.icona, a.nome, Modifier.size(if (sel) 26.dp else 24.dp), tint = if (col.notte) Color(0xFFE9EBEE) else a.tinta)
+                            Icon(a.icona, a.nome, Modifier.size(23.dp), tint = if (sel) col.accento else col.inchiostro)
                         } else {
                             // Tutte le app: un'icona, non più la scritta «A–Z» (richiesta del proprietario, 30 novembre 2026).
-                            Icon(EuriseIcons.grid(), tutteNome, Modifier.size(if (sel) 26.dp else 24.dp), tint = if (sel) col.inchiostro else col.sotto)
+                            Icon(EuriseIcons.grid(), tutteNome, Modifier.size(23.dp), tint = if (sel) col.accento else col.inchiostro)
                         }
                     }
                     Box(Modifier.padding(top = 3.dp).width(16.dp).height(2.5.dp).background(if (sel) col.accento else Color.Transparent, RoundedCornerShape(2.dp)))

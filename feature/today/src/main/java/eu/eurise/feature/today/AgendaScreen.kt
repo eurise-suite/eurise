@@ -76,6 +76,8 @@ import eu.eurise.core.data.EuriseData
 import eu.eurise.core.data.calendar.CalendarEvent
 import eu.eurise.core.data.model.Capture
 import eu.eurise.core.data.weather.Sky
+import eu.eurise.core.designsystem.component.DayHead
+import eu.eurise.core.designsystem.component.GroundPattern
 import eu.eurise.core.designsystem.component.LocalDockClearance
 import eu.eurise.core.designsystem.icon.EuriseIcons
 import eu.eurise.core.designsystem.theme.CalendarTint
@@ -133,7 +135,9 @@ fun AgendaRoute(
     }
     val clearance = LocalDockClearance.current
 
+    val pattern = remember { listOf(EuriseIcons.sun(), EuriseIcons.calendar(), EuriseIcons.task(), EuriseIcons.clock(), EuriseIcons.coffee(), EuriseIcons.note(), EuriseIcons.cloud()) }
     Box(Modifier.fillMaxSize()) {
+        GroundPattern(pattern, Modifier.matchParentSize())
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
             DayHeader(
                 date = shown,
@@ -174,9 +178,9 @@ fun AgendaRoute(
 }
 
 /**
- * L'intestazione della pagina come una vecchia agenda (tavola AgePagina): in alto il saluto e, piccoli, anno, settimana e
- * giorno dell'anno; sotto, a sinistra, il nome del giorno, il numero grande e il mese, larghi uguali; a destra meteo e
- * massima. Il numero è blu notte nei feriali, salvia nei prefestivi, amaranto nei festivi (anche il nome del giorno).
+ * L'intestazione della pagina (design unico, proposta F2, 12 dicembre 2026): in alto il saluto e il meteo in una capsula;
+ * sotto il numero del giorno grande e leggero, un filo, il giorno e accanto mese, anno, settimana e giorno dell'anno; in
+ * fondo la massima. Prefestivi in salvia e festivi in amaranto (numero e nome del giorno).
  */
 @Composable
 private fun DayHeader(
@@ -191,8 +195,6 @@ private fun DayHeader(
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("eurise_launcher", android.content.Context.MODE_PRIVATE) }
     val name = remember { prefs.getString("user_name", "").orEmpty().trim() }
-    // Il numero: arrotondato di base, il carattere della suite se scelto in Aspetto della Scrivania.
-    val ours = remember { prefs.getBoolean("agenda_number_ours", false) }
     val greeting = when (date) {
         today -> (stringResource(
             when (AgendaText.greeting(now.toLocalTime())) {
@@ -208,105 +210,50 @@ private fun DayHeader(
     val dark = scheme.background.luminance() < 0.5f
     val kind = remember(date) { AgendaText.dayKind(date) }
     val tint = when (kind) {
-        AgendaText.DayKind.Weekday -> if (dark) Color(0xFF9DB0DA) else Color(0xFF1F2A44)
+        AgendaText.DayKind.Weekday -> scheme.onSurface
         AgendaText.DayKind.PreHoliday -> if (dark) Color(0xFF9BC2AB) else Color(0xFF4F6B5A)
         AgendaText.DayKind.Holiday -> if (dark) Color(0xFFE29AA3) else Color(0xFF8C2F39)
     }
-    val plain = scheme.onSurface.copy(alpha = 0.8f)
-    val weekday = date.dayOfWeek.getDisplayName(TextStyle.FULL, IT).uppercase(IT)
-    val month = date.month.getDisplayName(TextStyle.FULL_STANDALONE, IT).uppercase(IT)
+    val weekday = date.dayOfWeek.getDisplayName(TextStyle.FULL, IT).replaceFirstChar { it.uppercase(IT) }
+    val month = date.month.getDisplayName(TextStyle.FULL_STANDALONE, IT).replaceFirstChar { it.uppercase(IT) }
     val full = date.dayOfWeek.getDisplayName(TextStyle.FULL, IT) + " " + date.dayOfMonth + " " + date.month.getDisplayName(TextStyle.FULL, IT) + " " + date.year
     val maxim = remember(date) { Maxims.forDay(date) }
-    Column(Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (greeting != null) {
-                    Text(greeting, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                } else {
-                    Text(
-                        stringResource(R.string.agenda_back_to_today), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = scheme.primary,
-                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).clickable(onClick = onToday).padding(vertical = 4.dp),
-                    )
-                }
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (greeting != null) {
+                Text(greeting, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = scheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            } else {
                 Text(
-                    stringResource(R.string.agenda_year_line, date.year, AgendaText.week(date), AgendaText.dayOfYear(date)),
-                    fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = scheme.onSurfaceVariant, maxLines = 1,
+                    stringResource(R.string.agenda_back_to_today), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = scheme.primary,
+                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).clickable(onClick = onToday).padding(vertical = 4.dp),
                 )
             }
-            Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
-                Column(
-                    Modifier.width(DateColumn).clickable(enabled = date != today, onClick = onToday)
-                        .semantics(mergeDescendants = true) { heading(); contentDescription = full },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    SpreadText(weekday, if (kind == AgendaText.DayKind.Weekday) plain else tint)
-                    DayNumber(date.dayOfMonth, ours, tint)
-                    SpreadText(month, plain)
-                }
-                Box(Modifier.padding(start = 14.dp).width(1.dp).fillMaxHeight().background(scheme.outlineVariant.copy(alpha = 0.45f)))
-                Column(Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
-                    if (meteo != null) {
-                        Row(
-                            Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onWeather),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Icon(skyIcon(meteo.sky), null, tint = Color(0xFFA8742A), modifier = Modifier.size(24.dp))
-                            Column {
-                                Text(meteo.head, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                if (meteo.tail.isNotBlank()) Text(meteo.tail, fontSize = 11.5.sp, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                        }
-                    }
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(maxim.text, fontSize = 12.5.sp, lineHeight = 17.sp, fontStyle = FontStyle.Italic, maxLines = 4, overflow = TextOverflow.Ellipsis)
-                        Text(maxim.author, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = scheme.onSurfaceVariant)
-                    }
-                }
+            if (meteo != null) Row(
+                Modifier.weight(1f, fill = false).height(36.dp).satin(CircleShape, 3.dp).clickable(onClick = onWeather).padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+            ) {
+                Icon(skyIcon(meteo.sky), null, tint = scheme.onSurface, modifier = Modifier.size(18.dp))
+                Text(meteo.head, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                if (meteo.tail.isNotBlank()) Text(meteo.tail, fontSize = 12.sp, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(scheme.outlineVariant.copy(alpha = 0.35f)))
+        DayHead(
+            day = date.dayOfMonth,
+            weekday = weekday,
+            line = month + " " + stringResource(R.string.agenda_year_line, date.year, AgendaText.week(date), AgendaText.dayOfYear(date)),
+            ink = scheme.onSurface,
+            numberColor = tint,
+            weekdayColor = tint,
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(enabled = date != today, onClick = onToday)
+                .semantics(mergeDescendants = true) { heading(); contentDescription = full },
+        )
+        Text(
+            "«" + maxim.text + "» · " + maxim.author, fontSize = 13.sp, lineHeight = 17.sp, fontStyle = FontStyle.Italic,
+            color = scheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
     }
 }
-
-/** Larghezza della colonna della data: nome del giorno, numero e mese la occupano tutta. */
-private val DateColumn = 88.dp
-
-/** Le lettere di [text] distribuite su tutta la larghezza della colonna, come nelle intestazioni delle agende. */
-@Composable
-private fun SpreadText(text: String, color: Color) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        text.forEach { Text(it.toString(), fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.ExtraBold, color = color) }
-    }
-}
-
-/** Il numero del giorno, grande quanto serve perché due cifre riempiano [DateColumn]. */
-@Composable
-private fun DayNumber(day: Int, ours: Boolean, color: Color) {
-    val family = if (ours) eu.eurise.core.designsystem.theme.PlusJakartaSans else RoundDigits
-    val weight = if (ours) FontWeight.Light else FontWeight.Bold
-    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val size = remember(ours, density) {
-        val probe = measurer.measure("00", androidx.compose.ui.text.TextStyle(fontFamily = family, fontWeight = weight, fontSize = 100.sp)).size.width
-        val target = with(density) { DateColumn.toPx() }
-        if (probe > 0) (100f * target / probe).sp else 72.sp
-    }
-    Text(
-        day.toString(),
-        style = androidx.compose.ui.text.TextStyle(
-            fontFamily = family, fontWeight = weight, fontSize = size, lineHeight = size, color = color,
-            lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
-                androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.Both,
-            ),
-        ),
-        maxLines = 1,
-    )
-}
-
-/** Il numero «arrotondato» della pagina d'agenda (in `core:designsystem`, lo usa anche la Postazione). */
-private val RoundDigits = eu.eurise.core.designsystem.theme.CifreTonde
 
 private fun skyIcon(sky: Sky): ImageVector = when (sky) {
     Sky.Clear, Sky.PartlyCloudy -> EuriseIcons.sun()

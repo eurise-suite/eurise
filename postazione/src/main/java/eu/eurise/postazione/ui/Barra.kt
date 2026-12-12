@@ -76,7 +76,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * La dock in basso: otto categorie con la loro icona, senza scritte, le stesse in ogni scheda (un tocco apre il ventaglio con le sue app, tenere
- * premuto apre la preferita) e la lente con la stellina di Eurise dal lato della mano (un tocco cerca ovunque, tenere premuto
+ * premuto apre la preferita) e la lente, nel colore d'accento, dal lato della mano (un tocco cerca ovunque, tenere premuto
  * chiama Alfred).
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -88,24 +88,21 @@ fun Barra(
 ) {
     val haptic = LocalHapticFeedback.current
     val cercaNome = stringResource(R.string.cerca)
+    // La lente come le altre icone della dock, solo nel colore d'accento, senza riquadro (proprietario, 12 dicembre 2026).
     val lente: @Composable () -> Unit = {
-        Column(
-            Modifier.combinedClickable(onClick = onLente, onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onAlfred() }),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Box(
-                Modifier.size(46.dp).background(col.lente, RoundedCornerShape(15.dp))
-                    .semantics { contentDescription = cercaNome },
-                contentAlignment = Alignment.Center,
-            ) { LenteEurise(Color.White, Modifier.size(25.dp)) }
-        }
+        Box(
+            Modifier.size(46.dp).clip(CircleShape)
+                .combinedClickable(onClick = onLente, onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onAlfred() })
+                .semantics { contentDescription = cercaNome },
+            contentAlignment = Alignment.Center,
+        ) { Icon(EuriseIcons.search(2.3f), null, Modifier.size(23.dp), tint = col.accento) }
     }
     Row(
         modifier.navigationBarsPadding().padding(start = 8.dp, end = 8.dp, bottom = 12.dp).fillMaxWidth().height(AltezzaDock)
             .background(col.barra, RoundedCornerShape(26.dp)).padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (model.mancino) { lente(); Divisore(col) }
+        if (model.mancino) lente()
         val dock = model.dock.take(Gruppi.IN_DOCK)
         val voci = if (model.mancino) dock.reversed() else dock
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
@@ -119,15 +116,15 @@ fun Barra(
                     ),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    // Solo il disegno nel suo colore, senza scritte (richiesta del proprietario, 28 novembre): il nome lo legge
-                    // TalkBack. Il tocco è largo quanto la colonna.
-                    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                        Icon(a.icona, a.nome, Modifier.size(25.dp), tint = if (col.notte) Color(0xFFE9EBEE) else a.tinta)
+                    // Solo il disegno, senza scritte (28 novembre): il nome lo legge TalkBack. Dal 12 dicembre 2026 tutte nello
+                    // stesso inchiostro e con lo stesso tratto delle barre delle app: una sola famiglia di icone.
+                    Box(Modifier.size(46.dp), contentAlignment = Alignment.Center) {
+                        Icon(a.icona, a.nome, Modifier.size(23.dp), tint = col.inchiostro)
                     }
                 }
             }
         }
-        if (!model.mancino) { Divisore(col); lente() }
+        if (!model.mancino) lente()
     }
 }
 
@@ -139,16 +136,18 @@ fun Binario(
     onGruppo: (String) -> Unit, onVentaglio: (String) -> Unit, onLente: () -> Unit, onAlfred: () -> Unit, onTutte: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
+    val cercaNome = stringResource(R.string.cerca)
     Column(
         Modifier.padding(horizontal = 12.dp, vertical = 14.dp).width(84.dp).fillMaxHeight().background(col.barra, RoundedCornerShape(26.dp)).padding(vertical = 14.dp)
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Box(
-            Modifier.size(52.dp).background(col.lente, RoundedCornerShape(17.dp))
-                .combinedClickable(onClick = onLente, onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onAlfred() }),
+            Modifier.size(52.dp).clip(CircleShape)
+                .combinedClickable(onClick = onLente, onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onAlfred() })
+                .semantics { contentDescription = cercaNome },
             contentAlignment = Alignment.Center,
-        ) { LenteEurise(Color.White, Modifier.size(28.dp)) }
+        ) { Icon(EuriseIcons.search(2.3f), null, Modifier.size(25.dp), tint = col.accento) }
         Box(Modifier.width(30.dp).height(1.dp).background(col.riga))
         model.dock.take(Gruppi.IN_DOCK).reversed().forEach { c ->
             val a = aspetto(c)
@@ -157,7 +156,7 @@ fun Binario(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                    Icon(a.icona, a.nome, Modifier.size(25.dp), tint = if (col.notte) Color(0xFFE9EBEE) else a.tinta)
+                    Icon(a.icona, a.nome, Modifier.size(24.dp), tint = col.inchiostro)
                 }
             }
         }
@@ -167,11 +166,6 @@ fun Binario(
             Modifier.size(46.dp).clickable { onTutte() }.padding(12.dp), tint = col.sotto,
         )
     }
-}
-
-@Composable
-private fun Divisore(col: Colori) {
-    Box(Modifier.padding(horizontal = 4.dp).padding(bottom = 14.dp).width(1.dp).height(34.dp).background(col.riga))
 }
 
 /**

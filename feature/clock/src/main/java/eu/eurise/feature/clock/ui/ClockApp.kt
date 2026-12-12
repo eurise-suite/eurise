@@ -1,5 +1,7 @@
 package eu.eurise.feature.clock.ui
 
+import eu.eurise.core.designsystem.component.ground
+import eu.eurise.core.designsystem.component.GroundPattern
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -105,7 +107,10 @@ fun ClockSection(tab: Int, onTab: (Int) -> Unit, addRequests: Int) {
         }
     }
     val labels = listOf(R.string.tab_alarms, R.string.tab_timers, R.string.tab_stopwatch, R.string.tab_zones)
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).windowInsetsPadding(WindowInsets.statusBars)) {
+    val pattern = remember { listOf(EuriseIcons.clock(), EuriseIcons.alarm(), EuriseIcons.moon(), EuriseIcons.sun(), EuriseIcons.globe(), EuriseIcons.repeat(), EuriseIcons.coffee()) }
+    Box(Modifier.fillMaxSize().ground()) {
+    GroundPattern(pattern, Modifier.matchParentSize())
+    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
         LazyRow(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -122,6 +127,7 @@ fun ClockSection(tab: Int, onTab: (Int) -> Unit, addRequests: Int) {
                 else -> ZonesScreen(adding, onAdded = { adding = false })
             }
         }
+    }
     }
 }
 

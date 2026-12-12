@@ -35,7 +35,7 @@ import java.util.Locale
 
 /**
  * Pillola delle viste e dei filtri sotto le testate (taccuini nelle Note, viste ed elenchi nelle Attività).
- * Selezionata prende il colore principale; [dot] è il pallino della tinta; [closable] aggiunge la crocetta.
+ * Selezionata è una capsula chiara con il testo in accento; [dot] è il pallino della tinta; [closable] aggiunge la crocetta.
  */
 @Composable
 fun FilterPill(label: String, dot: Color?, selected: Boolean, closable: Boolean = false, onClick: () -> Unit) {
@@ -43,22 +43,24 @@ fun FilterPill(label: String, dot: Color?, selected: Boolean, closable: Boolean 
     Row(
         modifier = Modifier
             .height(36.dp)
-            .then(if (selected) Modifier.accentSatin(CircleShape, 4.dp) else Modifier.satin(CircleShape, 3.dp))
+            // Design unico (12 dicembre 2026): il blu pieno resta all'azione principale. La voce scelta è una capsula di
+            // vetro chiaro con il testo in accento; le altre un velo appena visibile.
+            .then(if (selected) Modifier.satin(CircleShape, 4.dp) else Modifier.clip(CircleShape).background(scheme.onSurface.copy(alpha = 0.05f)))
             .clickable(role = Role.Tab, onClick = onClick)
             .semantics { this.selected = selected }
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
-        if (dot != null) Box(Modifier.size(8.dp).clip(CircleShape).background(if (selected) scheme.onPrimary else dot))
+        if (dot != null) Box(Modifier.size(8.dp).clip(CircleShape).background(dot))
         Text(
             label,
             fontSize = 14.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-            color = if (selected) scheme.onPrimary else scheme.onSurface,
+            color = if (selected) scheme.primary else scheme.onSurface,
             maxLines = 1,
         )
-        if (closable) Icon(EuriseIcons.close(), contentDescription = null, tint = scheme.onPrimary, modifier = Modifier.size(14.dp))
+        if (closable) Icon(EuriseIcons.close(), contentDescription = null, tint = scheme.primary, modifier = Modifier.size(14.dp))
     }
 }
 

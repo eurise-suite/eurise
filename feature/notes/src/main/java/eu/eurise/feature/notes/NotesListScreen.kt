@@ -1,5 +1,7 @@
 package eu.eurise.feature.notes
 
+import eu.eurise.core.designsystem.component.ground
+import eu.eurise.core.designsystem.component.GroundPattern
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -164,7 +166,9 @@ private fun NotesListScreen(
     val grouped = query.isBlank() && state.filter == NotesFilter.All
     val today = LocalDate.now()
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    val pattern = remember { listOf(EuriseIcons.note(), EuriseIcons.pen(), EuriseIcons.bookmark(), EuriseIcons.book(), EuriseIcons.spark(), EuriseIcons.link(), EuriseIcons.leaf()) }
+    Box(Modifier.fillMaxSize().ground()) {
+        GroundPattern(pattern, Modifier.matchParentSize())
         LazyColumn(
             modifier = Modifier.fillMaxSize().hazeSource(haze),
             contentPadding = PaddingValues(top = statusTop + 132.dp, bottom = LocalDockClearance.current + GlassDefaults.PillHeight + 24.dp),

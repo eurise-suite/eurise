@@ -1,5 +1,7 @@
 package eu.eurise.feature.tasks
 
+import eu.eurise.core.designsystem.component.ground
+import eu.eurise.core.designsystem.component.GroundPattern
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -247,7 +249,9 @@ private fun TasksScreen(
     }.filter { it.tasks.isNotEmpty() }
     val hiddenVisible = hidden.filter { it.tasks.isNotEmpty() }
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    val pattern = remember { listOf(EuriseIcons.task(), EuriseIcons.check(), EuriseIcons.flag(), EuriseIcons.lists(), EuriseIcons.star(), EuriseIcons.clock(), EuriseIcons.pen()) }
+    Box(Modifier.fillMaxSize().ground()) {
+        GroundPattern(pattern, Modifier.matchParentSize())
         LazyColumn(
             modifier = Modifier.fillMaxSize().hazeSource(haze),
             contentPadding = PaddingValues(top = statusTop + 132.dp, bottom = LocalDockClearance.current + 16.dp),

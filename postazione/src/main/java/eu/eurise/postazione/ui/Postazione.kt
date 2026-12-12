@@ -35,6 +35,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import eu.eurise.core.designsystem.component.satin
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -346,10 +349,9 @@ internal suspend fun androidx.compose.ui.input.pointer.PointerInputScope.scorriS
 }
 
 /**
- * La testata come la pagina dell'Agenda (richiesta del proprietario, 29 novembre 2026, sera): in alto il saluto e, piccoli,
- * anno, settimana e giorno dell'anno; sotto, a sinistra, il nome del giorno, il numero grande e il mese (amaranto nei
- * festivi, salvia nei prefestivi); a destra il meteo con minima e massima e la massima del giorno (la stessa
- * dell'Agenda, da `core:suite`). Saluto → Agenda, data → Calendario, meteo → Meteo.
+ * La testata come la pagina dell'Agenda (design unico, proposta F2, 12 dicembre 2026): in alto il saluto e il meteo in
+ * una capsula; sotto il numero del giorno grande e leggero, il giorno con mese, anno e settimana (amaranto nei festivi,
+ * salvia nei prefestivi) e la massima del giorno (la stessa dell'Agenda, da `core:suite`). Saluto → Agenda, data → Calendario, meteo → Meteo.
  */
 @Composable
 private fun Testata(model: PostazioneModel, colore: Color, modifier: Modifier) {
@@ -372,106 +374,48 @@ private fun Testata(model: PostazioneModel, colore: Color, modifier: Modifier) {
         eu.eurise.core.suite.Giorno.Tipo.Festivo -> if (scuro) Color(0xFFE29AA3) else Color(0xFF8C2F39)
     }
     val massima = remember(oggi) { eu.eurise.core.suite.Giorno.massima(oggi) }
-    val piano = colore.copy(alpha = 0.82f)
-    Column(modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    val schema = MaterialTheme.colorScheme
+    Column(modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                testo, color = colore, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                testo, color = colore, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f).clickable(onClickLabel = stringResource(R.string.apri_agenda)) { tel.apriSuiteO(hub, "eu.eurise.hub.AgendaApp", null) },
             )
-            Text(
-                stringResource(R.string.testata_anno, oggi.year, oggi.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR), oggi.dayOfYear),
-                color = colore.copy(alpha = 0.72f), fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
-            )
-        }
-        Row(Modifier.height(IntrinsicSize.Min)) {
-            Column(
-                Modifier.width(ColonnaData).clickable {
-                    tel.apriSuiteO(hub, "eu.eurise.hub.CalendarApp",
-                        Intent(Intent.ACTION_VIEW, CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build()))
-                },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+            // Il meteo in una capsula di vetro (design unico, 12 dicembre 2026): cielo e gradi, poi minima, massima e
+            // pioggia. Vento, percepita e pollini stanno nella bolla «Meteo» e nella sezione Meteo, a un tocco da qui.
+            val meteo = model.giornata.meteo
+            val sera = model.cielo.fase.let { it == eu.eurise.postazione.data.Fase.Notte || it == eu.eurise.postazione.data.Fase.Sera }
+            Row(
+                Modifier.weight(1f, fill = false).height(36.dp).satin(CircleShape, 3.dp)
+                    .clickable { if (!model.apriSezione("weather")) tel.avviaPacchetto(hub)?.let { tel.avvia(it) } }
+                    .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp),
             ) {
-                Spaziato(oggi.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale.ITALIAN).uppercase(Locale.ITALIAN), if (tipo == eu.eurise.core.suite.Giorno.Tipo.Feriale) piano else tinta)
-                NumeroGiorno(oggi.dayOfMonth, tinta)
-                Spaziato(oggi.month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, Locale.ITALIAN).uppercase(Locale.ITALIAN), piano)
-            }
-            Box(Modifier.padding(start = 14.dp).width(1.dp).fillMaxHeight().background(colore.copy(alpha = 0.22f)))
-            Column(Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)) {
-                // Niente ora qui (tolta dal proprietario il 29 novembre 2026: c'è già nella barra del telefono; sveglie,
-                // cronometro e conto alla rovescia stanno nella bolla «Sveglia e timer»).
-                // Il meteo per intero (richiesta del proprietario, 29 novembre 2026): cielo e gradi, percepita, minima e
-                // massima con la pioggia, vento con raffiche, pollini. Tocco: la sezione Meteo dell'app Eurise; senza
-                // l'app Eurise, l'app che il telefono ha.
-                val meteo = model.giornata.meteo
-                val sera = model.cielo.fase.let { it == eu.eurise.postazione.data.Fase.Notte || it == eu.eurise.postazione.data.Fase.Sera }
-                Column(
-                    Modifier.fillMaxWidth().clickable { if (!model.apriSezione("weather")) tel.avviaPacchetto(hub)?.let { tel.avvia(it) } },
-                    verticalArrangement = Arrangement.spacedBy(1.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(iconaCielo(meteo?.cielo, sera), null, Modifier.size(if (meteo == null) 22.dp else 30.dp), tint = colore)
-                        if (meteo == null) Text(
-                            stringResource(R.string.apri_meteo), color = colore, fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp),
-                        ) else {
-                            Text("${meteo.gradi}°", color = colore, fontSize = 30.sp, lineHeight = 32.sp, fontWeight = FontWeight.Light, modifier = Modifier.padding(start = 8.dp))
-                            Column(Modifier.padding(start = 10.dp).weight(1f)) {
-                                Text(nomeCielo(meteo.cielo), color = colore, fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                meteo.percepita?.let {
-                                    Text(stringResource(R.string.meteo_percepita, it), color = piano, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                }
-                            }
-                        }
-                    }
-                    if (meteo != null) righeMeteo(meteo, adesso).forEach {
-                        Text(it, color = piano, fontSize = 12.sp, lineHeight = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    Text(massima.testo, color = colore, fontSize = 12.5.sp, lineHeight = 17.sp, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(massima.autore, color = colore.copy(alpha = 0.72f), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Icon(iconaCielo(meteo?.cielo, sera), null, Modifier.size(18.dp), tint = schema.onSurface)
+                if (meteo == null) Text(stringResource(R.string.apri_meteo), color = schema.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                else {
+                    Text(testaMeteo(meteo), color = schema.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    val coda = codaMeteo(meteo, adesso)
+                    if (coda.isNotBlank()) Text(coda, color = schema.onSurfaceVariant, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
+        eu.eurise.core.designsystem.component.DayHead(
+            day = oggi.dayOfMonth,
+            weekday = oggi.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale.ITALIAN).replaceFirstChar { it.uppercase(Locale.ITALIAN) },
+            line = oggi.month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, Locale.ITALIAN).replaceFirstChar { it.uppercase(Locale.ITALIAN) } + " " +
+                stringResource(R.string.testata_anno, oggi.year, oggi.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR), oggi.dayOfYear),
+            ink = colore, numberColor = tinta, weekdayColor = tinta,
+            modifier = Modifier.fillMaxWidth().clickable {
+                tel.apriSuiteO(hub, "eu.eurise.hub.CalendarApp",
+                    Intent(Intent.ACTION_VIEW, CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build()))
+            },
+        )
+        Text(
+            "«" + massima.testo + "» · " + massima.autore, color = colore.copy(alpha = 0.78f), fontSize = 13.sp, lineHeight = 17.sp,
+            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
     }
-}
-
-/** Larghezza della colonna della data: nome del giorno, numero e mese la occupano tutta (come nell'Agenda). */
-private val ColonnaData = 84.dp
-
-/** Le lettere distribuite su tutta la colonna, come nelle intestazioni delle vecchie agende. */
-@Composable
-private fun Spaziato(testo: String, colore: Color) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        testo.forEach { Text(it.toString(), color = colore, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.ExtraBold) }
-    }
-}
-
-/**
- * Il numero del giorno con il carattere del telefono (quello della testata di prima: le cifre tonde dell'Agenda non sono
- * piaciute al proprietario, 29 novembre 2026), grande quanto serve perché due cifre riempiano la colonna.
- */
-@Composable
-private fun NumeroGiorno(giorno: Int, colore: Color) {
-    val misura = androidx.compose.ui.text.rememberTextMeasurer()
-    val densita = androidx.compose.ui.platform.LocalDensity.current
-    val famiglia = androidx.compose.ui.text.font.FontFamily.Default
-    val grandezza = remember(densita) {
-        val prova = misura.measure("00", androidx.compose.ui.text.TextStyle(fontFamily = famiglia, fontWeight = FontWeight.SemiBold, fontSize = 100.sp)).size.width
-        val voluta = with(densita) { ColonnaData.toPx() }
-        if (prova > 0) (100f * voluta / prova).sp else 68.sp
-    }
-    Text(
-        giorno.toString(), maxLines = 1,
-        style = androidx.compose.ui.text.TextStyle(
-            fontFamily = famiglia, fontWeight = FontWeight.SemiBold, fontSize = grandezza, lineHeight = grandezza, color = colore,
-            lineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
-                androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.Both,
-            ),
-        ),
-    )
 }
 
 /** «7° · nuvoloso», come nell'Agenda. */

@@ -1,5 +1,6 @@
 package eu.eurise.hub.navigation
 
+import eu.eurise.core.designsystem.component.ground
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -227,7 +228,7 @@ fun EuriseHub(data: EuriseData, request: HubRequest? = null) {
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val clearance = if (current != null) GlassDefaults.PillHeight + GlassDefaults.BottomMargin * 2 + navBottom else 0.dp
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize().ground()) {
         CompositionLocalProvider(LocalDockClearance provides clearance) {
             NavHost(
                 navController = navController,

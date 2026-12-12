@@ -145,7 +145,7 @@ fun EuriseDock(
                 Column(
                     // Con cinque voci la parola in grassetto non entra: la voce attiva si prende un po' di spazio in più.
                     modifier = Modifier
-                        .weight(if (active && items.size >= 5) 1.25f else 1f)
+                        .weight(if (active && items.size >= 5) 1.5f else 1f)
                         .height(GlassDefaults.ItemHeight)
                         .clip(RoundedCornerShape(14.dp))
                         .then(
@@ -159,15 +159,18 @@ fun EuriseDock(
                 ) {
                     Icon(
                         item.icon(if (active) EuriseIcons.StrokeSelected else EuriseIcons.Stroke),
-                        contentDescription = null,
+                        // Senza scritta sotto, il nome della sezione lo legge il lettore dello schermo.
+                        contentDescription = if (active) null else item.label,
                         tint = color,
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(22.dp),
                     )
-                    Text(
+                    // Solo la sezione attiva ha la scritta (design unico, 12 dicembre 2026): con cinque voci le altre
+                    // si troncavano («Calendaric»).
+                    if (active) Text(
                         item.label,
                         color = color,
                         fontSize = 10.5.sp,
-                        fontWeight = if (active) FontWeight.ExtraBold else FontWeight.SemiBold,
+                        fontWeight = FontWeight.ExtraBold,
                         maxLines = 1,
                         softWrap = false,
                     )
