@@ -1,5 +1,6 @@
 package eu.eurise.postazione.ui
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -342,7 +343,7 @@ internal fun GrigliaCaselle(
                             if (sopra && sotto?.second == true && c is Casella.App) Box(
                                 Modifier.size(lato + 10.dp).border(2.5.dp, col.accento, RoundedCornerShape((lato + 10.dp) * 0.3f)).align(Alignment.TopCenter),
                             )
-                            DropdownMenu(menu == (c?.id ?: "+"), onDismissRequest = { menu = null }) {
+                            EuriseMenu(menu == (c?.id ?: "+"), onDismissRequest = { menu = null }) {
                                 val voce: @Composable (String, () -> Unit) -> Unit = { t, fai -> DropdownMenuItem(text = { Text(t) }, onClick = { menu = null; fai() }) }
                                 when (c) {
                                     null -> voce(stringResource(R.string.aggiungi_app)) { onAggiungi(null) }
@@ -487,7 +488,7 @@ private fun CartellaAperta(
                                         model, k, col, col.inchiostro, dimensione = d.icona.dp.coerceAtMost(52.dp), nomi = d.nomi,
                                         onTocco = { if (model.apri(k)) onChiudi() }, onLungo = { menu = k },
                                     )
-                                    DropdownMenu(menu == k, onDismissRequest = { menu = null }) {
+                                    EuriseMenu(menu == k, onDismissRequest = { menu = null }) {
                                         val voce: @Composable (String, () -> Unit) -> Unit = { t, fai -> DropdownMenuItem(text = { Text(t) }, onClick = { menu = null; fai() }) }
                                         voce(stringResource(R.string.b_prima)) { model.spostaInCartella(pagina, c.id, k, -1) }
                                         voce(stringResource(R.string.b_dopo)) { model.spostaInCartella(pagina, c.id, k, 1) }
@@ -587,7 +588,7 @@ internal fun BollaMieApp(model: PostazioneModel, id: String, col: Colori, onAggi
                                     model, k, col, col.inchiostro, dimensione = lato, nomi = d.nomi,
                                     onTocco = { model.apri(k) }, onLungo = { menu = k },
                                 )
-                                DropdownMenu(menu == k, onDismissRequest = { menu = null }) {
+                                EuriseMenu(menu == k, onDismissRequest = { menu = null }) {
                                     val voce: @Composable (String, () -> Unit) -> Unit = { t, fai -> DropdownMenuItem(text = { Text(t) }, onClick = { menu = null; fai() }) }
                                     voce(stringResource(R.string.aggiungi_app) + "…") { onAggiungi() }
                                     voce(stringResource(R.string.b_prima)) { model.spostaInPagina(id, k, -1) }
@@ -709,7 +710,7 @@ fun CassettoCategorie(model: PostazioneModel, col: Colori, giri: Int, onModifica
                 }
                 Box(Modifier.weight(1f)) {
                     Box { azione(R.string.cat_sposta) { destinazione = false } }
-                    DropdownMenu(destinazione == false, onDismissRequest = { destinazione = null }) {
+                    EuriseMenu(destinazione == false, onDismissRequest = { destinazione = null }) {
                         model.dock.filter { it.id != attiva }.forEach { c ->
                             DropdownMenuItem(text = { Text(aspetto(c).nome) }, leadingIcon = { Icon(iconaDock(c.icona), null, tint = tintaDock(c.icona)) }, onClick = {
                                 model.spostaApp(scelte, categoria?.id, c.id, copia = false); scelte = emptyList(); destinazione = null
@@ -719,7 +720,7 @@ fun CassettoCategorie(model: PostazioneModel, col: Colori, giri: Int, onModifica
                 }
                 Box(Modifier.weight(1f)) {
                     Box { azione(R.string.cat_copia) { destinazione = true } }
-                    DropdownMenu(destinazione == true, onDismissRequest = { destinazione = null }) {
+                    EuriseMenu(destinazione == true, onDismissRequest = { destinazione = null }) {
                         model.dock.filter { it.id != attiva }.forEach { c ->
                             DropdownMenuItem(text = { Text(aspetto(c).nome) }, leadingIcon = { Icon(iconaDock(c.icona), null, tint = tintaDock(c.icona)) }, onClick = {
                                 model.spostaApp(scelte, categoria?.id, c.id, copia = true); scelte = emptyList(); destinazione = null

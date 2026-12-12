@@ -1,5 +1,6 @@
 package eu.eurise.camera.ui
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -983,7 +984,7 @@ private fun TranslateChip(da: String, a: String, manca: Boolean, modifier: Modif
                 color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp),
             )
         }
-        androidx.compose.material3.DropdownMenu(aperto, onDismissRequest = { aperto = false }) {
+        EuriseMenu(aperto, onDismissRequest = { aperto = false }) {
             TRADUCI_LINGUE.filter { it != a }.sortedBy { nome(it) }.forEach { l ->
                 androidx.compose.material3.DropdownMenuItem(text = { Text(nome(l)) }, onClick = { aperto = false; onLingua(l) })
             }

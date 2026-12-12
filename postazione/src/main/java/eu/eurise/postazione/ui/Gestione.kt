@@ -1,5 +1,6 @@
 package eu.eurise.postazione.ui
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.clickable
@@ -212,7 +213,7 @@ fun AiDalBasso(model: PostazioneModel, paginaId: String?, col: Colori, onChiudi:
                         Text(" " + ai.nome + " ", color = col.inchiostro, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         Icon(EuriseIcons.chevronDown(), stringResource(R.string.chiedi_altre), Modifier.size(13.dp), tint = col.sotto)
                     }
-                    DropdownMenu(scelta, onDismissRequest = { scelta = false }) {
+                    EuriseMenu(scelta, onDismissRequest = { scelta = false }) {
                         Ai.entries.forEach { a ->
                             DropdownMenuItem(
                                 text = {
@@ -293,7 +294,7 @@ fun GestionePagine(model: PostazioneModel, onChiudi: () -> Unit, onVai: (Int) ->
                         Box {
                             Text(p.ai.nome.substringBefore(" ·"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.background(Color(0xFFEFEDE8), RoundedCornerShape(14.dp)).clickable { aiPer = p.id }.padding(horizontal = 9.dp, vertical = 5.dp))
-                            DropdownMenu(aiPer == p.id, onDismissRequest = { aiPer = null }) {
+                            EuriseMenu(aiPer == p.id, onDismissRequest = { aiPer = null }) {
                                 Ai.entries.forEach { a -> DropdownMenuItem(text = { Text(a.nome) }, onClick = { aiPer = null; model.aiPagina(p, a) }) }
                             }
                         }
@@ -348,7 +349,7 @@ fun GestioneGesti(model: PostazioneModel, onChiudi: () -> Unit, onScegliApp: (Ge
                             Text(nome, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Icon(EuriseIcons.chevronDown(), null, Modifier.size(16.dp))
                         }
-                        DropdownMenu(aperto == g, onDismissRequest = { aperto = null }) {
+                        EuriseMenu(aperto == g, onDismissRequest = { aperto = null }) {
                             (Azioni.funzioni + Azioni.NESSUNA).forEach { a ->
                                 DropdownMenuItem(text = { Text(stringResource(nomeAzione(a))) }, onClick = { aperto = null; model.impostaGesto(g, a) })
                             }

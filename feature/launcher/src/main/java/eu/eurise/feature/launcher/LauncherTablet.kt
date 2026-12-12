@@ -1,5 +1,6 @@
 package eu.eurise.feature.launcher
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import android.Manifest
 import eu.eurise.feature.launcher.home.HealthPill
 import eu.eurise.feature.launcher.home.openOnSwipe
@@ -335,7 +336,7 @@ internal fun QuickIcon(
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.material3.Icon(icon, label, tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(18.dp))
-        androidx.compose.material3.DropdownMenu(expanded = options != null, onDismissRequest = { options = null }) {
+        EuriseMenu(expanded = options != null, onDismissRequest = { options = null }) {
             androidx.compose.material3.Text(
                 stringResource(R.string.quick_choose), fontSize = 12.5.sp, fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),

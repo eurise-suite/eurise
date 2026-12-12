@@ -1,5 +1,6 @@
 package eu.eurise.postazione.ui
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -376,7 +377,7 @@ fun BollaOroscopo(model: PostazioneModel, col: Colori) {
                     Text(o.segni.getOrNull(o.segno).orEmpty(), color = col.accento, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     Icon(EuriseIcons.chevronDown(), stringResource(R.string.oroscopo_cambia), Modifier.size(14.dp), tint = col.accento)
                 }
-                DropdownMenu(segni, onDismissRequest = { segni = false }) {
+                EuriseMenu(segni, onDismissRequest = { segni = false }) {
                     o.segni.forEachIndexed { i, nome ->
                         DropdownMenuItem(text = { Text(nome, fontWeight = if (i == o.segno) FontWeight.Bold else FontWeight.Normal) }, onClick = { segni = false; model.cambiaSegno(i) })
                     }

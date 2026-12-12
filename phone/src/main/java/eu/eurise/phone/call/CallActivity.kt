@@ -1,5 +1,6 @@
 package eu.eurise.phone.call
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import android.app.PendingIntent
 import android.app.PictureInPictureParams
 import android.app.RemoteAction
@@ -408,7 +409,7 @@ private fun CallScreen(onEnd: () -> Unit, onBubble: () -> Unit, canBubble: Boole
                     val onBt = audio?.route == CallAudioState.ROUTE_BLUETOOTH
                     Control(if (onBt) EuriseIcons.bluetooth() else EuriseIcons.volume(), stringResource(if (onBt) R.string.ph_audio_bt else if (speaker) R.string.ph_speaker else R.string.ph_audio),
                         speaker || onBt, Modifier.fillMaxWidth()) { routes = true }
-                    androidx.compose.material3.DropdownMenu(routes, onDismissRequest = { routes = false }) {
+                    EuriseMenu(routes, onDismissRequest = { routes = false }) {
                         val label = btName(audio) ?: stringResource(R.string.ph_audio_bt)
                         listOf(
                             CallAudioState.ROUTE_BLUETOOTH to label,

@@ -1,5 +1,6 @@
 package eu.eurise.feature.notes.ui
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -329,7 +330,7 @@ internal fun BlockFrame(
             ) {
                 Icon(EuriseIcons.more(), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
             }
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            EuriseMenu(expanded = open, onDismissRequest = { open = false }) {
                 extra { open = false }
                 menu.onUp?.let { up ->
                     DropdownMenuItem(

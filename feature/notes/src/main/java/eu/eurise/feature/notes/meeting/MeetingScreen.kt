@@ -1,5 +1,6 @@
 package eu.eurise.feature.notes.meeting
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -154,7 +155,7 @@ internal fun MeetingScreen(
                         Icon(EuriseIcons.share(), contentDescription = stringResource(R.string.meeting_share))
                     }
                     IconButton(onClick = { menu = true }) { Icon(EuriseIcons.more(), contentDescription = stringResource(R.string.meeting_more)) }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    EuriseMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.meeting_open_note)) }, onClick = { menu = false; onOpenNote() })
                     }
                 },
@@ -200,7 +201,7 @@ internal fun MeetingScreen(
                                 Text(person.name, style = MaterialTheme.typography.labelLarge)
                             }
                         }
-                        DropdownMenu(expanded = personMenu, onDismissRequest = { personMenu = false }) {
+                        EuriseMenu(expanded = personMenu, onDismissRequest = { personMenu = false }) {
                             DropdownMenuItem(text = { Text(stringResource(R.string.meeting_remove_person)) }, onClick = { personMenu = false; onRemovePerson(person.name) })
                         }
                     }
@@ -223,7 +224,7 @@ internal fun MeetingScreen(
                             color = if (item.done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                         )
                     }
-                    DropdownMenu(expanded = itemMenu, onDismissRequest = { itemMenu = false }) {
+                    EuriseMenu(expanded = itemMenu, onDismissRequest = { itemMenu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.meeting_remove_item)) }, onClick = { itemMenu = false; onRemoveAgenda(index) })
                     }
                 }

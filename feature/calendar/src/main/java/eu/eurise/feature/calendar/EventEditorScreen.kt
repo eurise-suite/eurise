@@ -1,5 +1,6 @@
 package eu.eurise.feature.calendar
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -410,7 +411,7 @@ private fun CalendarPicker(state: EventEditorState, enabled: Boolean, onCalendar
                 Text(stringResource(R.string.cal_field_calendar), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        EuriseMenu(expanded = open, onDismissRequest = { open = false }) {
             state.calendars.filter { it.writable }.forEach { cal ->
                 DropdownMenuItem(
                     text = { Text(cal.name) },

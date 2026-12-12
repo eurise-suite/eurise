@@ -1,5 +1,6 @@
 package eu.eurise.postazione.ui
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import android.content.Intent
 import android.net.Uri
 import android.provider.CalendarContract
@@ -579,7 +580,7 @@ private fun Linguette(model: PostazioneModel, col: Colori, suCielo: Color, onBol
                             Text(nome, color = suCielo.copy(alpha = 0.85f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                     }
-                    DropdownMenu(menu?.id == l.id, onDismissRequest = { menu = null }) {
+                    EuriseMenu(menu?.id == l.id, onDismissRequest = { menu = null }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.lg_rinomina)) }, onClick = { menu = null; rinomina = l })
                         DropdownMenuItem(text = { Text(stringResource(R.string.lg_bolle)) }, onClick = { menu = null; model.scegli(l); onBolle() })
                         DropdownMenuItem(text = { Text(stringResource(R.string.lg_quando)) }, onClick = { menu = null; tipo = l })
@@ -598,7 +599,7 @@ private fun Linguette(model: PostazioneModel, col: Colori, suCielo: Color, onBol
                     Modifier.padding(start = 2.dp, bottom = 5.dp).size(32.dp).background(col.foglio, CircleShape).clickable { piu = true },
                     contentAlignment = Alignment.Center,
                 ) { Icon(EuriseIcons.plus(), stringResource(R.string.b_aggiungi), Modifier.size(15.dp), tint = suCielo) }
-                DropdownMenu(piu, onDismissRequest = { piu = false }) {
+                EuriseMenu(piu, onDismissRequest = { piu = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.b_aggiungi_a, nomeLinguetta(attiva))) },
                         leadingIcon = { Icon(EuriseIcons.plus(), null) }, onClick = { piu = false; onAggiungiBolla() },
@@ -729,7 +730,7 @@ internal fun RigaCosa(model: PostazioneModel, c: Cosa, col: Colori) {
         if (c.scaduta) Text(stringResource(R.string.scaduta), color = Color(0xFFB3261E), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         Box {
             Icon(EuriseIcons.more(), stringResource(R.string.altro), Modifier.size(40.dp).clickable { menu = true }.padding(11.dp), tint = col.sotto)
-            DropdownMenu(menu, onDismissRequest = { menu = false }) {
+            EuriseMenu(menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(
                     text = { Text(stringResource(if (c.farmaco) R.string.presa else R.string.fatta)) },
                     onClick = { menu = false; model.azioneCosa(c, PostazioneContract.ACT_DONE) },
@@ -816,7 +817,7 @@ internal fun RigaImpegno(
             }
             Box {
                 Icon(EuriseIcons.more(), stringResource(R.string.altro), Modifier.size(28.dp).clickable { menu = true }.padding(5.dp), tint = col.sotto)
-                DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                EuriseMenu(menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(text = { Text(stringResource(R.string.apri_calendario)) }, onClick = { menu = false; onApri() })
                     if (e.luogo.isNotBlank()) DropdownMenuItem(text = { Text(stringResource(R.string.naviga)) }, onClick = { menu = false; onNaviga() })
                     if (onElimina != null) DropdownMenuItem(text = { Text(stringResource(R.string.elimina)) }, onClick = { menu = false; conferma = true })

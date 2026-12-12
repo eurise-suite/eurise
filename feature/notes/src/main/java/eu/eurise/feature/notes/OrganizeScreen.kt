@@ -1,5 +1,6 @@
 package eu.eurise.feature.notes
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import eu.eurise.core.designsystem.component.satin
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -232,7 +233,7 @@ private fun NotebookRow(summary: NotebookSummary, onClick: () -> Unit, onEdit: (
             IconButton(onClick = { menu = true }) {
                 Icon(EuriseIcons.more(), contentDescription = stringResource(R.string.notes_notebook_actions, summary.notebook.name), modifier = Modifier.size(20.dp))
             }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            EuriseMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(text = { Text(stringResource(R.string.notes_notebook_edit)) }, onClick = { menu = false; onEdit() })
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.notes_delete), color = MaterialTheme.colorScheme.error) },

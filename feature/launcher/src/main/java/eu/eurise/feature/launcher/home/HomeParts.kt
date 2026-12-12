@@ -1,5 +1,6 @@
 package eu.eurise.feature.launcher.home
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import eu.eurise.core.suite.PrivacyService
 import eu.eurise.core.designsystem.component.rememberServiceOn
 import eu.eurise.core.designsystem.component.ServiceConsentSheet
@@ -351,7 +352,7 @@ fun AppMenu(
 ) {
     var moving by remember { mutableStateOf(false) }
     val close = { moving = false; onDismiss() }
-        DropdownMenu(expanded = expanded && moving, onDismissRequest = close) {
+        EuriseMenu(expanded = expanded && moving, onDismissRequest = close) {
             moveTargets.forEach { target ->
                 DropdownMenuItem(
                     text = { Text(target.label) },
@@ -360,7 +361,7 @@ fun AppMenu(
                 )
             }
         }
-        DropdownMenu(expanded = expanded && !moving, onDismissRequest = close) {
+        EuriseMenu(expanded = expanded && !moving, onDismissRequest = close) {
             if (onCreateFolder != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.folder_create)) },

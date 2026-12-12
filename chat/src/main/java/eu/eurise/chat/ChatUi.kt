@@ -2,6 +2,7 @@
 
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import eu.eurise.core.designsystem.component.SecretEye
 import eu.eurise.core.designsystem.component.secretText
 import androidx.compose.ui.draw.drawBehind
@@ -1248,7 +1249,7 @@ private fun AccountsPill(model: ChatModel) {
             }
             Text("▾", fontSize = 10.sp, color = scheme.onSurfaceVariant)
         }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+        EuriseMenu(expanded = menu, onDismissRequest = { menu = false }) {
             Text(stringResource(R.string.ch_show_title), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
             listOf(Account.Personal, Account.Work).forEach { a ->

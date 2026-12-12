@@ -1,5 +1,6 @@
 package eu.eurise.feature.cloud
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import eu.eurise.core.designsystem.component.satin
 import eu.eurise.core.designsystem.component.SecretEye
 import eu.eurise.core.designsystem.component.secretText
@@ -430,7 +431,7 @@ private fun AccountCard(account: CloudAccount, quota: DavQuota?, onRemove: () ->
                 IconButton(onClick = { menu = true }) {
                     Icon(EuriseIcons.more(), contentDescription = stringResource(R.string.cloud_account_actions), modifier = Modifier.size(20.dp))
                 }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                EuriseMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.cloud_disconnect), color = MaterialTheme.colorScheme.error) },
                         onClick = { menu = false; confirm = true },

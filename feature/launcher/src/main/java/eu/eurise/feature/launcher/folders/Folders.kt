@@ -1,5 +1,6 @@
 package eu.eurise.feature.launcher.folders
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -210,7 +211,7 @@ fun FolderOverlay(
                             Text(app.label, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = iconSize + 18.dp))
                         }
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        EuriseMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.folder_remove_app)) },
                                 leadingIcon = { Icon(EuriseIcons.minus(), null) },

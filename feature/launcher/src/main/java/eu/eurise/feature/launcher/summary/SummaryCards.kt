@@ -1,5 +1,6 @@
 package eu.eurise.feature.launcher.summary
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import eu.eurise.core.suite.PrivacyService
 import eu.eurise.feature.launcher.apps.accentBackground
 import eu.eurise.core.designsystem.component.ServiceGate
@@ -221,7 +222,7 @@ private fun InteractiveMonth(
                         fontWeight = FontWeight.Bold, fontSize = 13.5.sp, maxLines = 1,
                         modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { yearMenu = true }.padding(horizontal = 4.dp, vertical = 2.dp),
                     )
-                    DropdownMenu(expanded = yearMenu, onDismissRequest = { yearMenu = false }) {
+                    EuriseMenu(expanded = yearMenu, onDismissRequest = { yearMenu = false }) {
                         (month.year - 5..month.year + 5).forEach { y ->
                             DropdownMenuItem(
                                 text = { Text("$y", fontWeight = if (y == month.year) FontWeight.Bold else FontWeight.Normal) },

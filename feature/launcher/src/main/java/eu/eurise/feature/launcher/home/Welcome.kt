@@ -1,5 +1,6 @@
 package eu.eurise.feature.launcher.home
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -763,7 +764,7 @@ fun SunTimesColumn(
                 Spacer(Modifier.width(4.dp))
                 Text(label, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = color)
             }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            EuriseMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 listOf(R.string.home_clock_alarm to 0, R.string.home_clock_stopwatch to 2, R.string.home_clock_timer to 1).forEach { (text, tab) ->
                     DropdownMenuItem(text = { Text(stringResource(text)) }, onClick = { menu = false; onClock?.invoke(tab) })
                 }

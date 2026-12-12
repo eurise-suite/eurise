@@ -1,5 +1,6 @@
 package eu.eurise.feature.notes
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -456,7 +457,7 @@ private fun NoteEditorScreen(
                 IconButton(onClick = { menu = true }) {
                     Icon(EuriseIcons.more(), contentDescription = stringResource(R.string.notes_more), modifier = Modifier.size(22.dp))
                 }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                EuriseMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(if (state.pinned) R.string.notes_unpin else R.string.notes_pin)) },
                         leadingIcon = { Icon(EuriseIcons.pin(), contentDescription = null, modifier = Modifier.size(20.dp)) },

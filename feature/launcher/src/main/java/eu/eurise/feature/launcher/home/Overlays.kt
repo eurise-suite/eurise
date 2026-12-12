@@ -1,5 +1,6 @@
 package eu.eurise.feature.launcher.home
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import androidx.compose.foundation.background
 import eu.eurise.feature.launcher.apps.accentBackground
 import androidx.compose.foundation.clickable
@@ -439,7 +440,7 @@ private fun SelectionBar(count: Int, targets: List<BarCategory>, onMove: (BarCat
                 modifier = Modifier.clip(RoundedCornerShape(50)).accentBackground()
                     .clickable { open = true }.padding(horizontal = 14.dp, vertical = 9.dp),
             )
-            androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            EuriseMenu(expanded = open, onDismissRequest = { open = false }) {
                 targets.forEach { target ->
                     androidx.compose.material3.DropdownMenuItem(
                         text = { Text(target.label) },

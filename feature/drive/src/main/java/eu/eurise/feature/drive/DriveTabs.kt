@@ -1,5 +1,6 @@
 package eu.eurise.feature.drive
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import eu.eurise.core.designsystem.component.satin
 import eu.eurise.core.designsystem.component.SecretEye
 import eu.eurise.core.designsystem.component.secretText
@@ -204,7 +205,7 @@ internal fun FilesTab(
                         IconButton(onClick = { searching = true }) { Icon(EuriseIcons.search(), contentDescription = stringResource(R.string.drive_search)) }
                         Box {
                             IconButton(onClick = { menu = true }) { Icon(EuriseIcons.sort(), contentDescription = stringResource(R.string.drive_sort)) }
-                            DropdownMenu(menu, { menu = false }) {
+                            EuriseMenu(menu, { menu = false }) {
                                 DropdownMenuItem(text = { Text(stringResource(R.string.drive_sort_name)) }, onClick = { sort = Sort.Name; menu = false })
                                 DropdownMenuItem(text = { Text(stringResource(R.string.drive_sort_size)) }, onClick = { sort = Sort.Size; menu = false })
                                 if (folder.path.isEmpty() && folder.place.account != null) {

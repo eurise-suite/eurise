@@ -1,5 +1,6 @@
 package eu.eurise.feature.tasks
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -188,7 +189,7 @@ internal fun TaskDetailScreen(
                     IconButton(onClick = { menu = true }) {
                         Icon(EuriseIcons.trash(), contentDescription = stringResource(R.string.tasks_delete), modifier = Modifier.size(20.dp))
                     }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    EuriseMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.tasks_delete), color = scheme.error) },
                             onClick = { menu = false; confirmDelete = true },
@@ -248,7 +249,7 @@ internal fun TaskDetailScreen(
                     var listMenu by remember { mutableStateOf(false) }
                     Box {
                         FieldRow(EuriseIcons.lists(), stringResource(R.string.tasks_field_list), list?.name.orEmpty(), dot = list?.tint) { listMenu = true }
-                        DropdownMenu(expanded = listMenu, onDismissRequest = { listMenu = false }) {
+                        EuriseMenu(expanded = listMenu, onDismissRequest = { listMenu = false }) {
                             lists.forEach { l ->
                                 DropdownMenuItem(
                                     text = { Text(l.name) },
@@ -278,7 +279,7 @@ internal fun TaskDetailScreen(
                             reminderLabel(draft.remindBefore, draft.time != null),
                             enabled = due != null,
                         ) { reminderMenu = true }
-                        DropdownMenu(expanded = reminderMenu, onDismissRequest = { reminderMenu = false }) {
+                        EuriseMenu(expanded = reminderMenu, onDismissRequest = { reminderMenu = false }) {
                             DropdownMenuItem(text = { Text(stringResource(R.string.tasks_reminder_none)) }, onClick = {
                                 reminderMenu = false; draft = draft.copy(remindBefore = null)
                             })
@@ -296,7 +297,7 @@ internal fun TaskDetailScreen(
                             EuriseIcons.repeat(), stringResource(R.string.tasks_field_repeat),
                             repeatLabel(draft.repeat) ?: stringResource(R.string.tasks_never),
                         ) { repeatMenu = true }
-                        DropdownMenu(expanded = repeatMenu, onDismissRequest = { repeatMenu = false }) {
+                        EuriseMenu(expanded = repeatMenu, onDismissRequest = { repeatMenu = false }) {
                             DropdownMenuItem(text = { Text(stringResource(R.string.tasks_never)) }, onClick = {
                                 repeatMenu = false; draft = draft.copy(repeat = null)
                             })

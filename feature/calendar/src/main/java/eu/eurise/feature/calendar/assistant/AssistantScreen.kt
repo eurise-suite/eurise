@@ -1,5 +1,6 @@
 package eu.eurise.feature.calendar.assistant
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import eu.eurise.core.designsystem.component.satin
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -381,7 +382,7 @@ private fun TargetRow(target: DeviceCalendar?, devices: List<DeviceCalendar>, on
             }
             if (usable.size > 1) Icon(EuriseIcons.chevronDown(), null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        EuriseMenu(expanded = open, onDismissRequest = { open = false }) {
             usable.forEach { c ->
                 DropdownMenuItem(
                     text = { Text(c.name + if (c.accountName.isNotBlank() && !c.local) " · " + c.accountName else "") },

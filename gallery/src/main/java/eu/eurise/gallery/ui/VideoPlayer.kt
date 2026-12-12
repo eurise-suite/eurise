@@ -1,5 +1,6 @@
 package eu.eurise.gallery.ui
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import android.app.Activity
 import android.app.PictureInPictureParams
 import android.content.Context
@@ -374,7 +375,7 @@ private fun Header(title: String, shareable: Boolean, size: VideoSize, duration:
         IconButton(onClick = onPip) { Icon(EuriseIcons.pip(), stringResource(R.string.video_pip), tint = Text1, modifier = Modifier.size(21.dp)) }
         if (shareable) Box {
             IconButton(onClick = { menu = true }) { Icon(EuriseIcons.more(), stringResource(R.string.more), tint = Text1, modifier = Modifier.size(21.dp)) }
-            DropdownMenu(menu, onDismissRequest = { menu = false }) {
+            EuriseMenu(menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(text = { Text(stringResource(R.string.video_open_other)) }, onClick = { menu = false; onOther() })
             }
         }

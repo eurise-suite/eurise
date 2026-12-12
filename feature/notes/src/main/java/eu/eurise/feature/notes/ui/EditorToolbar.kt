@@ -1,5 +1,6 @@
 package eu.eurise.feature.notes.ui
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import eu.eurise.core.designsystem.component.satin
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -103,7 +104,7 @@ internal fun FormatToolbar(
                 ToolButton(stringResource(R.string.notes_format_style), pressed = kinds, enabled = enabled, onClick = { kinds = true }) {
                     Text("Aa", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = it)
                 }
-                DropdownMenu(expanded = kinds, onDismissRequest = { kinds = false }) {
+                EuriseMenu(expanded = kinds, onDismissRequest = { kinds = false }) {
                     listOf(
                         TextKind.Paragraph to R.string.notes_kind_text,
                         TextKind.Heading to R.string.notes_kind_heading,

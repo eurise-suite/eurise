@@ -1,5 +1,6 @@
 package eu.eurise.feature.assistant
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import eu.eurise.core.data.alfred.Address
 import eu.eurise.core.data.alfred.addressSuffix
 import eu.eurise.core.data.alfred.AlfredPrefs
@@ -1007,7 +1008,7 @@ private fun FieldRow(f: Field, onChange: (String) -> Unit) {
                     .semantics { contentDescription = change },
                 contentAlignment = Alignment.Center,
             ) { Icon(EuriseIcons.pencil(2.2f), null, tint = Navy, modifier = Modifier.size(14.dp)) }
-            DropdownMenu(menu, onDismissRequest = { menu = false }) {
+            EuriseMenu(menu, onDismissRequest = { menu = false }) {
                 f.choices.forEach { c -> DropdownMenuItem(text = { Text(c) }, onClick = { menu = false; onChange(c) }) }
             }
         }
@@ -1060,7 +1061,7 @@ private fun SettingsView(
                 }
                 Box(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFF4F4F1)).clickable { menu = true }.padding(horizontal = 12.dp),
                     contentAlignment = Alignment.Center) { Text(label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Navy) }
-                DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                EuriseMenu(menu, onDismissRequest = { menu = false }) {
                     listOf(Address.Name to R.string.alfred_s_address_name, Address.Sir to R.string.alfred_s_address_sir,
                         Address.Madam to R.string.alfred_s_address_madam, Address.None to R.string.alfred_s_address_none).forEach { (a, id) ->
                         DropdownMenuItem(text = { Text(stringResource(id)) }, onClick = { menu = false; address = a; prefs.address = a; onAddress() })

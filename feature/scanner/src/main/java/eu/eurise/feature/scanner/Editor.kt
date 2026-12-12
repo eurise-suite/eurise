@@ -1,5 +1,6 @@
 package eu.eurise.feature.scanner
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import eu.eurise.core.designsystem.component.satin
 import eu.eurise.core.pagina.Pt
 import eu.eurise.core.pagina.Quad
@@ -267,7 +268,7 @@ internal fun ScanEditor(
 
     menuFor?.let { file ->
         val index = pages.indexOf(file)
-        DropdownMenu(expanded = true, onDismissRequest = { menuFor = null }) {
+        EuriseMenu(expanded = true, onDismissRequest = { menuFor = null }) {
             if (index > 0) DropdownMenuItem(text = { Text(stringResource(R.string.ed_move_before)) }, onClick = { menuFor = null; pages.removeAt(index); pages.add(index - 1, file) })
             if (index in 0 until pages.lastIndex) DropdownMenuItem(text = { Text(stringResource(R.string.ed_move_after)) }, onClick = { menuFor = null; pages.removeAt(index); pages.add(index + 1, file) })
             DropdownMenuItem(text = { Text(stringResource(R.string.ed_crop)) }, onClick = { menuFor = null; cropping = file })

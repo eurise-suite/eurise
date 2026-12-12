@@ -1,5 +1,6 @@
 package eu.eurise.phone
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import eu.eurise.core.designsystem.component.satin
 import android.content.Context
 import android.media.RingtoneManager
@@ -539,7 +540,7 @@ private fun RigaEtichetta(
                 Text(nomeDi(tipi, v), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.weight(1f))
                 Icon(EuriseIcons.chevronDown(), null, modifier = Modifier.size(14.dp))
             }
-            DropdownMenu(menu, { menu = false }) {
+            EuriseMenu(menu, { menu = false }) {
                 tipi.forEach { t -> DropdownMenuItem(text = { Text(stringResource(t.nome)) }, onClick = { menu = false; onTipo(t) }) }
             }
         }
@@ -568,7 +569,7 @@ private fun Indirizzo(a: Postal, onCambia: (Postal) -> Unit, onTogli: () -> Unit
                     Text(nomeDi(TIPI_INDIRIZZO, v), fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 6.dp))
                     Icon(EuriseIcons.chevronDown(), null, modifier = Modifier.size(14.dp))
                 }
-                DropdownMenu(menu, { menu = false }) {
+                EuriseMenu(menu, { menu = false }) {
                     TIPI_INDIRIZZO.forEach { t -> DropdownMenuItem(text = { Text(stringResource(t.nome)) }, onClick = { menu = false; onCambia(a.copy(type = t.type, label = t.label)) }) }
                 }
             }

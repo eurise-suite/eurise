@@ -1,5 +1,6 @@
 package eu.eurise.feature.notes.ui
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -337,7 +338,7 @@ internal fun DrawingEditor(
                     onClick = { menu = true },
                     modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainer).height(36.dp),
                 ) { Text(stringResource(paperLabel(paper)), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface) }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                EuriseMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     Paper.entries.forEach { p ->
                         DropdownMenuItem(
                             text = { Text(stringResource(paperLabel(p)), fontWeight = if (p == paper) FontWeight.Bold else FontWeight.Normal) },

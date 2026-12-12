@@ -1,5 +1,6 @@
 package eu.eurise.browser
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -164,7 +165,7 @@ internal fun TabStrip(model: BrowserModel, modifier: Modifier, place: StripPlace
                                     .fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(color),
                             )
                         }
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        EuriseMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             if (i > 0) DropdownMenuItem(text = { Text(stringResource(R.string.brw_strip_left)) }, onClick = { menu = false; model.move(t, -1) })
                             if (i < model.tabs.size - 1) DropdownMenuItem(text = { Text(stringResource(R.string.brw_strip_right)) }, onClick = { menu = false; model.move(t, 1) })
                             DropdownMenuItem(text = { Text(stringResource(R.string.brw_group_put)) }, onClick = { menu = false; model.show(t); onGroups() })

@@ -1,5 +1,6 @@
 package eu.eurise.feature.launcher.home
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.background
@@ -111,7 +112,7 @@ fun PagesSheet(
                     }
                     Box {
                         SmallIcon(EuriseIcons.more(), stringResource(R.string.pages_options)) { menu = true }
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        EuriseMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             if (!start) DropdownMenuItem(
                                 text = { Text(stringResource(R.string.pages_start_here)) },
                                 leadingIcon = { Icon(EuriseIcons.star(), null) },

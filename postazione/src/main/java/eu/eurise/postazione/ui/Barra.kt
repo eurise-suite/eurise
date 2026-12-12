@@ -1,5 +1,6 @@
 package eu.eurise.postazione.ui
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -225,7 +226,7 @@ fun Ventaglio(model: PostazioneModel, id: String, col: Colori, largo: Boolean, o
                                 overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 12.dp))
                             if (i == 0) Icon(EuriseIcons.star(), stringResource(R.string.preferita), Modifier.size(16.dp), tint = col.accento)
                         }
-                        DropdownMenu(scelte == chiave, onDismissRequest = { scelte = null }) {
+                        EuriseMenu(scelte == chiave, onDismissRequest = { scelte = null }) {
                             if (i != 0) DropdownMenuItem(
                                 text = { Text(stringResource(R.string.rendi_preferita)) }, leadingIcon = { Icon(EuriseIcons.star(), null) },
                                 onClick = { scelte = null; model.preferita(id, chiave) },

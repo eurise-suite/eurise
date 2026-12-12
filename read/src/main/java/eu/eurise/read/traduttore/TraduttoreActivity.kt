@@ -1,5 +1,6 @@
 package eu.eurise.read.traduttore
 
+import eu.eurise.core.designsystem.component.EuriseMenu
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -487,7 +488,7 @@ private fun SceltaLingua(lingua: String, pronte: List<String>, modifier: Modifie
             nome(lingua), Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { aperto = true }.padding(vertical = 12.dp),
             style = MaterialTheme.typography.titleMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
-        DropdownMenu(aperto, onDismissRequest = { aperto = false }) {
+        EuriseMenu(aperto, onDismissRequest = { aperto = false }) {
             pronte.sortedBy { nome(it) }.forEach { l -> DropdownMenuItem(text = { Text(nome(l)) }, onClick = { aperto = false; onScelta(l) }) }
         }
     }
