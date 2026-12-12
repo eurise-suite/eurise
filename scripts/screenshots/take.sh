@@ -77,7 +77,10 @@ for theme in perla notte; do
   settime 0930
   section today;      shot 2-oggi "$theme" 6
   section calendar;   shot 3-calendario "$theme"
+  # Design unico (12 dicembre 2026): il tocco sul mese apre il calendario mensile; un menu aperto mostra il vetro.
+  adb shell input tap 330 192; shot 3b-calendario-mese "$theme" 3; adb shell input keyevent KEYCODE_BACK; sleep 1
   section tasks;      shot 4-attivita "$theme"
+  adb shell input tap 998 225; shot 4b-attivita-menu "$theme" 3; adb shell input keyevent KEYCODE_BACK; sleep 1
   section notes;      shot 5-note "$theme"
   section privacy;    shot 6-privacy "$theme"
   section clock;      shot 7-orologio "$theme"
