@@ -75,8 +75,9 @@ internal fun CheckCircle(done: Boolean, tint: Color, label: String, onToggle: ()
         contentAlignment = Alignment.Center,
     ) {
         if (done) {
-            Box(Modifier.size(size.dp).clip(CircleShape).background(tint), contentAlignment = Alignment.Center) {
-                Icon(EuriseIcons.check(3f), null, tint = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.size((size * 0.62f).dp))
+            // Piatto: spuntato, contorno e spunta nella tinta (design unico, 12 dicembre 2026).
+            Box(Modifier.size(size.dp).border(1.6.dp, tint, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(EuriseIcons.check(2.8f), null, tint = tint, modifier = Modifier.size((size * 0.6f).dp))
             }
         } else if (taken != null) {
             // Presa da qualcuno (elenchi condivisi): il bordo nella sua tinta con un punto dentro; il tocco dopo è «fatta».
@@ -84,7 +85,7 @@ internal fun CheckCircle(done: Boolean, tint: Color, label: String, onToggle: ()
                 Box(Modifier.size((size * 0.4f).dp).clip(CircleShape).background(taken))
             }
         } else {
-            Box(Modifier.size(size.dp).border(2.dp, tint, CircleShape))
+            Box(Modifier.size(size.dp).border(1.6.dp, tint, CircleShape))
         }
     }
 }

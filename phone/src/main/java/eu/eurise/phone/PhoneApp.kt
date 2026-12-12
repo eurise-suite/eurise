@@ -1,5 +1,6 @@
 package eu.eurise.phone
 
+import eu.eurise.core.designsystem.component.satin
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.provider.CallLog
@@ -301,7 +302,7 @@ private fun HomeScreen(
             }
             items(recents.take(150), key = { "${it.date}-${it.number}" }) { e ->
                 Row(
-                    Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(16.dp))
                         .combinedClickable(onClick = { onOpenEntry(e) }, onLongClick = { onLongEntry(e) }).padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -717,7 +718,7 @@ private fun DialpadSheet(start: String, contacts: List<Contact>, numbers: Map<Lo
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         row.forEach { k ->
                             Column(
-                                Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                Modifier.weight(1f).height(56.dp).satin(RoundedCornerShape(20.dp))
                                     // Tenendo premuto: 0 = «+», 1 a tastierino vuoto = segreteria telefonica.
                                     .combinedClickableCompat(onClick = { insert(k.toString()) }, onLongClick = {
                                         if (k == '1' && typed.isEmpty()) onCall(VOICEMAIL) else insert(if (k == '0') "+" else k.toString())
@@ -891,7 +892,7 @@ internal fun TopBar(title: String, onBack: () -> Unit, actions: @Composable () -
 
 @Composable
 internal fun Card(content: @Composable () -> Unit) {
-    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 14.dp)) { content() }
+    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) { content() }
 }
 
 @Composable
@@ -911,7 +912,7 @@ internal fun Pill(label: String, onClick: () -> Unit) {
 
 @Composable
 internal fun IconCircle(icon: ImageVector, label: String, tint: Color? = null, onClick: () -> Unit) {
-    Box(Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerLow).clickable(role = Role.Button, onClickLabel = label, onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(44.dp).satin(CircleShape).clickable(role = Role.Button, onClickLabel = label, onClick = onClick), contentAlignment = Alignment.Center) {
         Icon(icon, label, tint = tint ?: MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp))
     }
 }

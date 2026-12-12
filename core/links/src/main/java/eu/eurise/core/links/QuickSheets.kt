@@ -1,5 +1,6 @@
 package eu.eurise.core.links
 
+import eu.eurise.core.designsystem.component.satin
 import android.Manifest
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -115,7 +116,7 @@ private fun QuickSheet(
                     textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp, fontWeight = FontWeight.SemiBold),
                     modifier = Modifier.weight(1f).focusRequester(focus),
                 )
-                IconButton(onClick = onDismiss, modifier = Modifier.size(44.dp).clip(CircleShape).background(scheme.surfaceContainerLow)) {
+                IconButton(onClick = onDismiss, modifier = Modifier.size(44.dp).satin(CircleShape)) {
                     Icon(EuriseIcons.close(), stringResource(R.string.quick_close), tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                 }
             }
@@ -295,7 +296,7 @@ private fun longDay(day: LocalDate): String =
 private fun MonthGrid(month: YearMonth, selected: LocalDate, today: LocalDate, onMonth: (YearMonth) -> Unit, onDay: (LocalDate) -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(scheme.surfaceContainerLow).padding(horizontal = 8.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth().satin(RoundedCornerShape(20.dp)).padding(horizontal = 8.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -1,5 +1,6 @@
 package eu.eurise.feature.tasks
 
+import eu.eurise.core.designsystem.component.satin
 import eu.eurise.core.data.model.QuickAdd
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -202,8 +203,7 @@ private fun PieceChip(label: String, color: Color, dot: Color?, removeLabel: Str
     Row(
         Modifier
             .height(34.dp)
-            .clip(CircleShape)
-            .background(scheme.surfaceContainerLow)
+            .satin(CircleShape)
             .clickable(onClickLabel = removeLabel, onClick = onRemove)
             .padding(start = 12.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

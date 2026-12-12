@@ -19,6 +19,11 @@ internal object EurisePalette {
     val TestoTenue = Color(0xFF56564F)
 
     val BluNotte = Color(0xFF1F2A44)
+    // Accento blu della suite (design unico, 12 dicembre 2026): sfumatura da AccentoAlto ad Accento, testo bianco sopra.
+    val Accento = Color(0xFF2E5AA6)
+    val AccentoAlto = Color(0xFF4074C9)
+    val AccentoVelo = Color(0xFFE6ECF7)
+    val AccentoInchiostro = Color(0xFF2A559F)
     val BluNotteChiaro = Color(0xFFDDE3F0)
     val Salvia = Color(0xFF4F6B5A)
     val SalviaChiara = Color(0xFFDCE7DF)
@@ -34,7 +39,8 @@ internal object EurisePalette {
     val NotteBordo = Color(0xFF323843)
     val NotteTesto = Color(0xFFECE9E3)
     val NotteTestoTenue = Color(0xFFA4A9B2)
-    val Azzurro = Color(0xFFA9C1F2)
+    val Azzurro = Color(0xFFA6C3F7)
+    val AzzurroBasso = Color(0xFF7FA5E8)
     val AzzurroScuro = Color(0xFF14203A)
     val AzzurroVelo = Color(0xFF2C3A57)
     val SalviaNotte = Color(0xFF93BBA0)
@@ -60,6 +66,19 @@ data class EuriseExtraColors(
     /** Linee della griglia oraria. */
     val grid: Color,
     val isDark: Boolean,
+    /** Fondo delle schermate: una sfumatura solo di chiaro-scuro attorno a Perla (o a Notte), dall'alto al basso. */
+    val groundTop: Color = Color(0xFFF7F7F4),
+    val groundBottom: Color = Color(0xFFEAEAE5),
+    /** Superficie satinata (schede, tasti, barre): sfumatura verticale leggera e ombra morbida intorno, nessun bordo. */
+    val satinTop: Color = Color(0xFFFFFFFF),
+    val satinBottom: Color = Color(0xFFF9F9F7),
+    val satinShadow: Color = Color(0x471E1D1B),
+    /** Superficie d'accento: sfumatura in diagonale e ombra del suo colore. */
+    val accentTop: Color = Color(0xFF4074C9),
+    val accentBottom: Color = Color(0xFF2E5AA6),
+    val accentShadow: Color = Color(0x992E5AA6),
+    /** Contorno dei cerchi da spuntare non ancora spuntati. */
+    val checkRing: Color = Color(0xFFA3A39B),
 )
 
 internal val PerlaExtra = EuriseExtraColors(
@@ -82,6 +101,15 @@ internal val NotteExtra = EuriseExtraColors(
     weekendVeil = Color(0x06A4A9B2),
     grid = Color(0xFF20252D),
     isDark = true,
+    groundTop = Color(0xFF171A20),
+    groundBottom = Color(0xFF101317),
+    satinTop = Color(0xFF1F232A),
+    satinBottom = Color(0xFF1A1E24),
+    satinShadow = Color(0xB3000000),
+    accentTop = Color(0xFFA6C3F7),
+    accentBottom = Color(0xFF7FA5E8),
+    accentShadow = Color(0x8C000000),
+    checkRing = Color(0x6BECE9E3),
 )
 
 val LocalEuriseColors = staticCompositionLocalOf { PerlaExtra }

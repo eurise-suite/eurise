@@ -1,5 +1,6 @@
 package eu.eurise.feature.calculator
 
+import eu.eurise.core.designsystem.component.satin
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -171,7 +172,7 @@ private fun CalcScreen(tape: Tape, onSaveNote: (String, String) -> Unit) {
 
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         Column(
-            Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(horizontal = 14.dp, vertical = 6.dp),
+            Modifier.fillMaxWidth().weight(1f).satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp, vertical = 6.dp),
         ) {
             if (lines.isEmpty()) {
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
@@ -338,7 +339,7 @@ internal fun ResultRow(label: String, value: String, strong: Boolean = false) {
 
 @Composable
 internal fun Card(content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(vertical = 4.dp)) { content() }
+    Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(vertical = 4.dp)) { content() }
 }
 
 @Composable

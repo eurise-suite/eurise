@@ -1,5 +1,6 @@
 package eu.eurise.feature.launcher.aod
 
+import eu.eurise.core.designsystem.component.satin
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -261,7 +262,7 @@ private fun BubblesSection(config: AodConfig, apply: (AodConfig) -> Unit) {
 private fun Section(title: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 14.dp)) { content() }
+        Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) { content() }
     }
 }
 

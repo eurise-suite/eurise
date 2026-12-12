@@ -95,7 +95,7 @@ fun ServicesWelcome() {
             val active = on.filterValues { it }.keys
             val now = active.minOfOrNull { it.score() } ?: 10
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surfaceContainerLow).padding(horizontal = 14.dp, vertical = 10.dp),
+                Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(stringResource(R.string.ds_w_now), fontSize = 13.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -108,7 +108,7 @@ fun ServicesWelcome() {
                     stringResource(title).uppercase(), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold,
                     color = if (list === CLOSED) scheme.error else scheme.secondary, modifier = Modifier.padding(start = 4.dp, top = 6.dp),
                 )
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(horizontal = 14.dp)) {
+                Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) {
                     list.forEachIndexed { i, service ->
                         if (i > 0) HorizontalDivider(color = scheme.onSurface.copy(alpha = 0.07f))
                         ServiceRow(

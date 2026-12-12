@@ -1,5 +1,6 @@
 package eu.eurise.feature.scanner
 
+import eu.eurise.core.designsystem.component.satin
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -160,7 +161,7 @@ private fun Done(state: DocRead.Done) {
             Text(
                 highlighted(text, listOfNotNull(deadline?.quote, amount?.quote)),
                 fontSize = 13.5.sp, lineHeight = 21.sp, color = scheme.onSurface,
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(horizontal = 14.dp, vertical = 12.dp),
+                modifier = Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp, vertical = 12.dp),
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -230,7 +231,7 @@ internal fun DocReadingSheet(onClose: () -> Unit, onTurnedOn: () -> Unit) {
             }
             Text(stringResource(R.string.doc_privacy_languages), fontSize = 12.5.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).clickable { auto = !auto }.padding(horizontal = 14.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp)).clickable { auto = !auto }.padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Column(Modifier.weight(1f)) {
@@ -253,7 +254,7 @@ internal fun DocReadingSheet(onClose: () -> Unit, onTurnedOn: () -> Unit) {
 private fun Hint(title: String, text: String, action: String, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+        Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Icon(EuriseIcons.text(), null, tint = scheme.primary, modifier = Modifier.size(22.dp))

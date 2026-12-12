@@ -1,5 +1,6 @@
 package eu.eurise.feature.calendar.assistant
 
+import eu.eurise.core.designsystem.component.satin
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -286,7 +287,7 @@ private fun PersonDot(name: String, size: Dp, ring: Color? = null) {
 
 @Composable
 private fun Card(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Box(modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) { content() }
+    Box(modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp))) { content() }
 }
 
 /** I prossimi sette giorni con un punto per appuntamento (nel colore del calendario) e uno grigio per proposta. */
@@ -437,7 +438,7 @@ private fun PrivacyRow(text: String, kind: CloudKind?) {
     val scheme = MaterialTheme.colorScheme
     val (score, where) = AssistantAgenda.privacy(kind)
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surfaceContainerLow).padding(horizontal = 14.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -480,7 +481,7 @@ private fun SetupCard(kind: CloudKind?, own: List<DavCalendar>?, onShare: (who: 
             modifier = Modifier.fillMaxWidth().imePadding(),
         )
         if (hints.isNotEmpty()) {
-            Column(Modifier.clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow)) {
+            Column(Modifier.satin(RoundedCornerShape(18.dp))) {
                 hints.forEach { h ->
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable { who = h.email; name = h.name; hints = emptyList() }.padding(horizontal = 14.dp),

@@ -95,13 +95,7 @@ fun Modifier.glass(state: HazeState, shape: Shape, elevation: Dp = 10.dp, outlin
         // novembre) la testata e la dock restano piene, mai trasparenti.
         .then(if (solid) Modifier.background(tint.copy(alpha = 0.96f)) else Modifier)
         .hazeEffect(state = state, style = style)
-        .then(
-            when {
-                strong -> Modifier.border(1.dp, Color(0xFF1E1D1B).copy(alpha = 0.12f), shape)
-                outline -> Modifier.border(1.dp, extra.glassOutline, shape)
-                else -> Modifier
-            },
-        )
+    // Nessun filo attorno al vetro (design unico, 12 dicembre 2026): si stacca solo per l'ombra. [outline] resta per chi lo passa.
 }
 
 @Immutable
@@ -184,12 +178,12 @@ fun EuriseDock(
             Box(
                 modifier = Modifier
                     .size(GlassDefaults.PillHeight)
-                    .glass(hazeState, CircleShape, solid = solid)
+                    .accentSatin(CircleShape, 8.dp)
                     .selectable(selected = false, role = Role.Button, onClick = onAction)
                     .semantics { if (actionLabel != null) contentDescription = actionLabel },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(actionIcon ?: EuriseIcons.plus(), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                Icon(actionIcon ?: EuriseIcons.plus(), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(24.dp))
             }
         }
     }

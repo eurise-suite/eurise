@@ -1,5 +1,6 @@
 package eu.eurise.camera.ui
 
+import eu.eurise.core.designsystem.component.satin
 import android.content.Intent
 import android.graphics.ImageDecoder
 import androidx.activity.compose.BackHandler
@@ -190,7 +191,7 @@ internal fun DestinationSheet(model: CameraModel, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.background) {
         Column(Modifier.navigationBarsPadding().padding(start = 18.dp, end = 18.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.dest_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Column(Modifier.clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+            Column(Modifier.satin(RoundedCornerShape(18.dp))) {
                 DestRow(stringResource(R.string.dest_roll), stringResource(R.string.dest_roll_sub), null, state, model, onDismiss)
                 // «Private» (6 dicembre 2026): cifrate nella cartella protetta della Galleria, mai nel Rullino.
                 androidx.compose.runtime.LaunchedEffect(Unit) { model.checkPrivate() }

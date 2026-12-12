@@ -1,5 +1,6 @@
 package eu.eurise.feature.launcher.home
 
+import eu.eurise.core.designsystem.component.satin
 import android.app.Activity
 import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetHostView
@@ -140,7 +141,7 @@ internal fun LazyListScope.widgetCatalog(onWidget: (AppWidgetProviderInfo) -> Un
                 list == null -> Text(stringResource(R.string.home_widget_loading), fontSize = 13.sp, color = scheme.onSurfaceVariant)
                 list.isEmpty() -> Text(stringResource(R.string.home_widget_none), fontSize = 13.sp, color = scheme.onSurfaceVariant)
                 else -> list.forEach { (app, widgets) ->
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(app, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
                         widgets.chunked(2).forEach { pair ->
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

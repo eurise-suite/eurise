@@ -1,5 +1,6 @@
 package eu.eurise.password.ui
 
+import eu.eurise.core.designsystem.component.satin
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -138,7 +139,7 @@ private fun NfcSheet(activity: Activity, onClose: () -> Unit, onCard: (String, S
                     Text(stringResource(R.string.pwd_card_nfc_step, failedStep), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth().satin(RoundedCornerShape(14.dp)).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(EuriseIcons.lock(), null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(R.string.pwd_card_nfc_privacy), fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

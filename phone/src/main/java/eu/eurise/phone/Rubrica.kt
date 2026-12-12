@@ -1,5 +1,6 @@
 package eu.eurise.phone
 
+import eu.eurise.core.designsystem.component.satin
 import android.content.Context
 import android.media.RingtoneManager
 import android.net.Uri
@@ -366,7 +367,7 @@ internal fun ContactEditor(start: ContactForm, onBack: () -> Unit, onSaved: (Lon
         item(key = "suoneria") {
             Titolo(stringResource(R.string.rb_ringtone))
             val nome = remember(f.ringtone) { nomeSuoneria(context, f.ringtone) }
-            Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
+            Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(16.dp))
                 .clickable {
                     val i = android.content.Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
                         .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_RINGTONE)
@@ -530,7 +531,7 @@ private fun RigaEtichetta(
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Box {
             Row(
-                Modifier.width(108.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).clickable { menu = true }
+                Modifier.width(108.dp).satin(RoundedCornerShape(14.dp)).clickable { menu = true }
                     .padding(horizontal = 10.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

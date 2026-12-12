@@ -1,5 +1,6 @@
 package eu.eurise.feature.drive
 
+import eu.eurise.core.designsystem.component.satin
 import android.Manifest
 import android.content.ContentUris
 import android.content.Context
@@ -249,7 +250,7 @@ internal fun AllTrash(
                 return@items
             }
             Row(
-                Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(14.dp),
+                Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(row.icon(), null, tint = scheme.primary, modifier = Modifier.size(20.dp))
@@ -278,8 +279,7 @@ internal fun AllTrash(
         }
         item(key = "move") {
             Column(
-                Modifier.padding(horizontal = 16.dp).padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                    .background(scheme.surfaceContainerLow).clickable(onClick = onNewPhone).padding(16.dp),
+                Modifier.padding(horizontal = 16.dp).padding(top = 12.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).clickable(onClick = onNewPhone).padding(16.dp),
             ) {
                 Text(stringResource(R.string.bin_new_phone), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 Text(stringResource(R.string.bin_new_phone_msg), fontSize = 12.sp, color = scheme.onSurfaceVariant)
@@ -342,7 +342,7 @@ private fun unlockPassword(context: Context, pkg: String) {
 private fun PasswordLockedRow(count: Int, onUnlock: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(
-        Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(14.dp),
+        Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(EuriseIcons.key(), null, tint = scheme.primary, modifier = Modifier.size(20.dp))

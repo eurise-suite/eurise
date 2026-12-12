@@ -1,5 +1,6 @@
 package eu.eurise.feature.launcher.sounds
 
+import eu.eurise.core.designsystem.component.satin
 import android.media.AudioAttributes
 import eu.eurise.feature.launcher.apps.accentBackground
 import android.media.MediaPlayer
@@ -131,7 +132,7 @@ internal fun CutScreen(uri: Uri, onClose: () -> Unit, onPerson: (String) -> Unit
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
+                Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Waveform(i, startMs, endMs, head, free, onMove = { s, e -> place(s, e - s) })
@@ -193,7 +194,7 @@ internal fun CutScreen(uri: Uri, onClose: () -> Unit, onPerson: (String) -> Unit
                     }
                 }
             }
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 14.dp)) {
+            Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) {
                 SwitchRow(stringResource(R.string.cut_fade_in), fadeIn, hint = stringResource(R.string.cut_fade_in_hint)) { fadeIn = it }
                 SndDivider()
                 SwitchRow(stringResource(R.string.cut_seamless), seamless, hint = stringResource(R.string.cut_seamless_hint)) { seamless = it }
@@ -221,7 +222,7 @@ internal fun CutScreen(uri: Uri, onClose: () -> Unit, onPerson: (String) -> Unit
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(
-                Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
+                Modifier.weight(1f).heightIn(min = 52.dp).satin(RoundedCornerShape(16.dp))
                     .clickable(enabled = !saving) { save(false) },
                 contentAlignment = Alignment.Center,
             ) { Text(stringResource(R.string.cut_all_calls), fontSize = 14.sp, fontWeight = FontWeight.Bold) }

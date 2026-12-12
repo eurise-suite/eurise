@@ -1,5 +1,6 @@
 package eu.eurise.feature.drive
 
+import eu.eurise.core.designsystem.component.satin
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +42,7 @@ internal fun TeamCard(team: Team, onManage: () -> Unit, onOpenPath: (String) -> 
     val scheme = MaterialTheme.colorScheme
     Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).clickable(onClick = onManage)
+            Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp)).clickable(onClick = onManage)
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -62,7 +63,7 @@ internal fun TeamCard(team: Team, onManage: () -> Unit, onOpenPath: (String) -> 
             Text(stringResource(R.string.drive_team_manage), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = scheme.primary)
         }
         if (team.changes.isNotEmpty()) {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow)) {
+            Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp))) {
                 Row(Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(EuriseIcons.history(), null, tint = scheme.primary, modifier = Modifier.size(16.dp))
                     Text(stringResource(R.string.drive_team_changes, team.changes.size), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)

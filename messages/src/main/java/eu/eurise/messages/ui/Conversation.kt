@@ -1,5 +1,6 @@
 package eu.eurise.messages.ui
 
+import eu.eurise.core.designsystem.component.satin
 import android.content.ClipData
 import eu.eurise.core.suite.ScamCheck
 import eu.eurise.core.contacts.PeopleLookup
@@ -227,7 +228,7 @@ internal fun ConversationScreen(threadId: Long, addresses: List<String>, draft: 
                 }
             }
             scheduled.forEach { item ->
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                Row(Modifier.fillMaxWidth().satin(RoundedCornerShape(14.dp)).padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(EuriseIcons.clock(), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                     Column(Modifier.weight(1f)) {
@@ -247,7 +248,7 @@ internal fun ConversationScreen(threadId: Long, addresses: List<String>, draft: 
             }
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 IconCircle(EuriseIcons.plus(), stringResource(R.string.ms_attach)) { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-                Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 14.dp, vertical = 11.dp)) {
+                Box(Modifier.weight(1f).heightIn(min = 44.dp).satin(RoundedCornerShape(22.dp)).padding(horizontal = 14.dp, vertical = 11.dp)) {
                     if (text.isEmpty()) Text(stringResource(if (file != null) R.string.ms_mms_to else R.string.ms_sms_to, contact?.name?.substringBefore(' ') ?: title), fontSize = 14.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     BasicTextField(text, { text = it }, textStyle = TextStyle(fontSize = 14.5.sp, color = MaterialTheme.colorScheme.onSurface),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary), modifier = Modifier.fillMaxWidth())
@@ -271,7 +272,7 @@ internal fun ConversationScreen(threadId: Long, addresses: List<String>, draft: 
             Text(stringResource(R.string.ms_schedule), fontSize = 21.sp, fontWeight = FontWeight.Bold)
             options.forEach { (label, at) ->
                 Text(label + " · " + at.format(DateTimeFormatter.ofPattern("EEE d, HH:mm", Locale.ITALIAN)), fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    modifier = Modifier.fillMaxWidth().satin(RoundedCornerShape(14.dp))
                         .clickable { schedule = false; send(at = at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()) }.padding(14.dp))
             }
             Text(stringResource(R.string.ms_schedule_note), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -1,5 +1,6 @@
 package eu.eurise.password.ui
 
+import eu.eurise.core.designsystem.component.satin
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -264,7 +265,7 @@ internal fun FixBanner(issues: Collection<HealthIssue>, expiring: Int, onClick: 
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(Modifier.size(40.dp).clip(CircleShape).background(scheme.surfaceContainerLow), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp).satin(CircleShape), contentAlignment = Alignment.Center) {
             Icon(EuriseIcons.shield(), contentDescription = null, tint = scheme.error, modifier = Modifier.size(20.dp))
         }
         Column(Modifier.weight(1f)) {

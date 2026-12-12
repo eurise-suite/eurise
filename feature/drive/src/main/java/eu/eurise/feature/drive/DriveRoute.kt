@@ -1,5 +1,6 @@
 package eu.eurise.feature.drive
 
+import eu.eurise.core.designsystem.component.satin
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -252,7 +253,7 @@ fun DriveRoute(onBack: () -> Unit, onScan: () -> Unit, onCloud: () -> Unit, onNe
             }
         }
         if (loading) {
-            Row(Modifier.align(Alignment.Center).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.align(Alignment.Center).satin(RoundedCornerShape(18.dp)).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                 Text(stringResource(R.string.drive_downloading), fontSize = 14.sp)
             }

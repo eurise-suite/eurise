@@ -1,5 +1,6 @@
 package eu.eurise.core.files
 
+import eu.eurise.core.designsystem.component.satin
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -156,7 +157,7 @@ fun OpenFromScreen(
 
 @Composable
 private fun Card(content: @Composable () -> Unit) {
-    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 14.dp)) {
+    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) {
         content()
     }
 }

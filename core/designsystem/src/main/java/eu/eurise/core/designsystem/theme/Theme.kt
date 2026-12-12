@@ -17,10 +17,10 @@ import androidx.compose.ui.unit.dp
 import eu.eurise.core.designsystem.theme.EurisePalette as P
 
 private val PerlaScheme = lightColorScheme(
-    primary = P.BluNotte,
+    primary = P.Accento,
     onPrimary = P.Bianco,
-    primaryContainer = P.BluNotteChiaro,
-    onPrimaryContainer = P.BluNotte,
+    primaryContainer = P.AccentoVelo,
+    onPrimaryContainer = P.AccentoInchiostro,
     secondary = P.Salvia,
     onSecondary = P.Bianco,
     secondaryContainer = P.SalviaChiara,
@@ -83,7 +83,7 @@ private val NotteScheme = darkColorScheme(
 private val EuriseShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
+    medium = RoundedCornerShape(20.dp),
     large = RoundedCornerShape(24.dp),
     extraLarge = RoundedCornerShape(32.dp),
 )

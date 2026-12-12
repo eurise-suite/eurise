@@ -1,5 +1,6 @@
 package eu.eurise.feature.drive
 
+import eu.eurise.core.designsystem.component.satin
 import eu.eurise.core.designsystem.component.SecretEye
 import eu.eurise.core.designsystem.component.secretText
 import android.Manifest
@@ -363,7 +364,7 @@ private fun Overview(
         }
         if (!access) {
             item(key = "access") {
-                Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(horizontal = 14.dp)) {
+                Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) {
                     FolderRow(stringResource(R.string.drive_phone), stringResource(R.string.drive_access_grant), onClick = onAccess)
                 }
             }
@@ -418,7 +419,7 @@ private fun Overview(
         if (pairs.isNotEmpty()) {
             item(key = "l-s") { SectionLabel(stringResource(R.string.drive_sync_section)) }
             item(key = "syncs") {
-                Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(horizontal = 14.dp)) {
+                Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) {
                     pairs.forEachIndexed { i, pair ->
                         if (i > 0) CardDivider()
                         FolderRow(pair.local.substringAfterLast('/'), stringResource(R.string.drive_sync_pair, pair.label) + " · " + syncStatus(pair)) { onManageSync(pair) }
@@ -454,7 +455,7 @@ private enum class RecentKind(val label: Int) {
 @Composable
 private fun KindPill(icon: ImageVector, tint: Color, label: String, onClick: () -> Unit) {
     Row(
-        Modifier.height(38.dp).clip(RoundedCornerShape(19.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
+        Modifier.height(38.dp).satin(RoundedCornerShape(19.dp))
             .clickable(onClick = onClick).padding(start = 10.dp, end = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -467,7 +468,7 @@ private fun KindPill(icon: ImageVector, tint: Color, label: String, onClick: () 
 @Composable
 private fun FolderTile(name: String, modifier: Modifier, onClick: () -> Unit) {
     Row(
-        modifier.height(56.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
+        modifier.height(56.dp).satin(RoundedCornerShape(16.dp))
             .clickable(onClick = onClick).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -480,7 +481,7 @@ private fun FolderTile(name: String, modifier: Modifier, onClick: () -> Unit) {
 @Composable
 private fun RecentCard(item: DriveItem, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    Column(Modifier.width(112.dp).clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).clickable(onClick = onClick).padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.width(112.dp).satin(RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val (bg, ink) = kindColors(item.extension)
         Box(Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(10.dp)).background(bg), contentAlignment = Alignment.Center) {
             Text(item.extension.take(4).uppercase().ifEmpty { "FILE" }, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = ink)
@@ -637,7 +638,7 @@ private fun FolderList(
         }
         if (folder.place.account != null && !folder.place.isTree && folder.place.vaultRoot == null && current.any { it.name == Cryptomator.CONFIG_FILE }) item(key = "vault") {
             Row(
-                Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow)
+                Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp))
                     .clickable { onUnlock(data.vaultPlace(folder.place, folder.path)) }.padding(14.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -716,7 +717,7 @@ internal fun OfflineTab(data: DriveData, refresh: Int, onOpen: (DriveItem) -> Un
         item(key = "t") { Text(stringResource(R.string.drive_offline), fontSize = 30.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 20.dp)) }
         if (items.isEmpty()) item(key = "e") { EmptyState(EuriseIcons.download(), stringResource(R.string.drive_empty_offline), stringResource(R.string.drive_empty_offline_msg)) }
         items(items, key = { it.key }) { item ->
-            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(horizontal = 14.dp)) {
+            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) {
                 ItemRow(item, onClick = { onOpen(item) }, onMore = { onMore(item) })
             }
         }
@@ -726,7 +727,7 @@ internal fun OfflineTab(data: DriveData, refresh: Int, onOpen: (DriveItem) -> Un
 @Composable
 private fun SheetAction(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    Column(modifier.height(70.dp).clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+    Column(modifier.height(70.dp).satin(RoundedCornerShape(18.dp)).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(icon, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(20.dp))
         Spacer(Modifier.height(6.dp))
         Text(label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -785,7 +786,7 @@ internal fun ItemSheet(
                 SheetAction(EuriseIcons.text(), stringResource(R.string.drive_text_action), Modifier.weight(1f), onSearchable)
             }
             if (!item.folder && item.place.account != null && item.place.vaultRoot == null && !item.place.isTree) {
-                Row(Modifier.clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.drive_offline_switch), fontSize = 15.sp)
                         Text(stringResource(R.string.drive_offline_detail), fontSize = 12.sp, color = scheme.onSurfaceVariant)
@@ -967,7 +968,7 @@ internal fun SharedTab(data: DriveData, refresh: Int, onRevoke: (Place, DavShare
         item(key = "t") { Text(stringResource(R.string.drive_shared), fontSize = 30.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 20.dp)) }
         if (links.isEmpty()) item(key = "e") { EmptyState(EuriseIcons.link(), stringResource(R.string.drive_empty_shared), stringResource(R.string.drive_empty_shared_msg)) }
         items(links, key = { it.second.id }) { (place, share) ->
-            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(14.dp)) {
+            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(14.dp)) {
                 Text(share.path.substringAfterLast('/'), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val detail = listOfNotNull(place.label, share.expires?.let { stringResource(R.string.drive_link_until, it.take(10)) }).joinToString(" · ")
                 Text(detail, fontSize = 12.sp, color = scheme.onSurfaceVariant)

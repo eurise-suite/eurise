@@ -1,5 +1,6 @@
 package eu.eurise.password.ui
 
+import eu.eurise.core.designsystem.component.satin
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -120,7 +121,7 @@ internal fun OtpCard(vm: PasswordViewModel, otp: String) {
     val scheme = MaterialTheme.colorScheme
     val config = remember(otp) { Totp.parse(otp) }
     val now = rememberNow()
-    Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(16.dp)) {
+    Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(16.dp)) {
         if (config == null) {
             Text(stringResource(R.string.pwd_otp_invalid), color = scheme.error, fontSize = 14.sp)
         } else {
@@ -212,7 +213,7 @@ internal fun EntryDetail(vm: PasswordViewModel, entry: VaultEntry, all: List<Vau
             )
         }
         if (entry.notes.isNotBlank()) {
-            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.pwd_notes), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
                 Text(entry.notes, fontSize = 14.sp, lineHeight = 21.sp)
             }
@@ -381,7 +382,7 @@ internal fun CardDetail(vm: PasswordViewModel, entry: VaultEntry, onBack: () -> 
             }
         }
         if (entry.notes.isNotBlank()) {
-            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.pwd_notes), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
                 Text(entry.notes, fontSize = 14.sp, lineHeight = 21.sp)
             }

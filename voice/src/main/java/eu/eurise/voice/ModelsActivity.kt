@@ -1,5 +1,6 @@
 package eu.eurise.voice
 
+import eu.eurise.core.designsystem.component.satin
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
@@ -297,7 +298,7 @@ private fun ModelRow(
 ) {
     val scheme = MaterialTheme.colorScheme
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surfaceContainerLow)
+        Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp))
             .clickable(enabled = !installed && percent == null, onClick = onDownload).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

@@ -1,5 +1,6 @@
 package eu.eurise.feature.notes
 
+import eu.eurise.core.designsystem.component.satin
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -254,8 +255,7 @@ private fun TagCloud(tags: List<TagCount>, onClick: (String) -> Unit) {
             Row(
                 Modifier
                     .height(36.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .satin(CircleShape)
                     .clickable { onClick(t.tag) }
                     .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -319,8 +319,7 @@ fun TrashRoute(notes: NoteRepository, onBack: () -> Unit) {
                     Modifier
                         .padding(horizontal = 16.dp)
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .satin(RoundedCornerShape(18.dp))
                         .padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp),
                 ) {
                     Text(
@@ -408,8 +407,7 @@ private fun Group(content: @Composable () -> Unit) {
         Modifier
             .padding(horizontal = 16.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerLow),
+            .satin(RoundedCornerShape(20.dp)),
     ) { content() }
 }
 

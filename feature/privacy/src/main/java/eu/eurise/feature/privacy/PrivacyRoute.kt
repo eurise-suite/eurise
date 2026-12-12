@@ -1,5 +1,6 @@
 package eu.eurise.feature.privacy
 
+import eu.eurise.core.designsystem.component.satin
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -144,7 +145,7 @@ private fun Context.openAppSettings() {
 
 @Composable
 private fun Card(content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 14.dp)) { content() }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) { content() }
 }
 
 @Composable

@@ -189,7 +189,7 @@ fun ServiceConsentSheet(service: PrivacyService, hiddenIp: Int = 0, onDismiss: (
         Column(Modifier.navigationBarsPadding().padding(start = 18.dp, end = 18.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.ds_on_title).uppercase(), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = scheme.secondary)
             Text(stringResource(service.titleRes()), fontSize = 21.sp, fontWeight = FontWeight.Bold)
-            Column(Modifier.clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(horizontal = 14.dp)) {
+            Column(Modifier.satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) {
                 Labeled(R.string.ds_on_read, stringResource(service.detailRes()))
                 Divider()
                 Labeled(R.string.ds_on_where, stringResource(service.where().longName()))

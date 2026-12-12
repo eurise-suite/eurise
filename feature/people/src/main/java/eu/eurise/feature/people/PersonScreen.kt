@@ -1,5 +1,6 @@
 package eu.eurise.feature.people
 
+import eu.eurise.core.designsystem.component.satin
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
@@ -187,8 +188,7 @@ private fun ActionTile(icon: ImageVector, label: Int, enabled: Boolean, modifier
     Column(
         modifier
             .heightIn(min = 62.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(scheme.surfaceContainerLow)
+            .satin(RoundedCornerShape(16.dp))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .alpha(if (enabled) 1f else 0.4f)
             .padding(vertical = 10.dp),

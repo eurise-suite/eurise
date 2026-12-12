@@ -1,5 +1,6 @@
 package eu.eurise.feature.launcher.sounds
 
+import eu.eurise.core.designsystem.component.satin
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -63,7 +64,7 @@ internal fun SndSection(title: String, note: String? = null, action: (@Composabl
             if (note != null) Text(note, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
             action?.invoke()
         }
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 14.dp)) { content() }
+        Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) { content() }
     }
 }
 

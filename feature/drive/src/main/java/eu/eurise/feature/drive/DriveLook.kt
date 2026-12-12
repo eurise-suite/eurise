@@ -1,5 +1,6 @@
 package eu.eurise.feature.drive
 
+import eu.eurise.core.designsystem.component.satin
 import android.text.format.Formatter
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -155,7 +156,7 @@ internal fun SpaceBars(spaces: List<Space>) {
     val scheme = MaterialTheme.colorScheme
     val colors = listOf(Color(0xFF3E5C8A), Color(0xFF5C8FF2), Color(0xFF0E9F6E), Color(0xFF8A62A8), Color(0xFFB4560B))
     Column(
-        Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(14.dp),
+        Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         spaces.forEachIndexed { i, s ->
@@ -393,7 +394,7 @@ internal fun ForEventsCard(items: List<ForEvent>, onOpen: (DriveItem) -> Unit) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 e.files.forEach { f ->
                     Row(
-                        Modifier.height(36.dp).clip(RoundedCornerShape(12.dp)).background(scheme.surfaceContainerLow)
+                        Modifier.height(36.dp).satin(RoundedCornerShape(12.dp))
                             .clickable(role = Role.Button) { onOpen(f) }.padding(horizontal = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

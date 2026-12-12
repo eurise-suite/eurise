@@ -1,5 +1,6 @@
 package eu.eurise.voice
 
+import eu.eurise.core.designsystem.component.satin
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -201,7 +202,7 @@ private fun DictateSheet(language: String, fromKeyboard: Boolean, onDeliver: (St
                 Phase.NoModel -> {
                     Text(stringResource(R.string.voice_need_model), fontSize = 15.sp)
                     Model.entries.forEach { m ->
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surfaceContainerLow).clickable { explain = m }.padding(14.dp),
+                        Row(Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp)).clickable { explain = m }.padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(stringResource(m.label), fontWeight = FontWeight.Bold)

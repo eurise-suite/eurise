@@ -52,7 +52,7 @@ fun TaskRow(
                 .padding(start = 8.dp, end = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Checkbox(checked = done, onCheckedChange = onCheckedChange)
+            EuriseCheck(checked = done, onCheckedChange = onCheckedChange)
             Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                 Text(
                     text = title,

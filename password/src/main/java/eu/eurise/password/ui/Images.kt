@@ -1,5 +1,6 @@
 package eu.eurise.password.ui
 
+import eu.eurise.core.designsystem.component.satin
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -129,7 +130,7 @@ internal fun EntryImages(vm: PasswordViewModel, entry: VaultEntry, onOpen: (Atta
     if (images.isEmpty()) return
     val scheme = MaterialTheme.colorScheme
     Column(
-        Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(14.dp),
+        Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(stringResource(R.string.pwd_images), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)

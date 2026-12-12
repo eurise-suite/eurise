@@ -43,8 +43,7 @@ fun FilterPill(label: String, dot: Color?, selected: Boolean, closable: Boolean 
     Row(
         modifier = Modifier
             .height(36.dp)
-            .clip(CircleShape)
-            .background(if (selected) scheme.primary else scheme.surfaceContainerLow)
+            .then(if (selected) Modifier.accentSatin(CircleShape, 4.dp) else Modifier.satin(CircleShape, 3.dp))
             .clickable(role = Role.Tab, onClick = onClick)
             .semantics { this.selected = selected }
             .padding(horizontal = 14.dp),
@@ -90,8 +89,7 @@ fun GroupCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
         modifier
             .padding(horizontal = 16.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .satin(RoundedCornerShape(24.dp))
             .padding(start = 12.dp),
     ) { content() }
 }

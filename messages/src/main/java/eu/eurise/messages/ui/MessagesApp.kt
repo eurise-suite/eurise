@@ -1,5 +1,6 @@
 package eu.eurise.messages.ui
 
+import eu.eurise.core.designsystem.component.satin
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.database.ContentObserver
@@ -334,7 +335,7 @@ private fun ListScreen(rows: List<Entry>, isDefault: Boolean, onBecomeDefault: (
 private fun SheetAction(label: String, enabled: Boolean = true, danger: Boolean = false, onClick: () -> Unit) {
     Text(label, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold,
         color = when { !enabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f); danger -> MaterialTheme.colorScheme.error; else -> MaterialTheme.colorScheme.onSurface },
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).satin(RoundedCornerShape(14.dp))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 13.dp))
 }
 
@@ -419,7 +420,7 @@ internal fun Pill(label: String, light: Boolean = false, onClick: () -> Unit) {
 
 @Composable
 internal fun IconCircle(icon: ImageVector, label: String, tint: Color? = null, onClick: () -> Unit) {
-    Box(Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerLow).clickable(role = Role.Button, onClickLabel = label, onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(44.dp).satin(CircleShape).clickable(role = Role.Button, onClickLabel = label, onClick = onClick), contentAlignment = Alignment.Center) {
         Icon(icon, label, tint = tint ?: MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp))
     }
 }

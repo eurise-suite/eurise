@@ -1,5 +1,6 @@
 package eu.eurise.core.files
 
+import eu.eurise.core.designsystem.component.satin
 import eu.eurise.core.designsystem.component.PrivacyMeter
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -122,7 +123,7 @@ fun SaveInSheet(request: SaveRequest, onSaved: (Saved) -> Unit, onDismiss: () ->
                 Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(top = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(name, { name = it }, singleLine = true, label = { Text(stringResource(R.string.files_name)) },
                         suffix = { Text("." + request.extension) }, modifier = Modifier.fillMaxWidth())
                     extra()
@@ -162,7 +163,7 @@ fun SaveInSheet(request: SaveRequest, onSaved: (Saved) -> Unit, onDismiss: () ->
                         if (i < crumbs.lastIndex) Text(" › ", fontSize = 13.sp, color = scheme.onSurfaceVariant)
                     }
                 }
-                Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(horizontal = 14.dp)) {
+                Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) {
                     val list = folders
                     when {
                         list == null -> Text("…", modifier = Modifier.padding(vertical = 14.dp), color = scheme.onSurfaceVariant)

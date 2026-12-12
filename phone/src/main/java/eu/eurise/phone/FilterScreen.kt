@@ -1,5 +1,6 @@
 package eu.eurise.phone
 
+import eu.eurise.core.designsystem.component.satin
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -97,7 +98,7 @@ internal fun FilterScreen(isDefault: Boolean, onBecomeDefault: () -> Unit, onBac
         item(key = "top") {
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    Modifier.size(44.dp).satin(CircleShape)
                         .clickable(role = Role.Button, onClickLabel = stringResource(R.string.ph_back), onClick = onBack),
                     contentAlignment = Alignment.Center,
                 ) { Icon(EuriseIcons.chevronLeft(), stringResource(R.string.ph_back), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp)) }
@@ -113,7 +114,7 @@ internal fun FilterScreen(isDefault: Boolean, onBecomeDefault: () -> Unit, onBac
         }
         item(key = "rules") {
             Label(stringResource(R.string.ph_filter_rules))
-            Box(Modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 14.dp)) {
+            Box(Modifier.padding(horizontal = 16.dp).satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) {
                 Column {
                     Toggle(stringResource(R.string.ph_filter_on), stringResource(R.string.ph_filter_on_sub), rules.enabled) { set(rules.copy(enabled = it)) }
                     Toggle(stringResource(R.string.ph_filter_foreign), stringResource(R.string.ph_filter_foreign_sub), rules.foreignUnknown, rules.enabled) { set(rules.copy(foreignUnknown = it)) }
@@ -146,8 +147,7 @@ internal fun FilterScreen(isDefault: Boolean, onBecomeDefault: () -> Unit, onBac
         items((SpamFilter.CALL_CENTER_PREFIXES + suspects).distinct(), key = { "s-$it" }) { p ->
             val builtIn = p in SpamFilter.CALL_CENTER_PREFIXES
             Row(
-                Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 12.dp, vertical = 10.dp),
+                Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().satin(RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Icon(EuriseIcons.shield(), null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
@@ -164,7 +164,7 @@ internal fun FilterScreen(isDefault: Boolean, onBecomeDefault: () -> Unit, onBac
         item(key = "list") {
             Label(stringResource(R.string.ph_list_title))
             val st = list
-            Box(Modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 14.dp)) {
+            Box(Modifier.padding(horizontal = 16.dp).satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) {
                 Column {
                     Toggle(stringResource(R.string.ph_list_on), stringResource(R.string.ph_list_on_sub), st?.on == true, st?.available == true) { want ->
                         if (want) asking = true else listDo(eu.eurise.phone.data.SpamListClient::disable)
@@ -185,8 +185,7 @@ internal fun FilterScreen(isDefault: Boolean, onBecomeDefault: () -> Unit, onBac
         if (filtered.isEmpty()) item(key = "stopped-none") { Note(stringResource(R.string.ph_filter_stopped_none)) }
         items(filtered.take(40), key = { "f-${it.at}-${it.number}" }) { f ->
             Row(
-                Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 12.dp, vertical = 10.dp),
+                Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().satin(RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Column(Modifier.weight(1f)) {
@@ -217,8 +216,7 @@ internal fun FilterScreen(isDefault: Boolean, onBecomeDefault: () -> Unit, onBac
         if (blocked.isEmpty()) item(key = "blocked-none") { Note(stringResource(R.string.ph_filter_blocked_none)) }
         items(blocked, key = { "b-$it" }) { n ->
             Row(
-                Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 12.dp, vertical = 10.dp),
+                Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().satin(RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Icon(EuriseIcons.block(), null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))

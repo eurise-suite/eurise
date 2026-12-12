@@ -1,5 +1,6 @@
 package eu.eurise.password.ui
 
+import eu.eurise.core.designsystem.component.satin
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -162,7 +163,7 @@ internal fun ProfileDetail(vm: PasswordViewModel, entry: VaultEntry, onBack: () 
         }
         if (!open) {
             Column(
-                Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(18.dp),
+                Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {

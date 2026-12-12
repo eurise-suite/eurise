@@ -1,5 +1,6 @@
 package eu.eurise.feature.scanner
 
+import eu.eurise.core.designsystem.component.satin
 import eu.eurise.core.pagina.Pt
 import eu.eurise.core.pagina.Quad
 import android.graphics.Bitmap
@@ -251,8 +252,7 @@ internal fun ScanEditor(
 
         // Strumenti: si applicano alle pagine scelte (tutte insieme) o a quella aperta (una a una).
         Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth().height(64.dp).clip(RoundedCornerShape(32.dp))
-                .background(scheme.surfaceContainerLow).padding(horizontal = 6.dp),
+            Modifier.padding(horizontal = 12.dp, vertical = 10.dp).fillMaxWidth().height(64.dp).satin(RoundedCornerShape(32.dp)).padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Tool(EuriseIcons.crop(), stringResource(R.string.ed_crop), enabled = targets.isNotEmpty() && !working) { cropping = targets.first() }
@@ -387,7 +387,7 @@ private fun Fixed(pages: List<File>, origins: Map<File, Origin>, onUndoEdges: (F
     }
     val anyClean = pages.any { f -> origins[f]?.mode.let { it == ScanMode.Document || it == ScanMode.Gray || it == ScanMode.Color } }
     if (rows.isEmpty() && !anyClean) return
-    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(horizontal = 14.dp)) {
+    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) {
         Text(stringResource(R.string.ed_fixed).uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
         rows.forEachIndexed { i, (file, edges, n) ->
             if (i > 0) CardDivider()
@@ -469,7 +469,7 @@ private fun AspectPicker(title: String, mode: ScanMode, strength: Float, enabled
             }
         }
         if (mode == ScanMode.Document || mode == ScanMode.Gray || mode == ScanMode.Color) {
-            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surfaceContainerLow).padding(horizontal = 14.dp, vertical = 8.dp)) {
+            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.ed_whiter), fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     Text("${(value * 100).toInt()} %", fontSize = 12.sp, color = scheme.onSurfaceVariant)
@@ -588,7 +588,7 @@ private fun CropScreen(origin: Origin, number: Int, onCancel: () -> Unit, onDone
                 origin.found?.let { f -> FilterPill(stringResource(R.string.ed_found), dot = null, selected = corners == f.points) { corners = f.points } }
                 FilterPill(stringResource(R.string.ed_whole), dot = null, selected = corners == whole.points) { corners = whole.points }
             }
-            if (origin.found != null) Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surfaceContainerLow).padding(horizontal = 14.dp, vertical = 4.dp),
+            if (origin.found != null) Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.ed_snap), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 Switch(checked = snap, onCheckedChange = { snap = it })

@@ -1,5 +1,6 @@
 package eu.eurise.feature.launcher.sounds
 
+import eu.eurise.core.designsystem.component.satin
 import android.content.Intent
 import eu.eurise.feature.launcher.apps.accentBackground
 import android.net.Uri
@@ -200,7 +201,7 @@ private fun SoundsMain(onClose: () -> Unit, onCut: (Uri) -> Unit, onRules: () ->
         }
         // Chi suona come.
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
+            Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp))
                 .clickable(onClick = onRules).padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

@@ -1,5 +1,6 @@
 package eu.eurise.feature.calculator
 
+import eu.eurise.core.designsystem.component.satin
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -126,7 +127,7 @@ internal fun GraphScreen(tape: Tape) {
     }
     ScrollColumn {
         Box(
-            Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(20.dp)).background(scheme.surfaceContainerLow)
+            Modifier.fillMaxWidth().height(300.dp).satin(RoundedCornerShape(20.dp))
                 .pointerInput(Unit) {
                     detectTransformGestures { _, pan, zoom, _ ->
                         span = (span / zoom).coerceIn(0.5f, 2000f)

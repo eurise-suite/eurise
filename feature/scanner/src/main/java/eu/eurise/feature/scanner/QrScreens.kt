@@ -1,5 +1,6 @@
 package eu.eurise.feature.scanner
 
+import eu.eurise.core.designsystem.component.satin
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -138,7 +139,7 @@ internal fun Field(label: String, value: String, copy: Boolean = true) {
 
 @Composable
 internal fun Group(content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) { content() }
+    Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp))) { content() }
 }
 
 @Composable
@@ -412,7 +413,7 @@ internal fun QrHistorySheet(onOpen: (String) -> Unit, onClose: () -> Unit) {
                 )
             }
             if (entries.isEmpty()) Text(stringResource(R.string.qr_history_empty), color = scheme.onSurfaceVariant)
-            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 460.dp).clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow)) {
+            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 460.dp).satin(RoundedCornerShape(18.dp))) {
                 items(entries, key = { it.second }) { (text, at) ->
                     val (icon, summary) = qrSummary(QrContent.parse(text))
                     Row(Modifier.fillMaxWidth().clickable { onOpen(text) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

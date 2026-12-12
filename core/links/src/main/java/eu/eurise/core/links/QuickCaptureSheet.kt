@@ -1,5 +1,6 @@
 package eu.eurise.core.links
 
+import eu.eurise.core.designsystem.component.satin
 import android.Manifest
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -299,7 +300,7 @@ fun QuickCaptureSheet(
 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (onScan != null) {
-                    IconButton(onClick = onScan, modifier = Modifier.size(44.dp).clip(CircleShape).background(scheme.surfaceContainerLow)) {
+                    IconButton(onClick = onScan, modifier = Modifier.size(44.dp).satin(CircleShape)) {
                         Icon(EuriseIcons.scan(), stringResource(R.string.capture_scan), tint = scheme.primary, modifier = Modifier.size(20.dp))
                     }
                 }

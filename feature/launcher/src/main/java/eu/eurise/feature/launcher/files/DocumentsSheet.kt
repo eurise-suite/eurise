@@ -1,5 +1,6 @@
 package eu.eurise.feature.launcher.files
 
+import eu.eurise.core.designsystem.component.satin
 import android.content.Context
 import android.content.Intent
 import android.webkit.MimeTypeMap
@@ -127,7 +128,7 @@ fun DocumentsSheet(query: String, files: RecentFilesRepository, onOpenDrive: () 
                         fontSize = 12.5.sp, color = scheme.onSurfaceVariant,
                     )
                 }
-                IconButton(onClick = onDismiss, modifier = Modifier.size(44.dp).clip(CircleShape).background(scheme.surfaceContainerLow)) {
+                IconButton(onClick = onDismiss, modifier = Modifier.size(44.dp).satin(CircleShape)) {
                     Icon(EuriseIcons.close(), stringResource(R.string.close), tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                 }
             }
@@ -160,7 +161,7 @@ fun DocumentsSheet(query: String, files: RecentFilesRepository, onOpenDrive: () 
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Box(
-                                Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(scheme.surfaceContainerLow),
+                                Modifier.size(36.dp).satin(RoundedCornerShape(10.dp)),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(doc.name.substringAfterLast('.', "").take(4).uppercase(), fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.primary)

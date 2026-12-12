@@ -1,5 +1,6 @@
 package eu.eurise.feature.notes.ui
 
+import eu.eurise.core.designsystem.component.satin
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -277,8 +278,7 @@ internal fun InsertGrid(options: List<InsertOption>) {
                         modifier = Modifier
                             .weight(1f)
                             .height(92.dp)
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                            .satin(RoundedCornerShape(20.dp))
                             .clickable(role = Role.Button, onClick = option.onClick),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,

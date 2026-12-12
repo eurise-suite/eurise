@@ -1,5 +1,6 @@
 package eu.eurise.gallery.ui
 
+import eu.eurise.core.designsystem.component.satin
 import android.Manifest
 import android.content.pm.PackageManager
 import android.text.format.Formatter
@@ -110,7 +111,7 @@ internal fun Modifier.screen(): Modifier = this.fillMaxSize().background(Materia
 
 @Composable
 internal fun Card(content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 14.dp)) { content() }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) { content() }
 }
 
 @Composable
@@ -162,7 +163,7 @@ internal fun AlbumsPage(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item(key = "tools", span = { GridItemSpan(maxLineSpan) }) {
-                Column(Modifier.clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 14.dp)) {
+                Column(Modifier.satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) {
                     ToolRow(EuriseIcons.cloud(2.3f), stringResource(R.string.tool_cloud), if (uploadOn) cloudLabel else stringResource(R.string.tool_cloud_off), onCloud)
                     CardDivider()
                     ToolRow(EuriseIcons.lock(), stringResource(R.string.tool_secure), stringResource(R.string.tool_secure_hint), onSecure)
@@ -366,7 +367,7 @@ internal fun DeleteSheet(items: List<MediaItem>, cloudLabel: String, onClose: ()
             val title = if (anyUploaded || allCloud) R.plurals.delete_title else R.plurals.trash_title
             Text(pluralStringResource(title, items.size, items.size), fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 4.dp))
             if (anyUploaded) {
-                Column(Modifier.clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 14.dp)) {
+                Column(Modifier.satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) {
                     Choice(stringResource(R.string.delete_phone), stringResource(R.string.delete_phone_hint, cloudLabel, freed), choice == DeleteChoice.PhoneOnly) { choice = DeleteChoice.PhoneOnly }
                     CardDivider()
                     Choice(stringResource(R.string.delete_cloud, cloudLabel), stringResource(R.string.delete_cloud_hint), choice == DeleteChoice.CloudOnly) { choice = DeleteChoice.CloudOnly }

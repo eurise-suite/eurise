@@ -1,5 +1,6 @@
 package eu.eurise.feature.cloud
 
+import eu.eurise.core.designsystem.component.satin
 import eu.eurise.core.designsystem.component.SecretEye
 import eu.eurise.core.designsystem.component.secretText
 import android.content.Intent
@@ -209,8 +210,7 @@ fun CloudRoute(onBack: () -> Unit, onBackup: () -> Unit = {}, onAssistant: () ->
                     Modifier
                         .padding(horizontal = 16.dp)
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .satin(RoundedCornerShape(20.dp))
                         .padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -414,8 +414,7 @@ private fun AccountCard(account: CloudAccount, quota: DavQuota?, onRemove: () ->
         Modifier
             .padding(horizontal = 16.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .satin(RoundedCornerShape(20.dp))
             .padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -666,8 +665,7 @@ internal fun Group(padded: Boolean = true, content: @Composable () -> Unit) {
         Modifier
             .then(if (padded) Modifier.padding(horizontal = 16.dp) else Modifier)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerLow),
+            .satin(RoundedCornerShape(20.dp)),
     ) { content() }
 }
 

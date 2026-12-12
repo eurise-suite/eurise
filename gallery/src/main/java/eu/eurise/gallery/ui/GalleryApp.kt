@@ -1,5 +1,6 @@
 package eu.eurise.gallery.ui
 
+import eu.eurise.core.designsystem.component.satin
 import eu.eurise.gallery.logic.EditState
 import eu.eurise.gallery.data.saveEdited
 import eu.eurise.gallery.data.GalleryStore
@@ -659,7 +660,7 @@ internal fun Tile(item: MediaItem, chosen: Boolean, waiting: Boolean, onClick: (
 private fun MemoryCard(memory: Memory, place: String?, onClick: () -> Unit) {
     val years = pluralStringResource(R.plurals.memory_years, memory.yearsAgo, memory.yearsAgo)
     Row(
-        Modifier.fillMaxWidth().padding(bottom = 4.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).clickable(onClick = onClick).padding(8.dp),
+        Modifier.fillMaxWidth().padding(bottom = 4.dp).satin(RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

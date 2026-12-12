@@ -1,5 +1,6 @@
 package eu.eurise.gallery.ui
 
+import eu.eurise.core.designsystem.component.satin
 import eu.eurise.core.designsystem.component.SecretEye
 import eu.eurise.core.designsystem.component.secretText
 import android.app.Activity
@@ -73,8 +74,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun FromBackupCard(count: Int, onOpen: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 10.dp).clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerLow).padding(start = 16.dp, end = 14.dp, top = 14.dp, bottom = 14.dp),
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 10.dp).satin(RoundedCornerShape(20.dp)).padding(start = 16.dp, end = 14.dp, top = 14.dp, bottom = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -250,7 +250,7 @@ private fun FromBackupUnlock(onClose: () -> Unit, onForgot: () -> Unit, onUnlock
                 modifier = Modifier.fillMaxWidth(),
             )
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 14.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Icon(EuriseIcons.lock(), null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))

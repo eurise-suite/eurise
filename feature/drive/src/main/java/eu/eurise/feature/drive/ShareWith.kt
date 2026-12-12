@@ -1,5 +1,6 @@
 package eu.eurise.feature.drive
 
+import eu.eurise.core.designsystem.component.satin
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -103,7 +104,7 @@ internal fun ShareWithSheet(data: DriveData, item: DriveItem, onClose: () -> Uni
                 modifier = Modifier.fillMaxWidth(),
             )
             if (hints.isNotEmpty()) {
-                Column(Modifier.clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow)) {
+                Column(Modifier.satin(RoundedCornerShape(18.dp))) {
                     hints.forEach { h ->
                         Row(
                             Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable { who = h.email; hints = emptyList() }.padding(horizontal = 14.dp),
@@ -140,7 +141,7 @@ internal fun ShareWithSheet(data: DriveData, item: DriveItem, onClose: () -> Uni
                 Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(22.dp)) }
             } else if (list.isNotEmpty()) {
                 Text(stringResource(R.string.drive_share_already, list.size), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
-                Column(Modifier.clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow)) {
+                Column(Modifier.satin(RoundedCornerShape(18.dp))) {
                     list.forEach { p ->
                         Row(
                             Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 14.dp, end = 4.dp),
@@ -161,7 +162,7 @@ internal fun ShareWithSheet(data: DriveData, item: DriveItem, onClose: () -> Uni
                 }
             }
             Row(
-                Modifier.clip(RoundedCornerShape(16.dp)).background(scheme.surfaceContainerLow).padding(horizontal = 14.dp, vertical = 10.dp),
+                Modifier.satin(RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {

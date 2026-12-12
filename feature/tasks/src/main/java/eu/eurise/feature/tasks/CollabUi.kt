@@ -1,5 +1,6 @@
 package eu.eurise.feature.tasks
 
+import eu.eurise.core.designsystem.component.satin
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -162,7 +163,7 @@ internal fun SharedStrip(list: TaskList, me: String?, onManage: (() -> Unit)?) {
     val scheme = MaterialTheme.colorScheme
     val people = (listOfNotNull(list.owner) + list.members).distinct()
     Row(
-        Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow)
+        Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp))
             .then(if (onManage != null) Modifier.clickable(onClick = onManage) else Modifier)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -212,7 +213,7 @@ private fun PrivacyNote(text: String) {
     val context = LocalContext.current
     val (score, where) = Collab.privacy(Collab.cloudKind(context))
     Row(
-        Modifier.clip(RoundedCornerShape(16.dp)).background(scheme.surfaceContainerLow).padding(horizontal = 14.dp, vertical = 10.dp),
+        Modifier.satin(RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -245,7 +246,7 @@ private fun PersonField(who: String, onWho: (String) -> Unit, placeholder: Strin
         modifier = Modifier.fillMaxWidth(),
     )
     if (hints.isNotEmpty()) {
-        Column(Modifier.clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow)) {
+        Column(Modifier.satin(RoundedCornerShape(18.dp))) {
             hints.forEach { h ->
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable { onPick(h); hints = emptyList() }.padding(horizontal = 14.dp),
@@ -334,7 +335,7 @@ internal fun ShareListSheet(list: TaskList, onClose: () -> Unit) {
             members == null -> Text(stringResource(R.string.collab_share_pending), fontSize = 12.5.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
             members.isNotEmpty() -> {
                 Text(stringResource(R.string.collab_share_already, members.size), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
-                Column(Modifier.clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow)) {
+                Column(Modifier.satin(RoundedCornerShape(18.dp))) {
                     members.forEach { m ->
                         Row(
                             Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 14.dp, end = 4.dp),
@@ -398,7 +399,7 @@ internal fun AssignSheet(
             }
         } else {
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(horizontal = 14.dp, vertical = 8.dp),
+                Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -413,7 +414,7 @@ internal fun AssignSheet(
             }
         }
 
-        Column(Modifier.clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(vertical = 6.dp)) {
+        Column(Modifier.satin(RoundedCornerShape(18.dp)).padding(vertical = 6.dp)) {
             Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(EuriseIcons.calendar(), null, tint = tintColor(CalendarTint.Ottone.name), modifier = Modifier.size(18.dp))
                 Text(stringResource(R.string.collab_by), fontSize = 14.5.sp, modifier = Modifier.weight(1f))
@@ -494,7 +495,7 @@ internal fun HandoffCard(task: Task, receiving: Boolean, onStart: () -> Unit, on
     val step = c.step(task.done) ?: return
     val times = mapOf(Handoff.Assigned to c.assignedAt, Handoff.Seen to c.seenAt, Handoff.Started to c.startedAt, Handoff.Done to task.completedAt)
     Column(
-        Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainerLow).padding(14.dp),
+        Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {

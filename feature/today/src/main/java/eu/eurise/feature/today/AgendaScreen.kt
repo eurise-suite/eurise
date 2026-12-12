@@ -1,5 +1,6 @@
 package eu.eurise.feature.today
 
+import eu.eurise.core.designsystem.component.satin
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -477,11 +478,10 @@ private fun TaskLine(item: AgendaTask, done: Boolean, today: LocalDate, onSetDon
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(
-            Modifier.size(19.dp).clip(RoundedCornerShape(6.dp))
-                .background(if (done) scheme.primary else Color.Transparent)
-                .border(2.dp, if (done) scheme.primary else scheme.onSurfaceVariant, RoundedCornerShape(6.dp)),
+            Modifier.size(20.dp)
+                .border(1.6.dp, if (done) scheme.primary else eu.eurise.core.designsystem.theme.EuriseThemeExtras.colors.checkRing, androidx.compose.foundation.shape.CircleShape),
             contentAlignment = Alignment.Center,
-        ) { if (done) Icon(EuriseIcons.check(), null, tint = scheme.onPrimary, modifier = Modifier.size(13.dp)) }
+        ) { if (done) Icon(EuriseIcons.check(2.8f), null, tint = scheme.primary, modifier = Modifier.size(12.dp)) }
         Column(Modifier.weight(1f)) {
             Text(
                 title, fontSize = 14.5.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -510,7 +510,7 @@ private fun PersonCard(p: DayPerson, onOpen: (String) -> Unit) {
     val context = LocalContext.current
     val initials = p.name.split(' ').filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }
     Column(
-        Modifier.width(116.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
+        Modifier.width(116.dp).satin(RoundedCornerShape(18.dp))
             .clickable { onOpen(p.lookupKey) }.padding(horizontal = 10.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
