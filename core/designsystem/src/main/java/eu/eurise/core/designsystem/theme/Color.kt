@@ -70,13 +70,13 @@ data class EuriseExtraColors(
     val groundTop: Color = Color(0xFFF7F7F4),
     val groundBottom: Color = Color(0xFFEAEAE5),
     /** Superficie satinata (schede, tasti, barre): sfumatura verticale leggera e ombra morbida intorno, nessun bordo. */
-    val satinTop: Color = Color(0xFFFFFFFF),
-    val satinBottom: Color = Color(0xFFF9F9F7),
-    val satinShadow: Color = Color(0x471E1D1B),
+    val satinTop: Color = Color(0xC7FFFFFF),
+    val satinBottom: Color = Color(0xB3FCFCFA),
+    val satinShadow: Color = Color(0x2E1E1D1B),
     /** Superficie d'accento: sfumatura in diagonale e ombra del suo colore. */
     val accentTop: Color = Color(0xFF4074C9),
     val accentBottom: Color = Color(0xFF2E5AA6),
-    val accentShadow: Color = Color(0x992E5AA6),
+    val accentShadow: Color = Color(0x662E5AA6),
     /** Contorno dei cerchi da spuntare non ancora spuntati. */
     val checkRing: Color = Color(0xFFA3A39B),
 )
@@ -103,12 +103,12 @@ internal val NotteExtra = EuriseExtraColors(
     isDark = true,
     groundTop = Color(0xFF171A20),
     groundBottom = Color(0xFF101317),
-    satinTop = Color(0xFF1F232A),
-    satinBottom = Color(0xFF1A1E24),
-    satinShadow = Color(0xB3000000),
+    satinTop = Color(0xBD262B33),
+    satinBottom = Color(0xAD20252C),
+    satinShadow = Color(0x80000000),
     accentTop = Color(0xFFA6C3F7),
     accentBottom = Color(0xFF7FA5E8),
-    accentShadow = Color(0x8C000000),
+    accentShadow = Color(0x66000000),
     checkRing = Color(0x6BECE9E3),
 )
 

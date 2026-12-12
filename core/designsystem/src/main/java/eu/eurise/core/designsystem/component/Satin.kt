@@ -12,7 +12,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.toArgb
+import android.os.Build
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -30,12 +37,35 @@ import eu.eurise.core.designsystem.theme.EuriseThemeExtras
  * senza bordi, staccate dal fondo solo da un'ombra morbida tutt'intorno; anche colore su colore.
  */
 
-/** Scheda, tasto, chip o barra satinati: sfumatura verticale leggera, ombra morbida, nessun contorno. */
+/**
+ * Ombra morbida solo all'esterno della forma: una superficie semitrasparente non deve mostrare la propria ombra da
+ * dentro (l'ombra di Compose sta sotto tutta la forma e sporcherebbe il vetro). Sotto Android 9 non si disegna.
+ */
+private fun Modifier.outerShadow(shape: Shape, color: Color, blur: Dp, dy: Dp): Modifier = drawWithCache {
+    val outline = shape.createOutline(size, layoutDirection, this)
+    val path = Path().apply { addOutline(outline) }
+    val paint = Paint().apply {
+        this.color = Color.Transparent
+        asFrameworkPaint().setShadowLayer(blur.toPx(), 0f, dy.toPx(), color.toArgb())
+    }
+    onDrawBehind {
+        if (Build.VERSION.SDK_INT >= 28) clipPath(path, ClipOp.Difference) {
+            drawIntoCanvas { it.drawPath(path, paint) }
+        }
+    }
+}
+
+/**
+ * Scheda, tasto, chip o barra satinati: come un vetro opaco. Lascia intravedere le variazioni di colore di ciò che ha
+ * sotto (fondo sfumato, cielo della Postazione, sfondo), con una sfumatura verticale leggera e un'ombra morbida
+ * intorno; nessun contorno. (Proprietario, 12 dicembre 2026.) Dove serve anche la sfocatura di ciò che scorre dietro
+ * (barre flottanti) si usa [glass], che la fa con Haze.
+ */
 @Composable
 fun Modifier.satin(shape: Shape, elevation: Dp = 6.dp): Modifier {
     val c = EuriseThemeExtras.colors
     return this
-        .shadow(elevation, shape, clip = false, ambientColor = c.satinShadow, spotColor = c.satinShadow)
+        .outerShadow(shape, c.satinShadow, elevation * 2.2f, elevation * 0.7f)
         .clip(shape)
         .background(Brush.verticalGradient(listOf(c.satinTop, c.satinBottom)))
 }
@@ -45,7 +75,7 @@ fun Modifier.satin(shape: Shape, elevation: Dp = 6.dp): Modifier {
 fun Modifier.accentSatin(shape: Shape, elevation: Dp = 6.dp): Modifier {
     val c = EuriseThemeExtras.colors
     return this
-        .shadow(elevation, shape, clip = false, ambientColor = c.accentShadow, spotColor = c.accentShadow)
+        .outerShadow(shape, c.accentShadow, elevation * 2.2f, elevation * 0.8f)
         .clip(shape)
         .background(Brush.linearGradient(listOf(c.accentTop, c.accentBottom), start = Offset.Zero, end = Offset.Infinite))
 }
