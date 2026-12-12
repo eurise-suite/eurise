@@ -350,3 +350,16 @@ Un posto unico per le impostazioni della suite (tavola ImpEurise, approvata): og
 
 ## Sicurezza, 22 novembre 2026 (progetto Eurise Sicurezza)
 Mappe è già non debuggable (FdroidRelease, verificato nel manifest del giro 145): nessuna modifica al patch.
+
+## 12 dicembre 2026: Android Auto, niente più bolla del meteo; la colonna torna in alto a sinistra (dalla chat di Sicurezza)
+- Il proprietario (foto dall'auto, mappa intera e schermo diviso): una bolla «☀ · 5°» in alto (in alto a sinistra con la
+  mappa intera, in alto al centro con lo schermo diviso) che non serve, e la scheda con musica e chiamate spostata al
+  centro o sotto, anche alla fine di una chiamata. La bolla era il **messaggio della mappa dell'auto**
+  (`MapScreen`, `setNavigationInfo(EuriseCarInfo.freeDrive)`, senza destinazione): lo disegna l'auto e, occupando l'angolo,
+  restringe l'area libera dove sta la colonna di Eurise, che quindi finiva accanto o sotto.
+- Tolto il messaggio (`eurise_patch.py`, MapScreen; tolto `EuriseCarInfo.freeDrive` e il ridisegno della schermata a ogni
+  cambio di via). «Sei su …», meteo e soccorsi restano nella pillola della colonna (`EuriseCarGuide.free`): la riga dei
+  soccorsi (km e coordinate, su autostrade, superstrade, statali e provinciali) prima stava solo nel messaggio, ora è una
+  seconda riga della pillola (il km non si ripete accanto alla via). In guida non cambia nulla.
+- Prova: Android Auto non gira sull'emulatore della prova (serve l'unità di prova di Google); si conferma in auto. Nessun
+  permesso o firma cambiati.

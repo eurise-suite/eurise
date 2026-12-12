@@ -6,10 +6,8 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.car.app.model.CarText;
-import androidx.car.app.navigation.model.MessageInfo;
 import app.organicmaps.R;
 import app.organicmaps.eurise.EuriseMilestones;
-import app.organicmaps.eurise.EuriseRouteWeather;
 import app.organicmaps.sdk.Framework;
 import app.organicmaps.sdk.location.LocationState;
 import app.organicmaps.sdk.util.concurrency.UiThread;
@@ -21,7 +19,8 @@ import java.util.Locale;
  * <ul>
  *   <li>«Sei su A51 Tangenziale Est»: la strada sotto l'auto, trovata come il limite di velocità (strada più vicina
  *   nella direzione di marcia) con {@code Framework.nativeEuriseRoadAt}. In guida va nella bolla dell'arrivo
- *   ({@code TravelEstimate.setTripText}); senza destinazione in un messaggio della mappa.</li>
+ *   ({@code TravelEstimate.setTripText}); senza destinazione nella pillola della colonna ({@link EuriseCarGuide}; fino
+ *   al 12 dicembre 2026 era un messaggio della mappa, che copriva l'angolo in alto a sinistra).</li>
  *   <li>Il km dalle pietre miliari di OpenStreetMap ({@link EuriseMilestones}, servizio «Km sulle strade» in Livelli),
  *   accanto alla strada: «Sei su A51 Tangenziale Est · km 12,4». Senza pietre vicine e coerenti nessun km.</li>
  *   <li>Il riferimento per i soccorsi su autostrade, superstrade, statali e provinciali: le coordinate, che il 112
@@ -174,8 +173,9 @@ public final class EuriseCarInfo
     return where == null ? null : join(where, sKm, " · ");
   }
 
+  /** Come {@link #where} ma senza il km (quando il km sta già nella riga dei soccorsi). */
   @Nullable
-  private static String whereNoKm(@NonNull Context c, @Nullable String routeStreet)
+  static String whereNoKm(@NonNull Context c, @Nullable String routeStreet)
   {
     String road = join(sRef, sName);
     if (road.isEmpty() && !TextUtils.isEmpty(routeStreet))
@@ -204,27 +204,6 @@ public final class EuriseCarInfo
     final String where = where(c, routeStreet);
     final String text = join(where, weather, " · ");
     return text.isEmpty() ? null : CarText.create(text);
-  }
-
-  /**
-   * Senza destinazione: il messaggio sulla mappa con «Sei su», soccorsi (km e coordinate) e meteo qui. [changed] ridisegna la schermata
-   * quando arriva il meteo.
-   */
-  @Nullable
-  public static MessageInfo freeDrive(@NonNull Context c, @NonNull Runnable changed)
-  {
-    // Il km sta nella riga dei soccorsi, accanto alle coordinate: non si ripete nel titolo.
-    final String where = whereNoKm(c, null);
-    final Location l = sLast;
-    final String weather = l == null ? null
-                         : EuriseRouteWeather.here(c.getApplicationContext(), l.getLatitude(), l.getLongitude(), changed);
-    final String text = join(rescue(c), weather, " · ");
-    if (where == null && text.isEmpty())
-      return null;
-    final MessageInfo.Builder b = new MessageInfo.Builder(where != null ? where : text);
-    if (where != null && !text.isEmpty())
-      b.setText(text);
-    return b.build();
   }
 
   /**

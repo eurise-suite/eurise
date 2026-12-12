@@ -304,15 +304,21 @@ public final class EuriseCarGuide extends FrameLayout
     setVisibility(VISIBLE);
   }
 
-  /** Senza destinazione: la pillola con la via e il meteo (con lo schermo diviso c'è già quella in basso). */
+  /**
+   * Senza destinazione: la pillola con la via e il meteo (con lo schermo diviso c'è già quella in basso) e, su
+   * autostrade, superstrade, statali e provinciali, il riferimento per i soccorsi (km e coordinate) in una seconda riga.
+   * È l'unico posto di queste righe: il messaggio della mappa dell'auto che le ripeteva è tolto (12 dicembre 2026).
+   */
   private void free(boolean split)
   {
     mManeuver.setVisibility(GONE);
     mArrival.setVisibility(GONE);
+    final String rescue = EuriseCarInfo.rescue(mCar);
     String line = null;
     if (!split)
     {
-      line = EuriseCarInfo.where(mCar, null);
+      // Il km sta nella riga dei soccorsi, accanto alle coordinate: non si ripete accanto alla via.
+      line = TextUtils.isEmpty(rescue) ? EuriseCarInfo.where(mCar, null) : EuriseCarInfo.whereNoKm(mCar, null);
       final Location l = EuriseCarInfo.last();
       if (l != null)
       {
@@ -322,6 +328,9 @@ public final class EuriseCarGuide extends FrameLayout
           line = TextUtils.isEmpty(line) ? weather : line + " · " + weather;
       }
     }
+    if (!TextUtils.isEmpty(rescue))
+      line = TextUtils.isEmpty(line) ? rescue : line + "\n" + rescue;
+    mFree.setMaxLines(TextUtils.isEmpty(rescue) ? 2 : 3);
     set(mFree, line);
     joinBubble(app.organicmaps.car.util.ThemeUtils.isNightMode(mCar));
     updateSlot(mFree, false, split);

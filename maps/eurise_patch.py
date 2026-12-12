@@ -512,7 +512,10 @@ patch(session, """      ThemeUtils.update(getCarContext());
 patch(session, "    Framework.nativeSetCarScreenMode(true);\n",
       "    Framework.nativeSetCarScreenMode(true);\n    app.organicmaps.eurise.car.EuriseCarInfo.reset();\n")
 
-# 2) Il microfono di Alfred sotto la lente; 4) e 5) senza destinazione «Sei su …», soccorsi e meteo qui.
+# 2) Il microfono di Alfred sotto la lente. 4) e 5) Senza destinazione «Sei su …», soccorsi e meteo qui stanno nella
+# pillola della colonna di Eurise (EuriseCarGuide.free): il messaggio della mappa dell'auto (setNavigationInfo) è tolto
+# il 12 dicembre 2026 su richiesta del proprietario. Era la «bolla del meteo che non serve» e, occupando l'angolo in alto
+# a sinistra, spingeva la colonna con la bolla della musica e delle chiamate al centro (o sotto, con lo schermo diviso).
 mapscreen = car / "screens" / "MapScreen.java"
 patch(mapscreen, "    builder.addAction(createIconAction(R.drawable.ic_search, this::openSearch));\n",
       """    builder.addAction(createIconAction(R.drawable.ic_search, this::openSearch));
@@ -521,19 +524,11 @@ patch(mapscreen, "    builder.addAction(createIconAction(R.drawable.ic_search, t
 patch(mapscreen, """    builder.setMapActionStrip(UiHelpers.createMapActionStrip(getCarContext(), getSurfaceRenderer()));
     return builder.build();
   }""", """    builder.setMapActionStrip(UiHelpers.createMapActionStrip(getCarContext(), getSurfaceRenderer()));
-    final androidx.car.app.navigation.model.MessageInfo euriseInfo =
-        app.organicmaps.eurise.car.EuriseCarInfo.freeDrive(getCarContext(), this::invalidate);
-    if (euriseInfo != null)
-      builder.setNavigationInfo(euriseInfo);
     return builder.build();
   }
 
-  // Eurise: la strada sotto l'auto e il riferimento per i soccorsi seguono la posizione.
+  // Eurise: la strada sotto l'auto e il riferimento per i soccorsi seguono la posizione (li mostra la colonna di Eurise).
   private final app.organicmaps.sdk.location.LocationListener mEuriseListener = this::euriseLocation;
-  @androidx.annotation.Nullable
-  private String mEuriseShown;
-  @androidx.annotation.Nullable
-  private android.location.Location mEuriseShownAt;
 
   @Override
   public void onStart(@NonNull androidx.lifecycle.LifecycleOwner owner)
@@ -552,15 +547,6 @@ patch(mapscreen, """    builder.setMapActionStrip(UiHelpers.createMapActionStrip
   private void euriseLocation(@NonNull android.location.Location location)
   {
     app.organicmaps.eurise.car.EuriseCarInfo.onLocation(location);
-    final String where = app.organicmaps.eurise.car.EuriseCarInfo.where(getCarContext(), null);
-    // Si ridisegna quando cambia la strada o dopo 100 m (le coordinate per i soccorsi restano vicine al vero).
-    if (!java.util.Objects.equals(where, mEuriseShown) || mEuriseShownAt == null
-        || location.distanceTo(mEuriseShownAt) > 100)
-    {
-      mEuriseShown = where;
-      mEuriseShownAt = location;
-      invalidate();
-    }
   }
 
   private void euriseVoice()
