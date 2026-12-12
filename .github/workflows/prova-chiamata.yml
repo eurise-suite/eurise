@@ -64,8 +64,9 @@ jobs:
           path: scaricati-prima
           pattern: "eurise-telefono-debug-*"
 
-      - name: APK
+      - name: APK e ffmpeg (per i fotogrammi)
         run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null
           mkdir -p apk-prima apk-dopo
           find scaricati-prima -name "*.apk" -exec cp {} apk-prima/ \;
           find scaricati-dopo -name "*.apk" -exec cp {} apk-dopo/ \;

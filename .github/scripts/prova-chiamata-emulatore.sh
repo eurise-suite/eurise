@@ -26,9 +26,8 @@ centro() { # selettore → "x y" del primo nodo
 }
 tocca() { local p; p=$(centro "$1"); [ -n "$p" ] && adb shell input tap $p; }
 
-prepara() { # apk
-  adb uninstall $PK >/dev/null 2>&1
-  adb install -r -g "$1" | tail -1
+prepara() { # apk (sopra quello di prima, senza disinstallare: Telecom tiene il legame con il Telefono predefinito)
+  adb install -r -d -g "$1" | tail -1
   for p in CALL_PHONE READ_CALL_LOG WRITE_CALL_LOG READ_CONTACTS WRITE_CONTACTS READ_PHONE_STATE READ_CALENDAR POST_NOTIFICATIONS; do
     adb shell pm grant $PK android.permission.$p 2>/dev/null
   done
@@ -38,6 +37,10 @@ prepara() { # apk
 }
 
 chiama() { # → 0 se la chiamata è attiva e la schermata della chiamata è davanti
+  adb emu gsm cancel $NUM >/dev/null 2>&1
+  sleep 5
+  # Una finestra d'errore di Telecom rimasta dalla chiamata di prima (Android 16) si chiude.
+  adb shell dumpsys activity activities | tr -d '\r' | grep -q "topResumedActivity.*ErrorDialogActivity" && { adb shell input keyevent KEYCODE_BACK; sleep 2; }
   adb shell input keyevent KEYCODE_HOME; sleep 1
   adb shell am start -a android.intent.action.CALL -d tel:$NUM >/dev/null 2>&1
   sleep 4
@@ -89,7 +92,7 @@ filma_fine() {
 for fase in prima dopo; do
   apk=$(ls apk-$fase/*.apk 2>/dev/null | head -1)
   [ -n "$apk" ] || { ko "$fase: manca l'APK del Telefono"; continue; }
-  echo "=== $fase ($apk) ==="
+  echo "=== $fase ($apk, $(stat -c %s "$apk") byte) ==="
   prepara "$apk"
   adb shell settings put global window_animation_scale 1
   adb shell settings put global transition_animation_scale 1
