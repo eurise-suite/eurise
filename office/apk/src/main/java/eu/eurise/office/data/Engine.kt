@@ -23,21 +23,11 @@ object Engine {
     const val EXTRA_ACCENT_LIGHT = "eu.eurise.extra.ACCENT_LIGHT"
     const val EXTRA_ACCENT_DARK = "eu.eurise.extra.ACCENT_DARK"
 
-    /** Macro nei documenti: senza questo extra (o false) il motore le tiene spente (EuriseSuite.macroPolicy). */
-    const val EXTRA_MACROS = "eu.eurise.extra.MACROS"
-
     /**
-     * L'interruttore delle macro è cambiato: il motore, se è partito con l'altra scelta e non ha documenti aperti, si
-     * chiude e alla prossima apertura legge quella nuova (ricevitore protetto dal permesso della suite).
+     * Macro nei documenti: senza questo extra (o false) il motore apre il documento con le macro spente, senza avviso;
+     * con true chiede prima di farle partire. Vale per il documento che si apre (EuriseSuite.macroPolicy).
      */
-    fun macrosChanged(context: Context, on: Boolean) {
-        runCatching {
-            context.sendBroadcast(
-                Intent("eu.eurise.action.OFFICE_MACROS").setClassName(packageName, "org.libreoffice.androidlib.EuriseSuite\$Macros")
-                    .putExtra(EXTRA_MACROS, on),
-            )
-        }
-    }
+    const val EXTRA_MACROS = "eu.eurise.extra.MACROS"
 
     val packageName: String get() = BuildConfig.ENGINE_PACKAGE
 

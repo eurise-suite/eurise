@@ -108,11 +108,10 @@ patch(lo, '                urlToLoad = getIntent().getData().toString();\n'
       "il ramo SCHEME_FILE")
 
 # Le cartelle del motore (fonts.conf) puntano al pacchetto di Collabora: si correggono prima di avviarlo. Poi le macro:
-# spente di base nel profilo del motore, accese solo se Office lo chiede (EuriseSuite.macroPolicy, 8 dicembre 2026).
+# il livello per questo documento, spente salvo che Office le chieda (EuriseSuite.macroPolicy, 12 dicembre 2026).
 patch(lo, '        createCOOLWSD(dataDir, cacheDir, apkFile, assetManager, urlToLoad, uiMode, userName);\n',
       '        EuriseSuite.fixPaths(this, dataDir);\n'
-      '        if (!EuriseSuite.macroPolicy(this, dataDir))\n'
-      '            return;\n'
+      '        EuriseSuite.macroPolicy(this, dataDir);\n'
       '        createCOOLWSD(dataDir, cacheDir, apkFile, assetManager, urlToLoad, uiMode, userName);\n',
       "l'avvio di COOLWSD")
 

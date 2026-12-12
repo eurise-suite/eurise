@@ -107,99 +107,34 @@ public final class EuriseSuite {
 
     // Macro nei documenti (decisione del proprietario, 8 dicembre 2026: spente di base, interruttore in Office).
     // Collabora per Android è compilato con --enable-android-lok: LibreOffice ignora EnableMacrosExecution della sessione
-    // (desktop/source/lib/init.cxx, MacroExecMode::USE_CONFIG) e ogni documento riceve MacroSecurityLevel=1 dai valori
-    // predefiniti di COOLWSD, cioè «medio»: chiede e, con un sì, fa partire anche le macro senza firma. Si spengono con
-    // DisableMacrosExecution (Basic, Python e ogni script richiamato dal documento: apertura, pulsanti, eventi). Sul motore
-    // l'unico strato di configurazione dell'utente è il file indicato da COOLKITCONFIG_XCU (kit/SetupKitEnvironment.hpp:
-    // il profilo registrymodifications.xcu non si legge, provato sull'emulatore). LibreOffice lo legge una volta per
-    // processo, alla prima apertura.
+    // (desktop/source/lib/init.cxx, MacroExecMode::USE_CONFIG) e a ogni apertura fissa il livello di sicurezza delle
+    // macro con il MacroSecurityLevel delle opzioni. Il kit (corretto da office/app/eurise_online.py) lo legge da
+    // EURISE_MACRO_SECURITY_LEVEL: 1 («medio», chiede prima di farle partire) solo se Office lo chiede, altrimenti 3
+    // («molto alto»: partono solo le macro dei percorsi fidati, che sul motore non ci sono, e senza avviso). Vale
+    // documento per documento: niente riavvii del motore. (12 dicembre 2026; la strada di DisableMacrosExecution nel
+    // file di COOLKITCONFIG_XCU non funzionava, docs/stato/OFFICE.md.)
     static final String EXTRA_MACROS = "eu.eurise.extra.MACROS";
-    /** Office lo manda quando l'interruttore cambia: il motore inattivo si chiude, e alla prossima apertura legge la scelta. */
-    public static final String ACTION_MACROS = "eu.eurise.action.OFFICE_MACROS";
-    /** La scelta con cui LibreOffice è partito in questo processo (null = non ancora partito). */
-    private static Boolean macrosApplied;
-    /** Il documento aperto adesso nel motore, se c'è. */
-    private static java.lang.ref.WeakReference<android.app.Activity> current;
+    private static final String MACRO_LEVEL = "EURISE_MACRO_SECURITY_LEVEL";
 
     /**
-     * Prima di avviare il motore: scrive la scelta (spente se Office non chiede altro con [EXTRA_MACROS]; LOActivity ha
-     * il permesso di firma della suite, quindi l'extra arriva solo da Office) e la indica a LibreOffice. Se LibreOffice è
-     * già partito in questo processo con le macro accese e ora vanno spente, il documento non si apre: il motore lo dice
-     * e si chiude, e alla prossima apertura parte con le macro spente. Il contrario (spente, ora accese) apre il documento
-     * con le macro ancora spente e lo dice. Restituisce false se il documento non va aperto.
+     * Prima di ogni apertura nel motore: macro accese (con la domanda) solo se l'apertura viene da Office con
+     * [EXTRA_MACROS]; LOActivity ha il permesso di firma della suite, quindi l'extra arriva solo da app della suite.
+     * Il valore è sempre di un carattere: dopo la prima volta la variabile si riscrive al suo posto.
      */
-    static boolean macroPolicy(final android.app.Activity a, String dataDir) {
+    static void macroPolicy(android.app.Activity a, String dataDir) {
         Intent i = a.getIntent();
         boolean want = i != null && i.getBooleanExtra(EXTRA_MACROS, false);
-        current = new java.lang.ref.WeakReference<>(a);
-        if (macrosApplied == null) {
-            writeKitConfig(dataDir, want);
-            macrosApplied = want;
-        } else if (macrosApplied && !want) {
-            Log.i(TAG, "macro: spente in Office mentre il motore le aveva accese, riavvio senza aprire");
-            writeKitConfig(dataDir, false);
-            android.widget.Toast.makeText(a, t("Il motore si riavvia per spegnere le macro: riapri il documento.",
-                    "The engine restarts to turn macros off: open the document again."), android.widget.Toast.LENGTH_LONG).show();
-            new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
-                @Override public void run() {
-                    a.finishAndRemoveTask();
-                    android.os.Process.killProcess(android.os.Process.myPid());
-                }
-            }, 1800);
-            return false;
-        } else if (!macrosApplied && want) {
-            writeKitConfig(dataDir, true);
-            android.widget.Toast.makeText(a, t("Le macro restano spente fino al prossimo avvio del motore.",
-                    "Macros stay off until the engine restarts."), android.widget.Toast.LENGTH_LONG).show();
-        }
-        Log.i(TAG, "macro: " + (macrosApplied ? "accese (il motore chiede per ogni documento)" : "spente"));
-        return true;
-    }
-
-    /** Il file di configurazione del motore con la scelta, indicato a LibreOffice con COOLKITCONFIG_XCU. */
-    static void writeKitConfig(String dataDir, boolean allowed) {
-        File xcu = new File(dataDir, "eurise-kit.xcu");
-        String text = kitConfig(allowed);
         try {
-            File tmp = new File(dataDir, "eurise-kit.xcu.nuovo");
-            try (java.io.OutputStream out = new java.io.FileOutputStream(tmp)) {
-                out.write(text.getBytes("UTF-8"));
-            }
-            if (!tmp.renameTo(xcu))
-                throw new IOException("file non sostituito");
-            android.system.Os.setenv("COOLKITCONFIG_XCU", xcu.getAbsolutePath(), true);
-            Log.i(TAG, "macro: configurazione del motore con DisableMacrosExecution=" + !allowed);
-        } catch (IOException | RuntimeException | android.system.ErrnoException e) {
-            Log.w(TAG, "macro: configurazione non scritta: " + e);
+            android.system.Os.setenv(MACRO_LEVEL, want ? "1" : "3", true);
+        } catch (android.system.ErrnoException | RuntimeException e) {
+            // Senza la variabile il kit tiene le macro spente: va bene anche così.
+            Log.w(TAG, "macro: livello non scritto: " + e);
         }
-    }
-
-    /** Il contenuto del file: solo DisableMacrosExecution (sul motore non c'era nessun altro strato dell'utente). */
-    static String kitConfig(boolean allowed) {
-        return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-                + "<oor:items xmlns:oor=\"http://openoffice.org/2001/registry\" xmlns:xs=\"http://www.w3.org/2001/XMLSchema\""
-                + " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n"
-                + "<item oor:path=\"/org.openoffice.Office.Common/Security/Scripting\"><prop oor:name=\"DisableMacrosExecution\""
-                + " oor:op=\"fuse\"><value>" + (allowed ? "false" : "true") + "</value></prop></item>\n"
-                + "</oor:items>\n";
-    }
-
-    /**
-     * Office ha cambiato l'interruttore. Se LibreOffice è partito con l'altra scelta e nessun documento è aperto, il
-     * motore si chiude subito: alla prossima apertura parte con la scelta nuova. Con un documento aperto non si tocca
-     * nulla (si perderebbe il lavoro): ci pensa [macroPolicy] alla prossima apertura. Solo app della suite (permesso di
-     * firma sul ricevitore).
-     */
-    public static final class Macros extends BroadcastReceiver {
-        @Override
-        public void onReceive(Context c, Intent intent) {
-            boolean want = intent.getBooleanExtra(EXTRA_MACROS, false);
-            android.app.Activity a = current != null ? current.get() : null;
-            boolean open = a != null && !a.isFinishing() && !a.isDestroyed();
-            Log.i(TAG, "macro: Office chiede " + (want ? "accese" : "spente") + ", motore partito con " + macrosApplied + (open ? ", documento aperto" : ""));
-            if (macrosApplied != null && macrosApplied != want && !open)
-                android.os.Process.killProcess(android.os.Process.myPid());
-        }
+        // Il file della strada vecchia (giri 1355-1357) non serve più.
+        File old = new File(dataDir, "eurise-kit.xcu");
+        if (old.exists() && !old.delete())
+            Log.w(TAG, "macro: eurise-kit.xcu non tolto");
+        Log.i(TAG, "macro: " + (want ? "accese (il motore chiede per questo documento)" : "spente"));
     }
 
     /**

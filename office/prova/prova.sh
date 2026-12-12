@@ -329,8 +329,19 @@ with zipfile.ZipFile("macro.odt", "w") as z:
         z.writestr(f, t, zipfile.ZIP_DEFLATED)
 PY
 }
+avviso_macro() { # schermata -> «sì» se c'è l'avviso delle macro di Collabora (i pulsanti blu scuri), «no» altrimenti
+	python3 - "$1" <<'PY' 2>/dev/null || echo "?"
+import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("RGB").resize((160, 320))
+px = im.load()
+n = sum(1 for y in range(320) for x in range(160)
+        if abs(px[x, y][0] - 59) < 14 and abs(px[x, y][1] - 90) < 14 and abs(px[x, y][2] - 140) < 14)
+print("sì" if n > 160 * 320 * 0.05 else "no")
+PY
+}
 prova_macro() { # fase (prima | spente | accese | da-office) [extra per am start] [nome del documento]
-	local fase=$1 extra=${2:-} doc=${3:-macro.odt} id v ok xcu W H
+	local fase=$1 extra=${2:-} doc=${3:-macro.odt} id v ok W H avv
 	echo "## Macro nei documenti: $fase" >> "$sum"
 	adb shell "rm -f /data/data/$MOTORE_PKG/cache/macro-partita.txt"
 	adb logcat -c
@@ -346,6 +357,7 @@ prova_macro() { # fase (prima | spente | accese | da-office) [extra per am start
 	fi
 	sleep "$WAIT"
 	adb exec-out screencap -p > "$OUT/macro-$fase-1.png"
+	avv=$(avviso_macro "$OUT/macro-$fase-1.png")
 	adb shell uiautomator dump /sdcard/mac.xml > /dev/null 2>&1
 	v=$(adb shell cat /sdcard/mac.xml 2>/dev/null | grep -o '\(text\|content-desc\)="[^"]*"' | grep -v '=""' | tr '\n' ' ')
 	echo "schermo: $(echo "$v" | cut -c1-500)" >> "$sum"
@@ -357,17 +369,17 @@ prova_macro() { # fase (prima | spente | accese | da-office) [extra per am start
 	sleep 12
 	adb exec-out screencap -p > "$OUT/macro-$fase-2-dopo-il-tocco.png"
 	if adb shell "ls /data/data/$MOTORE_PKG/cache/macro-partita.txt" > /dev/null 2>&1; then ok=PARTITA; else ok="non partita"; fi
-	xcu=$(adb shell "grep -o 'DisableMacrosExecution[^/]*<value>[a-z]*' /data/data/$MOTORE_PKG/eurise-kit.xcu" 2>/dev/null | tr -d '\r' | sed 's/.*<value>//' | head -1)
 	adb logcat -d > "$OUT/macro-$fase.log"
 	{
-		echo "**macro: $ok** · profilo del motore: DisableMacrosExecution=${xcu:-nessuna} · motore: $(adb shell pidof "$MOTORE_PKG" || echo 'non c\x27è')"
+		echo "**avviso delle macro: $avv · macro: $ok** · motore: $(adb shell pidof "$MOTORE_PKG" || echo 'non c\x27è')"
 		echo '```'
-		grep -E "EuriseSuite: macro|BasicIDE|StarBasic|LOActivity: (SCHEME|Initializing)|AndroidRuntime|ANR in" "$OUT/macro-$fase.log" | grep -v EuriseDiag | cut -c1-220 | tail -10
+		grep -E "EuriseSuite: macro|MacroSecurityLevel|BasicIDE|StarBasic|LOActivity: (SCHEME|Initializing)|AndroidRuntime|ANR in" "$OUT/macro-$fase.log" | grep -v EuriseDiag | cut -c1-220 | tail -10
 		echo '```'
 	} >> "$sum"
-	echo "MACRO $fase: $ok"
+	echo "MACRO $fase: avviso $avv, macro $ok"
 }
 if [ -n "${MACRO:-}" ]; then
+	python3 -m pip install --quiet --user pillow > /dev/null 2>&1 || true
 	macro_odt "$MOTORE_PKG"
 	adb push macro.odt /sdcard/Download/macro.odt > /dev/null
 	adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Download/macro.odt" > /dev/null
@@ -386,16 +398,15 @@ if [ -n "${MACRO:-}" ]; then
 		adb install -r -g "$APK" 2>&1 | tail -1 >> "$sum"
 	fi
 	adb shell "cat > /data/local/tmp/macro.odt" < macro.odt
+	# Attese (12 dicembre 2026): spente = nessun avviso e nessuna macro; accese = l'avviso. Il livello vale documento per
+	# documento: dopo un documento con le macro accese, il successivo senza la scelta di Office le ha spente, nello
+	# stesso processo del motore (nessun riavvio).
 	prova_macro spente; adb shell am force-stop "$MOTORE_PKG"
-	prova_macro accese "--ez eu.eurise.extra.MACROS true"; adb shell am force-stop "$MOTORE_PKG"
-	# Accese e poi spente nello stesso processo del motore (senza fermarlo): deve riavviarsi e tenerle spente.
-	prova_macro accese-ancora "--ez eu.eurise.extra.MACROS true"
+	prova_macro accese "--ez eu.eurise.extra.MACROS true"
 	adb shell input keyevent KEYCODE_HOME; sleep 2
 	echo "motore vivo prima di «spente» nello stesso processo: $(adb shell pidof "$MOTORE_PKG" || echo no)" >> "$sum"
-	prova_macro stesso-processo "" macro2.odt
-	sleep 3
-	echo "motore dopo «stesso-processo»: $(adb shell pidof "$MOTORE_PKG" || echo 'chiuso (riavvio)')" >> "$sum"
-	prova_macro dopo-il-riavvio "" macro2.odt
+	prova_macro spente-stesso-processo "" macro2.odt
+	echo "motore dopo «spente-stesso-processo»: $(adb shell pidof "$MOTORE_PKG" || echo 'chiuso')" >> "$sum"
 	adb shell am force-stop "$MOTORE_PKG"
 	# Da Office con l'interruttore acceso: l'extra arriva al motore (registro «macro: accese»).
 	adb shell "$RUN_AS $PKG mkdir -p shared_prefs"

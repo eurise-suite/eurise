@@ -11,6 +11,7 @@ questa no. Due correzioni:
 1. drainQueue salta il filtro dei test su mobile, come fanno le altre chiamate;
 2. UnitKit::get() su mobile, se la tabella è vuota, restituisce un UnitKit vuoto (nessun test, tutti i filtri spenti)
    invece di leggere fuori dalla memoria: rete di sicurezza per chiamate simili in versioni future.
+Poi (12 dicembre 2026) il livello di sicurezza delle macro su Android, scelto da Office a ogni apertura (sotto).
 Ogni sostituzione deve riuscire: se Collabora cambia quelle righe, lo script si ferma e lo dice.
 """
 import sys
@@ -34,6 +35,32 @@ patch(
     "kit/Kit.cpp",
     "    if (UnitKit::get().filterDrainQueue())\n",
     "    if (!Util::isMobileApp() && UnitKit::get().filterDrainQueue())\n",
+)
+
+# Macro nei documenti (decisione del proprietario, 8 dicembre 2026: spente di base, interruttore in Office). Sul motore
+# Android LibreOffice ignora EnableMacrosExecution (desktop/source/lib/init.cxx: MacroExecMode::USE_CONFIG) e a ogni
+# apertura fissa il livello di sicurezza delle macro con il MacroSecurityLevel delle opzioni (SetMacroSecurityLevel);
+# COOLWSD mette 1, «medio»: chiede e, con un sì, le fa partire. Sul telefono il livello lo sceglie Office, documento per
+# documento: il guscio (EuriseSuite.macroPolicy) scrive EURISE_MACRO_SECURITY_LEVEL prima di ogni apertura, 1 solo se
+# l'interruttore è acceso; in ogni altro caso (variabile assente o diversa) 3, «molto alto»: partono solo le macro dei
+# percorsi fidati (SecureURL, vuoto sul motore), firmate o no, senza avviso (sfx2 adjustMacroMode, FROM_LIST_NO_WARN).
+patch(
+    "kit/Kit.cpp",
+    "    if (!macroSecurityLevel.empty())\n"
+    "        options += \",MacroSecurityLevel=\" + macroSecurityLevel;\n",
+    "#ifdef __ANDROID__\n"
+    "    {\n"
+    "        // Eurise: il livello lo sceglie Office (EuriseSuite.macroPolicy); senza scelta, macro spente (3).\n"
+    "        (void)macroSecurityLevel;\n"
+    "        const char* euriseLevel = std::getenv(\"EURISE_MACRO_SECURITY_LEVEL\");\n"
+    "        const bool euriseAsk = euriseLevel != nullptr && std::string(euriseLevel) == \"1\";\n"
+    "        options += euriseAsk ? \",MacroSecurityLevel=1\" : \",MacroSecurityLevel=3\";\n"
+    "        LOG_INF(\"Eurise: MacroSecurityLevel=\" << (euriseAsk ? 1 : 3));\n"
+    "    }\n"
+    "#else\n"
+    "    if (!macroSecurityLevel.empty())\n"
+    "        options += \",MacroSecurityLevel=\" + macroSecurityLevel;\n"
+    "#endif\n",
 )
 
 patch(
