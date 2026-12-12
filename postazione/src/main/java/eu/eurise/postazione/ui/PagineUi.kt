@@ -256,7 +256,9 @@ internal fun GrigliaCaselle(
     val riquadri = remember(id) { HashMap<Int, androidx.compose.ui.geometry.Rect>() }
     val posti = colonne * d.righe
     // Il + resta nell'ultima casella: sulle pagine sempre, sulla Home solo se c'è posto nelle righe scelte (o è vuota).
-    val voci: List<Casella?> = if (sempreIlPiu || lista.size < posti || lista.isEmpty()) lista + null else lista
+    // Niente casella col + tra le icone (proprietario, 12 dicembre 2026): si aggiunge dal menu di un'icona (pressione
+    // lunga) o, a griglia vuota, dalla scritta discreta.
+    val voci: List<Casella?> = if (lista.isEmpty()) lista + null else lista
     // Letto al momento (non dalla composizione in cui è partito il gesto): dove sta il dito adesso.
     val trova: () -> Pair<Int, Boolean>? = {
         riquadri.entries.firstOrNull { (_, r) -> r.contains(dito) }?.let { (i, r) ->
@@ -332,13 +334,8 @@ internal fun GrigliaCaselle(
                             contentAlignment = Alignment.Center,
                         ) {
                             when (c) {
-                                null -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Box(Modifier.size(lato).border(1.5.dp, testo.copy(alpha = 0.45f), CircleShape), contentAlignment = Alignment.Center) {
-                                        Icon(EuriseIcons.plus(), stringResource(R.string.aggiungi_app), Modifier.size(lato * 0.42f), tint = testo.copy(alpha = 0.85f))
-                                    }
-                                    if (d.nomi) Text(stringResource(R.string.aggiungi_app), color = testo.copy(alpha = 0.85f), fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 5.dp))
-                                }
+                                null -> Text(stringResource(R.string.aggiungi_app), color = testo.copy(alpha = 0.7f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                    maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                                 is Casella.App -> TesseraApp(model, c.chiave, col, testo, dimensione = lato, nomi = d.nomi, gesti = false)
                                 is Casella.Cartella -> TesseraCartella(model, c, col, d, testo, lato, gesti = false, evidenziata = sopra && sotto?.second == true)
                             }
@@ -350,6 +347,7 @@ internal fun GrigliaCaselle(
                                 when (c) {
                                     null -> voce(stringResource(R.string.aggiungi_app)) { onAggiungi(null) }
                                     is Casella.App -> {
+                                        voce(stringResource(R.string.aggiungi_app) + "…") { onAggiungi(null) }
                                         voce(stringResource(R.string.b_prima)) { model.spostaInPagina(id, c.id, -1) }
                                         voce(stringResource(R.string.b_dopo)) { model.spostaInPagina(id, c.id, 1) }
                                         voce(stringResource(R.string.pg_cartella_nuova)) { cartellaPer = c.chiave }
@@ -357,6 +355,7 @@ internal fun GrigliaCaselle(
                                         voce(stringResource(if (Griglia.eHome(id)) R.string.pg_togli_home else R.string.pg_togli_app)) { model.togliDaPagina(id, c.chiave) }
                                     }
                                     is Casella.Cartella -> {
+                                        voce(stringResource(R.string.aggiungi_app) + "…") { onAggiungi(null) }
                                         voce(stringResource(R.string.b_prima)) { model.spostaInPagina(id, c.id, -1) }
                                         voce(stringResource(R.string.b_dopo)) { model.spostaInPagina(id, c.id, 1) }
                                         voce(stringResource(R.string.lg_rinomina)) { rinomina = c.id }
@@ -474,7 +473,7 @@ private fun CartellaAperta(
         text = {
             // Niente griglie pigre dentro un dialogo (misure intrinseche): righe semplici.
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                (c.chiavi + listOf<String?>(null)).chunked(perRiga).forEach { riga ->
+                c.chiavi.map<String, String?> { it }.chunked(perRiga).forEach { riga ->
                     Row(Modifier.fillMaxWidth()) {
                         riga.forEach { k ->
                             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
@@ -504,7 +503,12 @@ private fun CartellaAperta(
             }
         },
         confirmButton = { TextButton(onChiudi) { Text(stringResource(R.string.imp_fatto)) } },
-        dismissButton = { TextButton(onRinomina) { Text(stringResource(R.string.lg_rinomina)) } },
+        dismissButton = {
+            Row {
+                TextButton(onAggiungi) { Text(stringResource(R.string.aggiungi_app)) }
+                TextButton(onRinomina) { Text(stringResource(R.string.lg_rinomina)) }
+            }
+        },
     )
 }
 
@@ -560,10 +564,10 @@ internal fun BollaMieApp(model: PostazioneModel, id: String, col: Colori, onAggi
     var menu by remember { mutableStateOf<String?>(null) }
     val posti = d.colonne * d.righe
     val mostrate: List<String?> = (if (tutte) chiavi else chiavi.take(posti)).let { v ->
-        // Il + sta nell'ultima casella libera; con la bolla piena lo si trova aprendo «Tutte».
-        if (tutte || v.size < posti) v + null else v
+        // Niente casella col + (12 dicembre 2026): «Aggiungi un'app» sta nel menu di ogni icona (pressione lunga).
+        v
     }
-    if (chiavi.isEmpty()) Text(stringResource(R.string.b_mie_app_vuota), color = col.sotto, fontSize = 13.sp)
+    if (chiavi.isEmpty()) Text(stringResource(R.string.b_mie_app_vuota), color = col.sotto, fontSize = 13.sp, modifier = Modifier.clickable { onAggiungi() }.padding(vertical = 6.dp))
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val cella = maxWidth / d.colonne
         val lato = d.icona.dp.coerceAtMost(cella - 10.dp).coerceAtLeast(24.dp)
@@ -585,6 +589,7 @@ internal fun BollaMieApp(model: PostazioneModel, id: String, col: Colori, onAggi
                                 )
                                 DropdownMenu(menu == k, onDismissRequest = { menu = null }) {
                                     val voce: @Composable (String, () -> Unit) -> Unit = { t, fai -> DropdownMenuItem(text = { Text(t) }, onClick = { menu = null; fai() }) }
+                                    voce(stringResource(R.string.aggiungi_app) + "…") { onAggiungi() }
                                     voce(stringResource(R.string.b_prima)) { model.spostaInPagina(id, k, -1) }
                                     voce(stringResource(R.string.b_dopo)) { model.spostaInPagina(id, k, 1) }
                                     voce(stringResource(R.string.b_mie_app_togli)) { model.togliDaPagina(id, k) }
