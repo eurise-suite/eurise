@@ -15,7 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.ClipOp
-import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -45,13 +47,14 @@ import eu.eurise.core.designsystem.theme.EuriseThemeExtras
 private fun Modifier.outerShadow(shape: Shape, color: Color, blur: Dp, dy: Dp): Modifier = drawWithCache {
     val outline = shape.createOutline(size, layoutDirection, this)
     val path = Path().apply { addOutline(outline) }
-    val paint = Paint().apply {
-        this.color = Color.Transparent
-        asFrameworkPaint().setShadowLayer(blur.toPx(), 0f, dy.toPx(), color.toArgb())
+    val androidPath = path.asAndroidPath()
+    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        this.color = android.graphics.Color.TRANSPARENT
+        setShadowLayer(blur.toPx(), 0f, dy.toPx(), color.toArgb())
     }
     onDrawBehind {
         if (Build.VERSION.SDK_INT >= 28) clipPath(path, ClipOp.Difference) {
-            drawIntoCanvas { it.drawPath(path, paint) }
+            drawIntoCanvas { it.nativeCanvas.drawPath(androidPath, paint) }
         }
     }
 }
