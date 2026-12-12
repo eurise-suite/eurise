@@ -3,9 +3,11 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 12 dicembre 2026)
-- **In attesa del proprietario**: il giudizio sulla pagina **«F2 · Seta compatta»** (Seta con le schede compatte di
-  Ardesia, testata senza colore, tasti senza contorno) per il design unico della suite (tela «Eurise · un solo design»,
-  sezione in fondo). Finché non sceglie, nessun codice di interfaccia si tocca per questo lavoro.
+- **In prova dal proprietario (design unico)**: giro **1377** del ramo `prova-design`, pubblicato nella pre-release
+  **`apk-prova-design`** (non in `apk-prova`, che resta al 1357 con Mappe 148). Proposta F2 portata nel codice per
+  **Agenda e Postazione** (più base comune in tutta la suite); il ramo **non è unito a `brand`**. Si installa sopra
+  (stessa chiave di prova, numero più alto: 1477). Per tornare indietro **non si disinstalla**: si ripubblica `brand`
+  con un numero più alto. Dettagli nella sezione in fondo «Design unico nel codice».
 - **Ultimo giro pubblicato**: **1357** con **Mappe 148** (12 dicembre: Android Auto senza la bolla del meteo, colonna in
   alto a sinistra; vedi in fondo). Prima: 1357 (9 dicembre: Postazione con il **tema delle icone**, richiesta del proprietario). **Prossimo**: macro di Office con la strada trovata (`MacroSecurityLevel=3` a ogni apertura, piano in
   `docs/stato/OFFICE.md`), poi gli esiti delle prove sul telefono dei giri 1327, 1334, 1355 e 1357 (chiesti al
@@ -1625,3 +1627,27 @@ né telemetria trovata.
   spuntare e superfici blu senza filo di luce né anello, solo ombra morbida tutt'intorno (di notte anche le schede).
   Le schermate nascono da uno script che trasforma quelle di Ardesia (fuori dal repository, come le altre tavole).
   In attesa del giudizio su F2; nessun codice toccato.
+
+### Design unico nel codice: Agenda e Postazione in prova (12 dicembre 2026, notte, giro 1377 su `prova-design`)
+- Il proprietario ha scelto la proposta **F2** (tela «Eurise · un solo design», pagina «★ Proposta definitiva (F2)») e
+  ha chiesto gli APK. Lavoro sul ramo **`prova-design`** (da `brand`), pubblicato in **`apk-prova-design`** con
+  `apk-prova.yml` (nuovo ingresso `release`; stessa rifirma con `.github/scripts/firma-prova.sh`). `apk-prova` non
+  cambia. **Nessun permesso, nessun componente esportato, nessuna libreria, nessuna modifica alla firma.**
+- **Base comune** (`core/designsystem`): accento blu (`Accento`), superfici satinate senza bordi con ombra solo esterna
+  (`Modifier.satin`, `accentSatin`, `ground` in `component/Satin.kt`), cerchi da spuntare piatti (`EuriseCheck`), menù
+  di vetro (`EuriseMenu` al posto di `DropdownMenu`, Tastiera esclusa), `FilterPill` scelta = capsula chiara con testo in
+  accento (il blu pieno resta all'azione principale), barra delle sezioni con la scritta solo sotto la sezione attiva,
+  testata del giorno `DayHead` e trama del fondo `GroundPattern` (`component/Ground.kt`).
+- **Agenda**: testata nuova (numero grande e leggero, giorno, mese · anno · settimana, «346° giorno» a lato, meteo in
+  una capsula, massima sotto); fondo sfumato e trama che sfuma verso l'intestazione. **Attività, Note, Orologio**: fondo e
+  trama. **Calendario**: tocco sul mese → calendario mensile da scorrere (`MonthPicker.kt`); niente trama.
+- **Postazione**: stessa testata; dock alta 52 dp (era 66), icone tutte nello stesso inchiostro, lente senza riquadro nel
+  colore d'accento; tolta la casella col +, «Aggiungi un'app…» nel menù di ogni icona. Niente trama (il fondo è il cielo).
+  **Tolto dalla testata** (da dire al proprietario): vento, percepita e pollini; restano nella bolla «Meteo» e nella
+  sezione Meteo, a un tocco dalla capsula. Tolta da Aspetto della Scrivania la scelta del numero dell'Agenda.
+- **Verificato sull'emulatore** (`screenshots.yml`, ramo `schermate`, commit 27acb9a): Agenda giorno e notte, Postazione
+  giorno e notte, Attività, Note, Orologio, Calendario con il pop-up del mese. **Non verificato**: un menù di vetro
+  aperto (la schermata prevista ha aperto «Elenchi»), la sfocatura dietro i menù (l'emulatore non la fa), il telefono vero.
+- **Ancora diverso dalle tavole**: linguette della Postazione (restano a cartellina), bolle e foglio della Postazione
+  (colori loro), fogli dal basso e dialoghi senza vetro, le altre app solo con la base comune.
+- **Macro di Office**: restano sul ramo `prova-sicurezza`, non pubblicate (fase «da-office» della prova da chiarire).

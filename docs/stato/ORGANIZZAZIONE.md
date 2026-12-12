@@ -959,3 +959,10 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
   (preferenza `tema.icone`; pacchetto tolto → bolle). Test `TemaIconeTest`.
 - Parte comune toccata: `core/designsystem/.../icon/IconPacks.kt` (lettura dei pacchetti, prima in
   `feature/launcher/.../apps/IconThemes.kt`, che ora la usa). La Scrivania non cambia comportamento.
+
+### Design unico, in prova su `prova-design` (12 dicembre 2026, giro 1377, fatto dal progetto Sicurezza)
+- Agenda e Postazione: testata nuova (`DayHead` in `core/designsystem`), meteo in una capsula; dalla testata della
+  Postazione escono vento, percepita e pollini (restano nella bolla «Meteo»). Dock della Postazione più bassa (52 dp),
+  icone in un solo inchiostro, lente nel colore d'accento. Attività, Note, Orologio e Agenda con fondo sfumato e trama
+  (`GroundPattern`); Calendario con il pop-up del mese. Capsule dei filtri chiare, scritta della barra solo sulla sezione
+  attiva. Non unito a `brand`: si decide dopo la prova del proprietario. Dettagli in `docs/SICUREZZA.md`.
