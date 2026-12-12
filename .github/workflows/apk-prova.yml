@@ -17,6 +17,9 @@ on:
       mappe_run:
         description: "Id del giro di Eurise Mappe (vuoto = ultimo riuscito su prova-mappe o brand)"
         required: false
+      office_run:
+        description: "Id del giro di office-app per il motore di Office (vuoto = ultimo riuscito su prova-office o brand)"
+        required: false
 
 permissions:
   contents: write
@@ -36,6 +39,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.inputs.run_id }}
           MAPPE_RUN: ${{ github.event.inputs.mappe_run }}
+          OFFICE_RUN: ${{ github.event.inputs.office_run }}
         run: |
           id="$RUN_ID"
           if [ -z "$id" ]; then
@@ -50,9 +54,13 @@ jobs:
               --jq '[.workflow_runs[] | select(.head_branch == "prova-mappe" or .head_branch == "brand")][0].id // empty')
           fi
           echo "mappe=$mappe" >> "$GITHUB_OUTPUT"
-          # Motore di Office (APK compagno): l'ultimo giro riuscito di office-app su prova-office o brand.
-          office=$(gh api "repos/${{ github.repository }}/actions/workflows/office-app.yml/runs?status=success&per_page=30" \
-            --jq '[.workflow_runs[] | select(.head_branch == "prova-office" or .head_branch == "brand")][0].id // empty')
+          # Motore di Office (APK compagno): il giro scelto (per esempio da prova-sicurezza, 12 dicembre 2026), altrimenti
+          # l'ultimo giro riuscito di office-app su prova-office o brand.
+          office="$OFFICE_RUN"
+          if [ -z "$office" ]; then
+            office=$(gh api "repos/${{ github.repository }}/actions/workflows/office-app.yml/runs?status=success&per_page=30" \
+              --jq '[.workflow_runs[] | select(.head_branch == "prova-office" or .head_branch == "brand")][0].id // empty')
+          fi
           echo "office=$office" >> "$GITHUB_OUTPUT"
           echo "num=$num" >> "$GITHUB_OUTPUT"
 
