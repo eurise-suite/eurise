@@ -201,7 +201,7 @@ internal fun CalendarScreen(
         ) {
             // Testata compatta (16 novembre): una riga per mese e comandi, una per le viste; l'Agenda non c'è più,
             // la fa la sezione Oggi.
-            TitleRow(state.anchor, state.today, state.days.contains(state.today), onStep, onToday, onDates, onMedicines)
+            TitleRow(state.anchor, state.today, state.days.contains(state.today), onStep, onToday, onDates, onMedicines, onPick = { onOpenDay(it, false) })
             Spacer(Modifier.height(4.dp))
             GlassSegmented(
                 options = listOf(
@@ -324,19 +324,28 @@ private fun TitleRow(
     onToday: () -> Unit,
     onDates: () -> Unit,
     onMedicines: () -> Unit,
+    onPick: (LocalDate) -> Unit = {},
 ) {
+    // Il mese si tocca: apre il calendario mensile da scorrere (MonthPickerDialog).
+    var picking by remember { mutableStateOf(false) }
+    if (picking) MonthPickerDialog(anchor, today, onPick = { picking = false; onPick(it) }, onDismiss = { picking = false })
     val month = anchor.format(DateTimeFormatter.ofPattern("LLLL", Locale.ITALIAN)).replaceFirstChar { it.titlecase(Locale.ITALIAN) }
     val scheme = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         // Frecce piccole, area di tocco piena: servono anche a TalkBack, che non può scorrere.
         Chevron(EuriseIcons.chevronLeft(), stringResource(R.string.cal_previous)) { onStep(false) }
-        Text(
-            buildString { append(month); append(' ') },
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text("${anchor.year}", style = MaterialTheme.typography.titleLarge, color = scheme.onSurfaceVariant)
+        Row(
+            Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = stringResource(R.string.cal_pick_month)) { picking = true }.padding(horizontal = 4.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                buildString { append(month); append(' ') },
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text("${anchor.year}", style = MaterialTheme.typography.titleLarge, color = scheme.onSurfaceVariant)
+        }
         Chevron(EuriseIcons.chevronRight(), stringResource(R.string.cal_next)) { onStep(true) }
         Spacer(Modifier.weight(1f))
         // Date importanti e Farmaci: due moduli del Calendario.

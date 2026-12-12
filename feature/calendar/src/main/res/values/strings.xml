@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="cal_today">Oggi</string>
+    <string name="cal_pick_month">Scegli il mese</string>
     <string name="cal_previous">Periodo precedente</string>
     <string name="cal_next">Periodo successivo</string>
     <string name="cal_view_day">Giorno</string>
