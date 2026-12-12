@@ -2,7 +2,9 @@
 
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
-### Per ripartire (aggiornato il 9 dicembre 2026)
+### Per ripartire (aggiornato il 12 dicembre 2026)
+- **In attesa del proprietario**: la scelta dello stile per il design unico della suite (tela «Eurise · un solo design»,
+  sezione in fondo). Finché non sceglie, nessun codice di interfaccia si tocca per questo lavoro.
 - **Ultimo giro pubblicato**: **1357** con **Mappe 148** (12 dicembre: Android Auto senza la bolla del meteo, colonna in
   alto a sinistra; vedi in fondo). Prima: 1357 (9 dicembre: Postazione con il **tema delle icone**, richiesta del proprietario). **Prossimo**: macro di Office con la strada trovata (`MacroSecurityLevel=3` a ogni apertura, piano in
   `docs/stato/OFFICE.md`), poi gli esiti delle prove sul telefono dei giri 1327, 1334, 1355 e 1357 (chiesti al
@@ -1594,3 +1596,22 @@ né telemetria trovata.
   nessuna bolla e nessun rimpicciolimento verso l'angolo; la prova è tolta, la causa era in Mappe.
 - Prova sull'emulatore non possibile (Android Auto vuole l'unità di prova di Google): si conferma in auto. Nessun permesso,
   porta o firma cambiati; dati che escono invariati (il meteo usa lo stesso servizio, spento di base).
+
+### Design unico della suite: tavole in attesa della scelta (12 dicembre 2026)
+- Richiesta del proprietario, arrivata in questa chat anche se riguarda tutte le aree: schermate più pulite (le funzioni
+  restano tutte, ma nei menù), un design unico e omogeneo in tutta la suite, sempre opaco satinato e molto leggibile,
+  gli stessi segni ovunque (oggi «Condividi» ha tre aspetti: segno comune nelle app fatte da zero, segni propri o la sola
+  scritta in Fotocamera, Messaggi, Posta, Mappe, Tastiera, Office).
+- Tela «Eurise · un solo design» (https://claude.ai/artifact/JodnkBMkwawzr9oSsTtuQv). Pagina «Basi comuni»: regole (in
+  alto titolo, Cerca e «Altro»; in basso sezioni e azione principale; tre livelli: al massimo quattro azioni in vista,
+  le altre in «Altro» a gruppi, le scelte fatte una volta in Impostazioni), dizionario dei segni con le icone di
+  `EuriseIcons`, colore d'accento, satinato, i sei stili in breve. Poi una pagina per stile (A Perla, B Ardesia, C Lino,
+  D Nebbia, E Porcellana, F Seta), ognuna con 26 schermate (una per app, più il menù «Altro» e le Impostazioni) e due
+  di notte.
+- Già deciso dal proprietario: **accento blu** (il colore preferito nel mondo nei sondaggi; di giorno `#4074C9` →
+  `#2E5AA6`, di notte `#A6C3F7` → `#7FA5E8`, sfumatura leggera ma visibile; testo bianco sopra con contrasto da 4,6 a
+  6,7); **satinato senza bordi netti**, riconoscibile anche colore su colore (sfumatura verticale, filo di luce in alto,
+  ombra larga e morbida, nessun contorno). Il carattere resta Plus Jakarta Sans (nessun peso in più negli APK).
+- Nessun codice toccato. Prossimi passi, dopo la scelta: tavole di dettaglio app per app, poi `core/designsystem`
+  (gettoni dei colori, superfici satinate, barra delle azioni e menù «Altro» comuni) e le app una alla volta, con una
+  riga nei file di stato di ogni area.
