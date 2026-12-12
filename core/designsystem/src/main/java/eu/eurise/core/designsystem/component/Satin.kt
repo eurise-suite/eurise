@@ -48,9 +48,10 @@ private fun Modifier.outerShadow(shape: Shape, color: Color, blur: Dp, dy: Dp): 
     val outline = shape.createOutline(size, layoutDirection, this)
     val path = Path().apply { addOutline(outline) }
     val androidPath = path.asAndroidPath()
+    val shadowArgb = color.toArgb()
     val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
         this.color = android.graphics.Color.TRANSPARENT
-        setShadowLayer(blur.toPx(), 0f, dy.toPx(), color.toArgb())
+        setShadowLayer(blur.toPx(), 0f, dy.toPx(), shadowArgb)
     }
     onDrawBehind {
         if (Build.VERSION.SDK_INT >= 28) clipPath(path, ClipOp.Difference) {
