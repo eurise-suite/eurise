@@ -267,3 +267,22 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
   domanda); si toglie `COOLKITCONFIG_XCU` e il riavvio del motore, perché il livello vale documento per documento. Solo
   `office-app.yml` (circa 25 minuti), il motore non si ricompila. Poi la prova con `office-prova.yml` `macro=true`, con
   i ritagli delle schermate nel registro, e l'interruttore in Impostazioni di Office.
+
+## 12 dicembre 2026 (progetto Eurise Sicurezza): macro spente davvero, interruttore di nuovo in Impostazioni
+- Strada del 9 dicembre messa in pratica. `eurise_online.py` corregge `kit/Kit.cpp` (`Document::load`): su Android il
+  `MacroSecurityLevel` delle opzioni di apertura viene da un valore che il guscio passa con una chiamata JNI
+  (`LOActivity.euriseMacroLevel`, in `androidapp.cpp`), **1** («medio»: il motore chiede prima di farle partire) solo se
+  Office lo chiede, altrimenti **3** («molto alto»: partono solo le macro dei percorsi
+  fidati, che sul motore non ci sono, firmate o no, senza avviso). Una riga nel registro: «Eurise: MacroSecurityLevel=N».
+- `EuriseSuite.macroPolicy` passa il livello prima di ogni apertura («1» solo con l'extra `eu.eurise.extra.MACROS` di
+  Office; LOActivity ha il permesso della suite) e toglie il vecchio `eurise-kit.xcu`. Il livello vale documento per
+  documento: tolti `COOLKITCONFIG_XCU`, il riavvio del motore, il ricevitore `EuriseSuite$Macros` e `Engine.macrosChanged`.
+- Office: l'interruttore «Macro nei documenti» torna in Impostazioni (spento di base; accenderlo passa dalla spiegazione
+  con le tacche, spegnerlo vale subito). Vale dal documento che si apre dopo.
+- Prova (`office-prova.yml` con `macro=true`): riconosce l'avviso di Collabora dalla schermata (i pulsanti blu scuri) e
+  prova prima (motore pubblicato), spente, accese, spente nello stesso processo del motore subito dopo un documento con
+  le macro accese, e da Office con l'interruttore acceso.
+- Prima prova (motore 73, con la variabile d'ambiente): spente sì; accese no, il kit leggeva sempre 3 (sull'emulatore
+  l'ambiente di Java non è quello del codice nativo tradotto: forse anche il motivo del fallimento di
+  `COOLKITCONFIG_XCU` l'8 dicembre, non verificato). Da qui la chiamata JNI. Da ricontrollare anche «da Office con
+  l'interruttore acceso», che nella prima prova non ha aperto il motore.

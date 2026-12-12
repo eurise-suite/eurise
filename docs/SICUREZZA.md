@@ -3,8 +3,8 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 12 dicembre 2026)
-- **In attesa del proprietario**: il giudizio sulla pagina **«F2 · Seta compatta»** (Seta con le schede compatte di
-  Ardesia, testata senza colore, tasti senza contorno) per il design unico della suite (tela «Eurise · un solo design»,
+- **In attesa del proprietario**: il giudizio sulla pagina **«★ Proposta definitiva (F2)»** (Seta compatta su fondo Perla,
+  tutte le schermate dall'app vera). **In corso**: macro di Office, seconda prova dopo la correzione JNI (sezione in fondo) per il design unico della suite (tela «Eurise · un solo design»,
   sezione in fondo). Finché non sceglie, nessun codice di interfaccia si tocca per questo lavoro.
 - **Ultimo giro pubblicato**: **1357** con **Mappe 148** (12 dicembre: Android Auto senza la bolla del meteo, colonna in
   alto a sinistra; vedi in fondo). Prima: 1357 (9 dicembre: Postazione con il **tema delle icone**, richiesta del proprietario). **Prossimo**: macro di Office con la strada trovata (`MacroSecurityLevel=3` a ogni apertura, piano in
@@ -1625,3 +1625,20 @@ né telemetria trovata.
   spuntare e superfici blu senza filo di luce né anello, solo ombra morbida tutt'intorno (di notte anche le schede).
   Le schermate nascono da uno script che trasforma quelle di Ardesia (fuori dal repository, come le altre tavole).
   In attesa del giudizio su F2; nessun codice toccato.
+- **Seconda e terza risposta** (stessa sera): uniformare non deve togliere funzioni (nella Postazione le tavole ne
+  avevano perse molte: erano campioni di stile, non disegnati sulle schermate vere); fondo Perla (#F4F4F1) con sfumatura
+  solo di chiaro-scuro, senza virare; cerchi da spuntare piatti, solo contorno, che si colorano con la spunta. Poi:
+  revisione e versione completa. Fatto sulla pagina **«★ Proposta definitiva (F2)»** (30 schermate): tutte ridisegnate
+  dall'app vera (ramo `schermate` dell'emulatore per l'app Eurise e la Postazione, codice e stringhe per le app
+  separate); restano campioni solo «Impostazioni» e il menù «Altro». **Regola nuova**: una tavola parte sempre dalla
+  schermata vera; lo stile cambia l'aspetto, mai il contenuto. In attesa del giudizio; nessun codice di interfaccia toccato.
+
+### Office, macro spente davvero: 12 dicembre 2026, sera (in prova)
+- Il livello di sicurezza delle macro si sceglie a ogni apertura (3 = spente senza avviso, 1 = il motore chiede), dettagli in
+  `docs/stato/OFFICE.md`. Prima prova sull'emulatore (motore 73): **spente funziona** (nessun avviso, nessuna macro, anche
+  subito dopo un documento con le macro accese, stesso processo); **accese non arrivava al motore** (l'ambiente scritto da
+  Java non è quello del codice nativo sull'emulatore). Corretto con una chiamata JNI (`LOActivity.euriseMacroLevel`); il
+  motore si ricompila, poi la prova si ripete. Non ancora pubblicato in apk-prova. Nessun cambio di firma né di permessi;
+  tolto il ricevitore `EuriseSuite$Macros` (una porta in meno).
+- `apk-prova.yml`: input `office_run` per pubblicare il motore da un giro scelto.
+
