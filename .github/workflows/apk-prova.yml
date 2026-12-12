@@ -17,6 +17,10 @@ on:
       mappe_run:
         description: "Id del giro di Eurise Mappe (vuoto = ultimo riuscito su prova-mappe o brand)"
         required: false
+      release:
+        description: "Pre-release dove pubblicare (apk-prova di base; un altro nome, per esempio apk-prova-design, lascia apk-prova com'è)"
+        required: false
+        default: apk-prova
       office_run:
         description: "Id del giro di office-app per il motore di Office (vuoto = ultimo riuscito su prova-office o brand)"
         required: false
@@ -91,7 +95,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EURISE_PROVA_KEYSTORE: ${{ secrets.EURISE_PROVA_KEYSTORE }}
           EURISE_PROVA_PASSWORD: ${{ secrets.EURISE_PROVA_PASSWORD }}
+          REL: ${{ github.event.inputs.release || 'apk-prova' }}
         run: |
+          case "$REL" in apk-prova|apk-prova-[a-z]*) ;; *) echo "::error::nome della pre-release non valido"; exit 1;; esac
           mkdir apk
           # Di Mappe solo la variante di prova: un giro «ufficiale» (eurise-mappe-ufficiale.apk) non arriva mai qui.
           if find artefatti/mappe -name '*.apk' ! -name 'eurise-mappe-debug.apk' 2>/dev/null | grep -q .; then
@@ -112,11 +118,11 @@ jobs:
           find artefatti -name 'eurise-linux.tar.gz' -exec cp {} apk/ \;
           find artefatti -name 'eurise-linux.flatpak' -exec cp {} apk/ \;
           ls -la apk
-          gh release delete apk-prova -R "${{ github.repository }}" --yes --cleanup-tag 2>/dev/null || true
-          gh release create apk-prova apk/* -R "${{ github.repository }}" --prerelease --target "${{ github.sha }}" \
+          gh release delete "$REL" -R "${{ github.repository }}" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$REL" apk/* -R "${{ github.repository }}" --prerelease --target "${{ github.sha }}" \
             --title "APK di prova (giro ${{ steps.giro.outputs.num }})" \
             --notes "APK di prova (firmati con la chiave di prova nuova, con rotazione dalla vecchia) del giro ${{ steps.giro.outputs.num }} di Compila. Si sovrascrive a ogni pubblicazione."
           # A volte la release resta in bozza (16 novembre: i link davano 404): la si rende pubblica e si controlla.
-          gh release edit apk-prova -R "${{ github.repository }}" --draft=false --prerelease
+          gh release edit "$REL" -R "${{ github.repository }}" --draft=false --prerelease
           sleep 5
-          test "$(gh release view apk-prova -R "${{ github.repository }}" --json isDraft --jq .isDraft)" = "false"
+          test "$(gh release view "$REL" -R "${{ github.repository }}" --json isDraft --jq .isDraft)" = "false"
