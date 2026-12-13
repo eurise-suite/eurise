@@ -1,5 +1,6 @@
 package eu.eurise.postazione.ui
 
+import androidx.compose.ui.draw.shadow
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.animateContentSize
@@ -114,8 +115,9 @@ fun FoglioBolle(
 ) {
     val stato = remember(l.id) { LazyListState() }
     LaunchedEffect(giri, l.id) { stato.scrollToItem(0) }
-    val prima = model.linguette.firstOrNull()?.id == l.id
-    val forma = RoundedCornerShape(topStart = if (prima) 0.dp else 22.dp, topEnd = 22.dp, bottomStart = 22.dp, bottomEnd = 22.dp)
+    // Design unico (tavola F2 · Postazione): niente foglio dietro le bolle, stanno sul cielo; il ritaglio resta perché una
+    // bolla tagliata in fondo non esca dagli angoli.
+    val forma = RoundedCornerShape(22.dp)
     val bolle = model.bolleDi(l)
     var aggiungi by remember { mutableStateOf(false) }
     // Il «+» accanto alle linguette chiede «Aggiungi una bolla»: si apre la scelta, già in modifica.
@@ -124,8 +126,8 @@ fun FoglioBolle(
     LazyColumn(
         // Ritagliato con la sua forma: una bolla tagliata dal bordo in basso non esce più dagli angoli tondi (prova del
         // proprietario, 8 dicembre 2026: angolo bianco squadrato sotto «Da rispondere»).
-        modifier.fillMaxWidth().imePadding().padding(horizontal = 10.dp).clip(forma).background(col.foglio), state = stato,
-        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
+        modifier.fillMaxWidth().imePadding().padding(horizontal = 12.dp).clip(forma), state = stato,
+        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (!model.giornata.collegata) item { Box(Modifier.background(col.bolla, RoundedCornerShape(18.dp)).padding(12.dp)) { Nota(stringResource(R.string.senza_eurise), col) } }
@@ -204,7 +206,9 @@ private fun BollaVista(
     val haptic = LocalHapticFeedback.current
     Box(modifier) {
         Column(
-            Modifier.fillMaxWidth().then(if (modifica) Modifier.fillMaxHeight() else Modifier).background(col.bolla, RoundedCornerShape(18.dp))
+            Modifier.fillMaxWidth().then(if (modifica) Modifier.fillMaxHeight() else Modifier)
+                .shadow(4.dp, RoundedCornerShape(22.dp), clip = false, ambientColor = Color(0x2E1E1D1B), spotColor = Color(0x2E1E1D1B))
+                .background(col.bolla, RoundedCornerShape(22.dp))
                 .padding(horizontal = 12.dp, vertical = 11.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -221,7 +225,7 @@ private fun BollaVista(
             if (modifica) Spacer(Modifier.height(30.dp))
         }
         if (modifica) {
-            Box(Modifier.matchParentSize().background(col.accento.copy(alpha = 0.06f), RoundedCornerShape(18.dp)))
+            Box(Modifier.matchParentSize().background(col.accento.copy(alpha = 0.06f), RoundedCornerShape(22.dp)))
             Box(
                 Modifier.align(Alignment.TopStart).offset((-6).dp, (-6).dp).size(26.dp).background(Color(0xFF1C1D20), CircleShape).clickable { model.togliBolla(l, b.tipo) },
                 contentAlignment = Alignment.Center,

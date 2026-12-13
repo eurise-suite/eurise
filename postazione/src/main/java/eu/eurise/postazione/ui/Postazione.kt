@@ -1,5 +1,6 @@
 package eu.eurise.postazione.ui
 
+import androidx.compose.ui.draw.shadow
 import eu.eurise.core.designsystem.component.EuriseMenu
 import android.content.Intent
 import android.net.Uri
@@ -372,7 +373,9 @@ private fun Testata(model: PostazioneModel, colore: Color, modifier: Modifier) {
     val tinta = when (tipo) {
         eu.eurise.core.suite.Giorno.Tipo.Feriale -> colore
         eu.eurise.core.suite.Giorno.Tipo.Prefestivo -> if (scuro) Color(0xFF9BC2AB) else Color(0xFF4F6B5A)
-        eu.eurise.core.suite.Giorno.Tipo.Festivo -> if (scuro) Color(0xFFE29AA3) else Color(0xFF8C2F39)
+        // Domeniche e feste in rosso amaranto (proprietario, 13 dicembre 2026: niente rosa pallido). Sul cielo scuro
+        // un amaranto più acceso, perché quello pieno sparirebbe sul blu della sera.
+        eu.eurise.core.suite.Giorno.Tipo.Festivo -> if (scuro) Color(0xFFD63A55) else Color(0xFF8C2F39)
     }
     val massima = remember(oggi) { eu.eurise.core.suite.Giorno.massima(oggi) }
     val schema = MaterialTheme.colorScheme
@@ -500,8 +503,8 @@ private fun Linguette(model: PostazioneModel, col: Colori, suCielo: Color, onBol
     var tipo by remember { mutableStateOf<Linguetta?>(null) }
     var nuova by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
-    Row(Modifier.fillMaxWidth().padding(start = 10.dp), verticalAlignment = Alignment.Bottom) {
-        Row(Modifier.weight(1f).restaNellaFila().horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.Bottom) {
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f).restaNellaFila().horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
             model.linguette.forEachIndexed { i, l ->
                 val nome = nomeLinguetta(l)
                 val tocco = Modifier.combinedClickable(
@@ -509,22 +512,18 @@ private fun Linguette(model: PostazioneModel, col: Colori, suCielo: Color, onBol
                     onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); menu = l },
                 )
                 Box {
+                    // Design unico (tavola F2 · Postazione): la scheda aperta è una capsula di vetro chiara, le altre
+                    // solo il nome sul cielo; le bolle stanno direttamente sul cielo, senza il foglio a cartellina.
                     if (l.id == attiva.id) {
-                        val prima = i == 0
                         Box(
-                            Modifier.padding(start = if (prima) 0.dp else 6.dp, end = 6.dp).height(40.dp)
-                                .drawBehind {
-                                    // I «piedi» concavi della linguetta: il foglio e la linguetta sono un pezzo solo.
-                                    val r = 10.dp.toPx(); val w = size.width; val h = size.height
-                                    drawPath(Path().apply { moveTo(w, h - r); quadraticTo(w, h, w + r, h); lineTo(w, h); close() }, col.foglio)
-                                    if (!prima) drawPath(Path().apply { moveTo(0f, h - r); quadraticTo(0f, h, -r, h); lineTo(0f, h); close() }, col.foglio)
-                                }
-                                .background(col.foglio, RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+                            Modifier.padding(end = 4.dp).height(36.dp)
+                                .shadow(3.dp, CircleShape, clip = false, ambientColor = Color(0x331E1D1B), spotColor = Color(0x331E1D1B))
+                                .background(col.bolla, CircleShape)
                                 .then(tocco).padding(horizontal = 16.dp),
                             contentAlignment = Alignment.Center,
-                        ) { Text(nome, color = suCielo, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
+                        ) { Text(nome, color = col.inchiostro, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
                     } else {
-                        Box(Modifier.height(36.dp).then(tocco).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.height(36.dp).then(tocco).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
                             Text(nome, color = suCielo.copy(alpha = 0.85f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                     }
@@ -544,9 +543,11 @@ private fun Linguette(model: PostazioneModel, col: Colori, suCielo: Color, onBol
             // Il «+»: aggiungere una bolla a questa scheda, sistemare le bolle o aggiungere una scheda.
             Box {
                 Box(
-                    Modifier.padding(start = 2.dp, bottom = 5.dp).size(32.dp).background(col.foglio, CircleShape).clickable { piu = true },
+                    Modifier.padding(start = 4.dp).size(32.dp)
+                        .shadow(3.dp, CircleShape, clip = false, ambientColor = Color(0x331E1D1B), spotColor = Color(0x331E1D1B))
+                        .background(col.bolla, CircleShape).clickable { piu = true },
                     contentAlignment = Alignment.Center,
-                ) { Icon(EuriseIcons.plus(), stringResource(R.string.b_aggiungi), Modifier.size(15.dp), tint = suCielo) }
+                ) { Icon(EuriseIcons.plus(), stringResource(R.string.b_aggiungi), Modifier.size(15.dp), tint = col.inchiostro) }
                 EuriseMenu(piu, onDismissRequest = { piu = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.b_aggiungi_a, nomeLinguetta(attiva))) },
@@ -560,7 +561,7 @@ private fun Linguette(model: PostazioneModel, col: Colori, suCielo: Color, onBol
             }
         }
         Row(
-            Modifier.padding(start = 8.dp, end = 14.dp, bottom = 11.dp).clickable { model.tornaAutomatica() },
+            Modifier.padding(start = 8.dp, end = 16.dp).clickable { model.tornaAutomatica() },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(6.dp).background(suCielo.copy(alpha = 0.9f), CircleShape))

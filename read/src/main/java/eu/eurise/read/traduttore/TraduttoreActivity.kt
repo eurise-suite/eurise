@@ -1,5 +1,7 @@
 package eu.eurise.read.traduttore
 
+import eu.eurise.core.designsystem.component.satin
+import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.EuriseMenu
 import android.Manifest
 import android.content.ClipData
@@ -375,16 +377,17 @@ private fun Traduttore(arrivo: MutableState<TraduttoreActivity.Arrivo?>) {
         }
         onDispose { barre?.show(WindowInsetsCompat.Type.systemBars()) }
     }
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().then(if (pieno) Modifier else Modifier.ground())) {
     Row(Modifier.fillMaxSize()) {
     if (orizzontale && sinistra && !pieno) Column(Modifier.width(320.dp).fillMaxHeight(), verticalArrangement = Arrangement.Bottom) { comandi() }
     Column(Modifier.weight(1f).fillMaxHeight()) {
-        if (!pieno) Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = if (orizzontale) 0.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.trd_titolo), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-            Icon(
-                EuriseIcons.download(), stringResource(R.string.trd_lingue),
-                Modifier.size(44.dp).clip(CircleShape).clickable { context.startActivity(Intent(context, TranslateActivity::class.java)) }.padding(11.dp),
-            )
+        // Design unico: titolo grande e le lingue in un tasto tondo di vetro.
+        if (!pieno) eu.eurise.core.designsystem.component.ScreenTitle(
+            stringResource(R.string.trd_titolo), null, Modifier.padding(top = if (orizzontale) 0.dp else 8.dp),
+        ) {
+            eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.download(), stringResource(R.string.trd_lingue), onClick = {
+                context.startActivity(Intent(context, TranslateActivity::class.java))
+            })
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (pronte.size < 2) {
@@ -399,7 +402,7 @@ private fun Traduttore(arrivo: MutableState<TraduttoreActivity.Arrivo?>) {
                         label = { Text(nome(da)) }, textStyle = MaterialTheme.typography.titleMedium,
                     )
                     if (tradotto.isNotEmpty()) {
-                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp)) {
+                        Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(24.dp)).padding(16.dp)) {
                             Text(nome(a), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                             SelectionContainer { Text(tradotto, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 6.dp)) }
                             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {

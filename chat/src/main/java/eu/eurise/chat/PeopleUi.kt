@@ -273,7 +273,7 @@ internal fun PersonScreen(model: ChatModel, actions: ChatActions) {
 
     Column(Modifier.fillMaxSize().ground().statusBarsPadding().windowInsetsPadding(WindowInsets.ime)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            RoundIcon(EuriseIcons.chevronLeft(2.2f), stringResource(R.string.ch_back), flat = true) { uni.close() }
+            RoundIcon(EuriseIcons.chevronLeft(2.2f), stringResource(R.string.ch_back)) { uni.close() }
             val tint = tintFor(who.key)
             Box(Modifier.size(38.dp).clip(CircleShape).background(tint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
                 Text(initials(who.name), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = tint)

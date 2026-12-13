@@ -766,27 +766,28 @@ private fun Conversation(model: ChatModel, actions: ChatActions, roomId: String,
             else if (group && model.pendingStop != null) 8 else 0) }
         LaunchedEffect(roomId) { if (group) model.usePending(roomId) }
         LaunchedEffect(openTab) { if (openTab >= 0) { tab = openTab; openTab = -1 } }
-        if (group) Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Chip(stringResource(R.string.ex_tab_messages), selected = tab == 0) { tab = 0 }
-            Chip(stringResource(R.string.ex_tab_expenses), selected = tab == 1) { tab = 1 }
+        // Design unico (tavola F2 · Chat): le sezioni del gruppo in una capsula di vetro.
+        if (group) eu.eurise.core.designsystem.component.FilterGroup(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+            eu.eurise.core.designsystem.component.FilterPill(stringResource(R.string.ex_tab_messages), null, tab == 0) { tab = 0 }
+            eu.eurise.core.designsystem.component.FilterPill(stringResource(R.string.ex_tab_expenses), null, tab == 1) { tab = 1 }
             // Turni del gruppo (tavola ChatTurni): la settimana sempre a portata, chi è in turno ora, scambi controllati.
-            Chip(stringResource(R.string.sh_tab), selected = tab == 2) { tab = 2 }
+            eu.eurise.core.designsystem.component.FilterPill(stringResource(R.string.sh_tab), null, tab == 2) { tab = 2 }
             // Faccende a turno (tavola FamFaccende).
-            Chip(stringResource(R.string.fa_tab), selected = tab == 3) { tab = 3 }
+            eu.eurise.core.designsystem.component.FilterPill(stringResource(R.string.fa_tab), null, tab == 3) { tab = 3 }
             // Elenchi condivisi (tavola InsElenchi) e la nota della riunione (tavola InsRiunione).
-            Chip(stringResource(R.string.el_tab), selected = tab == 4) { tab = 4 }
-            Chip(stringResource(R.string.ri_tab), selected = tab == 5) { tab = 5 }
+            eu.eurise.core.designsystem.component.FilterPill(stringResource(R.string.el_tab), null, tab == 4) { tab = 4 }
+            eu.eurise.core.designsystem.component.FilterPill(stringResource(R.string.ri_tab), null, tab == 5) { tab = 5 }
             // La cartella di squadra (tavola InsSquadra).
-            Chip(stringResource(R.string.tm_tab), selected = tab == 6) { tab = 6 }
+            eu.eurise.core.designsystem.component.FilterPill(stringResource(R.string.tm_tab), null, tab == 6) { tab = 6 }
             // La casa (tavole FamScadenze, FamDocumenti, FamCena, FamGenitori).
-            Chip(stringResource(R.string.fs_tab), selected = tab == 7) { tab = 7 }
+            eu.eurise.core.designsystem.component.FilterPill(stringResource(R.string.fs_tab), null, tab == 7) { tab = 7 }
             // Viaggio e regalo (tavole AmiViaggio, AmiRegalo): si vedono quando ci sono (o dalla graffetta).
-            if (tab == 8 || model.timebox(roomId) != null || model.trip(roomId).isNotEmpty()) Chip(stringResource(R.string.vi_tab), selected = tab == 8) { tab = 8 }
-            if (tab == 9 || model.gift(roomId) != null) Chip(stringResource(R.string.rg_tab), selected = tab == 9) { tab = 9 }
+            if (tab == 8 || model.timebox(roomId) != null || model.trip(roomId).isNotEmpty()) eu.eurise.core.designsystem.component.FilterPill(stringResource(R.string.vi_tab), null, tab == 8) { tab = 8 }
+            if (tab == 9 || model.gift(roomId) != null) eu.eurise.core.designsystem.component.FilterPill(stringResource(R.string.rg_tab), null, tab == 9) { tab = 9 }
             // Bilancio di famiglia (tavola BilancioFamiglia): nella chat scelta, o per sceglierla.
-            Chip(stringResource(R.string.bf_tab), selected = tab == 10) { tab = 10 }
+            eu.eurise.core.designsystem.component.FilterPill(stringResource(R.string.bf_tab), null, tab == 10) { tab = 10 }
             // Gruppo a tempo (tavola ChatGruppoTempo).
-            Chip(stringResource(R.string.tb_chip), selected = false) { timeboxSheet = true }
+            eu.eurise.core.designsystem.component.FilterPill(stringResource(R.string.tb_chip), null, false) { timeboxSheet = true }
         }
         if (group && tab == 1) {
             Box(Modifier.weight(1f).fillMaxWidth()) { ExpensesPane(model, actions, roomId) }

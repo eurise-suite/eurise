@@ -213,7 +213,7 @@ private fun DayHeader(
     val tint = when (kind) {
         AgendaText.DayKind.Weekday -> scheme.onSurface
         AgendaText.DayKind.PreHoliday -> if (dark) Color(0xFF9BC2AB) else Color(0xFF4F6B5A)
-        AgendaText.DayKind.Holiday -> if (dark) Color(0xFFE29AA3) else Color(0xFF8C2F39)
+        AgendaText.DayKind.Holiday -> if (dark) Color(0xFFD63A55) else Color(0xFF8C2F39) // amaranto, mai rosa pallido
     }
     val weekday = date.dayOfWeek.getDisplayName(TextStyle.FULL, IT).replaceFirstChar { it.uppercase(IT) }
     val month = date.month.getDisplayName(TextStyle.FULL_STANDALONE, IT).replaceFirstChar { it.uppercase(IT) }

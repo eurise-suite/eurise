@@ -1,5 +1,6 @@
 package eu.eurise.feature.tasks
 
+import eu.eurise.core.designsystem.component.RoundButton
 import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.EuriseMenu
 import android.Manifest
@@ -176,20 +177,16 @@ internal fun TaskDetailScreen(
                 .imePadding(),
         ) {
             // Barra in alto: indietro, altre azioni, Fine.
-            Row(Modifier.fillMaxWidth().height(56.dp).padding(start = 4.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Row(
-                    Modifier.height(44.dp).clip(CircleShape).clickable(onClick = close).padding(start = 4.dp, end = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(EuriseIcons.chevronLeft(), null, tint = scheme.primary, modifier = Modifier.size(20.dp))
-                    Text(stringResource(R.string.tasks_title), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = scheme.primary)
-                }
-                Spacer(Modifier.weight(1f))
+            // Design unico: Indietro tondo con «Attività» accanto, il cestino e Fine come tasti tondi.
+            Row(
+                Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.tasks_title), onClick = close)
+                Text(stringResource(R.string.tasks_title), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).padding(start = 4.dp))
                 var menu by remember { mutableStateOf(false) }
                 Box {
-                    IconButton(onClick = { menu = true }) {
-                        Icon(EuriseIcons.trash(), contentDescription = stringResource(R.string.tasks_delete), modifier = Modifier.size(20.dp))
-                    }
+                    RoundButton(EuriseIcons.trash(), stringResource(R.string.tasks_delete), onClick = { menu = true }, size = 40.dp, iconSize = 18.dp)
                     EuriseMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.tasks_delete), color = scheme.error) },
@@ -197,7 +194,7 @@ internal fun TaskDetailScreen(
                         )
                     }
                 }
-                TextButton(onClick = close) { Text(stringResource(R.string.tasks_done_button), fontWeight = FontWeight.Bold) }
+                RoundButton(EuriseIcons.check(), stringResource(R.string.tasks_done_button), onClick = close, tint = scheme.primary)
             }
 
             Column(

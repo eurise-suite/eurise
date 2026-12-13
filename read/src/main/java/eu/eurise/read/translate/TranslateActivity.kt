@@ -1,5 +1,7 @@
 package eu.eurise.read.translate
 
+import androidx.compose.ui.unit.sp
+import eu.eurise.core.designsystem.component.ground
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -17,9 +19,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import eu.eurise.core.designsystem.component.AlertDialog
-import androidx.compose.material3.Button
+import eu.eurise.core.designsystem.component.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import eu.eurise.core.designsystem.component.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -81,10 +83,10 @@ private fun LanguagesScreen() {
     var output by remember { mutableStateOf("") }
 
     Column(
-        Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(20.dp),
+        Modifier.fillMaxSize().ground().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(stringResource(R.string.tr_title), style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.tr_title), fontSize = 28.sp, lineHeight = 32.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, letterSpacing = (-0.6).sp)
         Text(stringResource(R.string.tr_intro), style = MaterialTheme.typography.bodyMedium)
         Models.LANGUAGES.forEach { lang ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

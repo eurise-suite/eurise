@@ -1,5 +1,7 @@
 package eu.eurise.ai
 
+import androidx.compose.ui.unit.sp
+import eu.eurise.core.designsystem.component.ground
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -21,12 +23,12 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import eu.eurise.core.designsystem.component.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import eu.eurise.core.designsystem.component.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -61,7 +63,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val cpu = runCatching { AiNative.backends(applicationInfo.nativeLibraryDir) }.getOrElse { "errore: ${it.message}" }
-        setContent { EuriseTheme { Surface(Modifier.fillMaxSize()) { Prototype(cpu) } } }
+        setContent { EuriseTheme { Surface(Modifier.fillMaxSize().ground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface) { Prototype(cpu) } } }
     }
 
     override fun onDestroy() {
@@ -132,7 +134,7 @@ private fun Prototype(cpu: String) {
         Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(stringResource(R.string.ai_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.ai_title), fontSize = 28.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.6).sp)
         Text(stringResource(R.string.ai_offline), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
 
         Section(stringResource(R.string.ai_phone))

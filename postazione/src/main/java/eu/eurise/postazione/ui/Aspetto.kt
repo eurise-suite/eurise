@@ -61,12 +61,13 @@ fun colori(notte: Boolean, accento: Accento = Accento.Ceruleo, suite: eu.eurise.
             else Triple(sfuma(0xFFD9A441, 0xFFB98429, 0xFF8A6420), Color(0xFF8A6420), Color(0xFFF5EEDF))
     }
     // Il foglio è satinato e quasi trasparente sopra il cielo (27 novembre 2026); le bolle e la dock un filo più piene.
+    // Design unico (13 dicembre 2026): le bolle stanno sul cielo senza foglio, quindi quasi piene.
     return if (notte) Colori(
         true, Color(0xFF12161D), Color(0x57161B24), Color(0x1FFFFFFF), prossimo.copy(alpha = 0.78f),
-        Color(0xFFE9EBEE), Color(0xFFAAB2BE), Color(0x14FFFFFF), tinta, Color(0xA6161B24), lente, Color(0xA81E2430),
+        Color(0xFFE9EBEE), Color(0xFFAAB2BE), Color(0x14FFFFFF), tinta, Color(0xA6161B24), lente, Color(0xD91E2430),
     ) else Colori(
         false, Color(0xFFF2F0EB), Color(0x57FBFAF7), Color(0x14000000), prossimo.copy(alpha = 0.80f),
-        Color(0xFF1C1D20), Color(0xFF5C5B56), Color(0x121C1D20), tinta, Color(0xB8FBFAF7), lente, Color(0xBDFFFFFF),
+        Color(0xFF1C1D20), Color(0xFF5C5B56), Color(0x121C1D20), tinta, Color(0xB8FBFAF7), lente, Color(0xE8FFFFFF),
     )
 }
 

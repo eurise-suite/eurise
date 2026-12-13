@@ -57,7 +57,7 @@ import java.util.Date
 @Composable
 private fun InviteHeader(title: String, sub: String?, onBack: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        RoundIcon(EuriseIcons.chevronLeft(2.2f), stringResource(R.string.ch_back), flat = true, onClick = onBack)
+        RoundIcon(EuriseIcons.chevronLeft(2.2f), stringResource(R.string.ch_back), onClick = onBack)
         Spacer(Modifier.width(6.dp))
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)

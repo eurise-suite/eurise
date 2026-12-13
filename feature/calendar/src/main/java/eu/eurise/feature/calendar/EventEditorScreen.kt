@@ -23,7 +23,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import eu.eurise.core.designsystem.component.AlertDialog
-import androidx.compose.material3.Button
+import eu.eurise.core.designsystem.component.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
@@ -33,7 +33,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import eu.eurise.core.designsystem.component.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -158,22 +158,18 @@ internal fun EventEditorScreen(
     val editable = !state.readOnly
     Scaffold(
         topBar = {
-            TopAppBar(
-                navigationIcon = {
-                    IconButton(onClick = onClose) { Icon(EuriseIcons.close(), contentDescription = stringResource(R.string.cal_close)) }
-                },
-                title = {
-                    Text(
-                        stringResource(
-                            when {
-                                state.readOnly -> R.string.cal_event_details
-                                state.isNew -> R.string.cal_new_event
-                                else -> R.string.cal_edit_event
-                            }
-                        ),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                },
+            // Design unico: Chiudi tondo accanto al titolo, sul fondo comune.
+            eu.eurise.core.designsystem.component.ScreenTitle(
+                stringResource(
+                    when {
+                        state.readOnly -> R.string.cal_event_details
+                        state.isNew -> R.string.cal_new_event
+                        else -> R.string.cal_edit_event
+                    }
+                ),
+                null,
+                Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.statusBars).padding(top = 8.dp, bottom = 4.dp),
+                leading = { eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.close(), stringResource(R.string.cal_close), onClick = onClose) },
             )
         },
         // Salva ed Elimina in fondo, fermi e sempre a portata di pollice (richiesta del proprietario, 29 novembre 2026:

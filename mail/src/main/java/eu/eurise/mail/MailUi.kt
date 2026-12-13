@@ -435,7 +435,7 @@ private fun Reader(model: MailModel, actions: MailActions, onForward: (Opened) -
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().ground().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            RoundIcon(EuriseIcons.chevronLeft(2.2f), stringResource(R.string.ml_back), flat = true) { model.close() }
+            RoundIcon(EuriseIcons.chevronLeft(2.2f), stringResource(R.string.ml_back)) { model.close() }
             Spacer(Modifier.weight(1f))
         }
         if (o == null) {
@@ -701,7 +701,7 @@ private fun Writer(model: MailModel, actions: MailActions, start: Draft, onClose
     val pickBox = stringResource(R.string.ml_pick_box)
     Column(Modifier.fillMaxSize().ground().statusBarsPadding().windowInsetsPadding(WindowInsets.ime)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            RoundIcon(EuriseIcons.close(2.2f), stringResource(R.string.ml_cancel), flat = true, onClick = onClose)
+            RoundIcon(EuriseIcons.close(2.2f), stringResource(R.string.ml_cancel), onClick = onClose)
             Text(stringResource(if (start.inReplyTo != null) R.string.ml_reply else R.string.ml_write), fontSize = 18.sp,
                 fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f).padding(start = 6.dp))
             Row(
@@ -883,7 +883,7 @@ private fun AccountsScreen(model: MailModel, actions: MailActions, onBack: () ->
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (model.accounts.isNotEmpty()) {
-                RoundIcon(EuriseIcons.chevronLeft(2.2f), stringResource(R.string.ml_back), flat = true, onClick = onBack)
+                RoundIcon(EuriseIcons.chevronLeft(2.2f), stringResource(R.string.ml_back), onClick = onBack)
                 Spacer(Modifier.width(6.dp))
             }
             Text(stringResource(R.string.ml_accounts), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)

@@ -172,7 +172,7 @@ internal fun ComposerContext(title: String, text: String, onClose: () -> Unit) {
             Text(title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = QUOTE, maxLines = 1)
             Text(text, fontSize = 12.5.sp, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        RoundIcon(EuriseIcons.close(2.2f), stringResource(R.string.ba_cancel), flat = true, onClick = onClose)
+        RoundIcon(EuriseIcons.close(2.2f), stringResource(R.string.ba_cancel), onClick = onClose)
     }
 }
 

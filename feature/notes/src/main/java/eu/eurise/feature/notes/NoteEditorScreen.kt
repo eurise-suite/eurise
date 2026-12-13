@@ -1,5 +1,7 @@
 package eu.eurise.feature.notes
 
+import eu.eurise.core.designsystem.component.ground
+import eu.eurise.core.designsystem.component.RoundButton
 import eu.eurise.core.designsystem.component.EuriseMenu
 import android.content.Intent
 import androidx.activity.compose.BackHandler
@@ -257,7 +259,7 @@ private fun NoteEditorScreen(
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize().ground()) {
         if (!state.loaded) return@Box
         val titleFocus = remember { FocusRequester() }
         val actions = remember(viewModel) {
@@ -424,39 +426,36 @@ private fun NoteEditorScreen(
         }
 
         // Testata opaca: il testo che scorre non deve vedersi sotto i comandi.
+        // Design unico (tavola F2 · Tastiera, nota aperta): Indietro tondo con il taccuino accanto, comandi tondi a destra.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.background)
+                .background(eu.eurise.core.designsystem.theme.EuriseThemeExtras.colors.groundTop)
                 .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(start = 4.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            TextButton(onClick = onDone) {
-                Icon(EuriseIcons.chevronLeft(), contentDescription = null, modifier = Modifier.size(20.dp))
-                Text(notebookName ?: stringResource(R.string.notes_title), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Spacer(Modifier.weight(1f))
+            RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.notes_title), onClick = onDone)
+            Text(
+                notebookName ?: stringResource(R.string.notes_title), fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 4.dp),
+            )
             if (selecting) {
                 TextButton(onClick = { clipboard.setText(AnnotatedString(viewModel.shareText())) }) {
                     Text(stringResource(R.string.notes_copy_all), fontWeight = FontWeight.SemiBold)
                 }
             } else if (!state.hidden) {
-            IconButton(onClick = viewModel::undo, enabled = state.canUndo) {
-                Icon(EuriseIcons.undo(), contentDescription = stringResource(R.string.notes_undo), modifier = Modifier.size(20.dp))
-            }
-            IconButton(onClick = { if (state.locked) viewModel.relock() else { focusManager.clearFocus(); lockSheet = true } }) {
-                Icon(
-                    EuriseIcons.lock(),
-                    contentDescription = stringResource(if (state.locked) R.string.notes_lock_close_now else R.string.notes_lock_menu),
-                    tint = if (state.locked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
+            if (state.canUndo) RoundButton(EuriseIcons.undo(), stringResource(R.string.notes_undo), onClick = viewModel::undo, size = 40.dp, iconSize = 18.dp)
+            RoundButton(
+                EuriseIcons.lock(),
+                stringResource(if (state.locked) R.string.notes_lock_close_now else R.string.notes_lock_menu),
+                onClick = { if (state.locked) viewModel.relock() else { focusManager.clearFocus(); lockSheet = true } },
+                tint = if (state.locked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                size = 40.dp, iconSize = 18.dp,
+            )
             Box {
-                IconButton(onClick = { menu = true }) {
-                    Icon(EuriseIcons.more(), contentDescription = stringResource(R.string.notes_more), modifier = Modifier.size(22.dp))
-                }
+                RoundButton(EuriseIcons.more(), stringResource(R.string.notes_more), onClick = { menu = true }, size = 40.dp, iconSize = 20.dp)
                 EuriseMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(if (state.pinned) R.string.notes_unpin else R.string.notes_pin)) },

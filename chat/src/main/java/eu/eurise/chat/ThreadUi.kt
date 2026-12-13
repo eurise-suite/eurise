@@ -45,7 +45,7 @@ private val THREAD = Color(0xFF3E5C8A)
 internal fun ThreadHeader(model: ChatModel, roomName: String, root: Event?, count: Int) {
     val scheme = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        RoundIcon(EuriseIcons.chevronLeft(2.2f), stringResource(R.string.ch_back), flat = true) { model.thread = null }
+        RoundIcon(EuriseIcons.chevronLeft(2.2f), stringResource(R.string.ch_back)) { model.thread = null }
         Spacer(Modifier.width(4.dp))
         Column(Modifier.weight(1f)) {
             Text(root?.let { Threads.title(shownText(model, it)) }?.ifBlank { null } ?: stringResource(R.string.th_title),
