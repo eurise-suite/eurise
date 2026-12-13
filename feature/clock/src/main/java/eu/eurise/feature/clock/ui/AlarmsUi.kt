@@ -104,16 +104,17 @@ fun AlarmsScreen(adding: Boolean, onAdded: () -> Unit) {
     }
     val first = Schedule.first(alarms, now) { it in vacation }
 
-    ScreenList(stringResource(R.string.tab_alarms)) {
-        item(key = "next") {
-            Text(
-                first?.let { (_, at) -> nextPhrase(at, now) } ?: stringResource(R.string.alarms_none),
-                fontSize = 16.sp, lineHeight = 22.sp, modifier = Modifier.padding(horizontal = 4.dp),
-            )
-        }
-        items(alarms.size, key = { alarms[it].id }) { i ->
-            val a = alarms[i]
-            AlarmCard(a, now, vacation, onToggle = { on -> save(a.copy(enabled = on, skipped = if (on) a.skipped else null)) }, onOpen = { editing = a }, onUnskip = { save(a.copy(skipped = null)) })
+    // Design unico (tavola F2 · Orologio): la prossima sveglia sotto il titolo, le sveglie in un solo foglio.
+    ScreenList(stringResource(R.string.tab_alarms), first?.let { (_, at) -> nextPhrase(at, now) } ?: stringResource(R.string.alarms_none)) {
+        if (alarms.isNotEmpty()) item(key = "alarms") {
+            GroupCard {
+                alarms.forEachIndexed { i, a ->
+                    key(a.id) {
+                        if (i > 0) CardDivider()
+                        AlarmCard(a, now, vacation, onToggle = { on -> save(a.copy(enabled = on, skipped = if (on) a.skipped else null)) }, onOpen = { editing = a }, onUnskip = { save(a.copy(skipped = null)) })
+                    }
+                }
+            }
         }
         if (first != null) item(key = "sleep") {
             val bed = Schedule.bedtime(first.second, Duration.ofMinutes(settings.sleepMinutes.toLong()))
@@ -174,12 +175,12 @@ private fun nextPhrase(at: LocalDateTime, now: LocalDateTime): String {
 private fun AlarmCard(a: Alarm, now: LocalDateTime, vacation: Set<LocalDate>, onToggle: (Boolean) -> Unit, onOpen: () -> Unit, onUnskip: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val muted = if (a.enabled) scheme.onSurface else scheme.onSurfaceVariant
-    GroupCard {
-        Column(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(horizontal = 4.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    run {
+        Column(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(start = 4.dp, end = 14.dp, top = 10.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(a.time.format(Time), fontSize = 38.sp, fontWeight = FontWeight.Medium, color = muted)
-                    Text(a.label.ifBlank { stringResource(R.string.alarm_default) }, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = muted)
+                    Text(a.time.format(Time), fontSize = 28.sp, lineHeight = 32.sp, fontWeight = FontWeight.Medium, color = muted)
+                    Text(a.label.ifBlank { stringResource(R.string.alarm_default) }, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = scheme.onSurfaceVariant)
                 }
                 Switch(checked = a.enabled, onCheckedChange = onToggle)
             }

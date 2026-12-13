@@ -50,6 +50,11 @@ import eu.eurise.feature.clock.R
 import eu.eurise.core.designsystem.component.DockItem
 import eu.eurise.core.designsystem.component.EuriseDock
 import eu.eurise.core.designsystem.component.FilterPill
+import eu.eurise.core.designsystem.component.FilterGroup
+import eu.eurise.core.designsystem.component.LocalCardMargin
+import eu.eurise.core.designsystem.component.ScreenTitle
+import eu.eurise.core.designsystem.component.bleed
+import androidx.compose.runtime.CompositionLocalProvider
 import eu.eurise.core.designsystem.component.GlassDefaults
 import eu.eurise.core.designsystem.icon.EuriseIcons
 import eu.eurise.feature.clock.system.Notifications
@@ -111,11 +116,8 @@ fun ClockSection(tab: Int, onTab: (Int) -> Unit, addRequests: Int) {
     Box(Modifier.fillMaxSize().ground()) {
     GroundPattern(pattern, Modifier.matchParentSize())
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
-        LazyRow(
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            itemsIndexed(labels) { i, label ->
+        FilterGroup(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
+            labels.forEachIndexed { i, label ->
                 FilterPill(stringResource(label), null, tab == i) { onTab(i); adding = false }
             }
         }
@@ -131,18 +133,20 @@ fun ClockSection(tab: Int, onTab: (Int) -> Unit, addRequests: Int) {
     }
 }
 
-/** Elenco di una sezione: titolo grande in alto e spazio in fondo per la barra. */
+/** Elenco di una sezione: titolo grande in alto (con la riga di stato [subtitle]) e spazio in fondo per la barra. */
 @Composable
-internal fun ScreenList(title: String, content: LazyListScope.() -> Unit) {
-    LazyColumn(
-        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = GlassDefaults.PillHeight + 48.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item(key = "title") {
-            Text(title, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 4.dp))
+internal fun ScreenList(title: String, subtitle: String? = null, content: LazyListScope.() -> Unit) {
+    CompositionLocalProvider(LocalCardMargin provides 0.dp) {
+        LazyColumn(
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = GlassDefaults.PillHeight + 48.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item(key = "title") {
+                ScreenTitle(title, subtitle, Modifier.bleed(16.dp).padding(top = 6.dp))
+            }
+            content()
         }
-        content()
     }
 }
 

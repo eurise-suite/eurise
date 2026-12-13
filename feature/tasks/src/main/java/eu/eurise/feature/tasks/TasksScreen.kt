@@ -67,6 +67,10 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import eu.eurise.core.designsystem.component.FilterPill
+import eu.eurise.core.designsystem.component.FilterGroup
+import eu.eurise.core.designsystem.component.RoundButton
+import eu.eurise.core.designsystem.component.ScreenTitle
+import androidx.compose.runtime.key
 import eu.eurise.core.designsystem.component.SectionLabel
 import eu.eurise.core.designsystem.component.GroupCard
 
@@ -348,31 +352,27 @@ private fun TasksScreen(
                     }
                 }
             } else {
-                Row(Modifier.padding(start = 20.dp, end = 8.dp).height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.tasks_title), fontSize = 30.sp, fontWeight = FontWeight.SemiBold)
-                    Text(
-                        if (dueToday > 0) stringResource(R.string.tasks_count_today, dueToday) else "",
-                        fontSize = 16.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 8.dp, top = 8.dp).weight(1f),
-                    )
-                    IconButton(onClick = { searching = true }) {
-                        Icon(EuriseIcons.search(), contentDescription = stringResource(R.string.tasks_search), modifier = Modifier.size(22.dp))
-                    }
-                    IconButton(onClick = onLists) {
-                        Icon(EuriseIcons.lists(), contentDescription = stringResource(R.string.tasks_lists), modifier = Modifier.size(22.dp))
-                    }
+                val overdueCount = overdue(open).size
+                val status = listOfNotNull(
+                    stringResource(R.string.tasks_count_today, dueToday).takeIf { dueToday > 0 },
+                    stringResource(R.string.tasks_count_overdue, overdueCount).takeIf { overdueCount > 0 },
+                ).joinToString(" · ")
+                ScreenTitle(stringResource(R.string.tasks_title), status) {
+                    RoundButton(EuriseIcons.search(), stringResource(R.string.tasks_search), onClick = { searching = true })
+                    RoundButton(EuriseIcons.lists(), stringResource(R.string.tasks_lists), onClick = onLists)
                 }
             }
-            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item(key = "today") { FilterPill(stringResource(R.string.tasks_view_today), null, state.filter == TasksFilter.Today) { onFilter(TasksFilter.Today) } }
-                item(key = "scheduled") { FilterPill(stringResource(R.string.tasks_view_scheduled), null, state.filter == TasksFilter.Scheduled) { onFilter(TasksFilter.Scheduled) } }
-                item(key = "important") { FilterPill(stringResource(R.string.tasks_view_important), null, state.filter == TasksFilter.Important) { onFilter(TasksFilter.Important) } }
-                item(key = "all") { FilterPill(stringResource(R.string.tasks_view_all), null, state.filter == TasksFilter.All) { onFilter(TasksFilter.All) } }
-                items(state.lists, key = { "l${it.list.id}" }) { s ->
-                    val selected = state.filter == TasksFilter.OfList(s.list.id)
-                    FilterPill(s.list.name, tintColor(s.list.tint), selected) {
-                        onFilter(if (selected) TasksFilter.All else TasksFilter.OfList(s.list.id))
+            FilterGroup(Modifier.padding(horizontal = 16.dp)) {
+                FilterPill(stringResource(R.string.tasks_view_today), null, state.filter == TasksFilter.Today) { onFilter(TasksFilter.Today) }
+                FilterPill(stringResource(R.string.tasks_view_scheduled), null, state.filter == TasksFilter.Scheduled) { onFilter(TasksFilter.Scheduled) }
+                FilterPill(stringResource(R.string.tasks_view_important), null, state.filter == TasksFilter.Important) { onFilter(TasksFilter.Important) }
+                FilterPill(stringResource(R.string.tasks_view_all), null, state.filter == TasksFilter.All) { onFilter(TasksFilter.All) }
+                state.lists.forEach { s ->
+                    key(s.list.id) {
+                        val selected = state.filter == TasksFilter.OfList(s.list.id)
+                        FilterPill(s.list.name, tintColor(s.list.tint), selected) {
+                            onFilter(if (selected) TasksFilter.All else TasksFilter.OfList(s.list.id))
+                        }
                     }
                 }
             }

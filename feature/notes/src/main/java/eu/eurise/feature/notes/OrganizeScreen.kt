@@ -1,5 +1,6 @@
 package eu.eurise.feature.notes
 
+import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.EuriseMenu
 import eu.eurise.core.designsystem.component.satin
 import androidx.compose.foundation.background
@@ -377,24 +378,21 @@ private fun SubScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .ground()
             .windowInsetsPadding(WindowInsets.statusBars),
         contentPadding = PaddingValues(bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        // Design unico: Indietro è un tasto tondo accanto al titolo.
         item(key = "header") {
-            Column(Modifier.padding(start = 4.dp, end = 8.dp, top = 4.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = onBack) {
-                        Icon(EuriseIcons.chevronLeft(), contentDescription = null, modifier = Modifier.size(20.dp))
-                        Text(backLabel, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                    Spacer(Modifier.weight(1f))
-                    if (actionLabel != null) {
-                        TextButton(onClick = onAction) { Text(actionLabel, color = MaterialTheme.colorScheme.error) }
-                    }
+            eu.eurise.core.designsystem.component.ScreenTitle(
+                title, null, Modifier.padding(top = 8.dp),
+                leading = { eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.chevronLeft(), backLabel, onClick = onBack) },
+                large = true,
+            ) {
+                if (actionLabel != null) {
+                    TextButton(onClick = onAction) { Text(actionLabel, color = MaterialTheme.colorScheme.error) }
                 }
-                Text(title, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
             }
         }
         content()

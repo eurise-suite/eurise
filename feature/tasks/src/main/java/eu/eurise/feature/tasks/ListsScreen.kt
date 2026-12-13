@@ -1,5 +1,8 @@
 package eu.eurise.feature.tasks
 
+import eu.eurise.core.designsystem.component.ground
+import eu.eurise.core.designsystem.component.RoundButton
+import eu.eurise.core.designsystem.component.ScreenTitle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -75,38 +78,29 @@ internal fun ListsScreen(
     Column(
         Modifier
             .fillMaxSize()
-            .background(scheme.background)
+            .ground()
             .windowInsetsPadding(WindowInsets.statusBars),
     ) {
-        Row(Modifier.fillMaxWidth().height(56.dp).padding(start = 4.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(
-                Modifier.height(44.dp).clip(CircleShape).clickable(onClick = onBack).padding(start = 4.dp, end = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(EuriseIcons.chevronLeft(), null, tint = scheme.primary, modifier = Modifier.size(20.dp))
-                Text(stringResource(R.string.tasks_title), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = scheme.primary)
-            }
-            Spacer(Modifier.weight(1f))
+        // Design unico: Indietro tondo accanto al titolo, «Nuovo elenco» come capsula chiara a destra.
+        ScreenTitle(
+            stringResource(R.string.tasks_lists), null, Modifier.padding(top = 8.dp),
+            leading = { RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.tasks_title), onClick = onBack) },
+            large = true,
+        ) {
             Row(
                 Modifier.height(36.dp).clip(CircleShape).background(scheme.primaryContainer).clickable { creating = true }.padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Icon(EuriseIcons.plus(), null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(16.dp))
-                Text(stringResource(R.string.tasks_list_new), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = scheme.onPrimaryContainer)
+                Icon(EuriseIcons.plus(), null, tint = scheme.primary, modifier = Modifier.size(16.dp))
+                Text(stringResource(R.string.tasks_list_new), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = scheme.primary)
             }
         }
 
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = LocalDockClearance.current + 24.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 6.dp, bottom = LocalDockClearance.current + 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(
-                stringResource(R.string.tasks_lists),
-                fontSize = 28.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(start = 20.dp, bottom = 4.dp),
-            )
-
             SectionLabel(stringResource(R.string.tasks_lists_cloud))
             GroupCard {
                 cloud.forEachIndexed { i, s ->

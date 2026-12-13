@@ -1,6 +1,8 @@
 package eu.eurise.feature.drive
 
 import eu.eurise.core.designsystem.component.EuriseMenu
+import eu.eurise.core.designsystem.component.RoundButton
+import eu.eurise.core.designsystem.component.ScreenTitle
 import eu.eurise.core.designsystem.component.satin
 import eu.eurise.core.designsystem.component.SecretEye
 import eu.eurise.core.designsystem.component.secretText
@@ -178,33 +180,39 @@ internal fun FilesTab(
                     IconButton(onClick = { searching = false; query = "" }) { Icon(EuriseIcons.close(), contentDescription = stringResource(R.string.drive_cancel)) }
                 }
             } else {
-                Row(Modifier.padding(start = 4.dp, end = 8.dp).height(48.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (folder != null && folder.path.isNotEmpty()) {
-                        IconButton(onClick = { onFolder(folder.copy(path = folder.path.substringBeforeLast('/', ""))) }) { Icon(EuriseIcons.chevronLeft(), contentDescription = stringResource(R.string.drive_back)) }
-                    } else {
-                        IconButton(onClick = { drawer = true }) { Icon(EuriseIcons.lists(), contentDescription = stringResource(R.string.drive_places)) }
-                    }
-                    val title = when {
-                        folder == null -> phoneName(context)
-                        folder.path.isEmpty() -> if (folder.place.account == null && !folder.place.isTree && folder.place.vaultRoot == null) phoneName(context) else folder.place.label
-                        else -> folder.path.substringAfterLast('/')
-                    }
-                    Text(title, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 4.dp))
-                    if (folder == null || folder.path.isEmpty()) ScannerButton(onScan)
+                val atRoot = folder == null || folder.path.isEmpty()
+                val placeName = if (folder == null || (folder.place.account == null && !folder.place.isTree && folder.place.vaultRoot == null)) phoneName(context) else folder.place.label
+                val title = if (atRoot) placeName else folder!!.path.substringAfterLast('/')
+                val subtitle = when {
+                    folder == null || (atRoot && folder.place.account == null && !folder.place.isTree && folder.place.vaultRoot == null) -> stringResource(R.string.drive_phone_memory)
+                    atRoot -> null
+                    else -> (listOf(placeName) + folder.path.split('/').dropLast(1)).joinToString(" › ")
+                }
+                // Design unico (tavola F2 · File): tasto tondo a sinistra, titolo con la riga sotto, tasti tondi a destra.
+                ScreenTitle(
+                    title,
+                    subtitle,
+                    Modifier,
+                    leading = {
+                        if (!atRoot) RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.drive_back), onClick = { onFolder(folder!!.copy(path = folder.path.substringBeforeLast('/', ""))) })
+                        else RoundButton(EuriseIcons.lists(), stringResource(R.string.drive_places), onClick = { drawer = true })
+                    },
+                ) {
+                    if (atRoot) ScannerButton(onScan)
                     if (folder != null) {
                         if (folder.place.vaultRoot != null) {
-                            IconButton(onClick = { onAddFiles(folder) }) { Icon(EuriseIcons.upload(), contentDescription = stringResource(R.string.drive_vault_add)) }
-                            IconButton(onClick = { onLock(folder.place) }) { Icon(EuriseIcons.lock(), contentDescription = stringResource(R.string.drive_vault_lock)) }
+                            RoundButton(EuriseIcons.upload(), stringResource(R.string.drive_vault_add), onClick = { onAddFiles(folder) })
+                            RoundButton(EuriseIcons.lock(), stringResource(R.string.drive_vault_lock), onClick = { onLock(folder.place) })
                         } else if (folder.place.isTree) {
-                            IconButton(onClick = { onAddFiles(folder) }) { Icon(EuriseIcons.upload(), contentDescription = stringResource(R.string.drive_vault_add)) }
-                            if (folder.path.isEmpty()) IconButton(onClick = { onRemoveTree(folder.place) }) { Icon(EuriseIcons.close(), contentDescription = stringResource(R.string.drive_tree_remove)) }
+                            RoundButton(EuriseIcons.upload(), stringResource(R.string.drive_vault_add), onClick = { onAddFiles(folder) })
+                            if (folder.path.isEmpty()) RoundButton(EuriseIcons.close(), stringResource(R.string.drive_tree_remove), onClick = { onRemoveTree(folder.place) })
                         } else if (folder.place.account != null && folder.path.isNotEmpty()) {
-                            IconButton(onClick = { onNewVault(folder) }) { Icon(EuriseIcons.lock(), contentDescription = stringResource(R.string.drive_vault_new)) }
+                            RoundButton(EuriseIcons.lock(), stringResource(R.string.drive_vault_new), onClick = { onNewVault(folder) })
                         }
-                        if (folder.path.isNotEmpty()) IconButton(onClick = { creating = true }) { Icon(EuriseIcons.plus(), contentDescription = stringResource(R.string.drive_new_folder)) }
-                        IconButton(onClick = { searching = true }) { Icon(EuriseIcons.search(), contentDescription = stringResource(R.string.drive_search)) }
+                        if (folder.path.isNotEmpty()) RoundButton(EuriseIcons.plus(), stringResource(R.string.drive_new_folder), onClick = { creating = true })
+                        RoundButton(EuriseIcons.search(), stringResource(R.string.drive_search), onClick = { searching = true })
                         Box {
-                            IconButton(onClick = { menu = true }) { Icon(EuriseIcons.sort(), contentDescription = stringResource(R.string.drive_sort)) }
+                            RoundButton(EuriseIcons.sort(), stringResource(R.string.drive_sort), onClick = { menu = true })
                             EuriseMenu(menu, { menu = false }) {
                                 DropdownMenuItem(text = { Text(stringResource(R.string.drive_sort_name)) }, onClick = { sort = Sort.Name; menu = false })
                                 DropdownMenuItem(text = { Text(stringResource(R.string.drive_sort_size)) }, onClick = { sort = Sort.Size; menu = false })
@@ -215,14 +223,6 @@ internal fun FilesTab(
                             }
                         }
                     }
-                }
-                if (folder != null && folder.path.isNotEmpty()) {
-                    Text(
-                        (if (folder.place.account == null && !folder.place.isTree && folder.place.vaultRoot == null) phoneName(context) else folder.place.label) +
-                            " › " + folder.path.replace("/", " › "),
-                        fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = scheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 20.dp),
-                    )
                 }
             }
         }

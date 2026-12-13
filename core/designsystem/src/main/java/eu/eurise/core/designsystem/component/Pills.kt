@@ -111,12 +111,15 @@ fun CardDivider() = HorizontalDivider(color = MaterialTheme.colorScheme.onSurfac
 fun GroupCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(
         modifier
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = LocalCardMargin.current)
             .fillMaxWidth()
             .satin(RoundedCornerShape(24.dp))
             .padding(start = 12.dp),
     ) { content() }
 }
+
+/** Margine laterale di [GroupCard]: 16 dp di base, 0 dentro gli elenchi che hanno già il loro margine. */
+val LocalCardMargin = androidx.compose.runtime.compositionLocalOf { 16.dp }
 
 /**
  * Allarga il contenuto di [horizontal] per lato oltre il margine del contenitore: serve a mettere schede e

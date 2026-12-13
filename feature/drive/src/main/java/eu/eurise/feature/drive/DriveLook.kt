@@ -1,5 +1,6 @@
 package eu.eurise.feature.drive
 
+import androidx.compose.foundation.shape.CircleShape
 import eu.eurise.core.designsystem.component.satin
 import android.text.format.Formatter
 import androidx.compose.foundation.Canvas
@@ -122,30 +123,29 @@ internal fun FolderGlyph(place: Place?, modifier: Modifier = Modifier.size(30.dp
     }
 }
 
-/** Scansiona, Carica, Cartella: le tre cose che si fanno più spesso, in alto (tavola Drive). */
+/** Scansiona, Carica, Cartella: le tre cose che si fanno più spesso, in alto (tavola Drive, design unico F2). */
 @Composable
 internal fun QuickActions(onScan: () -> Unit, onUpload: () -> Unit, onFolder: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        QuickButton(EuriseIcons.scan(2.2f), stringResource(R.string.drive_scan_short), strong = true, Modifier.weight(1.3f), onScan)
-        QuickButton(EuriseIcons.upload(2.2f), stringResource(R.string.drive_upload), strong = false, Modifier.weight(1f), onUpload)
-        QuickButton(EuriseIcons.folder(2.2f), stringResource(R.string.drive_new_folder_short), strong = false, Modifier.weight(1f), onFolder)
+    Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        QuickButton(EuriseIcons.scan(2.2f), stringResource(R.string.drive_scan_short), strong = true, Modifier, onScan)
+        QuickButton(EuriseIcons.upload(2.2f), stringResource(R.string.drive_upload), strong = false, Modifier, onUpload)
+        QuickButton(EuriseIcons.folder(2.2f), stringResource(R.string.drive_new_folder_short), strong = false, Modifier, onFolder)
     }
 }
 
+/** Capsula di un'azione: [strong] è la capsula chiara con il testo in accento (il blu pieno resta al tondo in basso). */
 @Composable
 private fun QuickButton(icon: ImageVector, label: String, strong: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(
-        modifier.height(46.dp).clip(RoundedCornerShape(14.dp))
-            .background(if (strong) scheme.primary else scheme.surfaceContainerLow)
-            .then(if (strong) Modifier else Modifier.border(1.dp, scheme.onSurface.copy(alpha = 0.08f), RoundedCornerShape(14.dp)))
-            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp),
+        modifier.height(40.dp)
+            .then(if (strong) Modifier.clip(CircleShape).background(scheme.primaryContainer) else Modifier.satin(CircleShape, 4.dp))
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
     ) {
-        Icon(icon, null, tint = if (strong) scheme.onPrimary else scheme.primary, modifier = Modifier.size(17.dp))
+        Icon(icon, null, tint = if (strong) scheme.primary else scheme.onSurface, modifier = Modifier.size(17.dp))
         Spacer(Modifier.width(7.dp))
-        Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (strong) scheme.onPrimary else scheme.onSurface, maxLines = 1)
+        Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (strong) scheme.primary else scheme.onSurface, maxLines = 1)
     }
 }
 

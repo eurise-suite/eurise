@@ -1,5 +1,8 @@
 package eu.eurise.feature.cloud
 
+import eu.eurise.core.designsystem.component.ground
+import eu.eurise.core.designsystem.component.RoundButton
+import eu.eurise.core.designsystem.component.ScreenTitle
 import eu.eurise.core.designsystem.component.SecretEye
 import eu.eurise.core.designsystem.component.secretText
 import android.app.Activity
@@ -935,19 +938,15 @@ private fun BackupPage(
     bottom: (@Composable ColumnScope.() -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize().ground()) {
         LazyColumn(
             Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars),
             contentPadding = PaddingValues(bottom = if (bottom != null) 180.dp else 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item("header") {
-                Column(Modifier.padding(start = 4.dp, top = 4.dp)) {
-                    TextButton(onClick = onBack) {
-                        Icon(EuriseIcons.chevronLeft(), contentDescription = null, modifier = Modifier.size(20.dp))
-                        Text(back, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                    Text(title, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, lineHeight = 36.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                Column(Modifier.padding(top = 8.dp)) {
+                    ScreenTitle(title, null, leading = { RoundButton(EuriseIcons.chevronLeft(), back, onClick = onBack) }, large = true)
                     if (sub != null) Text(
                         sub, fontSize = 14.sp, lineHeight = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp),

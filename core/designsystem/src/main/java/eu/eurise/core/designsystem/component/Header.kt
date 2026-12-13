@@ -22,6 +22,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -46,6 +47,7 @@ fun ScreenTitle(
     subtitle: String?,
     modifier: Modifier = Modifier,
     leading: (@Composable () -> Unit)? = null,
+    large: Boolean = leading == null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
@@ -57,10 +59,10 @@ fun ScreenTitle(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 title,
-                fontSize = if (leading == null) 28.sp else 20.sp,
-                lineHeight = if (leading == null) 32.sp else 26.sp,
+                fontSize = if (large) 28.sp else 22.sp,
+                lineHeight = if (large) 32.sp else 28.sp,
                 fontWeight = FontWeight.SemiBold,
-                letterSpacing = if (leading == null) (-0.6).sp else (-0.2).sp,
+                letterSpacing = if (large) (-0.6).sp else (-0.2).sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.semantics { heading() },
@@ -146,4 +148,54 @@ fun AccentLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier)
         color = MaterialTheme.colorScheme.primary,
         modifier = modifier.clickable(role = Role.Button, onClick = onClick).padding(horizontal = 6.dp, vertical = 8.dp),
     )
+}
+
+/**
+ * Capsula di vetro con icona e testo per un'azione secondaria accanto alla testata o ai filtri («€ Bilancio», «Scanner»,
+ * «Scegli»): più leggera del blu pieno, che resta all'azione principale.
+ */
+@Composable
+fun ActionPill(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    accentText: Boolean = false,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier
+            .heightIn(min = 40.dp)
+            .satin(CircleShape, 4.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
+    ) {
+        val ink = if (accentText) scheme.primary else LocalContentColor.current
+        if (icon != null) Icon(icon, null, tint = ink, modifier = Modifier.size(17.dp))
+        Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1)
+    }
+}
+
+/**
+ * Riga di un elenco disegnato come un solo foglio (note, voci, conversazioni) quando ogni riga è un elemento a sé di una
+ * lista pigra: la prima ha gli angoli in alto, l'ultima quelli in basso, quelle in mezzo nessuno; tra una riga e l'altra
+ * una linea sottile ([dividerStart] dal bordo sinistro del foglio). Il foglio non ha ombra: le ombre delle righe vicine
+ * si sovrapporrebbero.
+ */
+@Composable
+fun Modifier.sheetRow(index: Int, count: Int, dividerStart: Dp = 16.dp): Modifier {
+    val top = if (index == 0) 24.dp else 0.dp
+    val bottom = if (index == count - 1) 24.dp else 0.dp
+    val line = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f)
+    return this
+        .padding(horizontal = 16.dp)
+        .satin(RoundedCornerShape(top, top, bottom, bottom), elevation = 0.dp)
+        .then(
+            if (index == 0) Modifier else Modifier.drawBehind {
+                val x = dividerStart.toPx()
+                drawLine(line, androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Offset(size.width, 0f), strokeWidth = 1.dp.toPx())
+            },
+        )
 }

@@ -1,5 +1,10 @@
 package eu.eurise.feature.cloud
 
+import androidx.compose.ui.semantics.Role
+import eu.eurise.core.designsystem.component.accentSatin
+import eu.eurise.core.designsystem.component.ground
+import eu.eurise.core.designsystem.component.RoundButton
+import eu.eurise.core.designsystem.component.ScreenTitle
 import eu.eurise.core.designsystem.component.EuriseMenu
 import eu.eurise.core.designsystem.component.satin
 import eu.eurise.core.designsystem.component.SecretEye
@@ -186,22 +191,25 @@ fun CloudRoute(onBack: () -> Unit, onBackup: () -> Unit = {}, onAssistant: () ->
                 }
             }
             item("connect") {
-                TextButton(
-                    onClick = { connectSheet = true },
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                ) {
-                    Icon(EuriseIcons.plus(), contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        stringResource(if (accounts.isEmpty()) R.string.cloud_connect else R.string.cloud_connect_another),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
+                // Azione principale della pagina: la capsula blu piena, al centro (tavola F2 · Cloud).
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Row(
+                        Modifier
+                            .height(46.dp)
+                            .accentSatin(CircleShape)
+                            .clickable(role = Role.Button) { connectSheet = true }
+                            .padding(horizontal = 20.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(EuriseIcons.plus(), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            stringResource(if (accounts.isEmpty()) R.string.cloud_connect else R.string.cloud_connect_another),
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                        )
+                    }
                 }
             }
         }
@@ -642,18 +650,13 @@ private fun ConnectingDialog(state: Connecting, onCancel: () -> Unit) {
 @Composable
 internal fun Screen(backLabel: String, title: String, onBack: () -> Unit, content: LazyListScope.() -> Unit) {
     LazyColumn(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).windowInsetsPadding(WindowInsets.statusBars),
+        Modifier.fillMaxSize().ground().windowInsetsPadding(WindowInsets.statusBars),
         contentPadding = PaddingValues(bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        // Design unico (tavola F2 · Cloud): Indietro è un tasto tondo accanto al titolo.
         item("header") {
-            Column(Modifier.padding(start = 4.dp, top = 4.dp)) {
-                TextButton(onClick = onBack) {
-                    Icon(EuriseIcons.chevronLeft(), contentDescription = null, modifier = Modifier.size(20.dp))
-                    Text(backLabel, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                }
-                Text(title, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
-            }
+            ScreenTitle(title, null, Modifier.padding(top = 8.dp), leading = { RoundButton(EuriseIcons.chevronLeft(), backLabel, onClick = onBack) }, large = true)
         }
         content()
         item("nav") { Spacer(Modifier.windowInsetsPadding(WindowInsets.navigationBars)) }

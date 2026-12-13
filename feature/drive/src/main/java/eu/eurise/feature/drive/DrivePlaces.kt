@@ -180,15 +180,8 @@ internal fun PlacesDrawer(
 
 @Composable
 internal fun ScannerButton(onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    Row(
-        Modifier.heightIn(min = 40.dp).clip(CircleShape).background(scheme.primary).clickable(role = Role.Button, onClick = onClick).padding(start = 10.dp, end = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Icon(EuriseIcons.scan(2.4f), null, tint = scheme.onPrimary, modifier = Modifier.size(18.dp))
-        Text(stringResource(R.string.drive_scanner), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = scheme.onPrimary)
-    }
+    // Design unico: capsula di vetro, il blu pieno resta all'azione principale (il tondo in basso).
+    eu.eurise.core.designsystem.component.ActionPill(stringResource(R.string.drive_scanner), onClick, icon = EuriseIcons.scan(2.4f))
 }
 
 @Composable

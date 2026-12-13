@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="notes_title">Note</string>
+    <plurals name="notes_count">
+        <item quantity="one">%1$d nota</item>
+        <item quantity="other">%1$d note</item>
+    </plurals>
+    <plurals name="notes_count_pinned">
+        <item quantity="one">%1$d fissata</item>
+        <item quantity="other">%1$d fissate</item>
+    </plurals>
     <string name="notes_new">Nuova nota</string>
     <string name="notes_untitled">Nota senza titolo</string>
     <string name="notes_search">Cerca nelle note</string>

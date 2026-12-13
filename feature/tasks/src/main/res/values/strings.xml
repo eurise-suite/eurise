@@ -2,6 +2,7 @@
 <resources>
     <string name="tasks_title">Attività</string>
     <string name="tasks_count_today">%1$d oggi</string>
+    <string name="tasks_count_overdue">%1$d in ritardo</string>
     <string name="tasks_search">Cerca nelle attività</string>
     <string name="tasks_search_close">Chiudi la ricerca</string>
     <string name="tasks_lists">Elenchi</string>

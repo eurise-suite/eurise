@@ -1,6 +1,7 @@
 package eu.eurise.feature.people
 
 import eu.eurise.core.designsystem.component.satin
+import eu.eurise.core.designsystem.component.ground
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
@@ -110,14 +111,14 @@ fun PersonRoute(
 
     val scheme = MaterialTheme.colorScheme
     Column(
-        Modifier.fillMaxSize().background(scheme.background).statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()),
+        Modifier.fillMaxSize().ground().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        TextButton(onClick = onBack, modifier = Modifier.padding(start = 4.dp, top = 4.dp)) {
-            Icon(EuriseIcons.chevronLeft(), null, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.size(2.dp))
-            Text(stringResource(R.string.person_back), fontWeight = FontWeight.SemiBold)
-        }
+        // Design unico (tavola F2 · Contatti): Indietro è un tasto tondo di vetro.
+        eu.eurise.core.designsystem.component.RoundButton(
+            EuriseIcons.chevronLeft(), stringResource(R.string.person_back), onClick = onBack,
+            modifier = Modifier.padding(start = 16.dp, top = 8.dp),
+        )
 
         val info = person
         when {
@@ -185,18 +186,19 @@ private fun Header(info: PersonInfo, birthday: java.time.MonthDay?) {
 @Composable
 private fun ActionTile(icon: ImageVector, label: Int, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
+    // Design unico (tavola F2 · Contatti): un tondo di vetro con l'icona e il nome sotto.
     Column(
         modifier
-            .heightIn(min = 62.dp)
-            .satin(RoundedCornerShape(16.dp))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .alpha(if (enabled) 1f else 0.4f)
-            .padding(vertical = 10.dp),
+            .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(icon, null, tint = scheme.primary, modifier = Modifier.size(19.dp))
-        Spacer(Modifier.height(5.dp))
-        Text(stringResource(label), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = scheme.onSurface, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
+        androidx.compose.foundation.layout.Box(Modifier.size(52.dp).satin(androidx.compose.foundation.shape.CircleShape, 4.dp), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = scheme.onSurface, modifier = Modifier.size(21.dp))
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(stringResource(label), fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = scheme.onSurface, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
     }
 }

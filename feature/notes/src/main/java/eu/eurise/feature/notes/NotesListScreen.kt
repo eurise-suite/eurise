@@ -83,6 +83,14 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import eu.eurise.core.designsystem.component.FilterPill
+import eu.eurise.core.designsystem.component.FilterGroup
+import eu.eurise.core.designsystem.component.ActionPill
+import eu.eurise.core.designsystem.component.RoundButton
+import eu.eurise.core.designsystem.component.ScreenTitle
+import eu.eurise.core.designsystem.component.sheetRow
+import eu.eurise.core.designsystem.component.satin
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.runtime.key
 import eu.eurise.core.designsystem.component.SectionLabel
 import eu.eurise.feature.notes.lock.NoteLock
 import eu.eurise.feature.notes.voice.VoicePlaceSheet
@@ -172,7 +180,6 @@ private fun NotesListScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize().hazeSource(haze),
             contentPadding = PaddingValues(top = statusTop + 132.dp, bottom = LocalDockClearance.current + GlassDefaults.PillHeight + 24.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             when {
                 notes == null -> Unit
@@ -194,7 +201,7 @@ private fun NotesListScreen(
                     val pinned = notes.filter { it.pinned }
                     val others = notes.filterNot { it.pinned }
                     if (pinned.isNotEmpty()) {
-                        item(key = "h-pinned") { SectionLabel(stringResource(R.string.notes_section_pinned)) }
+                        item(key = "h-pinned") { SectionLabel(stringResource(R.string.notes_section_pinned), Modifier.padding(bottom = 10.dp)) }
                         item(key = "pinned") {
                             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 listOf(0, 1).forEach { column ->
@@ -208,14 +215,14 @@ private fun NotesListScreen(
                         }
                     }
                     if (others.isNotEmpty()) {
-                        if (pinned.isNotEmpty()) item(key = "h-recent") { SectionLabel(stringResource(R.string.notes_section_recent)) }
-                        items(others, key = { it.id }) { note ->
-                            NoteRow(note, books[note.notebookId], today, note.id in selected, onClick = { tap(note.id) }, onLongClick = { toggle(note.id) }, modifier = Modifier.animateItem())
+                        if (pinned.isNotEmpty()) item(key = "h-recent") { SectionLabel(stringResource(R.string.notes_section_recent), Modifier.padding(top = 14.dp, bottom = 10.dp)) }
+                        itemsIndexed(others, key = { _, n -> n.id }) { i, note ->
+                            NoteRow(note, books[note.notebookId], today, note.id in selected, onClick = { tap(note.id) }, onLongClick = { toggle(note.id) }, modifier = Modifier.animateItem(), index = i, count = others.size)
                         }
                     }
                 }
-                else -> items(notes, key = { it.id }) { note ->
-                    NoteRow(note, books[note.notebookId], today, note.id in selected, onClick = { tap(note.id) }, onLongClick = { toggle(note.id) }, modifier = Modifier.animateItem())
+                else -> itemsIndexed(notes, key = { _, n -> n.id }) { i, note ->
+                    NoteRow(note, books[note.notebookId], today, note.id in selected, onClick = { tap(note.id) }, onLongClick = { toggle(note.id) }, modifier = Modifier.animateItem(), index = i, count = notes.size)
                 }
             }
         }
@@ -279,20 +286,15 @@ private fun NotesListScreen(
                     }
                 }
             } else {
-                Row(Modifier.padding(start = 20.dp, end = 8.dp).height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.notes_title), fontSize = 30.sp, fontWeight = FontWeight.SemiBold)
-                    Text(
-                        notes?.size?.toString().orEmpty(),
-                        fontSize = 16.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 8.dp, top = 8.dp).weight(1f),
-                    )
-                    IconButton(onClick = { searching = true }) {
-                        Icon(EuriseIcons.search(), contentDescription = stringResource(R.string.notes_search), modifier = Modifier.size(22.dp))
-                    }
-                    IconButton(onClick = onOrganize) {
-                        Icon(EuriseIcons.notebook(), contentDescription = stringResource(R.string.notes_organize), modifier = Modifier.size(22.dp))
-                    }
+                val all = notes.orEmpty()
+                val pinnedCount = all.count { it.pinned }
+                val status = if (notes == null) null else listOfNotNull(
+                    pluralStringResource(R.plurals.notes_count, all.size, all.size),
+                    pluralStringResource(R.plurals.notes_count_pinned, pinnedCount, pinnedCount).takeIf { pinnedCount > 0 },
+                ).joinToString(" · ")
+                ScreenTitle(stringResource(R.string.notes_title), status) {
+                    RoundButton(EuriseIcons.search(), stringResource(R.string.notes_search), onClick = { searching = true })
+                    RoundButton(EuriseIcons.notebook(), stringResource(R.string.notes_organize), onClick = onOrganize)
                 }
             }
             FilterChips(state.filter, state.notebooks, onFilter, onBilancio)
@@ -351,7 +353,7 @@ private fun VoiceNoteButton(haze: HazeState, onRecord: () -> Unit, onChoose: () 
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(EuriseIcons.mic(), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(23.dp))
+        Icon(EuriseIcons.mic(), contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(23.dp))
     }
 }
 
@@ -360,9 +362,7 @@ private fun VoiceNoteButton(haze: HazeState, onRecord: () -> Unit, onChoose: () 
 @Composable
 private fun Modifier.noteCard(shape: RoundedCornerShape, selected: Boolean, onClick: () -> Unit, onLongClick: () -> Unit): Modifier {
     val scheme = MaterialTheme.colorScheme
-    return clip(shape)
-        .background(if (selected) scheme.primaryContainer else scheme.surfaceContainerLow)
-        .then(if (selected) Modifier.border(2.dp, scheme.primary, shape) else Modifier)
+    return (if (selected) clip(shape).background(scheme.primaryContainer).border(2.dp, scheme.primary, shape) else satin(shape))
         .semantics { this.selected = selected }
         .combinedClickable(onClick = onClick, onLongClick = onLongClick)
 }
@@ -370,24 +370,26 @@ private fun Modifier.noteCard(shape: RoundedCornerShape, selected: Boolean, onCl
 @Composable
 private fun FilterChips(filter: NotesFilter, notebooks: List<NotebookSummary>, onFilter: (NotesFilter) -> Unit, onBilancio: () -> Unit) {
     val ink = inkColors()
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        item(key = "bilancio") { FilterPill("€ " + stringResource(R.string.notes_bilancio), null, false) { onBilancio() } }
-        item(key = "all") { FilterPill(stringResource(R.string.notes_filter_all), null, filter == NotesFilter.All) { onFilter(NotesFilter.All) } }
-        if (filter == NotesFilter.Pinned) {
-            item(key = "pinned") { FilterPill(stringResource(R.string.notes_section_pinned), null, true, closable = true) { onFilter(NotesFilter.All) } }
-        }
-        if (filter is NotesFilter.Tag) {
-            item(key = "tag") { FilterPill("#${filter.tag}", null, true, closable = true) { onFilter(NotesFilter.All) } }
-        }
-        items(notebooks, key = { it.notebook.id }) { s ->
-            val selected = filter == NotesFilter.Notebook(s.notebook.id)
-            FilterPill(s.notebook.name, ink.dot(s.notebook.tint), selected) {
-                onFilter(if (selected) NotesFilter.All else NotesFilter.Notebook(s.notebook.id))
+    // Design unico (tavola F2 · Note): taccuini in una capsula, il Bilancio a parte sulla destra.
+    Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        FilterGroup(Modifier.weight(1f, fill = false)) {
+            FilterPill(stringResource(R.string.notes_filter_all), null, filter == NotesFilter.All) { onFilter(NotesFilter.All) }
+            if (filter == NotesFilter.Pinned) {
+                FilterPill(stringResource(R.string.notes_section_pinned), null, true, closable = true) { onFilter(NotesFilter.All) }
+            }
+            if (filter is NotesFilter.Tag) {
+                FilterPill("#${filter.tag}", null, true, closable = true) { onFilter(NotesFilter.All) }
+            }
+            notebooks.forEach { s ->
+                key(s.notebook.id) {
+                    val selected = filter == NotesFilter.Notebook(s.notebook.id)
+                    FilterPill(s.notebook.name, ink.dot(s.notebook.tint), selected) {
+                        onFilter(if (selected) NotesFilter.All else NotesFilter.Notebook(s.notebook.id))
+                    }
+                }
             }
         }
+        ActionPill("€ " + stringResource(R.string.notes_bilancio), onBilancio, Modifier.padding(start = 8.dp))
     }
 }
 
@@ -467,50 +469,68 @@ private fun Progress(done: Int, total: Int) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun NoteRow(note: Note, book: NotebookSummary?, today: LocalDate, selected: Boolean, onClick: () -> Unit, onLongClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun NoteRow(
+    note: Note,
+    book: NotebookSummary?,
+    today: LocalDate,
+    selected: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    index: Int = 0,
+    count: Int = 1,
+) {
     val ink = inkColors()
+    val scheme = MaterialTheme.colorScheme
+    // Design unico (tavola F2 · Note): un solo foglio, una riga per nota, con la barretta del taccuino a sinistra.
     Row(
         modifier = modifier
-            .padding(horizontal = 16.dp)
             .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .noteCard(RoundedCornerShape(18.dp), selected, onClick, onLongClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .sheetRow(index, count, dividerStart = 32.dp)
+            .then(if (selected) Modifier.background(scheme.primaryContainer) else Modifier)
+            .semantics { this.selected = selected }
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .heightIn(min = 60.dp)
+            .padding(start = 14.dp, end = 14.dp, top = 11.dp, bottom = 11.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             Modifier
                 .width(4.dp)
-                .height(52.dp)
+                .height(38.dp)
                 .clip(RoundedCornerShape(2.dp))
-                .background(book?.let { ink.dot(it.notebook.tint) } ?: MaterialTheme.colorScheme.outlineVariant),
+                .background(book?.let { ink.dot(it.notebook.tint) } ?: scheme.outlineVariant),
         )
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (note.pinned) Icon(EuriseIcons.pin(), contentDescription = stringResource(R.string.notes_pinned), modifier = Modifier.size(14.dp).padding(end = 2.dp))
                 Text(
                     note.heading().ifBlank { stringResource(if (NoteLock.isLocked(note)) R.string.notes_locked else R.string.notes_untitled) },
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f, fill = false),
                 )
-                Spacer(Modifier.width(8.dp))
-                Text(shortTime(note.updatedAt, today), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (note.pinned) Icon(
+                    EuriseIcons.pin(),
+                    contentDescription = stringResource(R.string.notes_pinned),
+                    tint = scheme.primary,
+                    modifier = Modifier.padding(start = 5.dp).size(13.dp),
+                )
+                Spacer(Modifier.weight(1f).width(8.dp))
+                Text(shortTime(note.updatedAt, today), fontSize = 12.sp, color = scheme.onSurfaceVariant)
             }
             if (NoteLock.isLocked(note)) LockedLine()
             val snippet = note.snippet()
             if (snippet.isNotEmpty()) {
-                Text(snippet, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(snippet, fontSize = 13.sp, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             val progress = checklistProgress(note)
             if (note.hasConflict) ConflictBadge()
-            when {
-                progress != null -> Progress(progress.first, progress.second)
-                book != null -> Text(book.notebook.name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            if (progress != null) Progress(progress.first, progress.second)
         }
     }
 }
