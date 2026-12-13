@@ -1,5 +1,6 @@
 package eu.eurise.voice
 
+import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.satin
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
@@ -145,7 +146,7 @@ private fun ModelsPage(onClose: () -> Unit) {
     }
 
     Column(
-        Modifier.fillMaxSize().background(scheme.background).safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),
+        Modifier.fillMaxSize().ground().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // Letto qui perché la pagina si ridisegni dopo un download o una cancellazione.

@@ -1,5 +1,6 @@
 package eu.eurise.browser
 
+import eu.eurise.core.designsystem.component.ground
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -119,7 +120,7 @@ internal fun TabsScreen(model: BrowserModel, startSearch: Boolean, onOpenTab: ()
         inFilter && (query.isBlank() || t.title.contains(query, true) || t.url.contains(query, true))
     }
 
-    Column(Modifier.fillMaxSize().background(scheme.background).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().ground().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             if (searching) {
                 val focus = remember { FocusRequester() }
@@ -142,7 +143,7 @@ internal fun TabsScreen(model: BrowserModel, startSearch: Boolean, onOpenTab: ()
                 Spacer(Modifier.width(8.dp))
                 HeadButton(EuriseIcons.close(2.2f), stringResource(R.string.brw_cancel)) { searching = false; query = "" }
             } else {
-                Text(stringResource(R.string.brw_tabs_count, model.tabs.size), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.brw_tabs_count, model.tabs.size), fontSize = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp, modifier = Modifier.weight(1f))
                 HeadButton(EuriseIcons.search(2.2f), stringResource(R.string.brw_tabs_search)) { searching = true }
                 Spacer(Modifier.width(8.dp))
                 HeadButton(EuriseIcons.more(2.2f), stringResource(R.string.brw_more)) { sheet = TabsSheet.More }

@@ -1,5 +1,6 @@
 package eu.eurise.browser
 
+import eu.eurise.core.designsystem.component.ground
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -134,7 +135,7 @@ internal fun NewTabPage(
     }
 
     Column(
-        Modifier.fillMaxSize().background(scheme.background).verticalScroll(rememberScrollState()).padding(top = 18.dp, bottom = 24.dp),
+        Modifier.fillMaxSize().ground().verticalScroll(rememberScrollState()).padding(top = 18.dp, bottom = 24.dp),
     ) {
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(greeting(private), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)

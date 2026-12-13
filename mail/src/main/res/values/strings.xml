@@ -2,6 +2,14 @@
 <resources>
     <string name="ml_app_name">Email</string>
     <string name="ml_title">Email</string>
+    <plurals name="ml_to_read">
+        <item quantity="one">%1$d da leggere</item>
+        <item quantity="other">%1$d da leggere</item>
+    </plurals>
+    <plurals name="ml_boxes">
+        <item quantity="one">%1$d casella</item>
+        <item quantity="other">%1$d caselle</item>
+    </plurals>
     <string name="ml_refresh">Aggiorna</string>
     <string name="ml_accounts">Caselle</string>
     <string name="ml_search">Cerca in tutte le caselle</string>

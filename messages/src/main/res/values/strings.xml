@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <plurals name="ms_to_read">
+        <item quantity="one">%1$d da leggere</item>
+        <item quantity="other">%1$d da leggere</item>
+    </plurals>
     <string name="ms_app_name">Messaggi</string>
     <string name="ms_back">Indietro</string>
     <string name="ms_settings">Impostazioni</string>

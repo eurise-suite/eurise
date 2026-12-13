@@ -1,5 +1,6 @@
 package eu.eurise.feature.calculator
 
+import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.satin
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -106,12 +107,12 @@ fun CalculatorRoute(onBack: () -> Unit, onSaveNote: (String, String) -> Unit) {
     val tape = remember { Tape(context) }
     var mode by rememberSaveable { mutableStateOf(Mode.Calc) }
     BackHandler(onBack = onBack)
-    Column(Modifier.fillMaxSize().background(scheme.background).statusBarsPadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().ground().statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
                 Icon(EuriseIcons.chevronLeft(), stringResource(R.string.calc_back), tint = scheme.primary)
             }
-            Text(stringResource(R.string.calc_title), fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.calc_title), fontSize = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)
         }
         LazyRow(
             Modifier.fillMaxWidth().padding(vertical = 8.dp),

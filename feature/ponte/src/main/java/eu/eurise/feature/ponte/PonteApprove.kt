@@ -1,5 +1,6 @@
 package eu.eurise.feature.ponte
 
+import eu.eurise.core.designsystem.component.ground
 import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
@@ -59,7 +60,7 @@ class PonteApprove : ComponentActivity() {
         setContent {
             EuriseTheme {
                 val scheme = MaterialTheme.colorScheme
-                Box(Modifier.fillMaxSize().background(scheme.background).navigationBarsPadding().padding(20.dp)) {
+                Box(Modifier.fillMaxSize().ground().navigationBarsPadding().padding(20.dp)) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(stringResource(R.string.ponte_pwd_title, site), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                         Text(stringResource(R.string.ponte_pwd_explain), fontSize = 13.sp, color = scheme.onSurfaceVariant)

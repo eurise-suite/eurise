@@ -129,7 +129,7 @@ internal fun SyncScreen(vm: PasswordViewModel, onBack: () -> Unit, onPrivacy: ()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         BackHeader(stringResource(R.string.pwd_back), onBack)
-        Text(stringResource(R.string.pwd_settings), fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 20.dp))
+        Text(stringResource(R.string.pwd_settings), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp, modifier = Modifier.padding(horizontal = 20.dp))
         val bioOn by vm.bioOn.collectAsStateWithLifecycle()
         GroupCard { PrivacySummaryRow(vm, onPrivacy) }
         GroupCard {

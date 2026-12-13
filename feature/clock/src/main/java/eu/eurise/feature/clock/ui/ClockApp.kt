@@ -74,7 +74,7 @@ fun ClockApp(tab: Int, onTab: (Int) -> Unit) {
         DockItem(stringResource(R.string.tab_stopwatch)) { EuriseIcons.repeat(it) },
         DockItem(stringResource(R.string.tab_zones)) { EuriseIcons.globe(it) },
     )
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize().ground()) {
         Box(Modifier.fillMaxSize().hazeSource(haze)) {
             when (tab) {
                 0 -> AlarmsScreen(adding, onAdded = { adding = false })

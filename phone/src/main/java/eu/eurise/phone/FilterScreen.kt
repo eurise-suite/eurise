@@ -1,5 +1,6 @@
 package eu.eurise.phone
 
+import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.satin
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
@@ -94,7 +95,7 @@ internal fun FilterScreen(isDefault: Boolean, onBecomeDefault: () -> Unit, onBac
     fun set(r: SpamFilter.Rules) { rules = r; SpamFilter.save(context, r) }
     fun block(n: String, on: Boolean) = scope.launch { PhoneData.setBlocked(context, n, on); reload++; onChanged() }
 
-    LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentPadding = PaddingValues(bottom = 40.dp)) {
+    LazyColumn(Modifier.fillMaxSize().ground(), contentPadding = PaddingValues(bottom = 40.dp)) {
         item(key = "top") {
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(

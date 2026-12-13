@@ -1,5 +1,6 @@
 package eu.eurise.feature.drive
 
+import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.EuriseMenu
 import eu.eurise.core.designsystem.component.RoundButton
 import eu.eurise.core.designsystem.component.ScreenTitle
@@ -155,7 +156,7 @@ internal fun FilesTab(
     val context = LocalContext.current
 
     Box(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).hazeSource(haze)) {
+        Box(Modifier.fillMaxSize().ground().hazeSource(haze)) {
             if (folder == null) Overview(
                 data, access, places, refresh, top, onOpen, onFolder, onAccess, onCloud, sync, onManageSync,
                 onScan = onScan,

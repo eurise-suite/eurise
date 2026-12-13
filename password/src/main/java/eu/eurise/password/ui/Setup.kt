@@ -143,7 +143,7 @@ internal fun SetupScreen(vm: PasswordViewModel) {
 
     CenteredForm {
         KeyMark()
-        Text(stringResource(R.string.pwd_setup_title), fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.pwd_setup_title), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)
         val file = picked
         if (file != null) {
             Text(stringResource(R.string.pwd_import_message), color = MaterialTheme.colorScheme.onSurfaceVariant)

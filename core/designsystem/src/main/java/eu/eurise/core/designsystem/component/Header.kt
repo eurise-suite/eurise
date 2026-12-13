@@ -1,6 +1,10 @@
 package eu.eurise.core.designsystem.component
 
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -199,3 +203,46 @@ fun Modifier.sheetRow(index: Int, count: Int, dividerStart: Dp = 16.dp): Modifie
             },
         )
 }
+
+/**
+ * Campo di ricerca della suite (tavole F2 di Messaggi, Email, Password, Office): una capsula di vetro con la lente, senza
+ * contorno; la crocetta appare quando c'è testo.
+ */
+@Composable
+fun SearchField(
+    query: String,
+    onQuery: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    clearLabel: String? = null,
+    focusRequester: androidx.compose.ui.focus.FocusRequester? = null,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier
+            .heightIn(min = 48.dp)
+            .satin(CircleShape, 4.dp)
+            .padding(start = 16.dp, end = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(eu.eurise.core.designsystem.icon.EuriseIcons.search(), null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+        Box(Modifier.weight(1f).padding(vertical = 12.dp)) {
+            if (query.isEmpty()) Text(placeholder, fontSize = 15.sp, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            androidx.compose.foundation.text.BasicTextField(
+                value = query,
+                onValueChange = onQuery,
+                singleLine = true,
+                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 15.sp, color = scheme.onSurface, fontFamily = MaterialTheme.typography.bodyLarge.fontFamily),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(scheme.primary),
+                modifier = Modifier.fillMaxWidth().then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
+            )
+        }
+        if (query.isNotEmpty()) Box(
+            Modifier.size(36.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = clearLabel) { onQuery("") },
+            contentAlignment = Alignment.Center,
+        ) { Icon(eu.eurise.core.designsystem.icon.EuriseIcons.close(), clearLabel, tint = scheme.onSurfaceVariant, modifier = Modifier.size(16.dp)) }
+        else Spacer(Modifier.size(10.dp))
+    }
+}
+

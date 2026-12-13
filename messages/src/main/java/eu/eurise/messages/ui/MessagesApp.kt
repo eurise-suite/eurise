@@ -1,5 +1,12 @@
 package eu.eurise.messages.ui
 
+import eu.eurise.core.designsystem.component.ScreenTitle
+import eu.eurise.core.designsystem.component.SearchField
+import eu.eurise.core.designsystem.component.FilterGroup
+import eu.eurise.core.designsystem.component.FilterPill
+import eu.eurise.core.designsystem.component.RoundButton
+import eu.eurise.core.designsystem.component.sheetRow
+import androidx.compose.ui.res.pluralStringResource
 import eu.eurise.core.designsystem.component.satin
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -177,28 +184,28 @@ private fun ListScreen(rows: List<Entry>, isDefault: Boolean, onBecomeDefault: (
     val sheet = MaterialTheme.colorScheme.surfaceContainerLow
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 110.dp)) {
+            // Design unico (tavola F2 · Messaggi): titolo con i messaggi da leggere, ricerca in una capsula di vetro.
             item(key = "head") {
-                Column(Modifier.statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.ms_app_name), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                val unread = rows.count { it.thread.unread }
+                Column(Modifier.statusBarsPadding().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ScreenTitle(stringResource(R.string.ms_app_name), if (unread > 0) pluralStringResource(R.plurals.ms_to_read, unread, unread) else null) {
                         IconCircle(EuriseIcons.gear(), stringResource(R.string.ms_settings)) { settings = true }
                     }
-                    OutlinedTextField(query, { query = it }, placeholder = { Text(stringResource(R.string.ms_search)) }, singleLine = true,
-                        leadingIcon = { Icon(EuriseIcons.search(), null, modifier = Modifier.size(18.dp)) }, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth())
+                    SearchField(query, { query = it }, stringResource(R.string.ms_search), Modifier.padding(horizontal = 16.dp).fillMaxWidth())
                 }
             }
             if (!permitted) item(key = "perm") { Banner(stringResource(R.string.ms_need_permissions), stringResource(R.string.ms_allow), onAskPermissions) }
             else if (!isDefault) item(key = "role") { Banner(stringResource(R.string.ms_become_default), stringResource(R.string.ms_become_default_ok), onBecomeDefault) }
             freshCode?.let { r ->
                 item(key = "code") {
-                    Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.tertiaryContainer).padding(12.dp),
+                    Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).fillMaxWidth().satin(RoundedCornerShape(24.dp)).padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(MaterialTheme.colorScheme.surface), contentAlignment = Alignment.Center) {
-                            Text("123", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onTertiaryContainer)
+                        Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                            Text("123", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
                         }
                         Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.ms_code_from, r.code.orEmpty(), name(r)), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onTertiaryContainer)
-                            Text(stringResource(if (Codes.enabled(context)) R.string.ms_code_cleanup else R.string.ms_code_kept), fontSize = 12.sp, color = MaterialTheme.colorScheme.onTertiaryContainer)
+                            Text(stringResource(R.string.ms_code_from, r.code.orEmpty(), name(r)), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(if (Codes.enabled(context)) R.string.ms_code_cleanup else R.string.ms_code_kept), fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Pill(stringResource(R.string.ms_copy)) {
                             eu.eurise.messages.system.copySensitive(context, r.code.orEmpty())
@@ -209,25 +216,21 @@ private fun ListScreen(rows: List<Entry>, isDefault: Boolean, onBecomeDefault: (
             // Persone · Codici e consegne · Avvisi a schedario (tavola SchedarioProve, decisa il 22 novembre): la linguetta
             // aperta e l'elenco sotto sono un foglio solo.
             val tabs = listOf(MessageInsights.Category.People, MessageInsights.Category.Codes, MessageInsights.Category.Alerts)
+            // Design unico (tavola F2 · Messaggi): le tre viste in una capsula di vetro, le conversazioni in un solo foglio.
             item(key = "tabs") {
-                FolderTabs(
-                    labels = listOf(
-                        stringResource(R.string.ms_tab_people),
-                        stringResource(R.string.ms_tab_codes) + if (codesCount > 0) " · $codesCount" else "",
-                        stringResource(R.string.ms_tab_alerts),
-                    ),
-                    selected = tabs.indexOf(tab),
-                    onSelect = { tab = tabs[it] },
-                    sheet = sheet,
-                    modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 12.dp).fillMaxWidth(),
+                val labels = listOf(
+                    stringResource(R.string.ms_tab_people),
+                    stringResource(R.string.ms_tab_codes) + if (codesCount > 0) " · $codesCount" else "",
+                    stringResource(R.string.ms_tab_alerts),
                 )
+                FilterGroup(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 10.dp)) {
+                    labels.forEachIndexed { i, label -> FilterPill(label, null, tabs.indexOf(tab) == i) { tab = tabs[i] } }
+                }
             }
             itemsIndexed(shown, key = { _, r -> r.thread.id }) { i, r ->
-                val last = i == shown.lastIndex
                 Box(
-                    Modifier.padding(horizontal = 16.dp).fillMaxWidth()
-                        .background(sheet, if (last) RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp) else RectangleShape)
-                        .padding(horizontal = 4.dp).padding(top = if (i == 0) 6.dp else 0.dp, bottom = if (last) 6.dp else 0.dp),
+                    Modifier.fillMaxWidth().sheetRow(i, shown.size, dividerStart = 70.dp)
+                        .padding(horizontal = 4.dp).padding(top = if (i == 0) 4.dp else 0.dp, bottom = if (i == shown.lastIndex) 4.dp else 0.dp),
                 ) {
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
                     .combinedClickable(onClick = { onOpen(r) }, onLongClick = { actionFor = r }).padding(horizontal = 12.dp, vertical = 11.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -245,8 +248,8 @@ private fun ListScreen(rows: List<Entry>, isDefault: Boolean, onBecomeDefault: (
                         Text(r.thread.snippet.replace('\n', ' '), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             color = if (r.thread.unread) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
                         r.proposal?.let { p ->
-                            Text(stringResource(R.string.ms_proposal, when2(p)), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.padding(top = 3.dp).clip(RoundedCornerShape(9.dp)).background(MaterialTheme.colorScheme.secondaryContainer).padding(horizontal = 8.dp, vertical = 2.dp))
+                            Text(stringResource(R.string.ms_proposal, when2(p)), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(top = 4.dp).clip(RoundedCornerShape(11.dp)).background(MaterialTheme.colorScheme.primaryContainer).padding(horizontal = 9.dp, vertical = 3.dp))
                         }
                     }
                 }
@@ -271,7 +274,7 @@ private fun ListScreen(rows: List<Entry>, isDefault: Boolean, onBecomeDefault: (
                 }
             }
             if (shown.isEmpty() && hits.isEmpty()) item(key = "empty") {
-                Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().background(sheet, RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp))) {
+                Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(24.dp))) {
                     if (permitted) Text(stringResource(R.string.ms_empty), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(20.dp))
                     else Spacer(Modifier.height(24.dp))
                 }
@@ -280,12 +283,11 @@ private fun ListScreen(rows: List<Entry>, isDefault: Boolean, onBecomeDefault: (
                 Text(stringResource(R.string.ms_privacy_note), fontSize = 12.sp, lineHeight = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp))
             }
         }
-        Row(Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp).height(56.dp).clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.primary)
-            .clickable(role = Role.Button, onClick = onNew).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(EuriseIcons.pen(), null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.ms_new), color = MaterialTheme.colorScheme.onPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-        }
+        // Azione principale: il tondo blu con la penna, sotto il pollice (tavola F2 · Messaggi).
+        RoundButton(
+            EuriseIcons.pen(), stringResource(R.string.ms_new), onClick = onNew, accent = true, size = 56.dp, iconSize = 22.dp,
+            modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp),
+        )
     }
     actionFor?.let { r ->
         ModalBottomSheet(onDismissRequest = { actionFor = null }, containerColor = MaterialTheme.colorScheme.background) {

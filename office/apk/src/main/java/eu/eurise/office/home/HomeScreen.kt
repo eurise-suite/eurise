@@ -1,5 +1,6 @@
 package eu.eurise.office.home
 
+import eu.eurise.core.designsystem.component.ground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -109,7 +110,7 @@ fun HomeScreen(
     val shown = remember(recents, query) {
         if (query.isBlank()) recents else recents.filter { it.name.contains(query.trim(), ignoreCase = true) }
     }
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize().ground()) {
         LazyColumn(
             state = list,
             modifier = Modifier.fillMaxSize().hazeSource(haze).pullToSearch(list, pull),
@@ -203,7 +204,7 @@ private fun Header(actions: HomeActions) {
         Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(start = 20.dp, end = 8.dp, top = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(R.string.office_app_name), modifier = Modifier.weight(1f), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.office_app_name), modifier = Modifier.weight(1f), fontSize = 28.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.6).sp)
         IconButton(onClick = actions::calendar) {
             Icon(EuriseIcons.calendar(), contentDescription = stringResource(R.string.office_open_calendar))
         }

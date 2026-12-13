@@ -1,5 +1,6 @@
 package eu.eurise.feature.bilancio
 
+import eu.eurise.core.designsystem.component.ground
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
@@ -149,7 +150,7 @@ fun BilancioRoute(onBack: () -> Unit, attesa: Boolean = false) {
     }
     val mese = Conti.mese(movimenti, YearMonth.from(oggi))
 
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().ground().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(CircleShape).clickable { if (vista != Vista.Home) vista = Vista.Home else onBack() }, contentAlignment = Alignment.Center) {
                 Icon(EuriseIcons.chevronLeft(), stringResource(R.string.bl_indietro), Modifier.size(22.dp))

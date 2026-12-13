@@ -154,7 +154,7 @@ internal fun ProfileDetail(vm: PasswordViewModel, entry: VaultEntry, onBack: () 
         Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Avatar(title, 52, 16, 22)
             Column {
-                Text(title, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                Text(title, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)
                 Text(
                     if (open) stringResource(R.string.pwd_profile_open_until, left) else stringResource(R.string.pwd_profile_closed),
                     fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = if (open) scheme.secondary else scheme.onSurfaceVariant,
@@ -234,7 +234,7 @@ internal fun ProfileEdit(entry: VaultEntry?, onBack: () -> Unit, onSave: (EntryD
     Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         BackHeader(stringResource(R.string.pwd_back), onBack) { PillAction(stringResource(R.string.pwd_save), ::save) }
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(if (entry == null) stringResource(R.string.pwd_profile_new) else entry.title, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            Text(if (entry == null) stringResource(R.string.pwd_profile_new) else entry.title, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)
             OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.pwd_profile_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             eu.eurise.password.logic.Profiles.Section.entries.forEach { section ->
                 SectionLabel(profileSectionName(section), Modifier.padding(top = 6.dp))

@@ -200,7 +200,7 @@ internal fun QrSheet(text: String, onClose: () -> Unit) {
             }
             when (content) {
                 is QrContent.Link -> {
-                    Text(content.host, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(content.host, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)
                     Text(content.raw, fontSize = 13.sp, color = scheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     Text(
                         stringResource(if (content.secure) R.string.qr_link_check else R.string.qr_link_insecure),

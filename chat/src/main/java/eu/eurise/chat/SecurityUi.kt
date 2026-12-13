@@ -1,5 +1,6 @@
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.ground
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -93,12 +94,12 @@ internal fun RecoveryScreen(model: ChatModel, actions: ChatActions, onClose: () 
         }
     }
 
-    Column(Modifier.fillMaxSize().background(scheme.background).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().ground().statusBarsPadding()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 RoundIcon(EuriseIcons.chevronLeft(2.2f), stringResource(R.string.ch_back), onClick = onClose)
                 Spacer(Modifier.width(10.dp))
-                Text(stringResource(R.string.ch_rec_title), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.ch_rec_title), fontSize = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)
             }
             Text(stringResource(R.string.ch_rec_intro), fontSize = 14.sp, lineHeight = 21.sp, color = scheme.onSurface.copy(alpha = 0.85f))
             if (status == null) Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(28.dp)) }
@@ -252,13 +253,13 @@ internal fun VerifyScreen(model: ChatModel, actions: ChatActions, onClose: () ->
         }
     }
 
-    Column(Modifier.fillMaxSize().background(scheme.background).statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+    Column(Modifier.fillMaxSize().ground().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             RoundIcon(EuriseIcons.chevronLeft(2.2f), stringResource(R.string.ch_back), onClick = onClose)
             Spacer(Modifier.width(10.dp))
             Text(if (personName != null) stringResource(R.string.ch_ver_person_title, personName) else stringResource(R.string.ch_ver_title),
-                fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2)
+                fontSize = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp, maxLines = 2)
         }
         val other = personName ?: v?.device?.let { id -> devices?.firstOrNull { it.id == id }?.name ?: id }
         when (v) {

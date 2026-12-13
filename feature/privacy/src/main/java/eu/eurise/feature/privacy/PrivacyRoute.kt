@@ -1,5 +1,6 @@
 package eu.eurise.feature.privacy
 
+import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.satin
 import android.Manifest
 import android.content.Context
@@ -223,7 +224,7 @@ private fun Overview(onBack: () -> Unit, onLog: () -> Unit) {
     // Le letture della Postazione restano sul telefono (non ha la rete): non sono servizi esterni accesi.
     val on = states.count { it.value } + apps.filter { it.name != R.string.pv_postazione }.sumOf { a -> a.services.count { it.on } }
 
-    LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize().ground(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item(key = "head") {
             Row(Modifier.statusBarsPadding().padding(start = 4.dp, end = 8.dp).height(56.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) { Icon(EuriseIcons.chevronLeft(), stringResource(R.string.pv_back), modifier = Modifier.size(22.dp)) }
@@ -467,7 +468,7 @@ private fun LogScreen(onBack: () -> Unit) {
     val apps by produceState(emptyList<AppServices>()) { value = withContext(Dispatchers.IO) { loadApps(context) } }
     val permissions = remember { context.activePermissions() }
     val format = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
-    LazyColumn(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize().ground(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item(key = "head") {
             Row(Modifier.statusBarsPadding().padding(start = 4.dp, end = 8.dp).height(56.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) { Icon(EuriseIcons.chevronLeft(), stringResource(R.string.pv_back), modifier = Modifier.size(22.dp)) }

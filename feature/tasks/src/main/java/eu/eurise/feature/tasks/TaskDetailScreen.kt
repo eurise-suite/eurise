@@ -1,5 +1,6 @@
 package eu.eurise.feature.tasks
 
+import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.EuriseMenu
 import android.Manifest
 import android.content.pm.PackageManager
@@ -116,7 +117,7 @@ internal fun TaskDetailScreen(
     val loaded by produceState<Task?>(null, taskId) { value = repository.get(taskId) }
     val original = loaded
     if (original == null) {
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+        Box(Modifier.fillMaxSize().ground())
         return
     }
     var draft by remember(original.id) { mutableStateOf(original) }
@@ -167,7 +168,7 @@ internal fun TaskDetailScreen(
         ) notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
-    Box(Modifier.fillMaxSize().background(scheme.background)) {
+    Box(Modifier.fillMaxSize().ground()) {
         Column(
             Modifier
                 .fillMaxSize()

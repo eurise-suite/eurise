@@ -1,5 +1,6 @@
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.ground
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -270,7 +271,7 @@ internal fun PersonScreen(model: ChatModel, actions: ChatActions) {
     val list = rememberLazyListState()
     LaunchedEffect(shown.size) { if (shown.isNotEmpty()) list.animateScrollToItem(0) }
 
-    Column(Modifier.fillMaxSize().background(scheme.background).statusBarsPadding().windowInsetsPadding(WindowInsets.ime)) {
+    Column(Modifier.fillMaxSize().ground().statusBarsPadding().windowInsetsPadding(WindowInsets.ime)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             RoundIcon(EuriseIcons.chevronLeft(2.2f), stringResource(R.string.ch_back), flat = true) { uni.close() }
             val tint = tintFor(who.key)

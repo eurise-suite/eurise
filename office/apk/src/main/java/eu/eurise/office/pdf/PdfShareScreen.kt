@@ -1,5 +1,6 @@
 package eu.eurise.office.pdf
 
+import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.suite.FilesContract
 import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -106,7 +107,7 @@ fun PdfShareScreen(model: PdfModel, onClose: () -> Unit) {
         busy = false
     }
 
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Column(Modifier.fillMaxSize().ground()) {
         Row(
             Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(start = 4.dp, end = 12.dp, top = 6.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,

@@ -1,5 +1,16 @@
 package eu.eurise.mail
 
+import eu.eurise.core.designsystem.component.ScreenTitle
+import eu.eurise.core.designsystem.component.FilterGroup
+import eu.eurise.core.designsystem.component.FilterPill
+import eu.eurise.core.designsystem.component.bleed
+import eu.eurise.core.designsystem.component.ground
+import eu.eurise.core.designsystem.component.satin
+import eu.eurise.core.designsystem.component.accentSatin
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import eu.eurise.core.designsystem.component.SecretEye
 import eu.eurise.core.designsystem.component.secretText
 import android.annotation.SuppressLint
@@ -208,31 +219,50 @@ private fun Inbox(model: MailModel, actions: MailActions, onAccounts: () -> Unit
         .let { l -> val via = MailSnooze.hidden(model.snoozed); if (via.isEmpty()) l else l.filter { MailSnooze.key(it) !in via } }
     var snoozeList by remember { mutableStateOf(false) }
     if (snoozeList) SnoozedDialog(model) { snoozeList = false }
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.ml_title), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+    Column(Modifier.fillMaxSize().ground().statusBarsPadding()) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Design unico (tavola F2 · Email): titolo con da leggere e caselle, tasti tondi, ricerca di vetro; le tre viste
+            // di lavoro in una capsula, persone, avvisi e newsletter come linguette di testo sotto.
+            val unread = model.messages.count { !it.seen }
+            val status = listOfNotNull(
+                pluralStringResource(R.plurals.ml_to_read, unread, unread).takeIf { unread > 0 },
+                pluralStringResource(R.plurals.ml_boxes, model.accounts.size, model.accounts.size).takeIf { model.accounts.isNotEmpty() },
+            ).joinToString(" · ")
+            ScreenTitle(stringResource(R.string.ml_title), status, Modifier.bleed(16.dp)) {
                 RoundIcon(EuriseIcons.refresh(2.2f), stringResource(R.string.ml_refresh), onClick = { model.refresh() })
-                Spacer(Modifier.width(8.dp))
                 RoundIcon(EuriseIcons.gear(2.2f), stringResource(R.string.ml_accounts), onClick = onAccounts)
             }
             SearchField(query, stringResource(R.string.ml_search)) { query = it }
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                MailView.entries.forEach { v ->
-                    val count = when (v) {
-                        MailView.ForYou -> forYou.count { !it.seen }
-                        MailView.Waiting -> MailWork.open(model.waiting, model.messages).size + model.outbox.size
-                        MailView.Team -> team.count { !it.seen }
-                        MailView.People -> 0
-                        MailView.Alerts -> model.messages.count { it.kind == Kind.Alerts && !it.seen }
-                        MailView.Newsletters -> model.messages.count { it.kind == Kind.Newsletters && !it.seen }
-                    }
-                    if (v == MailView.Team && team.isEmpty() && model.roles.isEmpty()) return@forEach
-                    val label = stringResource(when (v) {
-                        MailView.ForYou -> R.string.ml_v_foryou; MailView.Waiting -> R.string.ml_v_waiting; MailView.Team -> R.string.ml_v_team
-                        MailView.People -> R.string.ml_people; MailView.Alerts -> R.string.ml_alerts; MailView.Newsletters -> R.string.ml_newsletters
-                    }) + if (count > 0) " · $count" else ""
-                    Chip(label, selected = q.isEmpty() && view == v) { view = v; query = "" }
+            val primary = setOf(MailView.ForYou, MailView.Waiting, MailView.Team)
+            val viewLabel: @Composable (MailView) -> String? = { v ->
+                val count = when (v) {
+                    MailView.ForYou -> forYou.count { !it.seen }
+                    MailView.Waiting -> MailWork.open(model.waiting, model.messages).size + model.outbox.size
+                    MailView.Team -> team.count { !it.seen }
+                    MailView.People -> 0
+                    MailView.Alerts -> model.messages.count { it.kind == Kind.Alerts && !it.seen }
+                    MailView.Newsletters -> model.messages.count { it.kind == Kind.Newsletters && !it.seen }
+                }
+                if (v == MailView.Team && team.isEmpty() && model.roles.isEmpty()) null
+                else stringResource(when (v) {
+                    MailView.ForYou -> R.string.ml_v_foryou; MailView.Waiting -> R.string.ml_v_waiting; MailView.Team -> R.string.ml_v_team
+                    MailView.People -> R.string.ml_people; MailView.Alerts -> R.string.ml_alerts; MailView.Newsletters -> R.string.ml_newsletters
+                }) + if (count > 0) " · $count" else ""
+            }
+            FilterGroup {
+                MailView.entries.filter { it in primary }.forEach { v ->
+                    viewLabel(v)?.let { label -> FilterPill(label, null, q.isEmpty() && view == v) { view = v; query = "" } }
+                }
+            }
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 2.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                MailView.entries.filter { it !in primary }.forEach { v ->
+                    val label = viewLabel(v) ?: return@forEach
+                    val on = q.isEmpty() && view == v
+                    Text(
+                        label, fontSize = 13.5.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
+                        color = if (on) scheme.primary else scheme.onSurfaceVariant, maxLines = 1,
+                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(role = Role.Tab) { view = v; query = "" }.padding(vertical = 4.dp, horizontal = 2.dp),
+                    )
                 }
             }
             if (model.roles.isNotEmpty() || model.offRules.work.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -259,8 +289,10 @@ private fun Inbox(model: MailModel, actions: MailActions, onAccounts: () -> Unit
                 if (q.isEmpty() && view == MailView.Team && shown.isEmpty()) item(key = "squadra") {
                     Text(stringResource(R.string.ml_team_empty), fontSize = 14.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 16.dp))
                 }
-                items(shown, key = { "${it.accountId}/${it.uid}" }) { m ->
-                    MessageRow(model, m, extra = if (view == MailView.ForYou && q.isEmpty()) ({ AskLine(model, m) }) else null) { model.open(m) }
+                itemsIndexed(shown, key = { _, it -> "${it.accountId}/${it.uid}" }) { i, m ->
+                    Box(Modifier.sheetPiece(i, shown.size).padding(horizontal = 12.dp)) {
+                        MessageRow(model, m, extra = if (view == MailView.ForYou && q.isEmpty()) ({ AskLine(model, m) }) else null) { model.open(m) }
+                    }
                 }
                 // Ricerca sul server: anche le email più vecchie di quelle scaricate sul telefono.
                 if (q.length >= 2) {
@@ -310,7 +342,7 @@ private fun Inbox(model: MailModel, actions: MailActions, onAccounts: () -> Unit
             }
             Row(
                 Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp).height(56.dp)
-                    .clip(RoundedCornerShape(28.dp)).background(scheme.primary).clickable(role = Role.Button, onClick = onWrite)
+                    .accentSatin(RoundedCornerShape(28.dp)).clickable(role = Role.Button, onClick = onWrite)
                     .padding(horizontal = 20.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -401,7 +433,7 @@ private fun Reader(model: MailModel, actions: MailActions, onForward: (Opened) -
     var snoozeSheet by remember(o?.summary?.uid) { mutableStateOf(false) }
     if (snoozeSheet && o != null) SnoozeDialog(onDismiss = { snoozeSheet = false }) { w -> snoozeSheet = false; model.snooze(o.summary, w) }
     Box(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().background(scheme.background).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().ground().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             RoundIcon(EuriseIcons.chevronLeft(2.2f), stringResource(R.string.ml_back), flat = true) { model.close() }
             Spacer(Modifier.weight(1f))
@@ -667,7 +699,7 @@ private fun Writer(model: MailModel, actions: MailActions, start: Draft, onClose
     val failed = stringResource(R.string.ml_send_failed)
     val noAccount = stringResource(R.string.ml_no_account)
     val pickBox = stringResource(R.string.ml_pick_box)
-    Column(Modifier.fillMaxSize().background(scheme.background).statusBarsPadding().windowInsetsPadding(WindowInsets.ime)) {
+    Column(Modifier.fillMaxSize().ground().statusBarsPadding().windowInsetsPadding(WindowInsets.ime)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             RoundIcon(EuriseIcons.close(2.2f), stringResource(R.string.ml_cancel), flat = true, onClick = onClose)
             Text(stringResource(if (start.inReplyTo != null) R.string.ml_reply else R.string.ml_write), fontSize = 18.sp,
@@ -854,7 +886,7 @@ private fun AccountsScreen(model: MailModel, actions: MailActions, onBack: () ->
                 RoundIcon(EuriseIcons.chevronLeft(2.2f), stringResource(R.string.ml_back), flat = true, onClick = onBack)
                 Spacer(Modifier.width(6.dp))
             }
-            Text(stringResource(R.string.ml_accounts), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.ml_accounts), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)
         }
         Text(stringResource(R.string.ml_accounts_intro), fontSize = 14.sp, lineHeight = 21.sp, color = scheme.onSurface)
         if (model.accounts.isNotEmpty()) Card {
@@ -1039,25 +1071,38 @@ private fun AccountDot(a: Account) {
 @Composable
 internal fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
+    // Design unico: la scelta è una capsula chiara con il testo in accento, il blu pieno resta all'azione principale.
     Box(
-        Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(if (selected) scheme.primary else scheme.surface)
+        Modifier.height(32.dp)
+            .then(if (selected) Modifier.satin(RoundedCornerShape(16.dp), 4.dp) else Modifier.clip(RoundedCornerShape(16.dp)).background(scheme.onSurface.copy(alpha = 0.05f)))
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(label, fontSize = 12.5.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-            color = if (selected) scheme.onPrimary else scheme.onSurface, maxLines = 1)
+            color = if (selected) scheme.primary else scheme.onSurface, maxLines = 1)
     }
+}
+
+/** Pezzo di un foglio unico in un elenco con i propri margini: angoli solo al primo e all'ultimo, una linea tra i pezzi. */
+@Composable
+private fun Modifier.sheetPiece(index: Int, count: Int): Modifier {
+    val top = if (index == 0) 24.dp else 0.dp
+    val bottom = if (index == count - 1) 24.dp else 0.dp
+    val line = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f)
+    return fillMaxWidth().satin(RoundedCornerShape(top, top, bottom, bottom), 0.dp).then(
+        if (index == 0) Modifier else Modifier.drawBehind { drawLine(line, Offset(66.dp.toPx(), 0f), Offset(size.width, 0f), 1.dp.toPx()) },
+    )
 }
 
 @Composable
 private fun Pill(label: String, icon: ImageVector, modifier: Modifier, strong: Boolean, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(
-        modifier.height(48.dp).clip(RoundedCornerShape(24.dp)).background(if (strong) scheme.primary else scheme.surface)
+        modifier.height(48.dp).then(if (strong) Modifier.accentSatin(RoundedCornerShape(24.dp)) else Modifier.satin(RoundedCornerShape(24.dp), 4.dp))
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
     ) {
-        Icon(icon, null, tint = if (strong) scheme.onPrimary else scheme.primary, modifier = Modifier.size(17.dp))
+        Icon(icon, null, tint = if (strong) scheme.onPrimary else scheme.onSurface, modifier = Modifier.size(17.dp))
         Spacer(Modifier.width(8.dp))
         Text(label, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = if (strong) scheme.onPrimary else scheme.onSurface)
     }
@@ -1067,17 +1112,17 @@ private fun Pill(label: String, icon: ImageVector, modifier: Modifier, strong: B
 private fun RoundIcon(icon: ImageVector, label: String, flat: Boolean = false, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Box(
-        Modifier.size(40.dp).clip(CircleShape).background(if (flat) Color.Transparent else scheme.surface)
+        Modifier.size(if (flat) 40.dp else 44.dp).then(if (flat) Modifier.clip(CircleShape) else Modifier.satin(CircleShape, 4.dp))
             .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, null, tint = scheme.primary, modifier = Modifier.size(18.dp)) }
+    ) { Icon(icon, null, tint = if (flat) scheme.primary else scheme.onSurface, modifier = Modifier.size(19.dp)) }
 }
 
 @Composable
 private fun SearchField(value: String, hint: String, onChange: (String) -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(22.dp)).background(scheme.surface).padding(horizontal = 14.dp),
+        Modifier.fillMaxWidth().height(48.dp).satin(RoundedCornerShape(24.dp), 4.dp).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(EuriseIcons.search(2.3f), null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(17.dp))

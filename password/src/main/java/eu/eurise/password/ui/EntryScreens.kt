@@ -165,7 +165,7 @@ internal fun EntryDetail(vm: PasswordViewModel, entry: VaultEntry, all: List<Vau
         Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Avatar(title, 52, 16, 22)
             Column {
-                Text(title, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                Text(title, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)
                 if (entry.url.isNotBlank()) Text(stringResource(R.string.pwd_only_here, hostOf(entry.url)), fontSize = 12.5.sp, color = scheme.onSurfaceVariant)
             }
         }
@@ -280,7 +280,7 @@ internal fun EntryEdit(entry: VaultEntry?, startAsCard: Boolean, prefill: EntryD
             }
         }
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(if (entry == null) stringResource(R.string.pwd_new) else entry.title, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            Text(if (entry == null) stringResource(R.string.pwd_new) else entry.title, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)
             if (entry == null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterPill(stringResource(R.string.pwd_card_kind_login), dot = null, selected = !isCard) { isCard = false }

@@ -1,5 +1,6 @@
 package eu.eurise.core.files
 
+import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.satin
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -94,7 +95,7 @@ fun OpenFromScreen(
         entries = runCatching { files.list(b) }.onFailure { failed = true }.getOrDefault(emptyList()).filter { it.folder || wanted(it.name) }
     }
 
-    Column(Modifier.fillMaxSize().background(scheme.background).statusBarsPadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().ground().statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onCancel) { Text(stringResource(R.string.files_cancel)) }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {

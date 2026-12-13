@@ -1,5 +1,6 @@
 package eu.eurise.browser
 
+import eu.eurise.core.designsystem.component.ground
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -67,7 +68,7 @@ internal fun ImportScreen(
     val bmCount = bookmarks.sumOf { it.scan.bookmarks }
     val folderCount = bookmarks.sumOf { it.scan.folders }
 
-    Column(Modifier.fillMaxSize().background(scheme.background).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().ground().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             val back = stringResource(R.string.brw_back)
             Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onClose).semantics { contentDescription = back }, contentAlignment = Alignment.Center) {

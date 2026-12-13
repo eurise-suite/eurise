@@ -1,5 +1,6 @@
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.ground
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -85,7 +86,7 @@ internal fun InviteScreen(model: ChatModel, actions: ChatActions) {
     var text by remember(who.key, link) { mutableStateOf(start) }
     var sending by remember(who.key) { mutableStateOf(false) }
     val sent = stringResource(R.string.inv_sent, who.name.substringBefore(' '))
-    Column(Modifier.fillMaxSize().background(scheme.background).statusBarsPadding().windowInsetsPadding(WindowInsets.ime)) {
+    Column(Modifier.fillMaxSize().ground().statusBarsPadding().windowInsetsPadding(WindowInsets.ime)) {
         InviteHeader(stringResource(R.string.inv_title), null) { uni.closeInvite() }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -95,7 +96,7 @@ internal fun InviteScreen(model: ChatModel, actions: ChatActions) {
                 }
                 Spacer(Modifier.width(14.dp))
                 Column {
-                    Text(who.name, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2)
+                    Text(who.name, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp, maxLines = 2)
                     Text(uni.invited(who.key)?.let { stringResource(R.string.inv_already, DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(it))) }
                         ?: stringResource(R.string.inv_not_yet), fontSize = 13.sp, color = scheme.onSurfaceVariant)
                 }
@@ -159,7 +160,7 @@ internal fun InviteListScreen(model: ChatModel, actions: ChatActions) {
     val link = uni.inviteLink()
     val sentText = stringResource(R.string.inv_sent_n)
     val texts = candidates.associate { it.who.key to (link?.let { l -> inviteText(it.who.name, l) } ?: "") }
-    Column(Modifier.fillMaxSize().background(scheme.background).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().ground().statusBarsPadding()) {
         InviteHeader(stringResource(R.string.inv_title), stringResource(R.string.inv_list_sub)) { uni.openInviteList(false) }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (link == null) Text(stringResource(R.string.inv_no_account), fontSize = 14.sp, color = scheme.onSurfaceVariant)

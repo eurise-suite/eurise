@@ -1,5 +1,6 @@
 package eu.eurise.browser
 
+import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.Jurisdiction
 import eu.eurise.core.designsystem.component.PrivacyMeter
 import androidx.compose.foundation.background
@@ -119,7 +120,7 @@ internal fun SettingsScreen(
     onOpenUrl: (String) -> Unit = {},
 ) {
     val scheme = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxSize().background(scheme.background).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().ground().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             val back = stringResource(R.string.brw_back)
             Box(

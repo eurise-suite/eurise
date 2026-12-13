@@ -1,5 +1,6 @@
 package eu.eurise.feature.clock.ui
 
+import androidx.compose.runtime.key
 import android.Manifest
 import android.app.Activity
 import android.content.Intent

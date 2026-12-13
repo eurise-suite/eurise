@@ -94,7 +94,7 @@ internal fun PrivacyScreen(vm: PasswordViewModel, onBack: () -> Unit, onSettings
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         BackHeader(stringResource(R.string.pwd_back), onBack)
-        Text(stringResource(R.string.pwd_pv_title), fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 20.dp))
+        Text(stringResource(R.string.pwd_pv_title), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp, modifier = Modifier.padding(horizontal = 20.dp))
         GroupCard {
             Column(Modifier.padding(vertical = 14.dp, horizontal = 2.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.pwd_pv_now).uppercase(), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)

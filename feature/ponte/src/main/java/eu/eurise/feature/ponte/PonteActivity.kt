@@ -1,5 +1,6 @@
 package eu.eurise.feature.ponte
 
+import eu.eurise.core.designsystem.component.ground
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -146,7 +147,7 @@ class PonteActivity : ComponentActivity() {
                 Toast.makeText(context, context.getString(if (ok) R.string.ponte_sent else R.string.ponte_not_sent, c.name), Toast.LENGTH_SHORT).show()
             }
         }
-        Column(Modifier.fillMaxSize().background(scheme.background).statusBarsPadding().navigationBarsPadding()) {
+        Column(Modifier.fillMaxSize().ground().statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.padding(start = 8.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(44.dp).clip(CircleShape).clickable { finish() }, contentAlignment = Alignment.Center) {
                     Icon(EuriseIcons.chevronLeft(2.2f), null, modifier = Modifier.size(20.dp))

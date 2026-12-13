@@ -1,5 +1,6 @@
 package eu.eurise.feature.drive
 
+import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.satin
 import android.Manifest
 import android.content.ActivityNotFoundException
@@ -218,7 +219,7 @@ fun DriveRoute(onBack: () -> Unit, onScan: () -> Unit, onCloud: () -> Unit, onNe
     }
     BackHandler(enabled = folder == null, onBack = onBack)
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize().ground()) {
         // Il fondo da sfocare è il contenuto di ogni scheda; testata e dock stanno sopra (come nelle Note): se la testata
         // satinata fosse dentro il suo stesso fondo, Haze non la disegnerebbe e resterebbe trasparente.
         Box(Modifier.fillMaxSize()) {
@@ -245,9 +246,9 @@ fun DriveRoute(onBack: () -> Unit, onScan: () -> Unit, onCloud: () -> Unit, onNe
                     onTrashAll = { items -> action { items.forEach { runCatching { data.delete(it) } } } },
                     onRenameAll = { list -> action { list.forEach { r -> runCatching { data.rename(r.item, r.name) } } } },
                 )
-                Tab.Offline -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).hazeSource(haze)) { OfflineTab(data, refresh, ::open) { selected = it } }
-                Tab.Shared -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).hazeSource(haze)) { SharedTab(data, refresh) { place, share -> action { data.removeLink(place, share) } } }
-                Tab.Trash -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).hazeSource(haze)) {
+                Tab.Offline -> Box(Modifier.fillMaxSize().ground().hazeSource(haze)) { OfflineTab(data, refresh, ::open) { selected = it } }
+                Tab.Shared -> Box(Modifier.fillMaxSize().ground().hazeSource(haze)) { SharedTab(data, refresh) { place, share -> action { data.removeLink(place, share) } } }
+                Tab.Trash -> Box(Modifier.fillMaxSize().ground().hazeSource(haze)) {
                     AllTrash(data, refresh, onRestoreFile = { action { data.restore(it) } }, onDeleteFile = { action { data.deleteForever(it) } }, onNewPhone = onNewPhone, bottomSpace = bottomSpace)
                 }
             }

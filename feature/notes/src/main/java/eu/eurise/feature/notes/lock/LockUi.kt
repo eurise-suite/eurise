@@ -1,5 +1,6 @@
 package eu.eurise.feature.notes.lock
 
+import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.SecretEye
 import eu.eurise.core.designsystem.component.secretText
 import android.content.Intent
@@ -174,7 +175,7 @@ internal fun ReopenNotesView(busy: Boolean, wrong: Boolean, onReopen: (String) -
     var useCode by rememberSaveable { mutableStateOf(false) }
     val canLock = NoteLock.canLock(context)
     Column(
-        Modifier.fillMaxSize().background(scheme.background).statusBarsPadding().navigationBarsPadding().imePadding(),
+        Modifier.fillMaxSize().ground().statusBarsPadding().navigationBarsPadding().imePadding(),
     ) {
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 4.dp),

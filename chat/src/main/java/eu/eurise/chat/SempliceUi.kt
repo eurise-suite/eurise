@@ -101,7 +101,7 @@ internal fun SimpleHome(model: ChatModel, actions: ChatActions) {
             }.padding(10.dp))
     }
     if (voicePick) Sheet({ voicePick = false }) {
-        Text(stringResource(R.string.sm_voice_to), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.sm_voice_to), fontSize = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)
         rooms.forEach { r -> BigPerson(r) { voicePick = false; model.open(r.id) } }
         Text(stringResource(R.string.sm_voice_hint), fontSize = 15.sp, color = scheme.onSurfaceVariant)
     }
@@ -122,7 +122,7 @@ private fun BigPerson(r: Room, onClick: () -> Unit) {
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(r.name, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(r.name, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(if (r.unread > 0) pluralStringResource(R.plurals.sm_new, r.unread, r.unread) else r.lastText, fontSize = 16.sp,
                 color = if (r.unread > 0) scheme.primary else scheme.onSurfaceVariant, fontWeight = if (r.unread > 0) FontWeight.Bold else FontWeight.Normal,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -139,7 +139,7 @@ private fun HelpSheet(model: ChatModel, actions: ChatActions, onClose: () -> Uni
     val sent = stringResource(R.string.sm_help_sent, who)
     val failed = stringResource(R.string.ch_send_failed)
     Sheet(onClose) {
-        Text(stringResource(R.string.sm_help_ask, who), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.sm_help_ask, who), fontSize = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)
         Text(stringResource(R.string.sm_help_what), fontSize = 16.sp, lineHeight = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(
             Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(24.dp)).background(HELP).clickable(role = Role.Button) {

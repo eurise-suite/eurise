@@ -1,5 +1,6 @@
 package eu.eurise.office.home
 
+import eu.eurise.core.designsystem.component.ground
 import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -129,7 +130,7 @@ fun ReportScreen(
     val shown = current
     BackHandler { if (shown != null && first == null && reports.size > 1) current = null else onClose() }
     val scheme = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxSize().background(scheme.background).statusBarsPadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().ground().statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 8.dp, top = 8.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { if (shown != null && first == null && reports.size > 1) current = null else onClose() }) {
                 Icon(EuriseIcons.chevronLeft(), contentDescription = stringResource(R.string.report_back))

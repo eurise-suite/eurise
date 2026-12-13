@@ -64,6 +64,10 @@ import eu.eurise.core.contacts.Contacts
 import eu.eurise.core.contacts.Reach
 import eu.eurise.core.designsystem.component.CardDivider
 import eu.eurise.core.designsystem.component.SectionLabel
+import eu.eurise.core.designsystem.component.ScreenTitle
+import eu.eurise.core.designsystem.component.sheetRow
+import eu.eurise.core.designsystem.component.accentSatin
+import androidx.compose.foundation.lazy.itemsIndexed
 import eu.eurise.core.designsystem.component.DockItem
 import eu.eurise.core.designsystem.component.EuriseDock
 import dev.chrisbanes.haze.HazeState
@@ -227,15 +231,17 @@ private fun HomeScreen(
                 .mapNotNull { n -> eu.eurise.phone.data.SpamListClient.warning(context, n)?.let { n to it } }.toMap()
         }
     }
+    var searchOpen by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 110.dp)) {
+            // Design unico (tavola F2 · Telefono): «Telefono» con la sezione sotto, Cerca e il filtro come tasti tondi.
             item(key = "head") {
-                Row(Modifier.statusBarsPadding().padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.ph_recents_tab), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                ScreenTitle(stringResource(R.string.ph_app_name), stringResource(R.string.ph_recents_tab), Modifier.statusBarsPadding().padding(top = 10.dp, bottom = 6.dp)) {
+                    IconCircle(EuriseIcons.search(), stringResource(R.string.ph_search_all)) { searchOpen = !searchOpen; if (!searchOpen) search.onQuery("") }
                     IconCircle(EuriseIcons.shield(), stringResource(R.string.ph_filter_title), onClick = onFilter)
                 }
             }
-            item(key = "search") { SearchBox(search) }
+            if (searchOpen || search.active) item(key = "search") { SearchBox(search) }
             if (search.active) {
                 searchResults(search)
                 return@LazyColumn
@@ -300,9 +306,10 @@ private fun HomeScreen(
             if (recents.isEmpty()) item(key = "empty") {
                 Text(stringResource(R.string.ph_no_recents), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp))
             }
-            items(recents.take(150), key = { "${it.date}-${it.number}" }) { e ->
+            val shownRecents = recents.take(150)
+            itemsIndexed(shownRecents, key = { _, it -> "${it.date}-${it.number}" }) { index, e ->
                 Row(
-                    Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(16.dp))
+                    Modifier.fillMaxWidth().sheetRow(index, shownRecents.size, dividerStart = 64.dp)
                         .combinedClickable(onClick = { onOpenEntry(e) }, onLongClick = { onLongEntry(e) }).padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -326,9 +333,11 @@ private fun HomeScreen(
                     }
                     Text(DateUtils.getRelativeTimeSpanString(e.date, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE).toString(),
                         fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (e.number.isNotBlank()) IconCircle(EuriseIcons.phone(), stringResource(R.string.ph_call)) { onCall(e.number) }
+                    if (e.number.isNotBlank()) Box(
+                        Modifier.size(40.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = stringResource(R.string.ph_call)) { onCall(e.number) },
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(EuriseIcons.phone(), stringResource(R.string.ph_call), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp)) }
                 }
-                Spacer(Modifier.height(6.dp))
             }
             item(key = "privacy") {
                 Text(stringResource(R.string.ph_privacy_note), fontSize = 12.sp, lineHeight = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -369,8 +378,7 @@ private const val SEC_PEOPLE = 3
 private fun FavoritesScreen(favorites: List<Contact>, numbers: Map<Long, String>, search: SearchState, onOpen: (Contact) -> Unit, onCall: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 110.dp)) {
         item(key = "head") {
-            Text(stringResource(R.string.ph_favorites), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 6.dp))
+            ScreenTitle(stringResource(R.string.ph_favorites), null, Modifier.statusBarsPadding().padding(top = 10.dp, bottom = 6.dp))
         }
         item(key = "search") { SearchBox(search) }
         if (search.active) {
@@ -413,8 +421,7 @@ private fun PeopleScreen(contacts: List<Contact>, numbers: Map<Long, String>, on
     Column(Modifier.fillMaxSize()) {
         // Nella pillola (onBack nullo) la Rubrica è una sezione: titolo grande, il «+» è quello accanto alla pillola.
         if (onBack != null) TopBar(stringResource(R.string.ph_contacts), onBack) { IconCircle(EuriseIcons.plus(), stringResource(R.string.ph_new_contact), onClick = onNew) }
-        else Text(stringResource(R.string.ph_people_tab), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold,
-            modifier = Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 6.dp))
+        else ScreenTitle(stringResource(R.string.ph_people_tab), null, Modifier.statusBarsPadding().padding(top = 10.dp, bottom = 6.dp))
         OutlinedTextField(query, { v -> if (search != null) search.onQuery(v) else own = v }, placeholder = { Text(stringResource(R.string.ph_search_contacts)) }, singleLine = true,
             leadingIcon = { Icon(EuriseIcons.search(), null, modifier = Modifier.size(18.dp)) },
             shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp))
@@ -486,7 +493,7 @@ private fun PersonScreen(
         item(key = "who") {
             Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Avatar(c.name, c.photo, 88.dp)
-                Text(c.name, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Text(c.name, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)
                 val f = full
                 val sotto = listOfNotNull(
                     f?.nickname?.takeIf { it.isNotBlank() }?.let { "«$it»" },
@@ -498,7 +505,7 @@ private fun PersonScreen(
         item(key = "actions") {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (number != null) {
-                    Action(EuriseIcons.phone(), stringResource(R.string.ph_call), Modifier.weight(1f)) { onCall(number) }
+                    Action(EuriseIcons.phone(), stringResource(R.string.ph_call), Modifier.weight(1f), accent = true) { onCall(number) }
                     Action(EuriseIcons.message(), stringResource(R.string.ph_sms), Modifier.weight(1f)) { Reach.open(context, Reach.sms(number)) }
                     Reach.whatsapp(context, number)?.let { i -> Action(EuriseIcons.chat(), "WhatsApp", Modifier.weight(1f)) { Reach.open(context, i) } }
                     Reach.whatsappBusiness(context, number)?.let { i -> Action(EuriseIcons.chat(), "WA Business", Modifier.weight(1f)) { Reach.open(context, i) } }
@@ -892,7 +899,7 @@ internal fun TopBar(title: String, onBack: () -> Unit, actions: @Composable () -
 
 @Composable
 internal fun Card(content: @Composable () -> Unit) {
-    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) { content() }
+    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(24.dp)).padding(horizontal = 14.dp)) { content() }
 }
 
 @Composable
@@ -906,24 +913,28 @@ internal fun Banner(text: String, action: String, onClick: () -> Unit) {
 
 @Composable
 internal fun Pill(label: String, onClick: () -> Unit) {
-    Text(label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary,
-        modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.primary).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 9.dp))
+    // Design unico: capsula chiara con il testo in accento; il blu pieno resta all'azione principale (la tastiera).
+    Text(label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.primaryContainer).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 9.dp))
 }
 
 @Composable
 internal fun IconCircle(icon: ImageVector, label: String, tint: Color? = null, onClick: () -> Unit) {
     Box(Modifier.size(44.dp).satin(CircleShape).clickable(role = Role.Button, onClickLabel = label, onClick = onClick), contentAlignment = Alignment.Center) {
-        Icon(icon, label, tint = tint ?: MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp))
+        Icon(icon, label, tint = tint ?: MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(19.dp))
     }
 }
 
 @Composable
-private fun Action(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
-    Column(modifier.height(68.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.secondaryContainer).clickable(role = Role.Button, onClick = onClick),
+private fun Action(icon: ImageVector, label: String, modifier: Modifier, accent: Boolean = false, onClick: () -> Unit) {
+    // Design unico (tavola F2 · Contatti): tondi di vetro con il nome sotto; Chiama è il tondo blu.
+    Column(modifier.clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onClick).padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Icon(icon, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.height(5.dp))
-        Text(label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSecondaryContainer, maxLines = 1)
+        Box(Modifier.size(52.dp).then(if (accent) Modifier.accentSatin(CircleShape) else Modifier.satin(CircleShape, 4.dp)), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = if (accent) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(21.dp))
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(label, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
     }
 }
 

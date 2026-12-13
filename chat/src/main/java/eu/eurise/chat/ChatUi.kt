@@ -2,6 +2,9 @@
 
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.accentSatin
+import eu.eurise.core.designsystem.component.satin
+import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.EuriseMenu
 import eu.eurise.core.designsystem.component.SecretEye
 import eu.eurise.core.designsystem.component.secretText
@@ -141,7 +144,7 @@ fun ChatApp(model: ChatModel, actions: ChatActions) {
     BackHandler(enabled = open != null && page == null) { model.open(null) }
     // Un altro dispositivo chiede la verifica: si apre la schermata delle figure.
     LaunchedEffect(model.verify is Verify.Incoming) { if (model.verify is Verify.Incoming) page = SecurityPage.Verify }
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize().ground()) {
         when {
             model.session == null -> Access(model, actions)
             page == SecurityPage.Recovery -> RecoveryScreen(model, actions, onClose = { page = null })
@@ -198,7 +201,7 @@ private fun Access(model: ChatModel, actions: ChatActions) {
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.ch_acc_back, accountName(model.account.other)), fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
         }
-        Text(stringResource(if (work) R.string.ch_acc_add_work else R.string.ch_access_title), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold,
+        Text(stringResource(if (work) R.string.ch_acc_add_work else R.string.ch_access_title), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp,
             modifier = Modifier.padding(top = if (other != null) 0.dp else 16.dp))
         Text(stringResource(if (work) R.string.ch_acc_add_work_intro else R.string.ch_access_intro), fontSize = 14.sp, lineHeight = 21.sp)
         if (working) LinearProgressIndicator(Modifier.fillMaxWidth().height(2.dp))
@@ -304,7 +307,7 @@ private fun RoomList(model: ChatModel, actions: ChatActions, onRecovery: () -> U
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.ch_title), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(R.string.ch_title), fontSize = 28.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.6).sp)
                     // Con due account si vede sempre in quale si è.
                     if (model.otherSession != null) AccountsPill(model)
                 }
@@ -1163,21 +1166,23 @@ internal fun Sheet(onClose: () -> Unit, content: @Composable ColumnScope.() -> U
 internal fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Box(
-        Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(if (selected) scheme.primary else scheme.primary.copy(alpha = 0.12f))
+        // Design unico: la scelta è una capsula chiara con il testo in accento, il blu pieno resta all'azione principale.
+        Modifier.height(32.dp)
+            .then(if (selected) Modifier.satin(RoundedCornerShape(16.dp), 4.dp) else Modifier.clip(RoundedCornerShape(16.dp)).background(scheme.onSurface.copy(alpha = 0.05f)))
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(label, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = if (selected) scheme.onPrimary else scheme.primary, maxLines = 1) }
+    ) { Text(label, fontSize = 12.5.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold, color = if (selected) scheme.primary else scheme.onSurface, maxLines = 1) }
 }
 
 @Composable
 internal fun Pill(label: String, icon: ImageVector, modifier: Modifier, strong: Boolean, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(
-        modifier.height(48.dp).clip(RoundedCornerShape(24.dp)).background(if (strong) scheme.primary else scheme.surface)
+        modifier.height(48.dp).then(if (strong) Modifier.accentSatin(RoundedCornerShape(24.dp)) else Modifier.satin(RoundedCornerShape(24.dp), 4.dp))
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
     ) {
-        Icon(icon, null, tint = if (strong) scheme.onPrimary else scheme.primary, modifier = Modifier.size(17.dp))
+        Icon(icon, null, tint = if (strong) scheme.onPrimary else scheme.onSurface, modifier = Modifier.size(17.dp))
         Spacer(Modifier.width(8.dp))
         Text(label, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = if (strong) scheme.onPrimary else scheme.onSurface)
     }
@@ -1187,16 +1192,16 @@ internal fun Pill(label: String, icon: ImageVector, modifier: Modifier, strong: 
 internal fun RoundIcon(icon: ImageVector, label: String, flat: Boolean = false, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Box(
-        Modifier.size(40.dp).clip(CircleShape).background(if (flat) Color.Transparent else scheme.surface)
+        Modifier.size(if (flat) 40.dp else 44.dp).then(if (flat) Modifier.clip(CircleShape) else Modifier.satin(CircleShape, 4.dp))
             .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, null, tint = scheme.primary, modifier = Modifier.size(18.dp)) }
+    ) { Icon(icon, null, tint = if (flat) scheme.primary else scheme.onSurface, modifier = Modifier.size(19.dp)) }
 }
 
 @Composable
 internal fun SearchField(value: String, hint: String, onChange: (String) -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(22.dp)).background(scheme.surface).padding(horizontal = 14.dp),
+    Row(Modifier.fillMaxWidth().height(48.dp).satin(RoundedCornerShape(24.dp), 4.dp).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(EuriseIcons.search(2.3f), null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(17.dp))
         Spacer(Modifier.width(10.dp))

@@ -144,7 +144,7 @@ internal fun PlacesDrawer(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Row(Modifier.padding(start = 16.dp, end = 8.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.drive_title), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = scheme.primary, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.drive_title), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp, color = scheme.primary, modifier = Modifier.weight(1f))
                 ScannerButton { onClose(); onScan() }
             }
             DrawerRow(EuriseIcons.clock(), scheme.onSurface, stringResource(R.string.drive_recent)) { onClose(); onOverview() }
