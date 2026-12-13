@@ -102,9 +102,9 @@ internal fun FilterScreen(isDefault: Boolean, onBecomeDefault: () -> Unit, onBac
                     Modifier.size(44.dp).satin(CircleShape)
                         .clickable(role = Role.Button, onClickLabel = stringResource(R.string.ph_back), onClick = onBack),
                     contentAlignment = Alignment.Center,
-                ) { Icon(EuriseIcons.chevronLeft(), stringResource(R.string.ph_back), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp)) }
-                Spacer(Modifier.size(8.dp))
-                Text(stringResource(R.string.ph_filter_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                ) { Icon(EuriseIcons.chevronLeft(), stringResource(R.string.ph_back), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(19.dp)) }
+                Spacer(Modifier.size(10.dp))
+                Text(stringResource(R.string.ph_filter_title), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             }
         }
         if (!isDefault) item(key = "default") {

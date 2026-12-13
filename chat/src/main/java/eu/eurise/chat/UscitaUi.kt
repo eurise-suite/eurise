@@ -98,7 +98,7 @@ internal fun NewOutingSheet(model: ChatModel, actions: ChatActions, roomId: Stri
     val failed = stringResource(R.string.ch_send_failed)
     val mailFailed = stringResource(R.string.af_mail_failed)
     Sheet(onClose) {
-        Text(stringResource(R.string.us_new), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.us_new), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         Field(title, stringResource(R.string.us_what)) { title = it.take(80) }
         Text(stringResource(R.string.us_dates), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

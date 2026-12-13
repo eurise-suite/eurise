@@ -201,7 +201,7 @@ private fun Sheet(onClose: () -> Unit, content: @Composable () -> Unit) {
 @Composable
 private fun SheetTitle(title: String, subtitle: String) {
     Column(Modifier.padding(horizontal = 4.dp)) {
-        Text(title, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+        Text(title, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         Text(subtitle, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }

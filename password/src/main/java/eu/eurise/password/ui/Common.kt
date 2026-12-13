@@ -199,12 +199,13 @@ internal fun Avatar(title: String, size: Int, corner: Int, fontSize: Int) {
 @Composable
 internal fun BackHeader(label: String, onBack: () -> Unit, action: (@Composable () -> Unit)? = null) {
     val scheme = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 4.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.height(44.dp).clip(CircleShape).clickable(onClick = onBack).padding(start = 4.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(EuriseIcons.chevronLeft(), contentDescription = null, tint = scheme.primary, modifier = Modifier.size(20.dp))
-            Text(label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = scheme.primary)
-        }
-        Spacer(Modifier.weight(1f))
+    // Design unico: Indietro è un tasto tondo di vetro, con il nome della pagina accanto.
+    Row(
+        Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.chevronLeft(), label, onClick = onBack)
+        Text(label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = scheme.onSurface, modifier = Modifier.weight(1f))
         action?.invoke()
     }
 }

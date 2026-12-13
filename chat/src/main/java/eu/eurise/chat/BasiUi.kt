@@ -298,7 +298,7 @@ internal fun ForwardSheet(model: ChatModel, actions: ChatActions, e: Event, onCl
     val failed = stringResource(R.string.ch_send_failed)
     val scheme = MaterialTheme.colorScheme
     Sheet(onClose) {
-        Text(stringResource(R.string.ba_forward_to), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.ba_forward_to), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
             Card {
                 val rooms = model.rooms.filter { !it.invite }
@@ -396,7 +396,7 @@ internal fun PollSheet(model: ChatModel, actions: ChatActions, roomId: String, o
     var closes by remember { mutableStateOf(0) }
     val failed = stringResource(R.string.ch_send_failed)
     Sheet(onClose) {
-        Text(stringResource(R.string.ba_poll_new), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.ba_poll_new), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Field(question, stringResource(R.string.ba_poll_question)) { question = it }
             answers.forEachIndexed { i, a -> Field(a, stringResource(R.string.ba_poll_answer, i + 1)) { answers[i] = it } }

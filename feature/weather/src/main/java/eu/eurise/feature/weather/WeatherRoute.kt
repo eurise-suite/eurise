@@ -374,7 +374,7 @@ private fun AlertScreen(a: Alert, touched: suspend (LocalDateTime, LocalDateTime
                 ) { Icon(EuriseIcons.chevronLeft(), stringResource(R.string.weather_back), modifier = Modifier.size(18.dp)) }
                 Spacer(Modifier.width(10.dp))
                 val day = a.onset?.let { MeteoText.dayName(it.toLocalDate(), now.toLocalDate()).lowercase() } ?: "oggi"
-                Text(stringResource(R.string.weather_alert_of, day), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.weather_alert_of, day), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             }
         }
         item {

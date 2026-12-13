@@ -294,7 +294,7 @@ internal fun QrSheet(text: String, onClose: () -> Unit) {
                     Primary(stringResource(R.string.qr_otp_open)) { context.start(Intent(Intent.ACTION_VIEW, Uri.parse(content.raw))); onClose() }
                 }
                 is QrContent.Ponte -> {
-                    Text(content.name, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(content.name, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
                     Text(stringResource(R.string.qr_ponte_note), fontSize = 13.sp, color = scheme.onSurfaceVariant)
                     Primary(stringResource(R.string.qr_ponte_pair)) {
                         // Il Ponte sta in feature/ponte: lo apre l'app con un'azione esplicita (solo dentro l'APK).

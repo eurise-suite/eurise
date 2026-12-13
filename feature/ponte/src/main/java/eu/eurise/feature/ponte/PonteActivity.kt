@@ -153,7 +153,7 @@ class PonteActivity : ComponentActivity() {
                     Icon(EuriseIcons.chevronLeft(2.2f), null, modifier = Modifier.size(20.dp))
                 }
                 Column {
-                    Text(stringResource(R.string.ponte_title), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(R.string.ponte_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
                     Text(stringResource(R.string.ponte_subtitle), fontSize = 12.5.sp, color = scheme.onSurfaceVariant)
                 }
             }

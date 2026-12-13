@@ -103,7 +103,7 @@ internal fun LiveSheet(model: ChatModel, actions: ChatActions, roomId: String, o
     val failed = stringResource(R.string.lo_failed)
     val denied = stringResource(R.string.lo_denied)
     Sheet(onClose) {
-        Text(stringResource(R.string.lo_how_long), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.lo_how_long), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Posizione.choices(now).forEach { u ->
                 val label = when (u) {

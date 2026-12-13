@@ -246,7 +246,7 @@ private fun DocScreen(model: QuickModel, engineReady: Boolean, onBack: () -> Uni
 private fun Header(model: QuickModel, onBack: () -> Unit, onExact: () -> Unit, onFullscreen: () -> Unit) {
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).windowInsetsPadding(WindowInsets.statusBars)) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(EuriseIcons.chevronLeft(), contentDescription = stringResource(R.string.pdf_back)) }
+            eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.pdf_back), onClick = onBack, size = 40.dp, iconSize = 18.dp, modifier = Modifier.padding(horizontal = 4.dp))
             Column(Modifier.weight(1f)) {
                 Text(model.name, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val status = when (model.save) {
@@ -817,7 +817,7 @@ internal fun FullSheet(engineReady: Boolean, onDismiss: () -> Unit, onOpen: () -
     var always by remember { mutableStateOf(OfficePrefs.alwaysFull(context)) }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surface) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 16.dp)) {
-            Text(stringResource(R.string.quick_full_title), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.quick_full_title), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
             Text(stringResource(R.string.quick_full_body), fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
             listOf(
                 Triple(R.string.quick_full_styles, R.string.quick_full_styles_sub, EuriseIcons.heading()),

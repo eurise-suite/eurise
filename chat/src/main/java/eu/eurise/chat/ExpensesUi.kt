@@ -207,7 +207,7 @@ private fun AddExpenseSheet(model: ChatModel, actions: ChatActions, roomId: Stri
     val bodyFmt = stringResource(R.string.ex_body)
     Sheet(onClose) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.ex_new), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.ex_new), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
             Field(stringResource(R.string.ex_amount), amount, KeyboardType.Decimal) { amount = it }
             Field(stringResource(R.string.ex_what), title, KeyboardType.Text) { title = it }
             Text(stringResource(R.string.ex_paid_by), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
@@ -278,7 +278,7 @@ private fun SettleSheet(model: ChatModel, actions: ChatActions, roomId: String, 
     val paidFmt = stringResource(R.string.ex_paid_body)
     val remindFmt = stringResource(R.string.ex_remind_body)
     Sheet(onClose) {
-        Text(stringResource(R.string.ex_settle_title), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.ex_settle_title), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         if (transfers.isEmpty()) {
             Text(stringResource(R.string.ex_settle_none), fontSize = 14.sp, color = scheme.onSurfaceVariant)
             return@Sheet

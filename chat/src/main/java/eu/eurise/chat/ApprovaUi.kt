@@ -193,7 +193,7 @@ internal fun ApprovalsSheet(model: ChatModel, actions: ChatActions, onClose: () 
     val reminded = stringResource(R.string.ap_reminded)
     val date = DateFormat.getDateInstance(DateFormat.SHORT)
     Sheet(onClose) {
-        Text(stringResource(R.string.ap_list), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.ap_list), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         if (model.approvals.isEmpty()) Text(stringResource(R.string.ap_list_empty), fontSize = 13.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
         else Card {
             model.approvals.sortedByDescending { it.sentAt }.take(30).forEachIndexed { i, r ->

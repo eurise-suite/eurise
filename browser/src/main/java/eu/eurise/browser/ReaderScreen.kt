@@ -367,7 +367,7 @@ internal fun SiteNoteSheet(host: String, start: String, onSave: (String) -> Unit
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     BottomSheet(onClose = onClose) {
-        Text(stringResource(R.string.brw_note_title, host), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(R.string.brw_note_title, host), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Box(Modifier.fillMaxWidth().heightIn(min = 110.dp).clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(12.dp)) {
             if (text.isEmpty()) Text(stringResource(R.string.brw_note_hint), fontSize = 14.sp, color = scheme.onSurfaceVariant)
             BasicTextField(

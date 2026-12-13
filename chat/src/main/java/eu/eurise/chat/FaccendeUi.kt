@@ -167,7 +167,7 @@ private fun AddChoreSheet(model: ChatModel, actions: ChatActions, roomId: String
     var mail by remember { mutableStateOf("") }
     val failed = stringResource(R.string.ch_send_failed)
     Sheet(onClose) {
-        Text(stringResource(R.string.fa_add_title), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.fa_add_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(scheme.surface).padding(horizontal = 12.dp, vertical = 11.dp)) {
             if (title.isEmpty()) Text(stringResource(R.string.fa_what), fontSize = 14.sp, color = scheme.onSurfaceVariant)
             BasicTextField(value = title, onValueChange = { title = it.take(60) }, singleLine = true, textStyle = TextStyle(fontSize = 14.sp, color = scheme.onSurface),

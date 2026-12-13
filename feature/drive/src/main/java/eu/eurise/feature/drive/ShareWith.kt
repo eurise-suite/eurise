@@ -93,7 +93,7 @@ internal fun ShareWithSheet(data: DriveData, item: DriveItem, onClose: () -> Uni
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(Modifier.padding(horizontal = 4.dp)) {
-                Text(stringResource(R.string.drive_share_with), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.drive_share_with), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                 Text(item.name, fontSize = 13.sp, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             OutlinedTextField(

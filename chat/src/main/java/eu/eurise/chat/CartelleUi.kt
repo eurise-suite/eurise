@@ -114,7 +114,7 @@ internal fun FolderEditSheet(model: ChatModel, actions: ChatActions, folderId: S
     var confirm by remember { mutableStateOf(false) }
     val taken = stringResource(R.string.cr_name_taken)
     Sheet(onClose) {
-        Text(stringResource(if (existing == null) R.string.cr_new else R.string.cr_edit), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
+        Text(stringResource(if (existing == null) R.string.cr_new else R.string.cr_edit), fontSize = 20.sp, fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(horizontal = 4.dp))
         Box(Modifier.fillMaxWidth().heightIn(min = 46.dp).clip(RoundedCornerShape(23.dp)).background(scheme.surface).padding(horizontal = 16.dp, vertical = 12.dp)) {
             if (name.isEmpty()) Text(stringResource(R.string.cr_name_hint), fontSize = 15.sp, color = scheme.onSurfaceVariant)
@@ -162,7 +162,7 @@ internal fun FolderEditSheet(model: ChatModel, actions: ChatActions, folderId: S
 internal fun FoldersSheet(model: ChatModel, onEdit: (String?) -> Unit, onClose: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Sheet(onClose) {
-        Text(stringResource(R.string.cr_title), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.cr_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         Text(stringResource(R.string.cr_explain), fontSize = 12.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
         if (model.folders.isNotEmpty()) Card {
             model.folders.forEachIndexed { i, f ->

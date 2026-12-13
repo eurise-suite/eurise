@@ -184,7 +184,7 @@ private fun firstShown(deck: SlideDeck, from: Int): Int =
 private fun SlidesHeader(model: QuickModel, deck: SlideDeck, current: Int, onBack: () -> Unit, onExact: () -> Unit) {
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).windowInsetsPadding(WindowInsets.statusBars)) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(EuriseIcons.chevronLeft(), contentDescription = stringResource(R.string.pdf_back)) }
+            eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.pdf_back), onClick = onBack, size = 40.dp, iconSize = 18.dp, modifier = Modifier.padding(horizontal = 4.dp))
             Column(Modifier.weight(1f)) {
                 Text(model.name, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val where = if (deck.slides.isEmpty()) model.where

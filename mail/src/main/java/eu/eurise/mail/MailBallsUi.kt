@@ -140,7 +140,7 @@ internal fun MailBallsList(model: MailModel, onClose: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val now = System.currentTimeMillis()
     BallDialog(onClose) {
-        Text(stringResource(R.string.ml_balls_title), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.ml_balls_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         model.balls.sortedByDescending { it.sentAt }.take(30).forEach { b ->
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(scheme.surface).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(EuriseIcons.mail(2.2f), null, modifier = Modifier.size(18.dp))
@@ -203,7 +203,7 @@ internal fun MailApprovalsList(model: MailModel, onClose: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val now = System.currentTimeMillis()
     BallDialog(onClose) {
-        Text(stringResource(R.string.ml_ap_list), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.ml_ap_list), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         model.approvals.sortedByDescending { it.sentAt }.take(30).forEach { r ->
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(scheme.surface).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

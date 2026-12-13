@@ -297,7 +297,7 @@ internal fun HistorySheet(model: BrowserModel, onOpen: (String) -> Unit, onClose
     val today = stringResource(R.string.brw_today)
     val yesterday = stringResource(R.string.brw_yesterday)
     BottomSheet(onClose = onClose) {
-        Text(stringResource(R.string.brw_history), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.brw_history), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         Row(
             Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(20.dp)).background(scheme.surface).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -369,7 +369,7 @@ private fun dayLabel(time: Long, today: String, yesterday: String): String {
 internal fun ZoomSheet(model: BrowserModel, onClose: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     BottomSheet(onClose = onClose) {
-        Text(stringResource(R.string.brw_zoom_title), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.brw_zoom_title), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             BrowserSettings.SCALES.forEach { s ->
                 val on = kotlin.math.abs(model.settings.textScale - s) < 0.01f
@@ -390,7 +390,7 @@ internal fun ZoomSheet(model: BrowserModel, onClose: () -> Unit) {
 internal fun TranslateExplain(onAccept: () -> Unit, onClose: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     BottomSheet(onClose = onClose) {
-        Text(stringResource(R.string.brw_translate_title), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.brw_translate_title), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.brw_translate_explain), fontSize = 13.5.sp, lineHeight = 20.sp, color = scheme.onSurface)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Pill(stringResource(R.string.brw_cancel), EuriseIcons.close(2f), Modifier.weight(1f), onClick = onClose)

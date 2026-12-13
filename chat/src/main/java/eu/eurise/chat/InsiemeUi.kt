@@ -67,7 +67,7 @@ internal fun AgendaShareSheet(model: ChatModel, actions: ChatActions, roomId: St
     LaunchedEffect(allowed) { if (allowed == true) model.calendars { cals = it } }
     val peer = model.peerOf(roomId)?.let { model.nameOf(it).substringBefore(' ') }.orEmpty()
     Sheet(onClose) {
-        Text(stringResource(R.string.as_title, peer), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.as_title, peer), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         Text(stringResource(R.string.as_note), fontSize = 12.5.sp, lineHeight = 18.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
         if (allowed == false) Text(stringResource(R.string.di_no_calendar), fontSize = 13.sp, color = scheme.onSurfaceVariant)
         Card {
@@ -110,7 +110,7 @@ internal fun ProposeSheet(model: ChatModel, actions: ChatActions, roomId: String
     val day = DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault())
     val hour = DateTimeFormatter.ofPattern("H:mm", Locale.getDefault())
     Sheet(onClose) {
-        Text(stringResource(R.string.as_agenda_of, who), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.as_agenda_of, who), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         Text(stringResource(R.string.as_updated, Disponibilita.label(shared.updated, zone)), fontSize = 11.5.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
         // I prossimi impegni, come li vede la segreteria (titoli solo se lui li fa vedere).
         Card {

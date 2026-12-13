@@ -149,7 +149,7 @@ internal fun MailCardsList(model: MailModel, actions: MailActions, onClose: () -
     val failed = stringResource(R.string.ml_send_failed)
     val reminded = stringResource(R.string.ml_cd_reminded)
     BallDialog(onClose) {
-        Text(stringResource(R.string.ml_cd_list), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.ml_cd_list), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.ml_cd_list_note), fontSize = 12.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant)
         val list = model.cards.filter { !it.closed }.sortedByDescending { it.sentAt }
         if (list.isEmpty()) Text(stringResource(R.string.ml_cd_empty), fontSize = 13.sp, color = scheme.onSurfaceVariant)
@@ -201,7 +201,7 @@ internal fun MailRolesList(model: MailModel, actions: MailActions, onClose: () -
     val mine = model.accounts.map { it.email.lowercase() }.toSet()
     val people = remember(model.messages.size) { MailBalls.people(model.messages, mine, max = 20) }
     BallDialog(onClose) {
-        Text(stringResource(eu.eurise.core.insieme.R.string.ins_roles_title), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(eu.eurise.core.insieme.R.string.ins_roles_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         Text(stringResource(eu.eurise.core.insieme.R.string.ins_roles_note), fontSize = 12.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant)
         people.forEach { (addr, name) ->
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(scheme.surface).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

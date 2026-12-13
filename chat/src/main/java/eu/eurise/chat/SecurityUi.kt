@@ -210,7 +210,7 @@ private fun AuthSheet(model: ChatModel, actions: ChatActions, need: AuthNeeded, 
     var password by remember { mutableStateOf("") }
     var opened by remember { mutableStateOf(false) }
     Sheet(onClose) {
-        Text(stringResource(R.string.ch_auth_title), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.ch_auth_title), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.ch_auth_sub), fontSize = 13.sp, lineHeight = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (need.password) {
             Field(stringResource(R.string.ch_password), password, KeyboardType.Password, secret = true) { password = it }

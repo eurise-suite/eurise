@@ -81,7 +81,7 @@ internal fun SimpleHome(model: ChatModel, actions: ChatActions) {
         ) {
             Icon(EuriseIcons.mic(2.2f), null, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(10.dp))
-            Text(stringResource(R.string.sm_voice), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.sm_voice), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         }
         Spacer(Modifier.height(12.dp))
         if (c.help != null) Row(
@@ -90,7 +90,7 @@ internal fun SimpleHome(model: ChatModel, actions: ChatActions) {
         ) {
             Icon(EuriseIcons.warning(2.6f), null, tint = Color.White, modifier = Modifier.size(26.dp))
             Spacer(Modifier.width(10.dp))
-            Text(stringResource(R.string.sm_help), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+            Text(stringResource(R.string.sm_help), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
         }
         Text(stringResource(R.string.sm_footer), fontSize = 13.sp, lineHeight = 19.sp, color = scheme.onSurfaceVariant, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth())
@@ -150,7 +150,7 @@ private fun HelpSheet(model: ChatModel, actions: ChatActions, onClose: () -> Uni
                 onClose()
             },
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
-        ) { Text(stringResource(R.string.sm_help_yes), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Color.White) }
+        ) { Text(stringResource(R.string.sm_help_yes), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = Color.White) }
         Row(
             Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surface).clickable(role = Role.Button, onClick = onClose),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
@@ -164,7 +164,7 @@ internal fun SimpleSetupSheet(model: ChatModel, onClose: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     var c by remember { mutableStateOf(model.simple) }
     Sheet(onClose) {
-        Text(stringResource(R.string.sm_menu), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.sm_menu), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         Text(stringResource(R.string.sm_setup_explain), fontSize = 12.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
         Box(Modifier.fillMaxWidth().heightIn(min = 46.dp).clip(RoundedCornerShape(23.dp)).background(scheme.surface).padding(horizontal = 16.dp, vertical = 12.dp)) {
             if (c.name.isEmpty()) Text(stringResource(R.string.sm_name_hint), fontSize = 15.sp, color = scheme.onSurfaceVariant)

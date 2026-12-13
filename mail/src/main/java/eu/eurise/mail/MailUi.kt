@@ -614,7 +614,7 @@ private fun FolderSheet(folders: List<String>, onPick: (String) -> Unit, onClose
                 .clickable(enabled = false) { }.navigationBarsPadding().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(stringResource(R.string.ml_move_to_title), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(bottom = 6.dp))
+            Text(stringResource(R.string.ml_move_to_title), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 6.dp))
             if (folders.isEmpty()) Text(stringResource(R.string.ml_no_folders), fontSize = 13.sp, color = scheme.onSurfaceVariant)
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                 folders.forEach { f ->
@@ -973,7 +973,7 @@ private fun LinkSheet(model: MailModel, actions: MailActions, onClose: () -> Uni
                 .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(stringResource(R.string.ml_link_title), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.ml_link_title), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
             if (restored.isNotEmpty()) {
                 Text(stringResource(R.string.ml_link_restored), fontSize = 12.5.sp, lineHeight = 18.sp, color = scheme.onSurfaceVariant)
                 if (restored.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1167,7 +1167,7 @@ private fun ClosedWarning(onAccept: () -> Unit, onClose: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.ml_closed_title), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.ml_closed_title), fontSize = 19.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 Text(stringResource(R.string.ml_closed_level), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF8C2F39))
             }
             Text(stringResource(R.string.ml_closed_explain), fontSize = 13.5.sp, lineHeight = 20.sp)

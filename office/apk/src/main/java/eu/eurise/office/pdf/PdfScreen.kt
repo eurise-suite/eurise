@@ -189,7 +189,7 @@ private fun Header(model: PdfModel, state: PdfState, onBack: () -> Unit, onFulls
             .windowInsetsPadding(WindowInsets.statusBars).padding(start = 4.dp, end = 10.dp, top = 4.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) { Icon(EuriseIcons.chevronLeft(), contentDescription = stringResource(R.string.pdf_back)) }
+        eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.pdf_back), onClick = onBack, size = 40.dp, iconSize = 18.dp, modifier = Modifier.padding(horizontal = 4.dp))
         Column(Modifier.weight(1f)) {
             Text(state.name, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val status = when (state.save) {

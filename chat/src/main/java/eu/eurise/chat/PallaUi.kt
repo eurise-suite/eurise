@@ -169,7 +169,7 @@ internal fun BallsSheet(model: ChatModel, onClose: () -> Unit) {
     val now = System.currentTimeMillis()
     Sheet(onClose) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
-            Text(stringResource(R.string.pa_list), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.pa_list), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Text("${model.balls.size}", fontSize = 13.sp, color = scheme.onSurfaceVariant)
         }
         if (model.balls.isEmpty()) Text(stringResource(R.string.pa_list_empty), fontSize = 13.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))

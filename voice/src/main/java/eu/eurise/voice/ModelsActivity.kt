@@ -152,7 +152,7 @@ private fun ModelsPage(onClose: () -> Unit) {
         // Letto qui perché la pagina si ridisegni dopo un download o una cancellazione.
         if (tick < 0) return@Column
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.voice_models_title), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.voice_models_title), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             TextButton(onClick = onClose) { Text(stringResource(R.string.voice_close)) }
         }
         Text(stringResource(R.string.voice_models_lead), fontSize = 13.sp, color = scheme.onSurfaceVariant)

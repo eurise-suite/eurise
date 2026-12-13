@@ -155,7 +155,7 @@ fun BilancioRoute(onBack: () -> Unit, attesa: Boolean = false) {
             Box(Modifier.size(44.dp).clip(CircleShape).clickable { if (vista != Vista.Home) vista = Vista.Home else onBack() }, contentAlignment = Alignment.Center) {
                 Icon(EuriseIcons.chevronLeft(), stringResource(R.string.bl_indietro), Modifier.size(22.dp))
             }
-            Text(stringResource(titolo(vista)), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+            Text(stringResource(titolo(vista)), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             if (vista == Vista.Home && (conChat || famiglia)) Seg(listOf(stringResource(R.string.bl_mio), stringResource(R.string.bl_famiglia)), if (famiglia) 1 else 0) { famiglia = it == 1 }
         }
         Box(Modifier.weight(1f)) {

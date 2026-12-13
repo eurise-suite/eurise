@@ -288,7 +288,7 @@ fun BrowserScreen(
             Text(stringResource(R.string.brw_what_leaves), fontSize = 12.5.sp, lineHeight = 18.sp, color = scheme.onSurfaceVariant)
         }
         Sheet.Engine -> BottomSheet(onClose = { sheet = Sheet.None }) {
-            Text(stringResource(R.string.brw_engine), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.brw_engine), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             val net = rememberNetworkShield()
             Links.ENGINES.forEach { e ->
                 val on = e.id == model.engine.id

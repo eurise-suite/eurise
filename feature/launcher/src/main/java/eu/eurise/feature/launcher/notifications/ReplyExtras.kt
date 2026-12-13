@@ -242,7 +242,7 @@ internal fun AttachSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(Modifier.align(Alignment.CenterHorizontally).width(36.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(scheme.onSurface.copy(alpha = 0.2f)))
-            Text(stringResource(R.string.reply_attach_to, who), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.reply_attach_to, who), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             val tiles = listOf(
                 Triple(EuriseIcons.person(2f), R.string.reply_attach_contact, CalendarTint.Salvia),
                 Triple(EuriseIcons.document(2f), R.string.reply_attach_document, CalendarTint.Ottone),

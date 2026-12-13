@@ -219,7 +219,7 @@ internal fun TabsScreen(model: BrowserModel, startSearch: Boolean, onOpenTab: ()
     when (sheet) {
         TabsSheet.None -> Unit
         TabsSheet.More -> BottomSheet(onClose = { sheet = TabsSheet.None }) {
-            Text(stringResource(R.string.brw_more), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.brw_more), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             MenuRow(EuriseIcons.history(2f), stringResource(R.string.brw_closed_recent), stringResource(R.string.brw_closed_recent_sub, model.closed.size), enabled = model.closed.isNotEmpty()) {
                 sheet = TabsSheet.Closed
             }
@@ -236,7 +236,7 @@ internal fun TabsScreen(model: BrowserModel, startSearch: Boolean, onOpenTab: ()
         }
         TabsSheet.Computer -> BottomSheet(onClose = { sheet = TabsSheet.None }) {
             model.computers.filter { it.tabs.isNotEmpty() }.forEach { pc ->
-                Text(stringResource(R.string.brw_tabs_on_pc, pc.name.ifBlank { stringResource(R.string.brw_on_computer) }), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.brw_tabs_on_pc, pc.name.ifBlank { stringResource(R.string.brw_on_computer) }), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                 Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState())) {
                     pc.tabs.forEach { t ->
                         Row(Modifier.fillMaxWidth().clickable { model.open(t.url); sheet = TabsSheet.None; onOpenTab() }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -252,7 +252,7 @@ internal fun TabsScreen(model: BrowserModel, startSearch: Boolean, onOpenTab: ()
             }
         }
         TabsSheet.Closed -> BottomSheet(onClose = { sheet = TabsSheet.None }) {
-            Text(stringResource(R.string.brw_closed_recent), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.brw_closed_recent), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState())) {
                 model.closed.toList().forEach { c ->
                     Row(Modifier.fillMaxWidth().clickable { model.reopen(c); sheet = TabsSheet.None; onOpenTab() }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -268,7 +268,7 @@ internal fun TabsScreen(model: BrowserModel, startSearch: Boolean, onOpenTab: ()
             }
         }
         TabsSheet.Sessions -> BottomSheet(onClose = { sheet = TabsSheet.None }) {
-            Text(stringResource(R.string.brw_sessions), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.brw_sessions), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             if (model.sessions.isEmpty()) Text(stringResource(R.string.brw_sessions_explain), fontSize = 13.sp, lineHeight = 18.sp, color = scheme.onSurfaceVariant)
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                 model.sessions.toList().forEach { s ->
@@ -466,7 +466,7 @@ private fun NameSheet(title: String, start: String, action: String, onDone: (Str
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     BottomSheet(onClose = onClose) {
-        Text(title, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         Box(Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(23.dp)).background(scheme.surface).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
             BasicTextField(
                 value = name, onValueChange = { name = it }, singleLine = true,

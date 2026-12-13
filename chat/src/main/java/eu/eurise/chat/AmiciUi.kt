@@ -126,7 +126,7 @@ private fun StopSheet(model: ChatModel, actions: ChatActions, roomId: String, on
     var note by remember { mutableStateOf("") }
     val failed = stringResource(R.string.ch_send_failed)
     Sheet(onClose) {
-        Text(stringResource(R.string.vi_new), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.vi_new), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         SmallField(title, stringResource(R.string.vi_what)) { title = it.take(80) }
         SmallField(day, stringResource(R.string.fs_when_hint)) { day = it.take(20) }
         SmallField(time, stringResource(R.string.vi_time)) { time = it.take(5) }
@@ -243,7 +243,7 @@ private fun GiftSetup(model: ChatModel, actions: ChatActions, roomId: String, g:
     var iban by remember { mutableStateOf(g?.iban.orEmpty()) }
     val failed = stringResource(R.string.ch_send_failed)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(R.string.rg_title), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.rg_title), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.rg_setup_note), fontSize = 12.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant)
         SmallField(who, stringResource(R.string.rg_who)) { who = it.take(40) }
         SmallField(date, stringResource(R.string.rg_when)) { date = it.take(20) }
@@ -297,7 +297,7 @@ internal fun TranslateSheet(model: ChatModel, roomId: String, onClose: () -> Uni
     var send by remember { mutableStateOf(model.translateSend(roomId)) }
     val name = model.room(roomId)?.name.orEmpty()
     Sheet(onClose) {
-        Text(stringResource(R.string.tr_title), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.tr_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.tr_read, name), fontSize = 13.5.sp, modifier = Modifier.weight(1f))
@@ -330,7 +330,7 @@ internal fun StatusSheet(model: ChatModel, actions: ChatActions, onClose: () -> 
     var chat by remember { mutableStateOf(cur?.chat ?: true) }
     var email by remember { mutableStateOf(cur?.email ?: true) }
     Sheet(onClose) {
-        Text(stringResource(R.string.ls_title), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.ls_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.ls_now), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

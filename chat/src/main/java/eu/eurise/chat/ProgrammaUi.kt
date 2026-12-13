@@ -86,7 +86,7 @@ internal fun SendLaterSheet(model: ChatModel, actions: ChatActions, roomId: Stri
         onSent(); onClose()
     }
     Sheet(onClose) {
-        Text(stringResource(R.string.pr_title), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.pr_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         Text(stringResource(R.string.pr_sub), fontSize = 12.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
         Card {
             OptionRow(EuriseIcons.clock(2.2f), stringResource(R.string.pr_later), stringResource(R.string.pr_later_sub), extra = {

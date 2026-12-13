@@ -189,7 +189,7 @@ private fun DeadlineSheet(model: ChatModel, actions: ChatActions, roomId: String
     val failed = stringResource(R.string.ch_send_failed)
     val members = model.members[roomId].orEmpty().ifEmpty { listOf(me) }
     Sheet(onClose) {
-        Text(stringResource(R.string.fs_new), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.fs_new), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SmallField(title, stringResource(R.string.fs_what)) { title = it.take(80) }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -246,7 +246,7 @@ private fun MenuSheet(model: ChatModel, actions: ChatActions, roomId: String, on
     } }
     val failed = stringResource(R.string.ch_send_failed)
     Sheet(onClose) {
-        Text(stringResource(R.string.fc_menu), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.fc_menu), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         Text(stringResource(R.string.fc_menu_hint), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
         (1..7).forEach { d ->
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -274,7 +274,7 @@ private fun MedsSheet(model: ChatModel, actions: ChatActions, roomId: String, on
     } }
     val failed = stringResource(R.string.ch_send_failed)
     Sheet(onClose) {
-        Text(stringResource(R.string.md_title), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.md_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         SmallField(person, stringResource(R.string.md_person)) { person = it.take(40) }
         Text(stringResource(R.string.md_with_app), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -311,7 +311,7 @@ internal fun ArrivalSheet(model: ChatModel, actions: ChatActions, roomId: String
     var name by remember { mutableStateOf("") }
     val noFix = stringResource(R.string.ar_no_fix)
     Sheet(onClose) {
-        Text(stringResource(R.string.ar_title), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.ar_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         Text(stringResource(R.string.ar_note), fontSize = 12.5.sp, lineHeight = 18.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.ar_where), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)

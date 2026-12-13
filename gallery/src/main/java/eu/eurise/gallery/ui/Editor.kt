@@ -1595,7 +1595,7 @@ private fun editSteps(s: EditState): List<EditStep> = buildList {
 private fun StackSheet(steps: List<EditStep>, onDismiss: () -> Unit, onOpen: (EditStep) -> Unit, onRemove: (EditStep) -> Unit, onSaveLook: (() -> Unit)?, onCopy: (() -> Unit)?, onBrush: (EditStep) -> Unit = {}) {
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Panel, contentColor = Text1) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.editor_stack_title), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.editor_stack_title), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             steps.asReversed().forEach { step ->
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Raised).clickable { onOpen(step) }.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
@@ -1641,7 +1641,7 @@ private fun SaveSheet(initial: SaveOptions, onDismiss: () -> Unit, onShare: (Sav
     var o by remember { mutableStateOf(initial) }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Panel, contentColor = Text1) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.editor_save_title), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.editor_save_title), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             ChipRow {
                 Chip(stringResource(R.string.editor_save_copy), !o.replace) { o = o.copy(replace = false) }
                 Chip(stringResource(R.string.editor_save_replace), o.replace) { o = o.copy(replace = true) }

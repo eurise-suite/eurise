@@ -99,7 +99,7 @@ internal fun TimeboxSheet(model: ChatModel, actions: ChatActions, roomId: String
     var end by remember { mutableStateOf(old?.end) }
     val failed = stringResource(R.string.tb_failed)
     Sheet(onClose) {
-        Text(stringResource(R.string.tb_title), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.tb_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         Text(stringResource(R.string.tb_explain), fontSize = 12.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
         Card {
             DateRow(stringResource(R.string.tb_from), day(from)) { pickDate(context, from) { from = it; if (to.isBefore(it)) to = it } }

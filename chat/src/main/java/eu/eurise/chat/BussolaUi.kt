@@ -352,7 +352,7 @@ internal fun ReportSheet(model: ChatModel, actions: ChatActions, roomId: String,
     val patient = studio.patients.firstOrNull { it.matrixId.equals(peer, ignoreCase = true) }
     val consentMissing = role == ChatModel.BussolaRole.Studio && patient?.has(eu.eurise.core.studio.Consent.OnlineReports) != true
     Sheet(onClose) {
-        Text(stringResource(R.string.bu_rep_title), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.bu_rep_title), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.bu_rep_sub), fontSize = 13.5.sp, lineHeight = 19.sp, color = scheme.onSurfaceVariant)
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(BRASS_BG).padding(12.dp)) {
             Text(stringResource(R.string.bu_rep_never), fontSize = 13.sp, lineHeight = 18.sp)
@@ -391,7 +391,7 @@ private fun RenewSheet(model: ChatModel, actions: ChatActions, roomId: String, o
     var chosen by remember { mutableStateOf(setOf<String>()) }
     val failed = stringResource(R.string.ch_send_failed)
     Sheet(onClose) {
-        Text(stringResource(R.string.bu_renew_title), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.bu_renew_title), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.bu_renew_sub), fontSize = 13.5.sp, color = scheme.onSurfaceVariant)
         if (drugs.isEmpty()) Text(stringResource(R.string.bu_renew_empty), fontSize = 14.sp, lineHeight = 20.sp)
         Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
@@ -434,7 +434,7 @@ private fun PrescriptionsSheet(model: ChatModel, actions: ChatActions, roomId: S
     val now = System.currentTimeMillis()
     val requests = items.filter { it.sender != studio }.mapNotNull { i -> Bussola.readRequest(i.content)?.let { i to it } }.sortedByDescending { it.first.time }
     Sheet(onClose) {
-        Text(stringResource(R.string.bu_prescriptions), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.bu_prescriptions), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         if (requests.isEmpty()) Text(stringResource(R.string.bu_rx_empty), fontSize = 14.sp, lineHeight = 20.sp)
         Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             requests.take(30).forEach { (item, r) ->
@@ -541,7 +541,7 @@ private fun NreSheet(model: ChatModel, actions: ChatActions, roomId: String, dru
         model.findMemo(patient.fiscalCode, patient.name, drugs) { memo -> if (memo != null && text.isBlank()) take(memo, R.string.bu_memo_from_folder) }
     }
     Sheet(onClose) {
-        Text(stringResource(R.string.bu_nre_title), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.bu_nre_title), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.bu_nre_sub), fontSize = 13.sp, lineHeight = 18.sp, color = scheme.onSurfaceVariant)
         Field(stringResource(R.string.bu_nre), text, KeyboardType.Ascii) { text = it; source = null; warning = null }
         if (text.isNotBlank() && nre == null) Text(stringResource(R.string.bu_nre_bad), fontSize = 12.5.sp, color = scheme.error)
@@ -571,7 +571,7 @@ private fun InviteSheet(model: ChatModel, actions: ChatActions, roomId: String, 
     var text by remember { mutableStateOf(default) }
     val failed = stringResource(R.string.ch_send_failed)
     Sheet(onClose) {
-        Text(stringResource(R.string.bu_invite), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.bu_invite), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         Field(stringResource(R.string.bu_invite_text), text, KeyboardType.Text) { text = it }
         Text(stringResource(R.string.bu_invite_choices, Bussola.CHECKUP_CHOICES.joinToString(" · ")), fontSize = 12.sp, lineHeight = 17.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -591,7 +591,7 @@ private fun UpdateSheet(model: ChatModel, actions: ChatActions, roomId: String, 
     val patient = state.patients.firstOrNull { it.matrixId.equals(peer, ignoreCase = true) }
     val failed = stringResource(R.string.ch_send_failed)
     Sheet(onClose) {
-        Text(stringResource(R.string.bu_update), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.bu_update), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         val info = state.info
         when {
             info == null -> Text(stringResource(R.string.bu_need_info), fontSize = 14.sp, lineHeight = 20.sp)

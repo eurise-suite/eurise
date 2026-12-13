@@ -49,7 +49,7 @@ internal fun OffHoursSheet(model: ChatModel, onClose: () -> Unit) {
     var word by remember { mutableStateOf("") }
     Sheet(onClose) {
         Column(Modifier.heightIn(max = 620.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.fo_title), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+            Text(stringResource(R.string.fo_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
                 Text(stringResource(R.string.fo_quiet), fontSize = 13.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 Switch(checked = model.workQuiet, onCheckedChange = model::changeWorkQuiet)

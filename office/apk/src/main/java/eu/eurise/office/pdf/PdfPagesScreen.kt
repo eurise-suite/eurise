@@ -117,7 +117,7 @@ fun PdfPagesScreen(model: PdfModel, onClose: () -> Unit) {
                     .windowInsetsPadding(WindowInsets.statusBars).padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = onClose) { Icon(EuriseIcons.chevronLeft(), contentDescription = stringResource(R.string.pdf_back)) }
+                eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.pdf_back), onClick = onClose, size = 40.dp, iconSize = 18.dp, modifier = Modifier.padding(horizontal = 4.dp))
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.pdf_pages_count, state.pages.size, chosen.size), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                     Text(state.name, fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)

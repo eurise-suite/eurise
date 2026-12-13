@@ -135,7 +135,7 @@ fun ReportScreen(
             IconButton(onClick = { if (shown != null && first == null && reports.size > 1) current = null else onClose() }) {
                 Icon(EuriseIcons.chevronLeft(), contentDescription = stringResource(R.string.report_back))
             }
-            Text(stringResource(if (shown == null) R.string.report_list_title else R.string.report_title), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(if (shown == null) R.string.report_list_title else R.string.report_title), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
         }
         if (shown == null) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) {

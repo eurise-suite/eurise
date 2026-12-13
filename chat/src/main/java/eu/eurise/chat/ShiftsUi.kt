@@ -566,7 +566,7 @@ private fun AvailSheet(model: ChatModel, actions: ChatActions, roomId: String, p
     val bodyFmt = stringResource(R.string.sh_avail_body)
     Sheet(onClose) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.sh_avail_title), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.sh_avail_title), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
             Text(stringResource(R.string.sh_avail_days), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf("L", "M", "M", "G", "V", "S", "D").forEach { Text(it, fontSize = 11.sp, color = scheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.weight(1f)) }
@@ -716,7 +716,7 @@ private fun CreateSheet(
     }
     Sheet(onClose) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.sh_create_title), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.sh_create_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             Text(stringResource(R.string.sh_create_hint), fontSize = 12.sp, color = scheme.onSurfaceVariant)
             // 1 · Chi: ruolo (tocca per cambiarlo), monte ore, per i sostituti chi sostituiscono e quando.
             Text(stringResource(R.string.sh_step_who), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
@@ -888,7 +888,7 @@ private fun HoursSheet(model: ChatModel, actions: ChatActions, roomId: String, p
     Sheet(onClose) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.sh_hours_title) + " · " + month.format(MONTH), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.sh_hours_title) + " · " + month.format(MONTH), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 RoundIcon(EuriseIcons.chevronLeft(2.2f), "−", flat = true) { month = month.minusMonths(1) }
                 RoundIcon(EuriseIcons.chevronRight(2.2f), "+", flat = true) { month = month.plusMonths(1) }
             }
@@ -1004,7 +1004,7 @@ private fun ImportSheet(model: ChatModel, actions: ChatActions, roomId: String, 
     val result = table?.let { ShiftsIO.read(it, ShiftsIO.Matcher(base, names, aliases.toMap(), codeAliases.toMap()), month) }
     Sheet(onClose) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.sh_import_title), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.sh_import_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             Text(stringResource(R.string.sh_import_hint), fontSize = 12.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.sh_import_month, month.format(MONTH)), fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -1132,7 +1132,7 @@ private fun ExportSheet(model: ChatModel, actions: ChatActions, roomId: String, 
     }
     Sheet(onClose) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.sh_export_title), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.sh_export_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(month.format(MONTH).replaceFirstChar { it.uppercase() }, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 RoundIcon(EuriseIcons.chevronLeft(2.2f), "−", flat = true) { month = month.minusMonths(1) }

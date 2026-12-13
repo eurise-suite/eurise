@@ -94,15 +94,22 @@ import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
 // Design unico (tavola F2 · Alfred, 13 dicembre 2026): il pannello è vetro chiaro come il resto della suite, il microfono blu.
-private val Panel = Color(0xF7F4F4F1)
-private val Line = Color(0x141E1D1B)
-private val Muted = Color(0xFF56564F)
-private val Soft = Color(0xFF3A3A35)
-private val Gold = Color(0xFF2E5AA6)
-private val Safe = Color(0xFF4F6B5A)
-private val Ink = Color(0xFF1E1D1B)
-private val InkSoft = Color(0xFF56564F)
-private val Navy = Color(0xFF1F2A44)
+// Di notte segue il tema Notte della suite (proprietario, 13 dicembre 2026: completare tutto), di giorno Perla.
+private val notteAlfred: Boolean @Composable get() = eu.eurise.core.designsystem.theme.EuriseThemeExtras.colors.isDark
+private val Panel: Color @Composable get() = if (notteAlfred) Color(0xF717191E) else Color(0xF7F4F4F1)
+private val Line: Color @Composable get() = if (notteAlfred) Color(0x1FFFFFFF) else Color(0x141E1D1B)
+private val Muted: Color @Composable get() = if (notteAlfred) Color(0xFFA4A9B2) else Color(0xFF56564F)
+private val Soft: Color @Composable get() = if (notteAlfred) Color(0xFFC9CDD4) else Color(0xFF3A3A35)
+private val Gold: Color @Composable get() = if (notteAlfred) Color(0xFFA6C3F7) else Color(0xFF2E5AA6)
+private val Safe: Color @Composable get() = if (notteAlfred) Color(0xFF93BBA0) else Color(0xFF4F6B5A)
+private val Ink: Color @Composable get() = if (notteAlfred) Color(0xFFECE9E3) else Color(0xFF1E1D1B)
+private val InkSoft: Color @Composable get() = if (notteAlfred) Color(0xFFA4A9B2) else Color(0xFF56564F)
+private val Navy: Color @Composable get() = if (notteAlfred) Color(0xFFA6C3F7) else Color(0xFF2E5AA6)
+/** Fondo delle schede dentro il pannello. */
+private val CardBg: Color @Composable get() = if (notteAlfred) Color(0xFF1C2027) else Color.White
+/** Fondo delle capsule e dei tondi piccoli. */
+private val ChipBg: Color @Composable get() = if (notteAlfred) Color(0xFF262B33) else Color(0xFFF4F4F1)
+private val ChipBlue: Color @Composable get() = if (notteAlfred) Color(0xFF2C3A57) else Color(0xFFEEF0F5)
 private val Mic = Brush.linearGradient(listOf(Color(0xFF4074C9), Color(0xFF2E5AA6)))
 private val Seal = Brush.linearGradient(listOf(Color(0xFF3E5C8A), Color(0xFF8A3A5C)))
 
@@ -730,11 +737,11 @@ fun AlfredPanel(
                     if (heard.isNotEmpty()) Quote(heard)
                     p.options.forEachIndexed { i, o ->
                         Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).clickable { chooseWhich(p, i) }
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CardBg).clickable { chooseWhich(p, i) }
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Box(Modifier.size(30.dp).clip(CircleShape).background(Color(0xFFEEF0F5)), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(30.dp).clip(CircleShape).background(ChipBlue), contentAlignment = Alignment.Center) {
                                 Text("${i + 1}", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Navy)
                             }
                             Column(Modifier.weight(1f)) {
@@ -871,12 +878,12 @@ private fun HelpList() {
         R.string.alfred_help_g_people to R.string.alfred_help_x_people,
         R.string.alfred_help_g_more to R.string.alfred_help_x_more,
     )
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).padding(horizontal = 14.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CardBg).padding(horizontal = 14.dp)) {
         groups.forEachIndexed { i, (title, examples) ->
             if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x121E1D1B)))
             Column(Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(title), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Navy)
-                Text(stringResource(examples), fontSize = 12.5.sp, lineHeight = 18.sp, color = Color(0xFF56564F))
+                Text(stringResource(examples), fontSize = 12.5.sp, lineHeight = 18.sp, color = InkSoft)
             }
         }
     }
@@ -929,7 +936,7 @@ private fun InputRow(
 @Composable
 private fun CardView(card: Card, onChange: (String, String) -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White).padding(14.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(CardBg).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -992,7 +999,7 @@ private fun FieldRow(f: Field, onChange: (String) -> Unit) {
         } else if (f.previous != null) {
             // Il valore di prima barrato e quello nuovo in grassetto (tavola AlfSeguito).
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(f.previous, fontSize = 13.sp, color = Color(0xFF8A8A82), textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough)
+                Text(f.previous, fontSize = 13.sp, color = InkSoft, textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough)
                 Text(f.value.ifBlank { "—" }, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = Navy)
             }
         } else {
@@ -1001,7 +1008,7 @@ private fun FieldRow(f: Field, onChange: (String) -> Unit) {
         val change = stringResource(R.string.alfred_change, label.lowercase())
         Box {
             Box(
-                Modifier.size(34.dp).clip(CircleShape).background(Color(0xFFF4F4F1))
+                Modifier.size(34.dp).clip(CircleShape).background(ChipBg)
                     .clickable {
                         when {
                             editing -> { editing = false; onChange(draft) }
@@ -1052,7 +1059,7 @@ private fun SettingsView(
     var name by remember { mutableStateOf(prefs.name) }
     var menu by remember { mutableStateOf(false) }
     Header(stringResource(R.string.alfred_settings_lead), Mood.Attentive, onSettings = onBack)
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(horizontal = 14.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CardBg).padding(horizontal = 14.dp)) {
         SettingRow(stringResource(R.string.alfred_s_quick), stringResource(R.string.alfred_s_quick_d)) { Toggle(true, enabled = false) {} }
         Divider()
         SettingRow(stringResource(R.string.alfred_s_address), stringResource(R.string.alfred_s_address_d)) {
@@ -1063,7 +1070,7 @@ private fun SettingsView(
                     Address.Madam -> stringResource(R.string.alfred_s_address_madam)
                     Address.None -> stringResource(R.string.alfred_s_address_none)
                 }
-                Box(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFF4F4F1)).clickable { menu = true }.padding(horizontal = 12.dp),
+                Box(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(ChipBg).clickable { menu = true }.padding(horizontal = 12.dp),
                     contentAlignment = Alignment.Center) { Text(label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Navy) }
                 EuriseMenu(menu, onDismissRequest = { menu = false }) {
                     listOf(Address.Name to R.string.alfred_s_address_name, Address.Sir to R.string.alfred_s_address_sir,
@@ -1074,7 +1081,7 @@ private fun SettingsView(
             }
         }
         if (address == Address.Name) {
-            Box(Modifier.fillMaxWidth().padding(bottom = 10.dp).height(40.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFF4F4F1)).padding(horizontal = 12.dp),
+            Box(Modifier.fillMaxWidth().padding(bottom = 10.dp).height(40.dp).clip(RoundedCornerShape(12.dp)).background(ChipBg).padding(horizontal = 12.dp),
                 contentAlignment = Alignment.CenterStart) {
                 if (name.isEmpty()) Text(stringResource(R.string.alfred_s_name_hint), fontSize = 14.sp, color = InkSoft)
                 BasicTextField(name, { name = it.take(30); prefs.name = name; onAddress() }, singleLine = true,
@@ -1097,7 +1104,7 @@ private fun SettingsView(
             stringResource(R.string.alfred_s_voice_mine),
             stringResource(if (natural) R.string.alfred_s_voice_mine_on else R.string.alfred_s_voice_mine_off),
         ) {
-            if (!natural) Box(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFF4F4F1))
+            if (!natural) Box(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(ChipBg)
                 .clickable { AlfredTts.openModels(context) }.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.alfred_s_voice_get), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Navy)
             }
@@ -1108,14 +1115,14 @@ private fun SettingsView(
             "phone_only" -> R.string.alfred_answers_phone_only_short
             else -> R.string.alfred_answers_phone_short
         }, favoriteName)) {
-            Box(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFF4F4F1))
+            Box(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(ChipBg)
                 .clickable(onClick = onBrain).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.alfred_s_brain_open), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Navy)
             }
         }
         Divider()
         SettingRow(stringResource(R.string.alfred_call_title), stringResource(R.string.alfred_call_row_d)) {
-            Box(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFF4F4F1))
+            Box(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(ChipBg)
                 .clickable(onClick = onCall).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.alfred_s_brain_open), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Navy)
             }
@@ -1141,9 +1148,9 @@ private fun CallView(prefs: AlfredPrefs, onBack: () -> Unit) {
     LaunchedEffect(Unit) { tick++ }
     Header(stringResource(R.string.alfred_call_title), Mood.Attentive, onSettings = onBack)
     Text(stringResource(R.string.alfred_call_gesture), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Soft)
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(horizontal = 14.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CardBg).padding(horizontal = 14.dp)) {
         SettingRow(stringResource(R.string.alfred_call_assist), stringResource(if (assistant) R.string.alfred_call_assist_on else R.string.alfred_call_assist_d)) {
-            if (!assistant) Box(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFF4F4F1))
+            if (!assistant) Box(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(ChipBg)
                 .clickable {
                     runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                         .onFailure { runCatching { context.startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
@@ -1162,7 +1169,7 @@ private fun CallView(prefs: AlfredPrefs, onBack: () -> Unit) {
         }
     }
     Text(stringResource(R.string.alfred_call_voice), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Soft)
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(horizontal = 14.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CardBg).padding(horizontal = 14.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.alfred_call_word), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Ink)
@@ -1176,7 +1183,7 @@ private fun CallView(prefs: AlfredPrefs, onBack: () -> Unit) {
         Text(stringResource(R.string.alfred_log_title), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Soft)
         Text(stringResource(R.string.alfred_log_off_default), fontSize = 12.sp, color = Muted)
     }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(horizontal = 14.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CardBg).padding(horizontal = 14.dp)) {
         SettingRow(stringResource(R.string.alfred_log_keep), stringResource(R.string.alfred_log_keep_d)) {
             Toggle(logOn, enabled = true) { logOn = it; AlfredLog.setEnabled(context, it); entries = AlfredLog.all(context) }
         }
@@ -1198,13 +1205,13 @@ private fun CallView(prefs: AlfredPrefs, onBack: () -> Unit) {
         }
         if (logOn && entries.isNotEmpty()) {
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFEEF0F5)).clickable {
+                Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(12.dp)).background(ChipBlue).clickable {
                     val send = Intent(Intent.ACTION_SEND).setType("text/plain")
                         .putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.alfred_log_subject))
                         .putExtra(Intent.EXTRA_TEXT, AlfredLog.text(entries))
                     runCatching { context.startActivity(Intent.createChooser(send, context.getString(R.string.alfred_log_send)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 }, contentAlignment = Alignment.Center) { Text(stringResource(R.string.alfred_log_send), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Navy) }
-                Box(Modifier.height(40.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFF4F4F1)).clickable {
+                Box(Modifier.height(40.dp).clip(RoundedCornerShape(12.dp)).background(ChipBg).clickable {
                     AlfredLog.clear(context); entries = emptyList()
                 }.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
                     Text(stringResource(R.string.alfred_log_clear), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFF8A3A5C))
@@ -1261,7 +1268,7 @@ private fun Toggle(on: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
 /** Le righe della risposta sui dati (tavola AlfDati): un tocco apre la sezione della suite. */
 @Composable
 private fun DataList(rows: List<DataRow>, onOpen: (String) -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).padding(horizontal = 14.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CardBg).padding(horizontal = 14.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.alfred_data_from_phone), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2F6B45),
                 modifier = Modifier.padding(end = 6.dp))
@@ -1296,7 +1303,7 @@ private fun openSection(context: android.content.Context, section: String) {
 /** Le azioni capite in una frase, una per riga: un tocco apre la scheda per correggerla (tavola AlfCapisce). */
 @Composable
 private fun ManyView(cards: List<Card>, onOpen: (Card) -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).padding(horizontal = 14.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CardBg).padding(horizontal = 14.dp)) {
         cards.forEachIndexed { i, card ->
             if (i > 0) Divider()
             Column(Modifier.fillMaxWidth().clickable { onOpen(card) }.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -1330,8 +1337,8 @@ private fun BrainView(prefs: AlfredPrefs, brain: AlfredBrain, memory: AlfredMemo
         }
     }
     Header(stringResource(R.string.alfred_brain_lead), Mood.Attentive, onSettings = onBack)
-    Text(stringResource(R.string.alfred_answers_title), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFFCBD5E1))
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).padding(horizontal = 14.dp)) {
+    Text(stringResource(R.string.alfred_answers_title), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Muted)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CardBg).padding(horizontal = 14.dp)) {
         listOf(
             Triple("phone", R.string.alfred_answers_phone, R.string.alfred_answers_phone_d),
             Triple("online", R.string.alfred_answers_online, R.string.alfred_answers_online_d),
@@ -1348,8 +1355,8 @@ private fun BrainView(prefs: AlfredPrefs, brain: AlfredBrain, memory: AlfredMemo
             }
         }
     }
-    Text(stringResource(R.string.alfred_brain_title), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFFCBD5E1))
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).padding(horizontal = 14.dp)) {
+    Text(stringResource(R.string.alfred_brain_title), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Muted)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CardBg).padding(horizontal = 14.dp)) {
         if (!brain.installed) {
             Text(stringResource(R.string.alfred_brain_no_ai), fontSize = 13.sp, color = InkSoft, modifier = Modifier.padding(vertical = 12.dp))
         } else BrainModel.entries.forEachIndexed { i, m ->
@@ -1376,14 +1383,14 @@ private fun BrainView(prefs: AlfredPrefs, brain: AlfredBrain, memory: AlfredMemo
                     }
                     else -> null to {}
                 }
-                if (label != null) Box(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFF4F4F1))
+                if (label != null) Box(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(ChipBg)
                     .clickable { action() }.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
                     Text(stringResource(label), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Navy)
                 }
             }
         }
     }
-    Text(note ?: stringResource(R.string.alfred_brain_where), fontSize = 12.sp, color = Color(0xFFCBD5E1))
+    Text(note ?: stringResource(R.string.alfred_brain_where), fontSize = 12.sp, color = Muted)
     MemorySection(memory)
 }
 
@@ -1394,10 +1401,10 @@ private fun MemorySection(memory: AlfredMemory) {
     var facts by remember { mutableStateOf(memory.all().sortedByDescending { it.since }) }
     val day = remember { DateTimeFormatter.ofPattern("d MMMM", Locale.ITALIAN) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.alfred_memory_title), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFFCBD5E1), modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.alfred_memory_title), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Muted, modifier = Modifier.weight(1f))
         Toggle(enabled, enabled = true) { enabled = it; memory.enabled = it }
     }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).padding(start = 14.dp, end = 4.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(CardBg).padding(start = 14.dp, end = 4.dp)) {
         val shown = facts.filter { it.kind != AlfredMemory.Kind.Channel || it.count >= 3 }
         if (shown.isEmpty()) Text(stringResource(R.string.alfred_memory_empty), fontSize = 12.5.sp, color = InkSoft, modifier = Modifier.padding(vertical = 12.dp, horizontal = 0.dp))
         shown.forEachIndexed { i, f ->
@@ -1419,5 +1426,5 @@ private fun MemorySection(memory: AlfredMemory) {
             }
         }
     }
-    Text(stringResource(R.string.alfred_memory_where), fontSize = 12.sp, color = Color(0xFFCBD5E1))
+    Text(stringResource(R.string.alfred_memory_where), fontSize = 12.sp, color = Muted)
 }

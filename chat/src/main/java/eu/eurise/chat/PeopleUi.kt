@@ -469,7 +469,7 @@ private fun ChannelSheet(
     @Suppress("UNUSED_VARIABLE") val tick = uni.preferredTick
     val preferred = uni.preferred(who.key)
     Sheet(onClose) {
-        Text(stringResource(R.string.pe_sheet_title, who.name.substringBefore(' ')), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.pe_sheet_title, who.name.substringBefore(' ')), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.pe_sheet_sub), fontSize = 12.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant)
         Card {
             Channel.entries.forEachIndexed { i, c ->
@@ -542,7 +542,7 @@ private fun LinkSheet(model: ChatModel, who: People.Who, onClose: () -> Unit) {
     var found by remember { mutableStateOf<List<PeopleContract.Person>>(emptyList()) }
     LaunchedEffect(query) { delay(250); model.uni.search(query) { found = it } }
     Sheet(onClose) {
-        Text(stringResource(R.string.pe_link_title), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.pe_link_title), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.pe_link_sub, who.name), fontSize = 12.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant)
         SearchField(query, stringResource(R.string.pe_link_search)) { query = it }
         if (found.isEmpty()) Text(stringResource(if (query.isBlank()) R.string.pe_link_hint else R.string.pe_link_none), fontSize = 13.sp,

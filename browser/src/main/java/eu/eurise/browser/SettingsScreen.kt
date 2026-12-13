@@ -123,15 +123,11 @@ internal fun SettingsScreen(
     Column(Modifier.fillMaxSize().ground().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             val back = stringResource(R.string.brw_back)
-            Box(
-                Modifier.size(40.dp).clip(CircleShape).clickable { if (section != null) onSection(null) else onClose() }
-                    .semantics { contentDescription = back },
-                contentAlignment = Alignment.Center,
-            ) { Icon(EuriseIcons.chevronLeft(2.2f), null, tint = scheme.primary, modifier = Modifier.size(18.dp)) }
-            Spacer(Modifier.width(6.dp))
+            eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.chevronLeft(2.2f), back, onClick = { if (section != null) onSection(null) else onClose() })
+            Spacer(Modifier.width(10.dp))
             Text(
                 if (section == null) stringResource(R.string.brw_settings_title) else stringResource(section.title),
-                fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
         Column(

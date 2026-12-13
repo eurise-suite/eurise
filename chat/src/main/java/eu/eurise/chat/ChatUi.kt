@@ -251,7 +251,7 @@ private fun PasswordSheet(model: ChatModel, actions: ChatActions, homeserver: St
     var working by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     Sheet(onClose) {
-        Text(stringResource(R.string.ch_password_title, homeserver.removePrefix("https://")), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.ch_password_title, homeserver.removePrefix("https://")), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         Field(stringResource(R.string.ch_user), user, KeyboardType.Text) { user = it }
         Field(stringResource(R.string.ch_password), pwd, KeyboardType.Password, secret = true) { pwd = it }
         if (failed) Text(stringResource(R.string.ch_err_password), fontSize = 13.sp, color = MaterialTheme.colorScheme.error)
@@ -484,7 +484,7 @@ private fun AccountBar(model: ChatModel, modifier: Modifier, onNew: () -> Unit) 
 @Composable
 private fun AccountsPanel(model: ChatModel, onOffHours: () -> Unit = {}, onClose: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    Text(stringResource(R.string.ch_acc_title), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+    Text(stringResource(R.string.ch_acc_title), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
     Account.entries.forEach { a ->
         val s = if (a == model.account) model.session else model.otherSession
         if (s != null) Column(
@@ -616,7 +616,7 @@ private fun NewChatSheet(model: ChatModel, actions: ChatActions, onClose: () -> 
     var problem by remember { mutableStateOf<Int?>(null) }
     var working by remember { mutableStateOf(false) }
     Sheet(onClose) {
-        Text(stringResource(R.string.ch_new), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.ch_new), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Chip(stringResource(R.string.ch_new_direct), selected = !group) { group = false }
             Chip(stringResource(R.string.ch_new_group), selected = group) { group = true }

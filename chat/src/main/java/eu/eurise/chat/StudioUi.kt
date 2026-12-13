@@ -311,7 +311,7 @@ private fun StudioHome(model: ChatModel, actions: ChatActions, state: StudioStat
         AddPatient(Modifier.align(Alignment.BottomEnd)) { model.studioGo(StudioPage.Edit(null)) }
     }
     if (off) Sheet({ off = false }) {
-        Text(stringResource(R.string.st_turn_off), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.st_turn_off), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.st_turn_off_sub), fontSize = 13.5.sp, lineHeight = 19.sp)
         Pill(stringResource(R.string.st_turn_off), EuriseIcons.close(2f), Modifier.fillMaxWidth(), strong = true) {
             off = false
@@ -658,7 +658,7 @@ private fun PatientCard(model: ChatModel, actions: ChatActions, state: StudioSta
     if (verifying) VerifySheet(model, state, p) { verifying = false }
     if (addingDrug) DrugSheet(onClose = { addingDrug = false }) { t -> save { it.copy(therapies = it.therapies + t) } }
     if (removing) Sheet({ removing = false }) {
-        Text(stringResource(R.string.st_remove_patient), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.st_remove_patient), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.st_remove_sub, p.name), fontSize = 13.5.sp, lineHeight = 19.sp)
         Pill(stringResource(R.string.st_remove_patient), EuriseIcons.trash(2f), Modifier.fillMaxWidth(), strong = true) {
             removing = false
@@ -680,7 +680,7 @@ private fun DrugSheet(onClose: () -> Unit, onAdd: (Therapy) -> Unit) {
     var dose by remember { mutableStateOf("") }
     var since by remember { mutableStateOf("") }
     Sheet(onClose) {
-        Text(stringResource(R.string.st_add_drug), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.st_add_drug), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         Field(stringResource(R.string.st_drug), name, KeyboardType.Text) { name = it }
         Field(stringResource(R.string.st_dose), dose, KeyboardType.Text) { dose = it }
         Field(stringResource(R.string.st_drug_since), since, KeyboardType.Text) { since = it }
@@ -705,7 +705,7 @@ private fun VerifySheet(model: ChatModel, state: StudioState, p: Patient, onClos
     LaunchedEffect(p.id) { code = withContext(Dispatchers.IO) { StudioRepo.newCode(ctx, p.id) } }
     val done = (p.verifiedAt ?: 0L) >= startedAt
     Sheet(onClose) {
-        Text(stringResource(R.string.st_verify_title, p.name), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.st_verify_title, p.name), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         if (done) {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(GREEN_BG).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(EuriseIcons.check(2.4f), null, tint = GREEN, modifier = Modifier.size(20.dp))

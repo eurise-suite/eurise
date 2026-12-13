@@ -107,7 +107,7 @@ internal fun EntrustSheet(model: ChatModel, actions: ChatActions, roomId: String
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
             Icon(EuriseIcons.task(2.2f), null, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.af_title), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.af_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         }
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SmallField(title, stringResource(R.string.af_what)) { title = it.take(120) }
@@ -233,7 +233,7 @@ internal fun GivenSheet(model: ChatModel, actions: ChatActions, onClose: () -> U
     val failed = stringResource(R.string.ch_send_failed)
     Sheet(onClose) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
-            Text(stringResource(R.string.af_list), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.af_list), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Text("${model.given.size}", fontSize = 13.sp, color = scheme.onSurfaceVariant)
         }
         if (model.given.isEmpty()) Text(stringResource(R.string.af_list_empty), fontSize = 13.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
@@ -280,7 +280,7 @@ internal fun RolesSheet(model: ChatModel, actions: ChatActions, onClose: () -> U
     androidx.compose.runtime.LaunchedEffect(Unit) { model.loadRoles() }
     val missing = stringResource(eu.eurise.core.insieme.R.string.ins_roles_missing)
     Sheet(onClose) {
-        Text(stringResource(eu.eurise.core.insieme.R.string.ins_roles_title), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(eu.eurise.core.insieme.R.string.ins_roles_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         Text(stringResource(eu.eurise.core.insieme.R.string.ins_roles_note), fontSize = 12.5.sp, lineHeight = 18.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
         val people = model.colleagues().map { it.second }.distinct().sortedBy { eu.eurise.core.insieme.Ruoli.order(model.roleOf(it)) }
         Card {
@@ -339,7 +339,7 @@ internal fun SlotsSheet(model: ChatModel, actions: ChatActions, roomId: String, 
     androidx.compose.runtime.LaunchedEffect(Unit) { actions.askCalendar { allowed = it } }
     androidx.compose.runtime.LaunchedEffect(duration, allowed) { if (allowed == true) { slots = null; model.freeSlots(duration) { slots = it } } }
     Sheet(onClose) {
-        Text(stringResource(R.string.di_title), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.di_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.di_duration), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf(30, 60, 120).forEach { d -> Chip(model.durationLabel(d), duration == d) { duration = d } } }
@@ -388,7 +388,7 @@ internal fun ShareEventSheet(model: ChatModel, actions: ChatActions, roomId: Str
         if (chosen.isEmpty()) model.room(roomId)?.takeIf { it.direct }?.let { r -> people.firstOrNull { it.first == r.id }?.let { chosen.add(it) } }
     }
     Sheet(onClose) {
-        Text(stringResource(R.string.cv_title), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(stringResource(R.string.cv_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         val it0 = item
         if (it0 == null) {
             when {

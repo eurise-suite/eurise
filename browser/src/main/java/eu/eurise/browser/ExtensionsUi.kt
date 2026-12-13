@@ -52,7 +52,7 @@ internal fun ExtensionPrompt(pending: Extensions.Pending) {
     val name = pending.extension.metaData.name ?: pending.extension.id
     val reads = extensionReads(pending.permissions, pending.origins)
     BottomSheet(onClose = { Extensions.answer(false) }) {
-        Text(stringResource(R.string.brw_extp_title, name), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.brw_extp_title, name), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         pending.extension.metaData.description?.takeIf { it.isNotBlank() }?.let { Text(it, fontSize = 13.sp, lineHeight = 18.sp, color = scheme.onSurfaceVariant) }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             (reads.ifEmpty { listOf(stringResource(R.string.brw_extp_nothing)) }).forEach { line ->

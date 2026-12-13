@@ -62,7 +62,7 @@ class PonteApprove : ComponentActivity() {
                 val scheme = MaterialTheme.colorScheme
                 Box(Modifier.fillMaxSize().ground().navigationBarsPadding().padding(20.dp)) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(stringResource(R.string.ponte_pwd_title, site), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(stringResource(R.string.ponte_pwd_title, site), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
                         Text(stringResource(R.string.ponte_pwd_explain), fontSize = 13.sp, color = scheme.onSurfaceVariant)
                         val list = logins
                         when {
