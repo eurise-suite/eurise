@@ -1716,7 +1716,7 @@ né telemetria trovata.
 
 ### Design unico, completamento (13 dicembre 2026, giro 1388 su `prova-design`)
 - Data della Postazione e dell'Agenda: domeniche e feste in rosso amaranto (proprietario: «niente rosa pallido»);
-  #8C2F39 sul cielo chiaro, #D63A55 (amaranto acceso) sul cielo scuro, dove il pieno sparirebbe.
+  #8C2F39 sul cielo chiaro, #A63A4B (amaranto appena più chiaro, non acceso: il #D63A55 era troppo sgargiante) sul cielo scuro; nell'Agenda di notte #B4505F.
 - Postazione come la tavola F2: la scheda aperta è una capsula chiara, le altre solo il nome; niente foglio a cartellina,
   le bolle stanno sul cielo, quasi piene e con un'ombra morbida.
 - Pagine interne: editor delle note, dettaglio dell'attività ed editor degli impegni con Indietro, Chiudi e i comandi

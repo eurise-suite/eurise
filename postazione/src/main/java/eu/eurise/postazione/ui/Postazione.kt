@@ -374,8 +374,8 @@ private fun Testata(model: PostazioneModel, colore: Color, modifier: Modifier) {
         eu.eurise.core.suite.Giorno.Tipo.Feriale -> colore
         eu.eurise.core.suite.Giorno.Tipo.Prefestivo -> if (scuro) Color(0xFF9BC2AB) else Color(0xFF4F6B5A)
         // Domeniche e feste in rosso amaranto (proprietario, 13 dicembre 2026: niente rosa pallido). Sul cielo scuro
-        // un amaranto più acceso, perché quello pieno sparirebbe sul blu della sera.
-        eu.eurise.core.suite.Giorno.Tipo.Festivo -> if (scuro) Color(0xFFD63A55) else Color(0xFF8C2F39)
+        // un amaranto appena più chiaro e spento (non acceso: proprietario, 13 dicembre), perché quello pieno sparirebbe sul blu della sera.
+        eu.eurise.core.suite.Giorno.Tipo.Festivo -> if (scuro) Color(0xFFA63A4B) else Color(0xFF8C2F39)
     }
     val massima = remember(oggi) { eu.eurise.core.suite.Giorno.massima(oggi) }
     val schema = MaterialTheme.colorScheme
