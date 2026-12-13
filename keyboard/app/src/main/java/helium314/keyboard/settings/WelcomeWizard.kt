@@ -37,6 +37,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
@@ -89,9 +90,10 @@ fun WelcomeWizard(
         Column(Modifier.padding(bottom = 36.dp)) {
             Text(
                 stringResource(resource, appName),
-                style = MaterialTheme.typography.displayMedium,
-                textAlign = TextAlign.Center,
-                color = titleColor,
+                // Eurise (design unico): titolo come nelle tavole, non il carattere da manifesto.
+                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+                textAlign = TextAlign.Start,
+                color = MaterialTheme.colorScheme.onBackground,
             )
             if (JniUtils.sHaveGestureLib)
                 Text(
@@ -111,7 +113,8 @@ fun WelcomeWizard(
             Text("3", color = if (step == 3) titleColor else textColorDim)
         }
         Column(Modifier
-            .background(color = stepBackgroundColor)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
+            .background(color = MaterialTheme.colorScheme.surfaceContainer)
             .padding(16.dp)
         ) {
             Text(title)
@@ -119,13 +122,14 @@ fun WelcomeWizard(
         }
         Spacer(Modifier.height(4.dp))
         Row(
-            Modifier.clickable { action() }
-                .background(color = stepBackgroundColor)
-                .padding(16.dp),
+            Modifier.clip(androidx.compose.foundation.shape.CircleShape)
+                .background(color = MaterialTheme.colorScheme.primary)
+                .clickable { action() }
+                .padding(horizontal = 20.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(icon, null, Modifier.padding(end = 6.dp).size(32.dp), tint = textColor)
-            Text(actionText, Modifier.weight(1f))
+            Icon(icon, null, Modifier.padding(end = 8.dp).size(22.dp), tint = MaterialTheme.colorScheme.onPrimary)
+            Text(actionText, Modifier.weight(1f), color = MaterialTheme.colorScheme.onPrimary, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
         }
     }
     @Composable fun steps() {
@@ -160,16 +164,17 @@ fun WelcomeWizard(
                     )
                     Spacer(Modifier.height(4.dp))
                     Row(
-                        Modifier.clickable { close() }
-                            .background(color = stepBackgroundColor)
-                            .padding(16.dp),
+                        Modifier.clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(color = MaterialTheme.colorScheme.surfaceContainer)
+                            .clickable { close() }
+                            .padding(horizontal = 20.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             painterResource(R.drawable.sym_keyboard_language_switch),
                             null,
-                            Modifier.padding(end = 6.dp).size(32.dp),
-                            tint = textColor
+                            Modifier.padding(end = 8.dp).size(22.dp),
+                            tint = MaterialTheme.colorScheme.primary
                         )
                         Text(stringResource(R.string.setup_step3_action), Modifier.weight(1f))
                     }
@@ -184,16 +189,17 @@ fun WelcomeWizard(
                     )
                     Spacer(Modifier.height(4.dp))
                     Row(
-                        Modifier.clickable { finish() }
-                            .background(color = stepBackgroundColor)
-                            .padding(16.dp),
+                        Modifier.clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(color = MaterialTheme.colorScheme.surfaceContainer)
+                            .clickable { finish() }
+                            .padding(horizontal = 20.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             painterResource(R.drawable.ic_setup_check),
                             null,
-                            Modifier.padding(end = 6.dp).size(32.dp),
-                            tint = textColor
+                            Modifier.padding(end = 8.dp).size(22.dp),
+                            tint = MaterialTheme.colorScheme.primary
                         )
                         Text(stringResource(R.string.setup_finish_action), Modifier.weight(1f))
                     }
@@ -232,14 +238,16 @@ fun WelcomeWizard(
 fun Step0(onClick: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Image(painterResource(R.drawable.setup_welcome_image), null)
-        Row(Modifier.clickable { onClick() }
-            .padding(top = 4.dp, start = 4.dp, end = 4.dp)
-            //.background(color = MaterialTheme.colorScheme.primary)
+        // Eurise (design unico): «Inizia» è il pulsante blu della suite.
+        Row(Modifier.padding(top = 12.dp).clip(androidx.compose.foundation.shape.CircleShape)
+            .background(color = MaterialTheme.colorScheme.primary)
+            .clickable { onClick() }
+            .padding(horizontal = 28.dp, vertical = 14.dp)
         ) {
-            Spacer(Modifier.weight(1f))
             Text(
                 stringResource(R.string.setup_start_action),
-                modifier = Modifier.padding(horizontal = 16.dp)
+                color = MaterialTheme.colorScheme.onPrimary,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
             )
         }
     }
