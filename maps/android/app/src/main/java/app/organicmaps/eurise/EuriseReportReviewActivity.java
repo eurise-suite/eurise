@@ -58,7 +58,7 @@ public class EuriseReportReviewActivity extends Activity
     final int card = dark ? 0xFF222833 : 0xFFFFFFFF;
     final int ink = dark ? 0xFFE6E9F0 : 0xFF1E1D1B;
     final int muted = dark ? 0xFFA9AEB7 : 0xFF56564F;
-    final int accent = dark ? 0xFFA9C1F2 : 0xFF1F2A44;
+    final int accent = dark ? 0xFFA6C3F7 : 0xFF2E5AA6;
 
     final FrameLayout root = new FrameLayout(this);
     root.setBackgroundColor(0x33000000);
@@ -129,7 +129,7 @@ public class EuriseReportReviewActivity extends Activity
 
     mSend = new Button(this);
     mSend.setAllCaps(false);
-    mSend.setTextColor(dark ? 0xFF14192A : Color.WHITE);
+    mSend.setTextColor(dark ? 0xFF14203A : Color.WHITE);
     mSend.setTypeface(Typeface.DEFAULT_BOLD);
     mSend.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
     mSend.setBackground(EuriseGuideReportActivity.rounded(accent, dp(25)));

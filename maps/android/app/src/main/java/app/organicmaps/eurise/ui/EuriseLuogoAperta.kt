@@ -123,7 +123,7 @@ private fun Open(night: Boolean, place: MapObject) {
         // Gli orari della tavola al posto di quelli di CoMaps (il loro riquadro non si aggiunge più, vedi eurise_patch.py).
         Orari(c, place)
         Heading(c, stringResource(R.string.eurise_lo_contacts))
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.card)) {
+        Box(Modifier.fillMaxWidth().mapSatin(RoundedCornerShape(24.dp), c)) {
             Column(Modifier.padding(horizontal = 14.dp)) {
                 val address = place.address?.takeIf { it.isNotBlank() }
                 Row(
@@ -147,7 +147,7 @@ private fun Open(night: Boolean, place: MapObject) {
             }
         }
         Heading(c, stringResource(R.string.eurise_lo_suite))
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.card)) {
+        Box(Modifier.fillMaxWidth().mapSatin(RoundedCornerShape(24.dp), c)) {
             Column(Modifier.padding(horizontal = 14.dp)) {
                 Line(c, stringResource(R.string.eurise_lo_event), stringResource(R.string.eurise_lo_event_sub)) {
                     EuriseLuogo.event(context, place)
@@ -174,8 +174,8 @@ private fun Open(night: Boolean, place: MapObject) {
 
 @Composable
 internal fun Heading(c: Colors, text: String) {
-    BasicText(text.uppercase(), Modifier.padding(start = 4.dp, top = 16.dp, bottom = 8.dp),
-        style = TextStyle(color = c.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp))
+    BasicText(text, Modifier.padding(start = 4.dp, top = 16.dp, bottom = 8.dp),
+        style = TextStyle(color = c.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold))
 }
 
 @Composable
@@ -198,7 +198,7 @@ private fun Line(c: Colors, title: String, sub: String, onClick: () -> Unit) {
 @Composable
 private fun Tile(c: Colors, title: String, sub: String, modifier: Modifier, onClick: () -> Unit) {
     Column(
-        modifier.height(56.dp).clip(RoundedCornerShape(16.dp)).background(c.card).clickable(onClick = onClick)
+        modifier.height(56.dp).mapSatin(RoundedCornerShape(20.dp), c).clickable(onClick = onClick)
             .semantics { role = Role.Button }.padding(horizontal = 12.dp),
         verticalArrangement = Arrangement.Center,
     ) {

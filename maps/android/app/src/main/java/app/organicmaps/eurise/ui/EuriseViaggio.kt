@@ -282,7 +282,7 @@ private fun Stops(night: Boolean, activity: Activity, close: () -> Unit) {
             if (info != null && !changed) BasicText(tripDuration(info.totalTimeInSeconds) + " · " + info.distToTarget.toString(activity),
                 style = TextStyle(color = c.muted, fontSize = 12.5.sp))
         }
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.card).padding(horizontal = 14.dp)) {
+        Column(Modifier.fillMaxWidth().mapSatin(RoundedCornerShape(24.dp), c).padding(horizontal = 14.dp)) {
             points.forEachIndexed { i, p ->
                 val lift = i == dragging
                 Row(
@@ -346,7 +346,7 @@ private fun Stops(night: Boolean, activity: Activity, close: () -> Unit) {
                 R.string.eurise_tr_along_pharmacy to R.string.category_pharmacy,
             ).forEach { (label, category) ->
                 Box(
-                    Modifier.height(36.dp).clip(RoundedCornerShape(18.dp)).background(c.card).clickable {
+                    Modifier.height(36.dp).mapSatin(RoundedCornerShape(24.dp), c).clickable {
                         apply(points, changed)
                         close()
                         // La ricerca della categoria: il luogo scelto entra come tappa (come «Aggiungi una tappa»).

@@ -1570,7 +1570,7 @@ print("eurise_patch: mezzi pubblici e viaggi lontani (MapMezzi, MapLontano)")
 # Tendina delle notifiche: l'icona piccola è quella di Eurise Mappe (res/drawable/ic_logo_small.xml in maps/android, al
 # posto del logo di CoMaps) e la notifica della guida prende il blu notte della suite invece del verde di CoMaps.
 patch(res / "values" / "colors.xml", """  <color name="notification">@color/base_accent</color>""",
-      """  <color name="notification">#FF1F2A44</color>""")
+      """  <color name="notification">#FF2E5AA6</color>""")
 print("eurise_patch: icona e colore di Eurise Mappe nella tendina delle notifiche")
 
 # Scritte e segni lontani che sporgevano oltre l'orizzonte nel cielo (prova di Mappe 58): si disegnano solo sotto le

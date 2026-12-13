@@ -195,7 +195,7 @@ public class EuriseGuideReportActivity extends Activity
     bar.setOrientation(LinearLayout.HORIZONTAL);
     bar.setGravity(Gravity.CENTER_VERTICAL);
     bar.setPadding(dp(12), dp(10), dp(12), dp(10));
-    bar.setBackground(rounded(0xFF1F2A44, dp(16)));
+    bar.setBackground(rounded(0xFF2E5AA6, dp(16)));
     bar.setVisibility(View.GONE);
 
     mCountdown = new Countdown(this);

@@ -5,6 +5,14 @@ import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Modifier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -14,14 +22,37 @@ internal class Colors(
     val accent: Color, val onAccent: Color, val chip: Color, val ok: Color,
 )
 
+// Design unico (13 dicembre 2026): gli stessi valori di core/designsystem (Perla e Notte, accento blu della suite).
 internal val Perla = Colors(
     Color(0xFFF4F4F1), Color.White, Color(0xFF1E1D1B), Color(0xFF56564F), Color(0x121E1D1B),
-    Color(0xFF1F2A44), Color.White, Color(0xFFE9E9E3), Color(0xFF4F6B5A),
+    Color(0xFF2E5AA6), Color.White, Color(0xFFE9E9E3), Color(0xFF4F6B5A),
 )
 internal val Notte = Colors(
-    Color(0xFF151B28), Color(0xFF222A3A), Color(0xFFE8ECF4), Color(0xFFA9B4C4), Color(0x1FFFFFFF),
-    Color(0xFFA9C1F2), Color(0xFF14192A), Color(0xFF2C3547), Color(0xFF9CC3A9),
+    Color(0xFF14171C), Color(0xFF1C2027), Color(0xFFECE9E3), Color(0xFFA4A9B2), Color(0x1FFFFFFF),
+    Color(0xFFA6C3F7), Color(0xFF14203A), Color(0xFF262B33), Color(0xFF93BBA0),
 )
+
+/**
+ * Vetro satinato delle schede di Mappe, come `satin` di core/designsystem (qui non c'è il modulo della suite): sfumatura
+ * chiara quasi piena e ombra morbida senza contorno. Quasi piena perché sotto spesso c'è la mappa.
+ */
+internal fun Modifier.mapSatin(shape: Shape, c: Colors, elevation: Dp = 5.dp): Modifier {
+    val night = c === Notte
+    val tint = if (night) Color(0x66000000) else Color(0x2E1E1D1B)
+    return this
+        .shadow(elevation, shape, clip = false, ambientColor = tint, spotColor = tint)
+        .clip(shape)
+        .background(Brush.verticalGradient(if (night) listOf(Color(0xF5262B33), Color(0xF020252C)) else listOf(Color(0xF7FFFFFF), Color(0xF0FCFCFA))))
+}
+
+/** Superficie d'accento (azione principale): sfumatura in diagonale del blu della suite. */
+internal fun Modifier.mapAccent(shape: Shape, c: Colors): Modifier {
+    val night = c === Notte
+    return this
+        .shadow(6.dp, shape, clip = false, ambientColor = c.accent.copy(alpha = 0.4f), spotColor = c.accent.copy(alpha = 0.4f))
+        .clip(shape)
+        .background(Brush.linearGradient(if (night) listOf(Color(0xFFB4CDF9), Color(0xFF8FB2EE)) else listOf(Color(0xFF4074C9), Color(0xFF2E5AA6))))
+}
 
 internal class Destination(val title: String, val place: String, val start: Long)
 internal class Destinations(val hub: Boolean, val calendar: Boolean, val items: List<Destination>)

@@ -34,7 +34,7 @@ public final class EuriseGuide
   private static final int SALVIA = 0xFF4F6B5A;
   private static final int BLU_NOTTE = 0xFF3E5C8A;
   private static final int PETROLIO = 0xFF2E6E73;
-  private static final int SUITE = 0xFF1F2A44;
+  private static final int SUITE = 0xFF2E5AA6;
 
   private static final Pattern MOTORWAY_REF = Pattern.compile("^(A|RA|T|M|BAB)\\s?\\d.*", Pattern.CASE_INSENSITIVE);
   private static final Pattern MAIN_REF = Pattern.compile("^(SS|SR|SGC|E|N|B|DN|NSA)\\s?\\d.*", Pattern.CASE_INSENSITIVE);
@@ -103,7 +103,7 @@ public final class EuriseGuide
     switch (road)
     {
     case MOTORWAY: return 0xFF9CC3A9;
-    case MAIN: return 0xFFA9C1F2;
+    case MAIN: return 0xFFA6C3F7;
     case PROVINCIAL: return 0xFF8FCFD3;
     default: return 0xFFE8ECF4;
     }

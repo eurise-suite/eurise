@@ -72,7 +72,7 @@ private val SHORTCUTS = listOf(
 @Composable
 private fun Chips(night: Boolean) {
     val context = LocalContext.current
-    val ink = if (night) Color(0xFFE6E8EE) else Color(0xFF1F2A44)
+    val ink = if (night) Color(0xFFE6E8EE) else Color(0xFF1E1D1B)
     val glass = if (night) Color(0xF01C2333) else Color(0xF0FFFFFF)
     val soon = if (night) Color(0xFFB9A8E0) else Color(0xFF4B3A73)
     val land = LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE

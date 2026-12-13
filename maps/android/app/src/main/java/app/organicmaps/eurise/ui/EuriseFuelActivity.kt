@@ -173,8 +173,8 @@ private fun Screen(night: Boolean, onClose: () -> Unit) {
                 item {
                     val head = stringResource(R.string.eurise_fuel_section, label(fuel),
                         stringResource(if (order == Order.Route) R.string.eurise_fuel_on_route else R.string.eurise_fuel_within))
-                    BasicText(head.uppercase(), Modifier.padding(start = 4.dp, bottom = 8.dp),
-                        style = TextStyle(color = c.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp))
+                    BasicText(head, Modifier.padding(start = 4.dp, bottom = 8.dp),
+                        style = TextStyle(color = c.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold))
                 }
                 val cheapest = list.minByOrNull { it.price }
                 items(list, key = { "${it.station.lat},${it.station.lon},${it.station.name}" }) { r ->
@@ -201,8 +201,8 @@ private fun AlsoSearch(c: Colors, onClose: () -> Unit) {
         runCatching { app.organicmaps.search.SearchActivity.start(activity, query) }
     }
     Column(Modifier.fillMaxWidth().padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        BasicText(stringResource(R.string.eurise_fuel_also).uppercase(), Modifier.padding(start = 4.dp),
-            style = TextStyle(color = c.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp))
+        BasicText(stringResource(R.string.eurise_fuel_also), Modifier.padding(start = 4.dp),
+            style = TextStyle(color = c.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Tile(c, stringResource(R.string.eurise_fuel_shops), stringResource(R.string.eurise_fuel_shops_sub), Modifier.weight(1f)) {
                 go(categoryQuery(context, R.string.category_shopping))
@@ -268,7 +268,7 @@ private fun Chip(c: Colors, text: String, on: Boolean, outlined: Boolean = false
 private fun StationRow(c: Colors, r: FuelRow, best: Boolean, onClick: () -> Unit) {
     val s = r.station
     Row(
-        Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(16.dp)).background(c.card).clickable(onClick = onClick)
+        Modifier.fillMaxWidth().padding(bottom = 6.dp).mapSatin(RoundedCornerShape(20.dp), c).clickable(onClick = onClick)
             .heightIn(min = 66.dp).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),

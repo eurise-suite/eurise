@@ -281,11 +281,11 @@ class SearchPanel(bar: EuriseBar, private val query: String, private val fromSel
             rows += id to this
         }
         if (!ai) {
-            views += context.label(context.getString(R.string.eurise_search_with).uppercase(), p, 10.5f, bold = true, muted = true)
+            views += context.label(context.getString(R.string.eurise_search_with), p, 12.5f, bold = true, muted = true)
             views += row(suiteId, context.getString(R.string.eurise_search_suite), context.getString(R.string.eurise_search_suite_sub), 3, 10, "")
             WebSearch.engines.forEach { views += row(it.id, it.label, it.sub, it.level, it.score, it.where) }
         } else {
-            views += context.label(context.getString(R.string.eurise_search_or_ai).uppercase(), p, 10.5f, bold = true, muted = true)
+            views += context.label(context.getString(R.string.eurise_search_or_ai), p, 12.5f, bold = true, muted = true)
             views += row("ai:local", context.getString(R.string.eurise_search_ai_local), context.getString(R.string.eurise_search_ai_local_sub), 3, 10, "", enabled = false)
             WebSearch.assistants.forEach { views += row(it.id, it.label, it.sub, it.level, it.score, it.where) }
         }

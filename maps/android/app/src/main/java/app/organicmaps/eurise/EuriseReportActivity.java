@@ -188,7 +188,7 @@ public class EuriseReportActivity extends Activity
     mSend.setTextColor(Color.WHITE);
     mSend.setTypeface(Typeface.DEFAULT_BOLD);
     mSend.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-    mSend.setBackground(rounded(0xFF1F2A44, dp(25)));
+    mSend.setBackground(rounded(0xFF2E5AA6, dp(25)));
     mSend.setOnClickListener(v -> send());
     LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50));
     bp.topMargin = dp(12);

@@ -155,28 +155,30 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             val hasBorders = prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS)
             val backgroundImage = Settings.readUserBackgroundImage(context, isNight)
             return when (themeName) {
+                // Design unico (tavola F2 · Tastiera, 13 dicembre 2026): fondo perla, tasti bianchi, tasti funzione appena
+                // più scuri, Invio nel blu della suite; di notte grafite con l'azzurro.
                 THEME_PERLA -> DefaultColors(
                     themeStyle,
                     hasBorders,
-                    "#1F2A44".toColorInt(), // accento
-                    "#E4E6E9".toColorInt(), // fondo
+                    "#2E5AA6".toColorInt(), // accento
+                    "#EBEBE7".toColorInt(), // fondo
                     "#FFFFFF".toColorInt(), // tasti
-                    "#C9CCD2".toColorInt(), // tasti funzione
+                    "#F3F3EF".toColorInt(), // tasti funzione
                     "#FFFFFF".toColorInt(), // spazio
                     "#1E1D1B".toColorInt(), // testo
-                    "#8A8B85".toColorInt(), // simboli in piccolo
+                    "#8A8A82".toColorInt(), // simboli in piccolo
                     keyboardBackground = backgroundImage
                 )
                 THEME_NOTTE -> DefaultColors(
                     themeStyle,
                     hasBorders,
-                    "#8FB8FF".toColorInt(),
-                    "#151B26".toColorInt(),
-                    "#263042".toColorInt(),
-                    "#1C2433".toColorInt(),
-                    "#263042".toColorInt(),
-                    "#E6EAF2".toColorInt(),
-                    "#8C97AA".toColorInt(),
+                    "#A6C3F7".toColorInt(),
+                    "#171A20".toColorInt(),
+                    "#2A2F38".toColorInt(),
+                    "#22262D".toColorInt(),
+                    "#2A2F38".toColorInt(),
+                    "#ECE9E3".toColorInt(),
+                    "#8E949E".toColorInt(),
                     keyboardBackground = backgroundImage
                 )
                 THEME_DYNAMIC -> {

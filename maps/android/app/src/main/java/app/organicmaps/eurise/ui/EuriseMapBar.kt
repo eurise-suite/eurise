@@ -90,8 +90,9 @@ object EuriseMapBar {
 
 private class Palette(val glass: Color, val edge: Color, val ink: Color, val muted: Color, val accent: Color, val onAccent: Color)
 
-private val BarPerla = Palette(Color(0xE6FFFFFF), Color(0x1F1E1D1B), Color(0xFF1F2A44), Color(0xFF56564F), Color(0xFF1F2A44), Color.White)
-private val BarNotte = Palette(Color(0xE61C2333), Color(0x29FFFFFF), Color(0xFFE8ECF4), Color(0xFFA9B4C4), Color(0xFFA9C1F2), Color(0xFF14192A))
+// Design unico: vetro senza contorno, inchiostro della suite, accento blu.
+private val BarPerla = Palette(Color(0xEBFFFFFF), Color(0x00000000), Color(0xFF1E1D1B), Color(0xFF56564F), Color(0xFF2E5AA6), Color.White)
+private val BarNotte = Palette(Color(0xEB1C2027), Color(0x00000000), Color(0xFFECE9E3), Color(0xFFA4A9B2), Color(0xFFA6C3F7), Color(0xFF14203A))
 
 @Composable
 private fun Bar(

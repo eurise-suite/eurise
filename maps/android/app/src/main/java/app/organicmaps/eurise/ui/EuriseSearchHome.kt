@@ -255,7 +255,7 @@ private fun Home(night: Boolean, host: EuriseSearchHome.Host, contactPicker: Run
                 near.forEach { (_, res) ->
                     val label = stringResource(res)
                     Box(
-                        Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp)).background(c.card)
+                        Modifier.heightIn(min = 40.dp).mapSatin(RoundedCornerShape(20.dp), c)
                             .clickable { host.query(categoryQuery(context, res), true) }
                             .semantics { role = Role.Button }.padding(horizontal = 14.dp, vertical = 10.dp),
                         contentAlignment = Alignment.Center,
@@ -395,7 +395,7 @@ private fun Row2(c: Colors, badge: Badge, title: String, sub: String?, right: St
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         val (tile, ink) = when (badge) {
-            Badge.Calendar -> (if (c === Notte) Color(0xFF2E3A55) else Color(0xFFDDE3F0)) to (if (c === Notte) Color(0xFFA9C1F2) else Color(0xFF3E5C8A))
+            Badge.Calendar -> (if (c === Notte) Color(0xFF2E3A55) else Color(0xFFDDE3F0)) to (if (c === Notte) Color(0xFFA6C3F7) else Color(0xFF3E5C8A))
             Badge.Person -> (if (c === Notte) Color(0xFF2B3B33) else Color(0xFFDCE7DF)) to (if (c === Notte) Color(0xFF9CC3A9) else Color(0xFF4F6B5A))
             Badge.Clock -> c.chip to c.muted
             Badge.Fuel -> (if (c === Notte) Color(0xFF3A3324) else Color(0xFFF2E6CC)) to (if (c === Notte) Color(0xFFE0C489) else Color(0xFF85672B))
@@ -433,7 +433,7 @@ private fun Heading(text: String, c: Colors) {
     BasicText(
         text.uppercase(Locale.getDefault()),
         Modifier.padding(start = 4.dp, top = 18.dp, bottom = 8.dp).semantics { heading() },
-        style = TextStyle(color = c.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp),
+        style = TextStyle(color = c.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
     )
 }
 
@@ -447,7 +447,7 @@ private fun Note(text: String, c: Colors) {
 
 @Composable
 private fun Card(c: Colors, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.card).padding(horizontal = 14.dp)) { content() }
+    Column(Modifier.fillMaxWidth().mapSatin(RoundedCornerShape(24.dp), c).padding(horizontal = 14.dp)) { content() }
 }
 
 @Composable

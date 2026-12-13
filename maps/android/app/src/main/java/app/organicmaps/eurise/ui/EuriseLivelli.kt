@@ -279,13 +279,13 @@ private fun Sheet(night: Boolean) {
 
 @Composable
 private fun Section(c: Colors, title: String) {
-    BasicText(title.uppercase(), Modifier.padding(start = 4.dp, top = 6.dp),
-        style = TextStyle(color = c.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp))
+    BasicText(title, Modifier.padding(start = 4.dp, top = 6.dp),
+        style = TextStyle(color = c.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold))
 }
 
 @Composable
 private fun Card(c: Colors, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.card).padding(horizontal = 14.dp)) { content() }
+    Column(Modifier.fillMaxWidth().mapSatin(RoundedCornerShape(24.dp), c).padding(horizontal = 14.dp)) { content() }
 }
 
 @Composable

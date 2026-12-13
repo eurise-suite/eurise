@@ -432,7 +432,7 @@ public final class EuriseOnlineSearch
     android.util.TypedValue v = new android.util.TypedValue();
     if (c.getTheme().resolveAttribute(attr, v, true))
       return v.resourceId != 0 ? c.getColor(v.resourceId) : v.data;
-    return 0xFF1F2A44;
+    return 0xFF2E5AA6;
   }
 
   private static int dp(Context c, float v)

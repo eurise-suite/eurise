@@ -79,7 +79,7 @@ public final class EuriseTilt extends AppCompatTextView
     bg.setCornerRadius(dp(16));
     bg.setColor(night ? 0xFF1C2027 : 0xFFFFFFFF);
     setBackground(bg);
-    setTextColor(night ? 0xFFA9C1F2 : 0xFF1F2A44);
+    setTextColor(night ? 0xFFA6C3F7 : 0xFF2E5AA6);
   }
 
   /** Sotto la fascia dell'orizzonte e le scorciatoie, dal lato destro. */

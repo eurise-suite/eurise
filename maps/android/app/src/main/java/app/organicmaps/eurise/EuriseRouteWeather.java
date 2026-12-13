@@ -557,7 +557,7 @@ public final class EuriseRouteWeather
     bg.setColor(night ? 0xE61B2230 : 0xEBF7F5F0);
     bg.setStroke(Math.round(d), night ? 0x337FB2E5 : 0x221F2A44);
     line.setBackground(bg);
-    line.setTextColor(night ? 0xFFE6EAF2 : 0xFF1F2A44);
+    line.setTextColor(night ? 0xFFE6EAF2 : 0xFF2E5AA6);
     line.setTextSize(14);
     line.setPadding(Math.round(14 * d), Math.round(8 * d), Math.round(14 * d), Math.round(8 * d));
     line.setElevation(3 * d);

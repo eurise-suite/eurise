@@ -109,7 +109,7 @@ internal fun Orari(c: Colors, place: MapObject) {
 
     Heading(c, stringResource(R.string.eurise_oh_title))
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.card)
+        Modifier.fillMaxWidth().mapSatin(RoundedCornerShape(24.dp), c)
             .combinedClickable(
                 enabled = true,
                 onClick = { if (tables.isNotEmpty() && !same) all = !all },

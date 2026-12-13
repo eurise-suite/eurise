@@ -21,7 +21,7 @@ fun Theme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit
     val material3 = Typography()
     // Eurise: Perla e Notte come nel resto della suite, al posto dei colori del sistema (tavola TastImpostazioniFrase).
     val colorScheme = if (dark) darkColorScheme(
-        primary = Color(0xFFA9C1F2), onPrimary = Color(0xFF14203A),
+        primary = Color(0xFFA6C3F7), onPrimary = Color(0xFF14203A),
         primaryContainer = Color(0xFF2C3A57), onPrimaryContainer = Color(0xFFECE9E3),
         secondary = Color(0xFF93BBA0), onSecondary = Color(0xFF14171C),
         background = Color(0xFF14171C), onBackground = Color(0xFFECE9E3),
@@ -32,8 +32,8 @@ fun Theme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit
         outline = Color(0xFF4A515E), outlineVariant = Color(0xFF323843),
         error = Color(0xFFE8939B),
     ) else lightColorScheme(
-        primary = Color(0xFF1F2A44), onPrimary = Color(0xFFFFFFFF),
-        primaryContainer = Color(0xFFDDE3F0), onPrimaryContainer = Color(0xFF1F2A44),
+        primary = Color(0xFF2E5AA6), onPrimary = Color(0xFFFFFFFF),
+        primaryContainer = Color(0xFFE6ECF7), onPrimaryContainer = Color(0xFF2A559F),
         secondary = Color(0xFF4F6B5A), onSecondary = Color(0xFFFFFFFF),
         background = Color(0xFFF4F4F1), onBackground = Color(0xFF1E1D1B),
         surface = Color(0xFFF4F4F1), onSurface = Color(0xFF1E1D1B),

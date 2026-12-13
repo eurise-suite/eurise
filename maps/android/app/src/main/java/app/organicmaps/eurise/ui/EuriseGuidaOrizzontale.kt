@@ -169,7 +169,7 @@ private fun Activity.press(id: Int) {
 private fun Bar(night: Boolean, @Suppress("UNUSED_PARAMETER") tick: Int, activity: () -> Activity?) {
     val glass = if (night) Color(0xE61C2333) else Color(0xE0FFFFFF)
     val edge = if (night) Color(0x29FFFFFF) else Color(0x1F1E1D1B)
-    val ink = if (night) Color(0xFFE8ECF4) else Color(0xFF1F2A44)
+    val ink = if (night) Color(0xFFE8ECF4) else Color(0xFF1E1D1B)
     val muted = if (night) Color(0xFFA9B4C4) else Color(0xFF56564F)
     val stop = if (night) Color(0xFFE8939B) else Color(0xFF9A3B2C)
     val voiceOn = runCatching { TtsPlayer.isEnabled() }.getOrDefault(true)
@@ -215,7 +215,7 @@ private fun Item(icon: ImageVector, label: String, tint: Color, text: Color, bol
 private fun Card(night: Boolean, info: RoutingInfo?, @Suppress("UNUSED_PARAMETER") tick: Int, activity: () -> Activity?) {
     val glass = if (night) Color(0xEB1C2333) else Color(0xEBFFFFFF)
     val edge = if (night) Color(0x29FFFFFF) else Color(0x1A1E1D1B)
-    val ink = if (night) Color(0xFFE8ECF4) else Color(0xFF1F2A44)
+    val ink = if (night) Color(0xFFE8ECF4) else Color(0xFF1E1D1B)
     val muted = if (night) Color(0xFFA9B4C4) else Color(0xFF56564F)
     val stop = if (night) Color(0xFFE8939B) else Color(0xFF9A3B2C)
     val track = if (night) Color(0x33FFFFFF) else Color(0xFFE2E0D8)

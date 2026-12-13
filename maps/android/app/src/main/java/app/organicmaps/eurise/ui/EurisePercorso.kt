@@ -163,7 +163,7 @@ private fun Panel(night: Boolean, version: Int) {
         // della suite con questo luogo e quando partire. Al posto delle righe di CoMaps (tempo, grafico, pulsanti).
         val d = if (end != null) destinations?.items?.let { matching(it, end) } else null
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.card).padding(horizontal = 14.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().mapSatin(RoundedCornerShape(24.dp), c).padding(horizontal = 14.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             val fmt = DateFormat.getTimeInstance(DateFormat.SHORT)
@@ -189,7 +189,7 @@ private fun Panel(night: Boolean, version: Int) {
                     else -> stringResource(R.string.eurise_pc_leave_now, fmt.format(Date(now + seconds * 1000L)))
                 }
                 BasicText(d.title + " · " + line, Modifier.padding(top = 4.dp), maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    style = TextStyle(color = if (night) Color(0xFFA9C1F2) else Color(0xFF3E5C8A), fontSize = 12.5.sp, fontWeight = FontWeight.Bold))
+                    style = TextStyle(color = if (night) Color(0xFFA6C3F7) else Color(0xFF3E5C8A), fontSize = 12.5.sp, fontWeight = FontWeight.Bold))
             }
         }
 

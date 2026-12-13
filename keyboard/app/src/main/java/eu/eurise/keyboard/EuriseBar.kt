@@ -192,7 +192,7 @@ class EuriseBar(context: Context, attrs: AttributeSet?) : LinearLayout(context, 
         return a[1] - b[1]
     }
 
-    private fun section(title: Int) = context.label(context.getString(title).uppercase(), p, size = 11f, bold = true, muted = true).apply {
+    private fun section(title: Int) = context.label(context.getString(title), p, size = 13f, bold = true, muted = true).apply {
         setPadding(context.dp(4), 0, 0, context.dp(6))
     }
 

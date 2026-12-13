@@ -169,13 +169,13 @@ private fun Head(night: Boolean, place: MapObject) {
         // Tavola MapViaggio3Luogo: prima l'impegno che c'è qui, poi Indicazioni e Parti ora, poi le quattro azioni.
         destinations?.items?.let { matching(it, place) }?.let { d ->
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.card).padding(horizontal = 14.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().mapSatin(RoundedCornerShape(24.dp), c).padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(if (night) Color(0xFF2E3A55) else Color(0xFFDDE3F0)), contentAlignment = Alignment.Center) {
                     Image(rememberVectorPainter(LuogoIcons.calendar), null, Modifier.size(16.dp),
-                        colorFilter = ColorFilter.tint(if (night) Color(0xFFA9C1F2) else Color(0xFF3E5C8A)))
+                        colorFilter = ColorFilter.tint(if (night) Color(0xFFA6C3F7) else Color(0xFF3E5C8A)))
                 }
                 Column(Modifier.weight(1f)) {
                     val time = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(d.start))
@@ -223,7 +223,7 @@ private fun Head(night: Boolean, place: MapObject) {
 private fun Action(c: Colors, icon: ImageVector, label: String, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     val ink = if (enabled) c.ink else c.muted.copy(alpha = 0.5f)
     Column(
-        modifier.heightIn(min = 64.dp).clip(RoundedCornerShape(16.dp)).background(c.card)
+        modifier.heightIn(min = 64.dp).mapSatin(RoundedCornerShape(20.dp), c)
             .clickable(enabled = enabled, onClick = onClick).semantics(mergeDescendants = true) { role = Role.Button }
             .padding(vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

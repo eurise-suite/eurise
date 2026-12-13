@@ -202,7 +202,7 @@ private fun Screen(night: Boolean, trip: Trip, onClose: () -> Unit) {
                         val later = sorted.drop(1).map { fmt.format(Date(it.rides.firstOrNull()?.start ?: it.start)) }.distinct()
                         if (later.isNotEmpty()) item {
                             BasicText(stringResource(R.string.eurise_mz_later, later.joinToString(" · ")),
-                                Modifier.clip(RoundedCornerShape(12.dp)).background(c.card).padding(horizontal = 10.dp, vertical = 6.dp),
+                                Modifier.mapSatin(RoundedCornerShape(12.dp), c).padding(horizontal = 10.dp, vertical = 6.dp),
                                 style = TextStyle(color = c.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold))
                         }
                         item {
@@ -239,7 +239,7 @@ private fun walkTo(context: Context, stop: EuriseTransit.Leg?, trip: Trip) {
 @Composable
 private fun Steps(c: Colors, it: EuriseTransit.Itinerary) {
     val fmt = DateFormat.getTimeInstance(DateFormat.SHORT)
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.card).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth().mapSatin(RoundedCornerShape(24.dp), c).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         BasicText(stringResource(R.string.eurise_mz_leave_arrive, fmt.format(Date(it.start)), fmt.format(Date(it.end))),
             style = TextStyle(color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold))
         it.legs.forEach { leg -> LegRow(c, leg, showTime = false) }
@@ -275,7 +275,7 @@ private fun Option(c: Colors, it: EuriseTransit.Itinerary, best: Boolean, onClic
     val fmt = DateFormat.getTimeInstance(DateFormat.SHORT)
     val main = it.rides.maxByOrNull { r -> r.end - r.start }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.card).clickable(onClick = onClick)
+        Modifier.fillMaxWidth().mapSatin(RoundedCornerShape(24.dp), c).clickable(onClick = onClick)
             .semantics { role = Role.Button }.padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -322,7 +322,7 @@ private fun Chosen(c: Colors, night: Boolean, trip: Trip, it: EuriseTransit.Itin
             }
         }
         item {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.card).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.fillMaxWidth().mapSatin(RoundedCornerShape(24.dp), c).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 it.legs.forEach { leg -> LegRow(c, leg, showTime = true) }
             }
         }
@@ -333,8 +333,8 @@ private fun Chosen(c: Colors, night: Boolean, trip: Trip, it: EuriseTransit.Itin
             }
         }
         item {
-            BasicText(stringResource(R.string.eurise_mz_suite).uppercase(), Modifier.padding(start = 4.dp, top = 6.dp),
-                style = TextStyle(color = c.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp))
+            BasicText(stringResource(R.string.eurise_mz_suite), Modifier.padding(start = 4.dp, top = 6.dp),
+                style = TextStyle(color = c.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold))
         }
         item {
             SuiteToggle(c, stringResource(R.string.eurise_mz_calendar),
@@ -416,7 +416,7 @@ private fun Soft(c: Colors, night: Boolean, label: String, onClick: () -> Unit) 
 
 @Composable
 private fun Pill(c: Colors, label: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    Box(modifier.height(40.dp).clip(RoundedCornerShape(14.dp)).background(c.card).clickable(onClick = onClick)
+    Box(modifier.height(40.dp).mapSatin(RoundedCornerShape(14.dp), c).clickable(onClick = onClick)
         .semantics { role = Role.Button }, contentAlignment = Alignment.Center) {
         BasicText(label, maxLines = 1, style = TextStyle(color = if (on) c.ink else c.muted, fontSize = 13.sp,
             fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold))
@@ -434,7 +434,7 @@ private fun Chip(c: Colors, text: String, on: Boolean, onClick: () -> Unit) {
 @Composable
 private fun SuiteToggle(c: Colors, title: String, sub: String, on: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(16.dp)).background(c.card).clickable { onChange(!on) }
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).mapSatin(RoundedCornerShape(20.dp), c).clickable { onChange(!on) }
             .semantics { role = Role.Switch }.padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),

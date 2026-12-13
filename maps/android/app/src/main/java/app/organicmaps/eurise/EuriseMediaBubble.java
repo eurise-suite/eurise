@@ -906,10 +906,10 @@ public final class EuriseMediaBubble extends LinearLayout implements Runnable
     mBigSub.setTextColor(muted());
     mBigSub.setTypeface(Typeface.DEFAULT);
     mBigSub.setCompoundDrawablesRelative(null, null, null, null);
-    mLyric.setTextColor(mCar ? ink : night ? 0xFFA9C1F2 : 0xFF1F2A44);
+    mLyric.setTextColor(mCar ? ink : night ? 0xFFA6C3F7 : 0xFF2E5AA6);
     mLyricNext.setTextColor(muted());
     mBar.setBackground(round(night ? 0x33FFFFFF : 0xFFDAD7CF, 3));
-    mBarFill.setBackground(round(night ? 0xFFA9C1F2 : BLUE, 3));
+    mBarFill.setBackground(round(night ? 0xFFA6C3F7 : BLUE, 3));
     mLeft.setBackground(round(night ? 0x33FFFFFF : 0xFFE6E3DB, 14));
     mLeft.setTextColor(ink);
     mRight.setBackground(round(night ? 0xFF8FB4F0 : BLUE, 14));
@@ -944,7 +944,7 @@ public final class EuriseMediaBubble extends LinearLayout implements Runnable
     }
     v.setText(l.text);
     final int color = tone(l.tone == 0 ? BLUE : l.tone);
-    v.setTextColor(l.tone == 0 ? (mNight.isNight() ? 0xFFDDE3EE : 0xFF1F2A44) : color);
+    v.setTextColor(l.tone == 0 ? (mNight.isNight() ? 0xFFDDE3EE : 0xFF2E5AA6) : color);
     v.setCompoundDrawablesRelative(tinted(l.icon, color), null, null, null);
     v.setVisibility(VISIBLE);
   }
@@ -960,7 +960,7 @@ public final class EuriseMediaBubble extends LinearLayout implements Runnable
       return 0xFFF0A49E;
     if (color == GREEN)
       return 0xFF9CC3A9;
-    return 0xFFA9C1F2;
+    return 0xFFA6C3F7;
   }
 
   @Nullable
