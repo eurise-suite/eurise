@@ -236,3 +236,6 @@ serve un modello nostro (dataset liberi piccoli), fuori da GitHub Actions.
   testo, icone e rotellina in inchiostro, cursore d'accento. Colori `eurise_search_*` in `values*/eurise_colors.xml`,
   patch in `eurise_patch.py` su `toolbar_with_search_no_elevation.xml` e `toolbar_search_controls.xml` (la barra
   dell'app resta trasparente e in basso). Le altre barre di CoMaps non cambiano.
+
+### Barre delle pagine di CoMaps (13 dicembre 2026, Mappe 154)
+- Tutte le barre in alto delle pagine di CoMaps (impostazioni, mappe scaricate, segnalibri, editor) sul fondo perla della suite (Notte di sera) con titolo e icone in inchiostro: `MwmWidget.ToolbarStyle` e `MwmWidget.ToolbarTheme` in `styles.xml`, barra di stato chiara di giorno in `themes.xml` (patch in `eurise_patch.py`).
