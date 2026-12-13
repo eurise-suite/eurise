@@ -1776,3 +1776,21 @@ né telemetria trovata.
 - Il confronto con Vivaldi non è del tutto alla pari: un motore Chromium può risolvere i nomi da solo senza passare dal
   DNS del sistema, e allora Advanced Privacy non vede quelle domande.
 
+### Design unico, revisione di tutte le pagine (13 dicembre 2026, sera, ramo `prova-design`)
+- Richiesta del proprietario dopo il lettore PDF di Office rimasto al vecchio stile: rivedere tutte le pagine di tutte le
+  app. Lavoro fatto in tre modi.
+- **Componenti della suite con lo stesso nome di Material** (basta cambiare l'import, come già per i pulsanti):
+  `Switch` (interruttore della tavola F2: blu satinato acceso, incavo chiaro spento, perla con ombra) in 61 file;
+  `OutlinedTextField` (vetro chiaro, bordo leggero, blu quando si scrive, angoli da 16) in 63 file, con
+  `euriseFieldColors()` per i campi che passavano colori propri.
+- **Passata meccanica** (`f2pass.py`, solo trasformazioni locali e sicure) su tutte le app Android: fondo comune
+  (`ground`) al posto del grigio del tema e del fondo pieno, pannelli e barre con ombra di vetro (`satin`), schede e
+  pulsanti a fondo pieno di vetro, pulsante principale blu satinato, Indietro e Chiudi tondi, etichette maiuscole come
+  frasi (13 SemiBold), titoli SemiBold e niente ExtraBold (le tavole arrivano a 700).
+- **A mano**: visori di Office (PDF: testata sul fondo, tasti tondi, Condividi blu, barra di vetro con icone ed
+  etichette; pagine, condivisione, vista rapida, presentazioni, resoconti), lettore PDF di File e annotazione, riunioni
+  (Note) e viaggi (Calendario) senza la barra di Material, impostazioni della Tastiera (testata senza fascia, gruppi come
+  frasi), Mappe (tutte le barre delle pagine di CoMaps sul fondo perla con inchiostro; barra di stato chiara di giorno).
+- Nessun permesso, nessuna firma, nessun dato toccato: solo aspetto. Restano scuri per scelta visori ed editor di foto e
+  video e la Fotocamera.
+

@@ -138,8 +138,9 @@ fun <T: Any?> SearchScreen(
                 if (showSearch || searchText.text.isNotEmpty()) setShowSearch(false)
                 else onClickBack()
             }
+            // Eurise (design unico): testata sul fondo della pagina, senza fascia.
             Surface(
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = MaterialTheme.colorScheme.background,
             ) {
                 Column {
                     TopAppBar(

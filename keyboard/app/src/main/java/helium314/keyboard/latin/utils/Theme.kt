@@ -46,8 +46,8 @@ fun Theme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography(
-            titleLarge = material3.titleLarge.copy(fontWeight = FontWeight.Bold),
-            titleMedium = material3.titleMedium.copy(fontWeight = FontWeight.Bold),
+            titleLarge = material3.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+            titleMedium = material3.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             titleSmall = material3.titleSmall.copy(fontWeight = FontWeight.Bold)
         ),
         //shapes = Shapes(),

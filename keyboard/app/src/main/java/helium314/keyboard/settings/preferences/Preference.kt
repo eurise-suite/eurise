@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import helium314.keyboard.latin.R
 import helium314.keyboard.settings.IconOrImage
 import helium314.keyboard.latin.utils.Theme
@@ -39,13 +40,13 @@ fun PreferenceCategory(
     title: String,
     modifier: Modifier = Modifier,
 ) {
+    // Eurise (design unico): etichetta del gruppo come nelle tavole, senza riga sopra.
     Column {
-        HorizontalDivider()
         Text(
             text = title,
-            modifier = modifier.padding(top = 12.dp, start = 16.dp, end = 8.dp, bottom = 8.dp),
-            color = MaterialTheme.colorScheme.secondary,
-            style = MaterialTheme.typography.titleSmall
+            modifier = modifier.padding(top = 18.dp, start = 16.dp, end = 8.dp, bottom = 6.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.5.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
         )
     }
 }
