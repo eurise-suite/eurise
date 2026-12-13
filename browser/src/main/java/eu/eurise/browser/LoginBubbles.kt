@@ -1,5 +1,7 @@
 package eu.eurise.browser
 
+import eu.eurise.core.designsystem.component.satin
+
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -85,7 +87,7 @@ private fun Bubble(title: String, onClose: () -> Unit, content: @Composable () -
     val scheme = MaterialTheme.colorScheme
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).shadow(8.dp, RoundedCornerShape(22.dp))
-            .clip(RoundedCornerShape(22.dp)).background(scheme.surface).padding(14.dp),
+            .satin(RoundedCornerShape(22.dp), 4.dp).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -108,7 +108,7 @@ private fun Thumb(bytes: ByteArray?, modifier: Modifier, onClick: (() -> Unit)? 
     val scheme = MaterialTheme.colorScheme
     val bitmap by produceState<Bitmap?>(null, bytes) { value = bytes?.let { withContext(Dispatchers.Default) { thumbnail(it, 320) } } }
     Box(
-        modifier.clip(RoundedCornerShape(14.dp)).background(scheme.surfaceContainerHigh)
+        modifier.satin(RoundedCornerShape(14.dp), 4.dp)
             .let { if (onClick != null) it.clickable(onClick = onClick) else it },
         contentAlignment = Alignment.Center,
     ) {

@@ -2,6 +2,8 @@
 
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -190,7 +192,7 @@ private fun DeadlineSheet(model: ChatModel, actions: ChatActions, roomId: String
     val members = model.members[roomId].orEmpty().ifEmpty { listOf(me) }
     Sheet(onClose) {
         Text(stringResource(R.string.fs_new), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SmallField(title, stringResource(R.string.fs_what)) { title = it.take(80) }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Casa.Kind.entries.forEach { k -> Chip(stringResource(kindLabel(k)), kind == k) { kind = k } }
@@ -313,7 +315,7 @@ internal fun ArrivalSheet(model: ChatModel, actions: ChatActions, roomId: String
     Sheet(onClose) {
         Text(stringResource(R.string.ar_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         Text(stringResource(R.string.ar_note), fontSize = 12.5.sp, lineHeight = 18.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.ar_where), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 places.forEach { p -> Chip(p.name + "  ✕", true) { places.remove(p) } }

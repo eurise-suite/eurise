@@ -216,7 +216,7 @@ fun PaginaUtente(
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(bottom = if (largo) 14.dp else 124.dp)) {
         Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 10.dp, top = 14.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(pagina.nome, color = suCielo, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(pagina.nome, color = suCielo, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Icon(EuriseIcons.sliders(), stringResource(R.string.pg_griglia), Modifier.size(44.dp).clickable { misure = true }.padding(12.dp), tint = suCielo.copy(alpha = 0.8f))
             Icon(EuriseIcons.pencil(), stringResource(R.string.pg_titolo), Modifier.size(44.dp).clickable { onModifica() }.padding(12.dp), tint = suCielo.copy(alpha = 0.8f))
         }
@@ -639,7 +639,7 @@ fun CassettoCategorie(model: PostazioneModel, col: Colori, giri: Int, onModifica
             Column(Modifier.weight(1f)) {
                 Text(
                     if (scelte.isEmpty()) titolo else stringResource(R.string.cat_scelte, scelte.size),
-                    color = testoSu(model), fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    color = testoSu(model), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     stringResource(if (scelte.isEmpty()) R.string.cat_aiuto else R.string.cat_aiuto_scelte),

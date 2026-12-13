@@ -303,7 +303,7 @@ private fun CallScreen(onEnd: () -> Unit, onBubble: () -> Unit, canBubble: Boole
             Spacer(Modifier.height(4.dp))
             Avatar(contact?.name ?: name, contact?.photo, 88.dp)
             Spacer(Modifier.height(10.dp))
-            Text(name, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+            Text(name, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
             Text(status, color = Soft, fontSize = 15.sp)
             // L'avviso per chi non è in rubrica: elenco Eurise dei numeri molesti, prefissi dei call center o segnati a mano.
             var suspect by remember { mutableStateOf<String?>(null) }

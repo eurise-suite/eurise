@@ -1,5 +1,7 @@
 package eu.eurise.feature.launcher.notifications
 
+import eu.eurise.core.designsystem.component.satin
+
 import android.Manifest
 import eu.eurise.feature.launcher.apps.accentBackground
 import android.annotation.SuppressLint
@@ -87,7 +89,7 @@ internal fun MessageActions(
 ) {
     val scheme = MaterialTheme.colorScheme
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(scheme.surface).padding(8.dp),
+        Modifier.fillMaxWidth().satin(RoundedCornerShape(20.dp), 4.dp).padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (canSend) {
@@ -148,7 +150,7 @@ private fun SmallAction(icon: ImageVector, label: String, onClick: () -> Unit, m
 internal fun QuoteStrip(quote: String, onRemove: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(scheme.surface)
+        Modifier.fillMaxWidth().satin(RoundedCornerShape(8.dp), 4.dp)
             .padding(start = 0.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -273,7 +275,7 @@ internal fun AttachSheet(
             }
             if (suggested.isNotEmpty()) {
                 Text(stringResource(R.string.reply_attach_suggested), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = scheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(horizontal = 14.dp)) {
+                Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(horizontal = 14.dp)) {
                     suggested.forEachIndexed { i, c ->
                         if (i > 0) HorizontalDivider(thickness = 1.dp, color = scheme.onSurface.copy(alpha = 0.07f))
                         Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -301,7 +303,7 @@ private fun AttachTile(icon: ImageVector, label: String, tint: CalendarTint, mod
     val dark = scheme.surface.red + scheme.surface.green + scheme.surface.blue < 1.5f
     val ink = if (dark) tint.dark else tint.light
     Column(
-        modifier.height(88.dp).clip(RoundedCornerShape(18.dp)).background(scheme.surface).clickable(role = Role.Button, onClick = onClick),
+        modifier.height(88.dp).satin(RoundedCornerShape(18.dp), 4.dp).clickable(role = Role.Button, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

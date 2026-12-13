@@ -33,7 +33,7 @@ import eu.eurise.core.designsystem.component.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -156,7 +156,7 @@ internal fun FromBackupScreen(vm: GalleryViewModel, other: SecureFolder, count: 
                         .navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(stringResource(R.string.fb_merge_title), fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 4.dp))
+                    Text(stringResource(R.string.fb_merge_title), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
                     Text(stringResource(R.string.fb_merge_text), fontSize = 13.sp, lineHeight = 19.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
                     TextButton(onClick = onClose, modifier = Modifier.fillMaxWidth().height(48.dp)) { Text(stringResource(R.string.fb_keep_apart), fontWeight = FontWeight.Bold) }
                     Button(
@@ -223,7 +223,7 @@ private fun FromBackupUnlock(onClose: () -> Unit, onForgot: () -> Unit, onUnlock
             Text(stringResource(R.string.fb_unlock_text), fontSize = 14.sp, lineHeight = 21.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
             // Due linguette della stessa larghezza: cambiano solo l'etichetta e la tastiera, la cartella accetta tutte e due.
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(4.dp),
+                Modifier.fillMaxWidth().satin(RoundedCornerShape(24.dp), 4.dp).padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 listOf(false to R.string.fb_tab_phrase, true to R.string.fb_tab_code).forEach { (code, label) ->

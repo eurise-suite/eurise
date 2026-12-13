@@ -401,7 +401,7 @@ internal fun BollaCodici(model: PostazioneModel, col: Colori, quante: Int) {
             }.padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(codice, color = col.inchiostro, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 10.dp))
+            Text(codice, color = col.inchiostro, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(end = 10.dp))
             Text(a.titolo, color = col.sotto, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Text(stringResource(R.string.b_copia), color = col.accento, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
         }

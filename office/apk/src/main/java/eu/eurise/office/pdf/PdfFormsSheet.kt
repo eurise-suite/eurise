@@ -17,7 +17,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import eu.eurise.core.designsystem.component.ModalBottomSheet
 import eu.eurise.core.designsystem.component.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable

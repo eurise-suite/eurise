@@ -1,5 +1,7 @@
 package eu.eurise.core.links
 
+import eu.eurise.core.designsystem.component.euriseFieldColors
+
 import eu.eurise.core.designsystem.component.satin
 import android.Manifest
 import android.widget.Toast
@@ -31,7 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import eu.eurise.core.designsystem.component.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -240,11 +242,7 @@ fun QuickCaptureSheet(
                 },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 shape = RoundedCornerShape(16.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = scheme.surfaceContainerLow,
-                    focusedContainerColor = scheme.surfaceContainerLow,
-                    focusedBorderColor = scheme.primary,
-                ),
+                colors = euriseFieldColors(),
                 textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp),
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )

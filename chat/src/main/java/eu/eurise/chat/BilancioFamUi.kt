@@ -18,7 +18,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import eu.eurise.core.designsystem.component.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -79,7 +79,7 @@ internal fun BudgetPane(model: ChatModel, actions: ChatActions, roomId: String) 
         }
         Card {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(stringResource(R.string.bf_spent, BilancioFam.euro(conto.uscite)), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.bf_spent, BilancioFam.euro(conto.uscite)), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
                 if (tetti.mese > 0) {
                     Barra(conto.uscite, tetti.mese)
                     val resta = tetti.mese - conto.uscite

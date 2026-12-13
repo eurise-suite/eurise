@@ -1,5 +1,7 @@
 package eu.eurise.feature.ponte
 
+import eu.eurise.core.designsystem.component.satin
+
 import eu.eurise.core.designsystem.component.ground
 import android.content.ComponentName
 import android.content.Intent
@@ -72,7 +74,7 @@ class PonteApprove : ComponentActivity() {
                             list.isEmpty() -> Text(stringResource(R.string.ponte_pwd_none), fontSize = 14.sp)
                             else -> list.forEach { l ->
                                 Row(
-                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(scheme.surface)
+                                    Modifier.fillMaxWidth().satin(RoundedCornerShape(14.dp), 4.dp)
                                         .clickable(role = Role.Button) { give(l) }.padding(14.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {

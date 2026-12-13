@@ -29,7 +29,7 @@ import eu.eurise.core.designsystem.component.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -230,7 +230,7 @@ fun AiDalBasso(model: PostazioneModel, paginaId: String?, col: Colori, onChiudi:
             }
             PrivacyMeter(ai.tacche, runCatching { Jurisdiction.valueOf(ai.dove) }.getOrNull())
             Text(stringResource(if (ai.sulTelefono) R.string.chiedi_telefono else R.string.ai_solo_invia), color = col.sotto, fontSize = 12.sp)
-            Text(stringResource(R.string.ai_domanda), color = col.inchiostro, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp))
+            Text(stringResource(R.string.ai_domanda), color = col.inchiostro, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 18.dp))
         }
         Row(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().imePadding().padding(12.dp)

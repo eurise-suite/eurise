@@ -246,7 +246,7 @@ fun SignPicker(current: Sign, dark: Boolean, onPick: (Sign) -> Unit, onClose: ()
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(stringResource(R.string.horoscope_pick), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.horoscope_pick), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             Sign.entries.chunked(4).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     row.forEach { sign ->

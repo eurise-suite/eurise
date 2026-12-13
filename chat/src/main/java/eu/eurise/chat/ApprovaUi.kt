@@ -2,6 +2,8 @@
 
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -70,7 +72,7 @@ internal fun AskApprovalSheet(model: ChatModel, actions: ChatActions, roomId: St
     val failed = stringResource(R.string.ch_send_failed)
     Sheet(onClose) {
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).border(2.dp, scheme.primary, RoundedCornerShape(18.dp)).padding(14.dp),
+            Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).border(2.dp, scheme.primary, RoundedCornerShape(18.dp)).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -118,7 +120,7 @@ internal fun ApprovalBubble(model: ChatModel, actions: ChatActions, roomId: Stri
     val time = DateFormat.getTimeInstance(DateFormat.SHORT)
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
         Column(
-            Modifier.widthIn(max = 320.dp).clip(RoundedCornerShape(18.dp)).background(scheme.surface).border(1.5.dp, scheme.primary.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
+            Modifier.widthIn(max = 320.dp).satin(RoundedCornerShape(18.dp), 4.dp).border(1.5.dp, scheme.primary.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
                 .combinedClickable(onClick = {}, onLongClick = onLong).padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {

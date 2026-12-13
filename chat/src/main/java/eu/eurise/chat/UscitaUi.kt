@@ -2,6 +2,8 @@
 
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -63,7 +65,7 @@ private val AMBER = Color(0xFF85672B)
 @Composable
 private fun Field(value: String, hint: String, onChange: (String) -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(scheme.surface).padding(horizontal = 12.dp, vertical = 11.dp)) {
+    Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).satin(RoundedCornerShape(12.dp), 4.dp).padding(horizontal = 12.dp, vertical = 11.dp)) {
         if (value.isEmpty()) Text(hint, fontSize = 13.5.sp, color = scheme.onSurfaceVariant)
         BasicTextField(value = value, onValueChange = onChange, singleLine = true, textStyle = TextStyle(fontSize = 13.5.sp, color = scheme.onSurface),
             cursorBrush = SolidColor(scheme.primary), modifier = Modifier.fillMaxWidth())
@@ -164,7 +166,7 @@ internal fun OutingBubble(model: ChatModel, actions: ChatActions, roomId: String
     }
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
         Column(
-            Modifier.widthIn(max = 330.dp).clip(RoundedCornerShape(18.dp)).background(scheme.surface).border(1.5.dp, scheme.primary.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
+            Modifier.widthIn(max = 330.dp).satin(RoundedCornerShape(18.dp), 4.dp).border(1.5.dp, scheme.primary.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
                 .combinedClickable(onClick = {}, onLongClick = onLong).padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {

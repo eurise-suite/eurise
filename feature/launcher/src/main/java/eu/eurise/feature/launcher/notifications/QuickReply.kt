@@ -1,5 +1,7 @@
 package eu.eurise.feature.launcher.notifications
 
+import eu.eurise.core.designsystem.component.satin
+
 import android.widget.Toast
 import eu.eurise.feature.launcher.apps.accentBackground
 import androidx.compose.foundation.background
@@ -189,7 +191,7 @@ fun QuickReplyDialog(
                     if (message.kind != CommsKind.Call) {
                         val attachLabel = stringResource(R.string.reply_attach)
                         Box(
-                            Modifier.size(44.dp).clip(CircleShape).background(scheme.surface)
+                            Modifier.size(44.dp).satin(CircleShape, 3.dp)
                                 .clickable(role = Role.Button, onClickLabel = attachLabel) { attach = true }
                                 .semantics { contentDescription = attachLabel },
                             contentAlignment = Alignment.Center,
@@ -197,7 +199,7 @@ fun QuickReplyDialog(
                         Spacer(Modifier.width(6.dp))
                     }
                     Box(
-                        Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(scheme.surface)
+                        Modifier.weight(1f).satin(RoundedCornerShape(22.dp), 4.dp)
                             .padding(horizontal = 14.dp, vertical = 12.dp),
                     ) {
                         if (text.isEmpty()) Text(stringResource(R.string.reply_hint), fontSize = 14.sp, color = scheme.onSurfaceVariant)

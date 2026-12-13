@@ -1,5 +1,7 @@
 package eu.eurise.feature.tasks
 
+import eu.eurise.core.designsystem.component.euriseFieldColors
+
 import eu.eurise.core.designsystem.component.satin
 import eu.eurise.core.data.model.QuickAdd
 import androidx.compose.foundation.background
@@ -26,7 +28,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import eu.eurise.core.designsystem.component.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -122,11 +124,7 @@ internal fun QuickAddSheet(
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { submit(false) }),
                 shape = RoundedCornerShape(16.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = scheme.surfaceContainerLow,
-                    focusedContainerColor = scheme.surfaceContainerLow,
-                    focusedBorderColor = scheme.primary,
-                ),
+                colors = euriseFieldColors(),
                 textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp),
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )

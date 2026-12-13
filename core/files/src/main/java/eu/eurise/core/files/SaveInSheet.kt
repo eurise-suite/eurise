@@ -26,7 +26,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import eu.eurise.core.designsystem.component.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import eu.eurise.core.designsystem.component.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -116,7 +116,7 @@ fun SaveInSheet(request: SaveRequest, onSaved: (Saved) -> Unit, onDismiss: () ->
     ModalBottomSheet(onDismissRequest = { if (!saving) onDismiss() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
             Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.Bottom) {
-                Text(stringResource(R.string.files_save_in), fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.files_save_in), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 Text(stringResource(R.string.files_from, request.from), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = scheme.onSurfaceVariant)
             }
             Column(

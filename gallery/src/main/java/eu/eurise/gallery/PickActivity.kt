@@ -108,7 +108,7 @@ class PickActivity : ComponentActivity() {
                 Text(
                     if (chosen.isEmpty()) stringResource(if (videos && !images) R.string.pick_title_video else R.string.pick_title)
                     else pluralStringResource(R.plurals.selected_count, chosen.size, chosen.size),
-                    fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(start = 8.dp),
+                    fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).padding(start = 8.dp),
                 )
                 if (many && chosen.isNotEmpty()) Text(
                     stringResource(R.string.pick_done), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = scheme.onPrimary,

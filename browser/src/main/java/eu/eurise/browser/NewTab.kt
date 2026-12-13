@@ -1,5 +1,7 @@
 package eu.eurise.browser
 
+import eu.eurise.core.designsystem.component.satin
+
 import eu.eurise.core.designsystem.component.ground
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -141,7 +143,7 @@ internal fun NewTabPage(
             Text(greeting(private), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
             Row(
                 Modifier.fillMaxWidth().height(52.dp).shadow(6.dp, RoundedCornerShape(26.dp), ambientColor = Color.Black.copy(alpha = 0.08f), spotColor = Color.Black.copy(alpha = 0.08f))
-                    .clip(RoundedCornerShape(26.dp)).background(scheme.surface).padding(start = 16.dp, end = 7.dp),
+                    .satin(RoundedCornerShape(26.dp), 4.dp).padding(start = 16.dp, end = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(EuriseIcons.search(2.2f), null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
@@ -176,7 +178,7 @@ internal fun NewTabPage(
                 val found by androidx.compose.runtime.produceState(emptyList<Visit>(), text) {
                     value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { model.history.list(text.trim(), 6) }
                 }
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(horizontal = 14.dp)) {
+                Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(horizontal = 14.dp)) {
                     if (found.isEmpty()) Text(stringResource(R.string.brw_nt_history_none), fontSize = 13.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 14.dp))
                     found.forEachIndexed { i, v ->
                         if (i > 0) HorizontalDivider(color = scheme.onSurface.copy(alpha = 0.07f))
@@ -229,7 +231,7 @@ internal fun NewTabPage(
                             }
                         } else {
                             Column(
-                                Modifier.weight(1f).height(74.dp).clip(RoundedCornerShape(18.dp)).background(scheme.surface)
+                                Modifier.weight(1f).height(74.dp).satin(RoundedCornerShape(18.dp), 4.dp)
                                     .combinedClickable(
                                         onClick = { onOpen(b.url) },
                                         onLongClick = { model.updateBookmark(b, b.copy(pinned = false)); model.notice = unpinned },
@@ -247,7 +249,7 @@ internal fun NewTabPage(
             }
             if (pins.isEmpty() && model.bookmarks.isEmpty()) {
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).clickable(onClick = onImport).padding(12.dp),
+                    Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp), 4.dp).clickable(onClick = onImport).padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(EuriseIcons.download(2.2f), null, tint = scheme.primary, modifier = Modifier.size(17.dp))
@@ -260,7 +262,7 @@ internal fun NewTabPage(
         // Per oggi, dalla suite.
         if (model.today.isNotEmpty()) {
             Section(stringResource(R.string.brw_nt_today))
-            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(horizontal = 14.dp)) {
+            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(horizontal = 14.dp)) {
                 model.today.forEachIndexed { i, t ->
                     if (i > 0) HorizontalDivider(color = scheme.onSurface.copy(alpha = 0.07f))
                     TodayRow(t) { onOpen(t.url) }
@@ -332,7 +334,7 @@ private fun ModeChip(label: String, icon: ImageVector?, on: Boolean, onClick: ()
 @Composable
 private fun ResumeCard(icon: ImageVector, label: String, title: String, modifier: Modifier, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    Column(modifier.clip(RoundedCornerShape(16.dp)).background(scheme.surface).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp)) {
+    Column(modifier.satin(RoundedCornerShape(16.dp), 4.dp).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(13.dp))
             Spacer(Modifier.width(6.dp))
@@ -382,7 +384,7 @@ private fun TodayRow(t: TodayLink, onClick: () -> Unit) {
 private fun ToolChip(icon: ImageVector, label: String, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(
-        Modifier.height(38.dp).clip(RoundedCornerShape(19.dp)).background(scheme.surface).clickable(role = Role.Button, onClick = onClick)
+        Modifier.height(38.dp).satin(RoundedCornerShape(19.dp), 4.dp).clickable(role = Role.Button, onClick = onClick)
             .padding(start = 11.dp, end = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

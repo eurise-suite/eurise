@@ -1,5 +1,7 @@
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.background
@@ -65,7 +67,7 @@ internal fun TimeboxBar(model: ChatModel, actions: ChatActions, roomId: String, 
     }
     val r = Tempo.recap(events)
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(12.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).satin(RoundedCornerShape(16.dp), 4.dp).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

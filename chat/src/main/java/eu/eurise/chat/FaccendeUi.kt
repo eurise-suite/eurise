@@ -2,6 +2,8 @@
 
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -89,7 +91,7 @@ internal fun ChoresPane(model: ChatModel, actions: ChatActions, roomId: String) 
                 val who = Faccende.whose(c)
                 val whoName = if (who == me) stringResource(R.string.fa_you) else who?.let { model.nameOf(it).substringBefore(' ') }.orEmpty()
                 val nextName = Faccende.next(c)?.let { if (it == me) stringResource(R.string.fa_you) else model.nameOf(it).substringBefore(' ') }.orEmpty()
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).clickable(role = Role.Button) { menu = c }.padding(12.dp),
+                Row(Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp), 4.dp).clickable(role = Role.Button) { menu = c }.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Initials(model, who, me)
                     Spacer(Modifier.width(10.dp))
@@ -111,7 +113,7 @@ internal fun ChoresPane(model: ChatModel, actions: ChatActions, roomId: String) 
                 }
             }
             item {
-                Column(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.fillMaxWidth().padding(top = 6.dp).satin(RoundedCornerShape(16.dp), 4.dp).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(stringResource(R.string.fa_how), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
                     Text("· " + stringResource(R.string.fa_how_1), fontSize = 12.5.sp)
                     Text("· " + stringResource(R.string.fa_how_2), fontSize = 12.5.sp)
@@ -168,7 +170,7 @@ private fun AddChoreSheet(model: ChatModel, actions: ChatActions, roomId: String
     val failed = stringResource(R.string.ch_send_failed)
     Sheet(onClose) {
         Text(stringResource(R.string.fa_add_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
-        Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(scheme.surface).padding(horizontal = 12.dp, vertical = 11.dp)) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).satin(RoundedCornerShape(12.dp), 4.dp).padding(horizontal = 12.dp, vertical = 11.dp)) {
             if (title.isEmpty()) Text(stringResource(R.string.fa_what), fontSize = 14.sp, color = scheme.onSurfaceVariant)
             BasicTextField(value = title, onValueChange = { title = it.take(60) }, singleLine = true, textStyle = TextStyle(fontSize = 14.sp, color = scheme.onSurface),
                 cursorBrush = SolidColor(scheme.primary), modifier = Modifier.fillMaxWidth())
@@ -197,7 +199,7 @@ private fun AddChoreSheet(model: ChatModel, actions: ChatActions, roomId: String
         }
         // Chi non usa la Chat (tavola InsStessaScheda): il promemoria gli arriva per email da Eurise Email, «fatto» passa il turno.
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f).heightIn(min = 42.dp).clip(RoundedCornerShape(12.dp)).background(scheme.surface).padding(horizontal = 12.dp, vertical = 10.dp)) {
+            Box(Modifier.weight(1f).heightIn(min = 42.dp).satin(RoundedCornerShape(12.dp), 4.dp).padding(horizontal = 12.dp, vertical = 10.dp)) {
                 if (mail.isEmpty()) Text(stringResource(R.string.fa_mail_hint), fontSize = 13.sp, color = scheme.onSurfaceVariant)
                 BasicTextField(value = mail, onValueChange = { mail = it.take(80).trim() }, singleLine = true, textStyle = TextStyle(fontSize = 13.sp, color = scheme.onSurface),
                     cursorBrush = SolidColor(scheme.primary), modifier = Modifier.fillMaxWidth())

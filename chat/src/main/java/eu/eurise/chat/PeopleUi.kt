@@ -1,5 +1,7 @@
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 
 import eu.eurise.core.designsystem.component.ground
 import androidx.activity.compose.BackHandler
@@ -326,7 +328,7 @@ internal fun PersonScreen(model: ChatModel, actions: ChatActions) {
         Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.Bottom) {
             val pick = stringResource(R.string.pe_pick_channel, channel?.let { channelName(it) } ?: "")
             Row(
-                Modifier.height(46.dp).clip(RoundedCornerShape(23.dp)).background(scheme.surface).clickable(role = Role.Button) { sheet = true }
+                Modifier.height(46.dp).satin(RoundedCornerShape(23.dp), 4.dp).clickable(role = Role.Button) { sheet = true }
                     .semantics { contentDescription = pick }.padding(horizontal = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -338,7 +340,7 @@ internal fun PersonScreen(model: ChatModel, actions: ChatActions) {
                 Icon(EuriseIcons.chevronDown(2.2f), null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(12.dp))
             }
             Spacer(Modifier.width(8.dp))
-            Box(Modifier.weight(1f).heightIn(min = 46.dp).clip(RoundedCornerShape(23.dp)).background(scheme.surface).padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Box(Modifier.weight(1f).heightIn(min = 46.dp).satin(RoundedCornerShape(23.dp), 4.dp).padding(horizontal = 16.dp, vertical = 12.dp)) {
                 if (draft.isEmpty()) Text(stringResource(R.string.pe_write_to, who.name.substringBefore(' ')), fontSize = 15.sp, color = scheme.onSurfaceVariant, maxLines = 1)
                 BasicTextField(value = draft, onValueChange = { draft = it }, maxLines = 6,
                     textStyle = TextStyle(fontSize = 15.sp, color = scheme.onSurface), cursorBrush = SolidColor(scheme.primary), modifier = Modifier.fillMaxWidth())
@@ -521,7 +523,7 @@ private fun ChannelSheet(
             }
         }
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(horizontal = 14.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp), 4.dp).padding(horizontal = 14.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(stringResource(R.string.pe_auto_title), fontSize = 14.sp, fontWeight = FontWeight.Bold)

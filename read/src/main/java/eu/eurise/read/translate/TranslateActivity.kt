@@ -22,7 +22,7 @@ import eu.eurise.core.designsystem.component.AlertDialog
 import eu.eurise.core.designsystem.component.Button
 import androidx.compose.material3.MaterialTheme
 import eu.eurise.core.designsystem.component.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton

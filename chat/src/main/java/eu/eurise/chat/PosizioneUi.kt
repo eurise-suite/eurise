@@ -2,6 +2,8 @@
 
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -141,7 +143,7 @@ internal fun LocationBubble(model: ChatModel, actions: ChatActions, roomId: Stri
     val fmt = DateFormat.getTimeInstance(DateFormat.SHORT)
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
         Column(
-            Modifier.widthIn(max = 310.dp).fillMaxWidth(0.8f).clip(RoundedCornerShape(18.dp)).background(scheme.surface)
+            Modifier.widthIn(max = 310.dp).fillMaxWidth(0.8f).satin(RoundedCornerShape(18.dp), 4.dp)
                 .combinedClickable(onClick = { pos?.let { openMap(actions, it, model.nameOf(e.sender)) } }, onLongClick = onLong),
         ) {
             Box(

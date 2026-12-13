@@ -1,5 +1,7 @@
 package eu.eurise.mail
 
+import eu.eurise.core.designsystem.component.satin
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -75,7 +77,7 @@ fun DigestCard(model: MailModel, mine: Set<String>) {
             .padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(scheme.surface), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(34.dp).satin(RoundedCornerShape(11.dp), 4.dp), contentAlignment = Alignment.Center) {
             Icon(EuriseIcons.spark(2.2f), null, tint = scheme.primary, modifier = Modifier.size(17.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -193,7 +195,7 @@ fun WriterWork(model: MailModel, to: String, waitDays: Int, onWait: (Int) -> Uni
     val first = to.split(',').firstOrNull()?.trim().orEmpty()
     val best = if (first.contains('@')) MailWork.bestTime(model.messages, first, now) else null
     val morning = MailWork.nextMorning(now)
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(horizontal = 14.dp, vertical = 6.dp)) {
+    Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp), 4.dp).padding(horizontal = 14.dp, vertical = 6.dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.ml_w_wait, if (waitDays > 0) waitDays else 3), fontSize = 13.5.sp, fontWeight = FontWeight.Bold)

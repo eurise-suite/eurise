@@ -194,7 +194,7 @@ fun ChooseView(
     val list = remember(refresh) { services.all() }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.alfred_choose_kicker), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Gold)
-        Text(stringResource(R.string.alfred_choose_title), fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        Text(stringResource(R.string.alfred_choose_title), fontSize = 21.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
         if (question.isNotBlank()) {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White).padding(10.dp)) {
                 Text(stringResource(R.string.alfred_choose_out), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = InkSoft)

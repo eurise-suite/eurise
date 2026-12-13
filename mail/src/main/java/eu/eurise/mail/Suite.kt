@@ -1,5 +1,7 @@
 package eu.eurise.mail
 
+import eu.eurise.core.designsystem.component.satin
+
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -115,7 +117,7 @@ private fun Proposal(icon: ImageVector, label: String, tint: Tint, onClick: () -
 internal fun AttachmentChoice(name: String, onOpen: () -> Unit, onSave: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(scheme.surface).padding(horizontal = 12.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().satin(RoundedCornerShape(14.dp), 4.dp).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(name, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f))

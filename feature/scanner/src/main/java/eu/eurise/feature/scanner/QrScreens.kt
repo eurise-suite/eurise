@@ -36,7 +36,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import eu.eurise.core.designsystem.component.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -239,7 +239,7 @@ internal fun QrSheet(text: String, onClose: () -> Unit) {
                     Secondary(stringResource(R.string.qr_copy_all)) { context.copy("${content.name}\n${content.iban}\n${content.amount.orEmpty()}\n${content.reference}".trim()) }
                 }
                 is QrContent.Contact -> {
-                    Text(content.name, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text(content.name, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
                     Group {
                         content.phones.forEachIndexed { i, p -> if (i > 0) CardDivider(); Field(stringResource(R.string.qr_phone_title), p) }
                         content.emails.forEach { e -> CardDivider(); Field("Email", e) }
@@ -257,7 +257,7 @@ internal fun QrSheet(text: String, onClose: () -> Unit) {
                     }
                 }
                 is QrContent.Event -> {
-                    Text(content.title, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text(content.title, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
                     val start = icsTime(content.start)
                     Group {
                         start?.let { Field(stringResource(R.string.qr_event_when), it.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy · H:mm")), copy = false) }
@@ -406,7 +406,7 @@ internal fun QrHistorySheet(onOpen: (String) -> Unit, onClose: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = scheme.background) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.qr_history), fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.qr_history), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 if (entries.isNotEmpty()) Text(
                     stringResource(R.string.qr_history_clear), fontWeight = FontWeight.Bold, color = scheme.primary,
                     modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { history.clear(); entries = emptyList() }.padding(8.dp),
@@ -444,7 +444,7 @@ internal fun QrCreateSheet(onClose: () -> Unit) {
     val bitmap = remember(payload) { payload?.let { qrBitmap(it, 720) } }
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = scheme.background) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.qr_create), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.qr_create), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 FilterPill(stringResource(R.string.qr_create_text), null, !wifi) { wifi = false }
                 FilterPill(stringResource(R.string.qr_wifi_title), null, wifi) { wifi = true }

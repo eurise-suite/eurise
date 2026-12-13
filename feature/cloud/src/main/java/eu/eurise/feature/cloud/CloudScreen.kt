@@ -50,7 +50,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import eu.eurise.core.designsystem.component.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import eu.eurise.core.designsystem.component.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -485,7 +485,7 @@ private fun ConnectSheet(onPick: (CloudKind) -> Unit, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.background) {
         Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.padding(horizontal = 4.dp)) {
-                Text(stringResource(R.string.cloud_connect), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.cloud_connect), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
                 Text(stringResource(R.string.cloud_connect_hint), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Group(padded = false) {

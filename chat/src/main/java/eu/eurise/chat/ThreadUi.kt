@@ -63,7 +63,7 @@ internal fun ThreadHeader(model: ChatModel, roomName: String, root: Event?, coun
 internal fun ThreadRootCard(model: ChatModel, root: Event?) {
     val scheme = MaterialTheme.colorScheme
     Column(
-        Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(horizontal = 12.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().padding(vertical = 6.dp).satin(RoundedCornerShape(16.dp), 4.dp).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (root == null) {
@@ -188,7 +188,7 @@ internal fun AckBubble(model: ChatModel, actions: ChatActions, roomId: String, e
     val confirmed = model.relations.reactors(e.id, Ack.KEY)
     androidx.compose.runtime.LaunchedEffect(roomId) { model.loadMembers(roomId) }
     Column(
-        Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(16.dp)).background(scheme.surface)
+        Modifier.fillMaxWidth().padding(vertical = 4.dp).satin(RoundedCornerShape(16.dp), 4.dp)
             .combinedClickable(onClick = {}, onLongClick = onLong).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

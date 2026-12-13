@@ -1,5 +1,7 @@
 package eu.eurise.core.links
 
+import eu.eurise.core.designsystem.component.euriseFieldColors
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,7 +28,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import eu.eurise.core.designsystem.component.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -266,7 +268,7 @@ fun LinkPickerSheet(
         ) {
             Text(
                 stringResource(R.string.links_picker_title, title.ifBlank { stringResource(R.string.links_untitled) }),
-                fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 20.dp),
             )
             OutlinedTextField(
@@ -276,11 +278,7 @@ fun LinkPickerSheet(
                 leadingIcon = { Icon(EuriseIcons.search(), null, modifier = Modifier.size(20.dp)) },
                 singleLine = true,
                 shape = CircleShape,
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = scheme.surfaceContainerLow,
-                    focusedContainerColor = scheme.surfaceContainerLow,
-                    unfocusedBorderColor = Color.Transparent,
-                ),
+                colors = euriseFieldColors(),
                 modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().focusRequester(focus),
             )
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

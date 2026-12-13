@@ -111,7 +111,7 @@ private fun Done(state: DocRead.Done) {
     Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(stringResource(R.string.doc_read_on_phone), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = scheme.tertiary)
         if (facts.title != null) {
-            Text(facts.title!!, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(facts.title!!, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             Text(stringResource(R.string.doc_folder, folderLabel(facts.folder!!)), fontSize = 12.5.sp, color = scheme.onSurfaceVariant)
         } else if (text.isEmpty()) {
             Text(stringResource(R.string.doc_no_text), fontSize = 14.sp, color = scheme.onSurfaceVariant)
@@ -219,7 +219,7 @@ internal fun DocReadingSheet(onClose: () -> Unit, onTurnedOn: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(stringResource(R.string.doc_privacy_kicker), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = scheme.onSurfaceVariant)
-            Text(stringResource(R.string.doc_privacy_title), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.doc_privacy_title), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             Group {
                 FactRow(EuriseIcons.pdf(), stringResource(R.string.doc_privacy_what), stringResource(R.string.doc_privacy_what_text)) {}
                 HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.5f))

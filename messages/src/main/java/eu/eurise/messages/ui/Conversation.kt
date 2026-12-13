@@ -270,7 +270,7 @@ internal fun ConversationScreen(threadId: Long, addresses: List<String>, draft: 
             stringResource(R.string.ms_tomorrow_9) to today.plusDays(1).atTime(9, 0),
         )
         Column(Modifier.navigationBarsPadding().padding(start = 18.dp, end = 18.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.ms_schedule), fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.ms_schedule), fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
             options.forEach { (label, at) ->
                 Text(label + " · " + at.format(DateTimeFormatter.ofPattern("EEE d, HH:mm", Locale.ITALIAN)), fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.fillMaxWidth().satin(RoundedCornerShape(14.dp))

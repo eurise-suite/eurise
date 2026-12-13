@@ -1,5 +1,7 @@
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -132,7 +134,7 @@ internal fun ExpensesPane(model: ChatModel, actions: ChatActions, roomId: String
                 }
             }
             item {
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp), 4.dp).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.se_mail_title), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     if (mailPeople.isNotEmpty()) Text(mailPeople.joinToString(", ") { eu.eurise.core.insieme.Scheda.mailAddress(it).orEmpty() }, fontSize = 12.sp,
                         color = scheme.onSurfaceVariant)
@@ -159,7 +161,7 @@ internal fun ExpensesPane(model: ChatModel, actions: ChatActions, roomId: String
                 Text(stringResource(R.string.ex_empty), fontSize = 13.5.sp, lineHeight = 19.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(4.dp))
             }
             items(expenses, key = { it.id }) { e ->
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp), 4.dp).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(EuriseIcons.euro(2.2f), null, tint = scheme.primary, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
@@ -332,7 +334,7 @@ internal fun ExpenseBubble(model: ChatModel, e: Event, mine: Boolean) {
     val x = json?.let { Expenses.expense(it, e.time) }
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
         Row(
-            Modifier.width(260.dp).clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(12.dp),
+            Modifier.width(260.dp).satin(RoundedCornerShape(16.dp), 4.dp).padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(34.dp).clip(CircleShape).background(scheme.primary.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {

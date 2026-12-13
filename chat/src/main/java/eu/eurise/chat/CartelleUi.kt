@@ -2,6 +2,8 @@
 
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -116,13 +118,13 @@ internal fun FolderEditSheet(model: ChatModel, actions: ChatActions, folderId: S
     Sheet(onClose) {
         Text(stringResource(if (existing == null) R.string.cr_new else R.string.cr_edit), fontSize = 20.sp, fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(horizontal = 4.dp))
-        Box(Modifier.fillMaxWidth().heightIn(min = 46.dp).clip(RoundedCornerShape(23.dp)).background(scheme.surface).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 46.dp).satin(RoundedCornerShape(23.dp), 4.dp).padding(horizontal = 16.dp, vertical = 12.dp)) {
             if (name.isEmpty()) Text(stringResource(R.string.cr_name_hint), fontSize = 15.sp, color = scheme.onSurfaceVariant)
             BasicTextField(value = name, onValueChange = { name = it.take(Cartelle.MAX_NAME) }, singleLine = true,
                 textStyle = TextStyle(fontSize = 15.sp, color = scheme.onSurface), cursorBrush = SolidColor(scheme.primary), modifier = Modifier.fillMaxWidth())
         }
         Text(stringResource(R.string.cr_pick_chats), fontSize = 12.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
-        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 300.dp).clip(RoundedCornerShape(16.dp)).background(scheme.surface)) {
+        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 300.dp).satin(RoundedCornerShape(16.dp), 4.dp)) {
             items(model.rooms.filter { !it.invite && it.id != model.selfRoom }, key = { it.id }) { r ->
                 val on = r.id in picked
                 Row(

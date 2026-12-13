@@ -54,7 +54,7 @@ internal fun ConflictSheet(conflict: ConflictUi, onChoose: (MergeChoice) -> Unit
         ) {
             Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row {
-                    Text(stringResource(R.string.notes_conflict_title), fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.notes_conflict_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     if (conflict.total > 1) {
                         Text(
                             stringResource(R.string.notes_conflict_step, conflict.step + 1, conflict.total),

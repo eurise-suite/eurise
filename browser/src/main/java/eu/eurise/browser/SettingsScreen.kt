@@ -163,7 +163,7 @@ private fun SettingsList(model: BrowserModel, onSection: (SettingsSection) -> Un
     val scheme = MaterialTheme.colorScheme
     var query by remember { mutableStateOf("") }
     Row(
-        Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(20.dp)).background(scheme.surface).padding(horizontal = 14.dp),
+        Modifier.fillMaxWidth().height(40.dp).satin(RoundedCornerShape(20.dp), 4.dp).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(EuriseIcons.search(2.3f), null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
@@ -369,7 +369,7 @@ private fun SyncPage(model: BrowserModel, actions: BrowserActions, onImport: () 
         LinkRow(EuriseIcons.monitor(1.9f), stringResource(R.string.brw_sync_pair), stringResource(R.string.brw_sync_pair_sub)) { actions.openPonte() }
     }
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(horizontal = 14.dp, vertical = 11.dp),
+        Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp), 4.dp).padding(horizontal = 14.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PrivacyMeter(9)
@@ -659,7 +659,7 @@ private fun ExtensionsPage(onOpenUrl: (String) -> Unit) {
     LaunchedEffect(Unit) { Extensions.refresh() }
     Text(stringResource(R.string.brw_ext_intro), fontSize = 13.sp, lineHeight = 19.sp, color = scheme.onSurfaceVariant)
     Row(
-        Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(23.dp)).background(scheme.surface).padding(horizontal = 14.dp),
+        Modifier.fillMaxWidth().height(46.dp).satin(RoundedCornerShape(23.dp), 4.dp).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(EuriseIcons.search(2.2f), null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(17.dp))

@@ -171,12 +171,12 @@ fun FolderOverlay(
                     if (renaming) {
                         BasicTextField(
                             value = name, onValueChange = { name = it.take(24) }, singleLine = true,
-                            textStyle = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface),
+                            textStyle = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface),
                             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                             modifier = Modifier.fillMaxWidth(),
                         )
                     } else {
-                        Text(folder.name, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Text(folder.name, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
                 Text(
@@ -253,7 +253,7 @@ fun AppPicker(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
         ) {
             Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(title, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 Text(
                     stringResource(R.string.card_done), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onDone(apps.filter { it.key in chosen }) }.padding(6.dp),

@@ -42,7 +42,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import eu.eurise.core.designsystem.component.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -108,7 +108,7 @@ import kotlinx.coroutines.withContext
 internal fun DiaryPicker(diaries: List<Diary>, onClose: () -> Unit, onNew: () -> Unit, onChoose: (Long) -> Unit) {
     ModalBottomSheet(onDismissRequest = onClose) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.diary_choose), fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 20.dp))
+            Text(stringResource(R.string.diary_choose), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 20.dp))
             Card {
                 ToolRow(EuriseIcons.plus(), stringResource(R.string.diary_new), null, onNew)
                 diaries.forEach { d ->
@@ -449,9 +449,9 @@ private fun SecureSetup(onCreate: (String) -> Unit) {
 @Composable
 private fun RecoveryCode(code: String, onDone: () -> Unit) {
     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(stringResource(R.string.secure_code_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.secure_code_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.secure_code_message), fontSize = 15.sp, lineHeight = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        SelectionContainer { Text(code, fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
+        SelectionContainer { Text(code, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, lineHeight = 30.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
         Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.secure_code_done)) }
     }
 }

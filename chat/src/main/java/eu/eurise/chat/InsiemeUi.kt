@@ -2,6 +2,8 @@
 
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -123,7 +125,7 @@ internal fun ProposeSheet(model: ChatModel, actions: ChatActions, roomId: String
                 }
             }
         }
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SmallField(title, stringResource(R.string.as_what)) { title = it.take(100) }
             SmallField(note, stringResource(R.string.as_note_hint)) { note = it.take(200) }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf(30, 60, 120).forEach { d -> Chip(model.durationLabel(d), duration == d) { duration = d } } }
@@ -270,7 +272,7 @@ internal fun MeetingPane(model: ChatModel, actions: ChatActions, roomId: String)
                 Disponibilita.label(s.at, ZoneId.systemDefault())), fontSize = 11.5.sp, color = scheme.onSurfaceVariant)
         }
         SmallField(title, stringResource(R.string.ri_title_hint)) { title = it.take(80) }
-        Box(Modifier.fillMaxWidth().heightIn(min = 220.dp).clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(14.dp)) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 220.dp).satin(RoundedCornerShape(16.dp), 4.dp).padding(14.dp)) {
             if (text.isEmpty()) Text(stringResource(R.string.ri_hint), fontSize = 14.sp, lineHeight = 20.sp, color = scheme.onSurfaceVariant)
             BasicTextField(value = text, onValueChange = { text = it.take(8000) }, textStyle = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, color = scheme.onSurface),
                 cursorBrush = SolidColor(scheme.primary), modifier = Modifier.fillMaxWidth())
@@ -343,7 +345,7 @@ internal fun TeamPane(model: ChatModel, actions: ChatActions, roomId: String) {
     val fileFailed = stringResource(R.string.ch_file_failed)
     val zone = ZoneId.systemDefault()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp), 4.dp).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.tm_folder), fontSize = 13.sp, fontWeight = FontWeight.Bold)
             if (folder != null && editing == null) {
                 Text(folder, fontSize = 12.5.sp, color = scheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -368,7 +370,7 @@ internal fun TeamPane(model: ChatModel, actions: ChatActions, roomId: String) {
         Text(stringResource(R.string.tm_who), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             model.members[roomId].orEmpty().forEach { u -> Text(if (u == me) stringResource(R.string.fa_you) else personLabel(model, u), fontSize = 12.5.sp,
-                modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(scheme.surface).padding(horizontal = 10.dp, vertical = 5.dp)) }
+                modifier = Modifier.satin(RoundedCornerShape(12.dp), 4.dp).padding(horizontal = 10.dp, vertical = 5.dp)) }
         }
         // Le ferie della squadra (tavola LavStato).
         TeamHolidays(model, roomId)

@@ -70,7 +70,7 @@ fun EngineSheet(
             Text(stringResource(R.string.engine_once), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Green)
             Text(
                 stringResource(if (state == EngineState.Ready) R.string.engine_ready_title else R.string.engine_title),
-                fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 27.sp,
+                fontSize = 21.sp, fontWeight = FontWeight.SemiBold, lineHeight = 27.sp,
             )
             if (state != EngineState.Ready) {
                 Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(horizontal = 14.dp)) {

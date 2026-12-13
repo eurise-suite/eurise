@@ -195,7 +195,7 @@ private fun Access(model: ChatModel, actions: ChatActions) {
     ) {
         // Si sta aggiungendo il secondo account: si può tornare al primo.
         if (other != null) Row(
-            Modifier.padding(top = 12.dp).clip(RoundedCornerShape(20.dp)).background(scheme.surface)
+            Modifier.padding(top = 12.dp).satin(RoundedCornerShape(20.dp), 4.dp)
                 .clickable(role = Role.Button) { model.switchTo(model.account.other) }.padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -490,7 +490,7 @@ private fun AccountsPanel(model: ChatModel, onOffHours: () -> Unit = {}, onClose
     Account.entries.forEach { a ->
         val s = if (a == model.account) model.session else model.otherSession
         if (s != null) Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface)
+            Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp), 4.dp)
                 .clickable(enabled = a != model.account, role = Role.Button) { onClose(); model.switchTo(a) }.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -518,7 +518,7 @@ private fun AccountsPanel(model: ChatModel, onOffHours: () -> Unit = {}, onClose
     }
     // Per chi vede poco (tavola ChatVocali): la voce del telefono legge i messaggi che arrivano. Nulla esce dal telefono.
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(12.dp),
+        Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp), 4.dp).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -531,7 +531,7 @@ private fun AccountsPanel(model: ChatModel, onOffHours: () -> Unit = {}, onClose
     }
     // Il tuo orario di lavoro alle persone con cui scrivi (tavola ChatQuandoLavora): solo l'account di lavoro, spento di base.
     if (model.account == Account.Work) Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(12.dp),
+        Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp), 4.dp).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -935,7 +935,7 @@ private fun Conversation(model: ChatModel, actions: ChatActions, roomId: String,
             ) {
                 // Tocco: un file; pressione lunga: un sondaggio (tavola ChatBasi). Non dentro una discussione.
                 if (thread == null) Box(
-                    Modifier.size(46.dp).clip(CircleShape).background(scheme.surface).combinedClickable(
+                    Modifier.size(46.dp).satin(CircleShape, 3.dp).combinedClickable(
                         role = Role.Button,
                         onLongClick = { if (bussola == null) moreSheet = true },
                         onLongClickLabel = pollLabel,
@@ -953,7 +953,7 @@ private fun Conversation(model: ChatModel, actions: ChatActions, roomId: String,
                 val micShown = draft.isBlank() && editing == null && bussola == null && thread == null
                 val rec = recording
                 if (rec != null) RecordingStrip(rec, cancelling, Modifier.weight(1f))
-                else Box(Modifier.weight(1f).heightIn(min = 46.dp).clip(RoundedCornerShape(23.dp)).background(scheme.surface).padding(horizontal = 16.dp, vertical = 12.dp)) {
+                else Box(Modifier.weight(1f).heightIn(min = 46.dp).satin(RoundedCornerShape(23.dp), 4.dp).padding(horizontal = 16.dp, vertical = 12.dp)) {
                     if (draft.isEmpty()) Text(stringResource(when {
                         editing != null -> R.string.ba_edit_hint
                         thread != null -> R.string.th_write
@@ -1249,7 +1249,7 @@ private fun AccountsPill(model: ChatModel) {
     val label = stringResource(R.string.ch_show_pill)
     Box {
         Row(
-            Modifier.padding(top = 4.dp).height(32.dp).clip(RoundedCornerShape(16.dp)).background(scheme.surfaceContainerHigh)
+            Modifier.padding(top = 4.dp).height(32.dp).satin(RoundedCornerShape(16.dp), 4.dp)
                 .clickable(role = Role.Button) { menu = true }.semantics { contentDescription = label }.padding(start = 6.dp, end = 10.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {

@@ -791,7 +791,7 @@ private fun PermissionScreen(onAllow: () -> Unit) {
     ) {
         Icon(EuriseIcons.camera(), null, tint = Accent, modifier = Modifier.size(48.dp))
         Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.permission_title), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.permission_title), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(8.dp))
         Text(stringResource(R.string.permission_text), color = Soft, fontSize = 14.sp)
         Spacer(Modifier.height(20.dp))

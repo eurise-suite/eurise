@@ -285,7 +285,7 @@ internal fun VoicePlaceSheet(current: VoicePlace, onChoose: (VoicePlace) -> Unit
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(stringResource(R.string.notes_voice_where_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.notes_voice_where_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             Text(stringResource(R.string.notes_voice_where_text), fontSize = 14.sp, lineHeight = 20.sp, color = scheme.onSurfaceVariant)
             listOf(VoicePlace.Phone, VoicePlace.App, VoicePlace.Cloud).forEach { place ->
                 val enabled = place != VoicePlace.Cloud || cloud != null

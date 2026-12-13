@@ -1,5 +1,7 @@
 package eu.eurise.postazione.ui
 
+import androidx.compose.foundation.isSystemInDarkTheme
+
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
@@ -36,7 +38,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import eu.eurise.core.designsystem.component.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -144,7 +146,7 @@ fun Cassetto(
                 Text(
                     titoloScelta
                         ?: if (ovunque) stringResource(R.string.cerca_ovunque) else if (rapido) stringResource(R.string.rapido_titolo) else stringResource(R.string.cassetto_titolo, tutte.size),
-                    color = col.inchiostro, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
+                    color = col.inchiostro, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f),
                 )
                 Icon(EuriseIcons.gear(), stringResource(R.string.impostazioni), Modifier.size(44.dp).clickable { onImpostazioni() }.padding(11.dp), tint = col.sotto)
                 Icon(EuriseIcons.close(), stringResource(R.string.chiudi), Modifier.size(44.dp).clickable { onChiudi() }.padding(11.dp), tint = col.sotto)

@@ -30,7 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import eu.eurise.core.designsystem.component.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -190,7 +190,7 @@ internal fun DestinationSheet(model: CameraModel, onDismiss: () -> Unit) {
     var naming by remember { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.background) {
         Column(Modifier.navigationBarsPadding().padding(start = 18.dp, end = 18.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.dest_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.dest_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             Column(Modifier.satin(RoundedCornerShape(18.dp))) {
                 DestRow(stringResource(R.string.dest_roll), stringResource(R.string.dest_roll_sub), null, state, model, onDismiss)
                 // «Private» (6 dicembre 2026): cifrate nella cartella protetta della Galleria, mai nel Rullino.

@@ -28,7 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -123,7 +123,7 @@ private fun BigButton(label: String, filled: Boolean, modifier: Modifier, onClic
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = if (filled) Color(0xFF0E1420) else Color(0xFFF1EEE8))
+        Text(label, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = if (filled) Color(0xFF0E1420) else Color(0xFFF1EEE8))
     }
 }
 

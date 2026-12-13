@@ -218,7 +218,7 @@ internal fun ScanEditor(
             }
         }
         if (pages.size > 1) Row(
-            Modifier.padding(start = 16.dp, end = 12.dp, top = 6.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(scheme.surfaceContainerHigh).padding(3.dp),
+            Modifier.padding(start = 16.dp, end = 12.dp, top = 6.dp).fillMaxWidth().satin(RoundedCornerShape(14.dp), 4.dp).padding(3.dp),
         ) {
             listOf(false to R.string.ed_one, true to R.string.ed_all).forEach { (value, label) ->
                 val on = all == value

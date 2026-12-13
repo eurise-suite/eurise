@@ -77,7 +77,7 @@ internal fun SimpleHome(model: ChatModel, actions: ChatActions) {
         if (rooms.isEmpty()) Text(stringResource(R.string.sm_empty), fontSize = 18.sp, color = scheme.onSurfaceVariant)
         rooms.forEach { r -> BigPerson(r) { model.open(r.id) } }
         Row(
-            Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(22.dp)).background(scheme.surface)
+            Modifier.fillMaxWidth().height(64.dp).satin(RoundedCornerShape(22.dp), 4.dp)
                 .clickable(enabled = rooms.isNotEmpty(), role = Role.Button) { if (rooms.size == 1) model.open(rooms[0].id) else voicePick = true },
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
         ) {
@@ -115,12 +115,12 @@ private fun BigPerson(r: Room, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val tint = tintFor(r.id)
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 96.dp).clip(RoundedCornerShape(22.dp)).background(scheme.surface)
+        Modifier.fillMaxWidth().heightIn(min = 96.dp).satin(RoundedCornerShape(22.dp), 4.dp)
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(64.dp).clip(CircleShape).background(tint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-            Text(initials(r.name), fontSize = 23.sp, fontWeight = FontWeight.Bold, color = tint)
+            Text(initials(r.name), fontSize = 23.sp, fontWeight = FontWeight.SemiBold, color = tint)
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -156,7 +156,7 @@ private fun HelpSheet(model: ChatModel, actions: ChatActions, onClose: () -> Uni
         Row(
             Modifier.fillMaxWidth().height(64.dp).satin(RoundedCornerShape(22.dp), 4.dp).clickable(role = Role.Button, onClick = onClose),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
-        ) { Text(stringResource(R.string.sm_help_no), fontSize = 20.sp, fontWeight = FontWeight.Bold) }
+        ) { Text(stringResource(R.string.sm_help_no), fontSize = 20.sp, fontWeight = FontWeight.SemiBold) }
     }
 }
 
@@ -168,13 +168,13 @@ internal fun SimpleSetupSheet(model: ChatModel, onClose: () -> Unit) {
     Sheet(onClose) {
         Text(stringResource(R.string.sm_menu), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
         Text(stringResource(R.string.sm_setup_explain), fontSize = 12.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
-        Box(Modifier.fillMaxWidth().heightIn(min = 46.dp).clip(RoundedCornerShape(23.dp)).background(scheme.surface).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 46.dp).satin(RoundedCornerShape(23.dp), 4.dp).padding(horizontal = 16.dp, vertical = 12.dp)) {
             if (c.name.isEmpty()) Text(stringResource(R.string.sm_name_hint), fontSize = 15.sp, color = scheme.onSurfaceVariant)
             BasicTextField(value = c.name, onValueChange = { c = c.copy(name = it.take(24)) }, singleLine = true,
                 textStyle = TextStyle(fontSize = 15.sp, color = scheme.onSurface), cursorBrush = SolidColor(scheme.primary), modifier = Modifier.fillMaxWidth())
         }
         Text(stringResource(R.string.sm_pick, Semplice.MAX), fontSize = 12.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
-        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 260.dp).clip(RoundedCornerShape(16.dp)).background(scheme.surface)) {
+        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 260.dp).satin(RoundedCornerShape(16.dp), 4.dp)) {
             items(model.rooms.filter { !it.invite && it.id != model.selfRoom }, key = { it.id }) { r ->
                 val on = r.id in c.rooms
                 Row(
@@ -192,7 +192,7 @@ internal fun SimpleSetupSheet(model: ChatModel, onClose: () -> Unit) {
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(horizontal = 14.dp, vertical = 8.dp),
+        Row(Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp), 4.dp).padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.sm_on), fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Switch(checked = c.on, onCheckedChange = { c = c.copy(on = it) }, enabled = c.rooms.isNotEmpty())

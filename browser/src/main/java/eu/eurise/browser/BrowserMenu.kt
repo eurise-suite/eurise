@@ -1,5 +1,7 @@
 package eu.eurise.browser
 
+import eu.eurise.core.designsystem.component.satin
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -187,7 +189,7 @@ internal fun MenuSheet(
                             .alpha(if (enabled) 1f else 0.4f).padding(vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(scheme.surface), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(46.dp).satin(RoundedCornerShape(15.dp), 4.dp), contentAlignment = Alignment.Center) {
                             Icon(item.icon(), null, tint = scheme.primary, modifier = Modifier.size(20.dp))
                         }
                         Spacer(Modifier.height(4.dp))
@@ -199,7 +201,7 @@ internal fun MenuSheet(
             }
         }
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(scheme.surface).padding(horizontal = 12.dp, vertical = 10.dp),
+            Modifier.fillMaxWidth().satin(RoundedCornerShape(14.dp), 4.dp).padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val on = tab?.protectionOn != false
@@ -218,7 +220,7 @@ internal fun MenuSheet(
             Chip(stringResource(R.string.brw_this_site), onClick = onProtection)
         }
         Row(
-            Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(23.dp)).background(scheme.surface)
+            Modifier.fillMaxWidth().height(46.dp).satin(RoundedCornerShape(23.dp), 4.dp)
                 .clickable(role = Role.Button, onClick = onSettings),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
         ) {
@@ -265,7 +267,7 @@ internal fun FindBar(tab: Tab, onClose: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(22.dp)).background(scheme.surface).padding(horizontal = 14.dp),
+            Modifier.weight(1f).height(44.dp).satin(RoundedCornerShape(22.dp), 4.dp).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
@@ -299,7 +301,7 @@ internal fun HistorySheet(model: BrowserModel, onOpen: (String) -> Unit, onClose
     BottomSheet(onClose = onClose) {
         Text(stringResource(R.string.brw_history), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         Row(
-            Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(20.dp)).background(scheme.surface).padding(horizontal = 14.dp),
+            Modifier.fillMaxWidth().height(40.dp).satin(RoundedCornerShape(20.dp), 4.dp).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(EuriseIcons.search(2.3f), null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(16.dp))

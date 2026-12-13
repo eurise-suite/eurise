@@ -1,5 +1,7 @@
 package eu.eurise.feature.ponte
 
+import eu.eurise.core.designsystem.component.satin
+
 import eu.eurise.core.designsystem.component.ground
 import android.Manifest
 import android.content.Intent
@@ -171,7 +173,7 @@ class PonteActivity : ComponentActivity() {
                     }
                 }
                 Section(stringResource(R.string.ponte_computers))
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(horizontal = 14.dp, vertical = 4.dp)) {
+                Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(horizontal = 14.dp, vertical = 4.dp)) {
                     if (computers.isEmpty()) Text(stringResource(R.string.ponte_none), fontSize = 13.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 10.dp))
                     computers.forEachIndexed { i, c ->
                         if (i > 0) HorizontalDivider(color = scheme.onSurface.copy(alpha = 0.07f))
@@ -189,14 +191,14 @@ class PonteActivity : ComponentActivity() {
                 }
                 Receive(enabled = computers.isNotEmpty())
                 Section(stringResource(R.string.ponte_flows))
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(horizontal = 14.dp, vertical = 4.dp)) {
+                Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(horizontal = 14.dp, vertical = 4.dp)) {
                     Flow(EuriseIcons.browser(2f), R.string.ponte_flow_handoff, R.string.ponte_flow_handoff_sub, Kind.Handoff)
                     Flow(EuriseIcons.copy(2f), R.string.ponte_flow_clip, R.string.ponte_flow_clip_sub, Kind.Clipboard)
                     Flow(EuriseIcons.mic(2f), R.string.ponte_flow_dict, R.string.ponte_flow_dict_sub, Kind.Dictation)
                     Flow(EuriseIcons.bell(2f), R.string.ponte_flow_notify, R.string.ponte_flow_notify_sub, Kind.Notify)
                     Flow(EuriseIcons.today(2f), R.string.ponte_flow_today, R.string.ponte_flow_today_sub, Kind.Today, explain = R.string.ponte_today_explain)
                 }
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp), 4.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(stringResource(R.string.ponte_how_home), fontSize = 12.5.sp)
                     Text(stringResource(R.string.ponte_how_away), fontSize = 12.5.sp, color = scheme.onSurfaceVariant)
                 }
@@ -232,7 +234,7 @@ class PonteActivity : ComponentActivity() {
             if (Build.VERSION.SDK_INT >= 33) notifications.launch(Manifest.permission.POST_NOTIFICATIONS) else PonteLink.start(applicationContext)
         }
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(horizontal = 14.dp, vertical = 10.dp),
+            Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(EuriseIcons.work(2f), null, tint = scheme.primary, modifier = Modifier.size(20.dp))

@@ -436,7 +436,7 @@ fun PeopleSheet(
                 Modifier.align(Alignment.CenterHorizontally).width(36.dp).height(4.dp)
                     .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), RoundedCornerShape(2.dp)),
             )
-            Text(title, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 12.dp))
+            Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(vertical = 12.dp))
             if (needsPermission) {
                 Text(
                     stringResource(R.string.people_grant), fontSize = 13.sp, lineHeight = 17.sp,

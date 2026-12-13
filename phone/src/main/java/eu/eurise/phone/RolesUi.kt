@@ -2,6 +2,8 @@
 
 package eu.eurise.phone
 
+import eu.eurise.core.designsystem.component.satin
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,7 +51,7 @@ internal fun RoleSection(key: String, name: String, addresses: List<String>) {
         Roles.set(context, key, name, role, level, addresses)
         person = Roles.load(context).firstOrNull { it.key == key }
     }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(RoundedCornerShape(18.dp)).background(scheme.surfaceContainer).padding(14.dp),
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).satin(RoundedCornerShape(18.dp), 4.dp).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(eu.eurise.core.insieme.R.string.ins_roles_title), fontSize = 15.sp, fontWeight = FontWeight.Bold)
         Text(stringResource(eu.eurise.core.insieme.R.string.ins_roles_note), fontSize = 12.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant)

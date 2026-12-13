@@ -114,7 +114,7 @@ fun BussolaBar(model: ChatModel, actions: ChatActions, roomId: String, role: Cha
 private fun BigAction(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Column(
-        modifier.heightIn(min = 64.dp).clip(RoundedCornerShape(16.dp)).background(scheme.surface).clickable(role = Role.Button, onClick = onClick)
+        modifier.heightIn(min = 64.dp).satin(RoundedCornerShape(16.dp), 4.dp).clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
@@ -194,7 +194,7 @@ fun BussolaBubble(model: ChatModel, actions: ChatActions, roomId: String, e: Eve
     }
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
         Column(
-            Modifier.widthIn(max = 320.dp).clip(RoundedCornerShape(18.dp)).background(scheme.surface)
+            Modifier.widthIn(max = 320.dp).satin(RoundedCornerShape(18.dp), 4.dp)
                 .then(if (mine) Modifier.border(1.5.dp, petrol().copy(alpha = 0.6f), RoundedCornerShape(18.dp)) else Modifier)
                 .padding(horizontal = 13.dp, vertical = 10.dp),
         ) {
@@ -442,7 +442,7 @@ private fun PrescriptionsSheet(model: ChatModel, actions: ChatActions, roomId: S
             requests.take(30).forEach { (item, r) ->
                 val (status, at) = Bussola.statusOf(item.eventId, items, studio)
                 val shown = Bussola.prescription(status, at, now)
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(scheme.surface).padding(12.dp)) {
+                Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(14.dp), 4.dp).padding(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(r.drugs.joinToString(", "), fontSize = 14.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                         Spacer(Modifier.width(8.dp))

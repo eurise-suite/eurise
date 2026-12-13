@@ -1,5 +1,7 @@
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 
 import android.content.Intent
 import android.net.Uri
@@ -276,7 +278,7 @@ private fun StudioHome(model: ChatModel, actions: ChatActions, state: StudioStat
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Channel.entries.forEach { c ->
                             Column(
-                                Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(scheme.surface).padding(10.dp),
+                                Modifier.weight(1f).satin(RoundedCornerShape(14.dp), 4.dp).padding(10.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 Icon(channelIcon(c), null, tint = scheme.primary, modifier = Modifier.size(18.dp))

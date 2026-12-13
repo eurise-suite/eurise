@@ -77,7 +77,7 @@ internal fun DownloadCard(
         else -> stringResource(R.string.brw_dl_progress_unknown, Formatter.formatShortFileSize(context, state.written))
     }
     Column(
-        modifier.fillMaxWidth().shadow(10.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)).background(scheme.surface)
+        modifier.fillMaxWidth().shadow(10.dp, RoundedCornerShape(20.dp)).satin(RoundedCornerShape(20.dp), 4.dp)
             .clickable(enabled = done, role = Role.Button, onClick = onOpen).padding(start = 14.dp, end = 8.dp, top = 12.dp, bottom = 10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

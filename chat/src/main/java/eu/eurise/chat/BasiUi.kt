@@ -1,5 +1,7 @@
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -145,7 +147,7 @@ internal fun PinnedBar(model: ChatModel, roomId: String, onJump: (String) -> Uni
     val e = events.firstOrNull { it.id == id }
     val scheme = MaterialTheme.colorScheme
     Row(
-        Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(scheme.surface)
+        Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().satin(RoundedCornerShape(12.dp), 4.dp)
             .clickable(role = Role.Button) { onJump(id); if (ids.size > 1) index = (index + 1) % ids.size }.padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -163,7 +165,7 @@ internal fun PinnedBar(model: ChatModel, roomId: String, onJump: (String) -> Uni
 internal fun ComposerContext(title: String, text: String, onClose: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp).clip(RoundedCornerShape(12.dp)).background(scheme.surface)
+        Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp).satin(RoundedCornerShape(12.dp), 4.dp)
             .padding(start = 0.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -345,7 +347,7 @@ internal fun PollBubble(model: ChatModel, actions: ChatActions, roomId: String, 
     val showResults = poll.disclosed || t.ended
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
         Column(
-            Modifier.widthIn(max = 320.dp).fillMaxWidth(0.88f).clip(RoundedCornerShape(16.dp)).background(scheme.surface)
+            Modifier.widthIn(max = 320.dp).fillMaxWidth(0.88f).satin(RoundedCornerShape(16.dp), 4.dp)
                 .longPress(onLong).padding(horizontal = 12.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -426,7 +428,7 @@ internal fun PollSheet(model: ChatModel, actions: ChatActions, roomId: String, o
 @Composable
 private fun Field(value: String, hint: String, onChange: (String) -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    Box(Modifier.fillMaxWidth().heightIn(min = 46.dp).clip(RoundedCornerShape(14.dp)).background(scheme.surface).padding(horizontal = 14.dp, vertical = 12.dp)) {
+    Box(Modifier.fillMaxWidth().heightIn(min = 46.dp).satin(RoundedCornerShape(14.dp), 4.dp).padding(horizontal = 14.dp, vertical = 12.dp)) {
         if (value.isEmpty()) Text(hint, fontSize = 15.sp, color = scheme.onSurfaceVariant)
         BasicTextField(value = value, onValueChange = onChange, singleLine = true, textStyle = TextStyle(fontSize = 15.sp, color = scheme.onSurface),
             cursorBrush = SolidColor(scheme.primary), modifier = Modifier.fillMaxWidth())

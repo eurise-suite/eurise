@@ -2,6 +2,8 @@
 
 package eu.eurise.mail
 
+import eu.eurise.core.designsystem.component.satin
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -154,7 +156,7 @@ internal fun MailCardsList(model: MailModel, actions: MailActions, onClose: () -
         val list = model.cards.filter { !it.closed }.sortedByDescending { it.sentAt }
         if (list.isEmpty()) Text(stringResource(R.string.ml_cd_empty), fontSize = 13.sp, color = scheme.onSurfaceVariant)
         list.take(40).forEach { s ->
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp), 4.dp).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("[" + w.tag(s.card.kind) + "] " + s.card.title, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 if (s.card.origin.startsWith("chat:")) Text(stringResource(R.string.ml_cd_from_chat), fontSize = 11.5.sp, color = scheme.onSurfaceVariant)
                 if (Scheda.choosing(s.card.kind)) {
@@ -204,7 +206,7 @@ internal fun MailRolesList(model: MailModel, actions: MailActions, onClose: () -
         Text(stringResource(eu.eurise.core.insieme.R.string.ins_roles_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         Text(stringResource(eu.eurise.core.insieme.R.string.ins_roles_note), fontSize = 12.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant)
         people.forEach { (addr, name) ->
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(scheme.surface).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(14.dp), 4.dp).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(name, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
                 Text(addr, fontSize = 11.5.sp, color = scheme.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -270,7 +272,7 @@ internal fun EventComposer(model: MailModel, actions: MailActions, chosen: eu.eu
             items!!.isEmpty() -> Text(stringResource(R.string.ml_cd_no_events), fontSize = 12.5.sp, color = scheme.onSurfaceVariant)
             else -> items!!.forEach { x ->
                 Text(x.title.ifBlank { "—" } + " · " + eu.eurise.core.insieme.Disponibilita.range(x.start, x.end, zone), fontSize = 13.sp,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(scheme.surface)
+                    modifier = Modifier.fillMaxWidth().satin(RoundedCornerShape(10.dp), 4.dp)
                         .clickable(role = androidx.compose.ui.semantics.Role.Button) { onChoose(x) }.padding(10.dp))
             }
         }
@@ -384,7 +386,7 @@ internal fun AbsenceCard() {
     val fmt = java.time.format.DateTimeFormatter.ofPattern("d MMMM", java.util.Locale.getDefault())
     fun day(s: String): java.time.LocalDate? = Regex("^(\\d{1,2})/(\\d{1,2})(?:/(\\d{4}))?$").matchEntire(s.trim())?.let { m ->
         runCatching { java.time.LocalDate.of(m.groupValues[3].toIntOrNull() ?: java.time.LocalDate.now().year, m.groupValues[2].toInt(), m.groupValues[1].toInt()) }.getOrNull() }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.ml_ab_title), fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
         val s = st
         if (s != null && s.to >= java.time.LocalDate.now().toEpochDay()) {

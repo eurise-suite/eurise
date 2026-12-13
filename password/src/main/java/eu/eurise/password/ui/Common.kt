@@ -46,7 +46,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import eu.eurise.core.designsystem.component.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -237,7 +237,7 @@ internal fun FieldRow(label: String, value: String, hidden: Boolean = false, end
             Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
             if (hidden) {
                 val mask = stringResource(R.string.pwd_hidden)
-                Text("••••••••••••••••", fontSize = 18.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, modifier = Modifier.semantics { contentDescription = mask })
+                Text("••••••••••••••••", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp, modifier = Modifier.semantics { contentDescription = mask })
             } else {
                 Text(value, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             }

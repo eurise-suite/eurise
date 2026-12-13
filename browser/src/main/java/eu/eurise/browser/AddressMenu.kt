@@ -1,5 +1,7 @@
 package eu.eurise.browser
 
+import eu.eurise.core.designsystem.component.satin
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -72,7 +74,7 @@ internal fun FloatingCard(onClose: () -> Unit, content: @Composable ColumnScope.
     ) {
         Column(
             Modifier.navigationBarsPadding().padding(start = 10.dp, end = 10.dp, bottom = 78.dp).widthIn(max = 560.dp).fillMaxWidth()
-                .shadow(18.dp, RoundedCornerShape(26.dp)).clip(RoundedCornerShape(26.dp)).background(scheme.surface)
+                .shadow(18.dp, RoundedCornerShape(26.dp)).satin(RoundedCornerShape(26.dp), 4.dp)
                 .pointerInput(Unit) { detectTapGestures { } }.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content,

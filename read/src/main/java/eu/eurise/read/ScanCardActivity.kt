@@ -107,7 +107,7 @@ private fun ScanCard(onDone: (CardFields) -> Unit, onCancel: () -> Unit) {
         if (allowed && model) CameraReader(onCard = { card -> found = merge(found, card) })
         Frame()
         Column(Modifier.fillMaxWidth().statusBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.card_title), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.card_title), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             Text(stringResource(R.string.card_hint), color = Color(0xFFC9CDD4), fontSize = 13.5.sp)
         }
         Column(
@@ -131,7 +131,7 @@ private fun ScanCard(onDone: (CardFields) -> Unit, onCancel: () -> Unit) {
                 }
                 else -> {
                     val card = found
-                    Text(card?.number ?: stringResource(R.string.card_searching), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    Text(card?.number ?: stringResource(R.string.card_searching), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                     if (card != null) Text(
                         listOf(card.expiry.ifEmpty { "—/—" }, card.holder.ifEmpty { stringResource(R.string.card_no_holder) }).joinToString(" · "),
                         color = Color(0xFFC9CDD4), fontSize = 13.5.sp,

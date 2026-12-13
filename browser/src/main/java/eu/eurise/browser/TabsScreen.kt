@@ -1,5 +1,7 @@
 package eu.eurise.browser
 
+import eu.eurise.core.designsystem.component.satin
+
 import eu.eurise.core.designsystem.component.ground
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -126,7 +128,7 @@ internal fun TabsScreen(model: BrowserModel, startSearch: Boolean, onOpenTab: ()
                 val focus = remember { FocusRequester() }
                 LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
                 Row(
-                    Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(20.dp)).background(scheme.surface).padding(horizontal = 14.dp),
+                    Modifier.weight(1f).height(40.dp).satin(RoundedCornerShape(20.dp), 4.dp).padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
@@ -178,7 +180,7 @@ internal fun TabsScreen(model: BrowserModel, startSearch: Boolean, onOpenTab: ()
             }
             if (!searching) item(key = "more", span = { GridItemSpan(maxLineSpan) }) {
                 Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(horizontal = 14.dp)) {
+                    Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(horizontal = 14.dp)) {
                         val last = model.sessions.firstOrNull()
                         InfoRow(
                             EuriseIcons.lists(2.2f), stringResource(R.string.brw_sessions),
@@ -420,7 +422,7 @@ private fun CardInitial(host: String, on: Boolean) {
 private fun HeadButton(icon: ImageVector, label: String, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Box(
-        Modifier.size(40.dp).clip(CircleShape).background(scheme.surface).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label },
+        Modifier.size(40.dp).satin(CircleShape, 3.dp).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) { Icon(icon, null, tint = scheme.primary, modifier = Modifier.size(18.dp)) }
 }
@@ -467,7 +469,7 @@ private fun NameSheet(title: String, start: String, action: String, onDone: (Str
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     BottomSheet(onClose = onClose) {
         Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-        Box(Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(23.dp)).background(scheme.surface).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.fillMaxWidth().height(46.dp).satin(RoundedCornerShape(23.dp), 4.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
             BasicTextField(
                 value = name, onValueChange = { name = it }, singleLine = true,
                 textStyle = TextStyle(fontSize = 15.sp, color = scheme.onSurface), cursorBrush = SolidColor(scheme.primary),

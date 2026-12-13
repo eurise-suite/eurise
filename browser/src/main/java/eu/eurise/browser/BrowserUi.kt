@@ -279,7 +279,7 @@ fun BrowserScreen(
                 stringResource(if (t?.secure != false) R.string.brw_secure else R.string.brw_not_secure),
                 fontSize = 13.sp, color = if (t?.secure != false) Safe else Low,
             )
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(EuriseIcons.shield(2f), null, tint = if (t?.protectionOn != false) Safe else Half, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(10.dp))
@@ -566,7 +566,7 @@ private fun AddressEditor(tab: Tab?, model: BrowserModel, onDone: () -> Unit) {
         Modifier.fillMaxWidth().background(scheme.surfaceContainer).navigationBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(22.dp)).background(scheme.surface).padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.weight(1f).height(44.dp).satin(RoundedCornerShape(22.dp), 4.dp).padding(horizontal = 14.dp), contentAlignment = Alignment.CenterStart) {
             if (value.text.isEmpty()) Text(stringResource(R.string.brw_address_hint_engine, model.engine.label), fontSize = 14.sp, color = scheme.onSurfaceVariant)
             BasicTextField(
                 value = value, onValueChange = { value = it }, singleLine = true,

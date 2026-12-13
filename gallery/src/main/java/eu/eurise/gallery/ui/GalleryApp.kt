@@ -582,7 +582,7 @@ private fun PhotosPage(
                 val chosen = visible.filter { it.id in selected }
                 Row(Modifier.padding(start = 4.dp, end = 8.dp).height(56.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { onSelected(emptySet()) }) { Icon(EuriseIcons.close(), stringResource(R.string.close), modifier = Modifier.size(20.dp)) }
-                    Text(pluralStringResource(R.plurals.selected_count, selected.size, selected.size), fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text(pluralStringResource(R.plurals.selected_count, selected.size, selected.size), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     // Incolla modifiche (tavola GalModifiche): quelle copiate nell'editor, su ogni foto scelta, come copie nuove.
                     val context = LocalContext.current
                     val copied = remember(selected.size) { GalleryStore.get(context).copiedEdit() }

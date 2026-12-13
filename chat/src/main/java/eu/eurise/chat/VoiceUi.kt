@@ -2,6 +2,8 @@
 
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.compose.foundation.background
@@ -219,7 +221,7 @@ internal fun RecordingStrip(rec: VoiceRecorder, cancelling: Boolean, modifier: M
     var level by remember(rec) { mutableFloatStateOf(0f) }
     LaunchedEffect(rec) { while (true) { elapsed = rec.elapsedMs; level = rec.level; delay(100) } }
     Row(
-        modifier.heightIn(min = 46.dp).clip(RoundedCornerShape(23.dp)).background(scheme.surface).padding(horizontal = 16.dp),
+        modifier.heightIn(min = 46.dp).satin(RoundedCornerShape(23.dp), 4.dp).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(10.dp).clip(CircleShape).background(if ((elapsed / 500) % 2 == 0L) REC else REC.copy(alpha = 0.35f)))
@@ -241,7 +243,7 @@ internal fun ReadAloudChip(model: ChatModel, e: Event, text: String) {
     val scheme = MaterialTheme.colorScheme
     val speaking = model.voice.speakingId == e.id
     Row(
-        Modifier.padding(start = 4.dp, bottom = 4.dp).height(34.dp).clip(RoundedCornerShape(17.dp)).background(scheme.surface)
+        Modifier.padding(start = 4.dp, bottom = 4.dp).height(34.dp).satin(RoundedCornerShape(17.dp), 4.dp)
             .clickable(role = Role.Button) {
                 if (speaking) model.voice.stopSpeaking()
                 else model.voice.speak(e.id, Voice.spoken(model.nameOf(e.sender), text))

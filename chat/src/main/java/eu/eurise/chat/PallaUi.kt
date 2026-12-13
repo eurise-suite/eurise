@@ -2,6 +2,8 @@
 
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -68,9 +70,9 @@ internal fun PassBallSheet(model: ChatModel, actions: ChatActions, roomId: Strin
     val sent = to?.let { stringResource(R.string.pa_sent, model.nameOf(it.second)) }
     Sheet(onClose) {
         Text("«" + shownText(model, e).take(90) + "…»", fontSize = 12.5.sp, color = scheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(scheme.surface).padding(horizontal = 12.dp, vertical = 10.dp))
+            modifier = Modifier.fillMaxWidth().satin(RoundedCornerShape(14.dp), 4.dp).padding(horizontal = 12.dp, vertical = 10.dp))
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).border(2.dp, scheme.primary, RoundedCornerShape(18.dp)).padding(14.dp),
+            Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).border(2.dp, scheme.primary, RoundedCornerShape(18.dp)).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -127,7 +129,7 @@ internal fun BallBubble(model: ChatModel, actions: ChatActions, roomId: String, 
         ?.let { Palla.status(JSONObject(it.data!!))?.second }
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
         Column(
-            Modifier.widthIn(max = 320.dp).clip(RoundedCornerShape(18.dp)).background(scheme.surface).border(1.5.dp, scheme.primary.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
+            Modifier.widthIn(max = 320.dp).satin(RoundedCornerShape(18.dp), 4.dp).border(1.5.dp, scheme.primary.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
                 .combinedClickable(onClick = {}, onLongClick = onLong).padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {

@@ -121,7 +121,7 @@ fun DocumentsSheet(query: String, files: RecentFilesRepository, onOpenDrive: () 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(EuriseIcons.folder(), null, tint = scheme.primary, modifier = Modifier.size(22.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("«$query»", fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("«$query»", fontSize = 19.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val count = results?.size
                     Text(
                         if (count == null) stringResource(R.string.docs_searching) else stringResource(R.string.docs_count, count),
@@ -152,7 +152,7 @@ fun DocumentsSheet(query: String, files: RecentFilesRepository, onOpenDrive: () 
                 Text(stringResource(R.string.docs_none), fontSize = 14.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp))
             } else {
                 LazyColumn(
-                    Modifier.fillMaxWidth().heightIn(max = 420.dp).clip(RoundedCornerShape(18.dp)).background(scheme.surface),
+                    Modifier.fillMaxWidth().heightIn(max = 420.dp).satin(RoundedCornerShape(18.dp), 4.dp),
                 ) {
                     items(shown, key = { (it.accountId ?: "phone") + (it.path ?: it.local?.uri.toString()) }) { doc ->
                         Row(

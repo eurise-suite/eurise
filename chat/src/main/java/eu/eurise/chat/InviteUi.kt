@@ -1,5 +1,7 @@
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import eu.eurise.core.designsystem.component.ground
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -92,7 +94,7 @@ internal fun InviteScreen(model: ChatModel, actions: ChatActions) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val tint = tintFor(who.key)
                 Box(Modifier.size(64.dp).clip(CircleShape).background(tint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-                    Text(initials(who.name), fontSize = 23.sp, fontWeight = FontWeight.Bold, color = tint)
+                    Text(initials(who.name), fontSize = 23.sp, fontWeight = FontWeight.SemiBold, color = tint)
                 }
                 Spacer(Modifier.width(14.dp))
                 Column {
@@ -110,7 +112,7 @@ internal fun InviteScreen(model: ChatModel, actions: ChatActions) {
                 return@Column
             }
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(horizontal = 14.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp), 4.dp).padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(stringResource(R.string.inv_title), fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -136,7 +138,7 @@ internal fun InviteScreen(model: ChatModel, actions: ChatActions) {
                 }
             }
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(horizontal = 14.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp), 4.dp).padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(stringResource(R.string.inv_meanwhile), fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -201,7 +203,7 @@ internal fun InviteListScreen(model: ChatModel, actions: ChatActions) {
             if (link != null && candidates.isNotEmpty()) Text(stringResource(R.string.inv_list_note), fontSize = 12.sp, lineHeight = 18.sp, color = scheme.onSurfaceVariant)
             // Le email si scrivono una alla volta (ognuna con il suo destinatario, nessuno vede gli altri).
             if (pendingMail.isNotEmpty()) Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(horizontal = 14.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp), 4.dp).padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(stringResource(R.string.inv_mail_left), fontSize = 14.sp, fontWeight = FontWeight.Bold)

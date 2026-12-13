@@ -850,7 +850,7 @@ private fun Writer(model: MailModel, actions: MailActions, start: Draft, onClose
                 null -> {}
                 else -> CardComposer(cardKind!!, cardDue, { cardDue = it }, cardOptions)
             }
-            Box(Modifier.fillMaxWidth().heightIn(min = 260.dp).clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(14.dp)) {
+            Box(Modifier.fillMaxWidth().heightIn(min = 260.dp).satin(RoundedCornerShape(16.dp), 4.dp).padding(14.dp)) {
                 if (body.isEmpty()) Text(stringResource(R.string.ml_body), fontSize = 15.sp, color = scheme.onSurfaceVariant)
                 BasicTextField(
                     value = body, onValueChange = { body = it },
@@ -1140,7 +1140,7 @@ private fun SearchField(value: String, hint: String, onChange: (String) -> Unit)
 internal fun Field(label: String, value: String, type: KeyboardType, secret: Boolean = false, onChange: (String) -> Unit) {
     val scheme = MaterialTheme.colorScheme
     var shown by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(scheme.surface).padding(horizontal = 14.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(14.dp), 4.dp).padding(horizontal = 14.dp, vertical = 8.dp)) {
         Text(label, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
         Row(verticalAlignment = Alignment.CenterVertically) {
             BasicTextField(

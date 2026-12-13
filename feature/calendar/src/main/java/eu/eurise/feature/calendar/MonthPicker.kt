@@ -66,7 +66,7 @@ internal fun MonthPickerDialog(selected: LocalDate, today: LocalDate, onPick: (L
                 Arrow(false, stringResource(R.string.cal_previous)) { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }
                 Text(
                     shown.format(DateTimeFormatter.ofPattern("LLLL yyyy", Locale.ITALIAN)).replaceFirstChar { it.titlecase(Locale.ITALIAN) },
-                    fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                    fontSize = 18.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
                 Arrow(true, stringResource(R.string.cal_next)) { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }

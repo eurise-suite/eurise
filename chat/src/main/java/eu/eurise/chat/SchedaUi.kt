@@ -2,6 +2,8 @@
 
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -109,7 +111,7 @@ internal fun EntrustSheet(model: ChatModel, actions: ChatActions, roomId: String
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.af_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         }
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SmallField(title, stringResource(R.string.af_what)) { title = it.take(120) }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 people.forEach { p -> Chip(personLabel(model, p.second), !byMail && to == p) { to = p; byMail = false } }
@@ -163,7 +165,7 @@ internal fun CardBubble(model: ChatModel, actions: ChatActions, roomId: String, 
     val w = remember { SchedaMail.words(context) }
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
         Column(
-            Modifier.widthIn(max = 320.dp).clip(RoundedCornerShape(18.dp)).background(scheme.surface).border(1.5.dp, scheme.primary.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
+            Modifier.widthIn(max = 320.dp).satin(RoundedCornerShape(18.dp), 4.dp).border(1.5.dp, scheme.primary.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
                 .combinedClickable(onClick = {}, onLongClick = onLong).padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -340,7 +342,7 @@ internal fun SlotsSheet(model: ChatModel, actions: ChatActions, roomId: String, 
     androidx.compose.runtime.LaunchedEffect(duration, allowed) { if (allowed == true) { slots = null; model.freeSlots(duration) { slots = it } } }
     Sheet(onClose) {
         Text(stringResource(R.string.di_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.di_duration), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { listOf(30, 60, 120).forEach { d -> Chip(model.durationLabel(d), duration == d) { duration = d } } }
             Text(stringResource(R.string.di_free), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
@@ -408,7 +410,7 @@ internal fun ShareEventSheet(model: ChatModel, actions: ChatActions, roomId: Str
             }
             return@Sheet
         }
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(it0.title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Text(eu.eurise.core.insieme.Disponibilita.range(it0.start, it0.end, zone) + (if (it0.place.isNotBlank()) " · " + it0.place else ""), fontSize = 12.5.sp,
                 color = scheme.onSurfaceVariant)

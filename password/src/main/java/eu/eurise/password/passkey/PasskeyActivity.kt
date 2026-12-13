@@ -181,7 +181,7 @@ private fun UnlockedResult(entries: List<VaultEntry>, onDone: (Intent) -> Unit) 
 }
 
 @Composable
-private fun Title(text: String) = Text(text, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 20.dp))
+private fun Title(text: String) = Text(text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 20.dp))
 
 @Composable
 private fun Body(text: String) = Text(text, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 20.dp))

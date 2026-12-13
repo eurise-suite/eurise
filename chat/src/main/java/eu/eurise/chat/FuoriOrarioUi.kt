@@ -2,6 +2,8 @@
 
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -89,7 +91,7 @@ internal fun OffHoursSheet(model: ChatModel, onClose: () -> Unit) {
                 r.words.sorted().forEach { w -> Chip("«$w»  ✕", true) { model.changeOffRules(r.copy(words = r.words - w)) } }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.weight(1f).heightIn(min = 40.dp).clip(RoundedCornerShape(12.dp)).background(scheme.surface).padding(horizontal = 12.dp, vertical = 10.dp)) {
+                Box(Modifier.weight(1f).heightIn(min = 40.dp).satin(RoundedCornerShape(12.dp), 4.dp).padding(horizontal = 12.dp, vertical = 10.dp)) {
                     if (word.isEmpty()) Text(stringResource(R.string.fo_word_hint), fontSize = 13.sp, color = scheme.onSurfaceVariant)
                     BasicTextField(value = word, onValueChange = { word = it.take(30) }, singleLine = true, textStyle = TextStyle(fontSize = 13.sp, color = scheme.onSurface),
                         cursorBrush = SolidColor(scheme.primary), modifier = Modifier.fillMaxWidth())

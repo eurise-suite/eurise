@@ -31,7 +31,7 @@ import androidx.compose.foundation.verticalScroll
 import eu.eurise.core.designsystem.component.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -192,7 +192,7 @@ private fun OpenSheet(form: Form, entries: List<VaultEntry>, vm: PasswordViewMod
 
 @Composable
 private fun SheetTitle(text: String) {
-    Text(text, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 20.dp))
+    Text(text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 20.dp))
 }
 
 @Composable

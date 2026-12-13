@@ -1,5 +1,7 @@
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -214,7 +216,7 @@ private fun WeekCard(
     val today = LocalDate.now()
     val people = (listOfNotNull(plan.people.firstOrNull { it.id == me }?.id) + plan.people.map { it.id } +
         eff.entries.filter { !it.date.isBefore(week) && it.date.isBefore(week.plusDays(7)) }.flatMap { it.people }).distinct()
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(EuriseIcons.calendar(2.2f), null, tint = scheme.primary, modifier = Modifier.size(15.dp))
             Spacer(Modifier.width(6.dp))
@@ -302,7 +304,7 @@ private fun RequestCard(
     val yesFmt = stringResource(R.string.sh_yes_body)
     val noFmt = stringResource(R.string.sh_no_body)
     val undoFmt = stringResource(R.string.sh_undo_body)
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp), 4.dp).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(stringResource(if (c.kind == Shifts.Kind.Swap) R.string.sh_wants_swap else R.string.sh_wants_give, name(model, c.by)),
             fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
         Text(when {
@@ -916,7 +918,7 @@ private fun HoursSheet(model: ChatModel, actions: ChatActions, roomId: String, p
             if (changes.isEmpty()) Text(stringResource(R.string.sh_no_changes), fontSize = 13.sp, color = scheme.onSurfaceVariant)
             changes.forEach { a ->
                 val c = a.change
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(scheme.surface).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().satin(RoundedCornerShape(14.dp), 4.dp).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(when (c.kind) {
                             Shifts.Kind.Swap -> "${name(model, c.by)} ⇄ ${name(model, c.to ?: "")} · ${c.date.format(DAY)} ${c.type} / ${c.withDate?.format(DAY)} ${c.withType}"
@@ -1056,7 +1058,7 @@ private fun ImportSheet(model: ChatModel, actions: ChatActions, roomId: String, 
                     SectionTitle(stringResource(R.string.sh_import_who))
                     val choices = (base.people.map { it.id } + model.members[roomId].orEmpty()).distinct()
                     result.unknownNames.take(20).forEach { n ->
-                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(scheme.surface).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(14.dp), 4.dp).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("«$n»", fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 choices.forEach { id -> Chip(name(model, id), selected = false) { aliases[ShiftsIO.norm(n)] = id } }
@@ -1069,7 +1071,7 @@ private fun ImportSheet(model: ChatModel, actions: ChatActions, roomId: String, 
                 if (result.unknownCodes.isNotEmpty()) {
                     SectionTitle(stringResource(R.string.sh_import_codes))
                     result.unknownCodes.take(12).forEach { c ->
-                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(scheme.surface).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(14.dp), 4.dp).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("«$c»", fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 base.types.forEach { t -> Chip("${t.code} · ${t.name}", selected = false) { codeAliases[ShiftsIO.norm(c)] = t.code } }

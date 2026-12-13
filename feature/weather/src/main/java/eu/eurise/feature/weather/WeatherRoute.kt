@@ -578,7 +578,7 @@ private fun DayScreen(f: eu.eurise.core.data.weather.Forecast, date: java.time.L
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("${d.max}°", color = Color.White, fontSize = 64.sp, fontWeight = FontWeight.SemiBold, lineHeight = 68.sp, style = Readable)
                             Spacer(Modifier.width(10.dp))
-                            Text("${d.min}°", color = Color.White.copy(alpha = 0.85f), fontSize = 28.sp, fontWeight = FontWeight.Bold, style = Readable)
+                            Text("${d.min}°", color = Color.White.copy(alpha = 0.85f), fontSize = 28.sp, fontWeight = FontWeight.SemiBold, style = Readable)
                         }
                         Text(MeteoText.sky(d.sky), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, style = Readable)
                     }

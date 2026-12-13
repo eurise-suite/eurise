@@ -153,7 +153,7 @@ private fun Testa(icona: ImageVector, tinta: Color, valore: String, unita: Strin
         Box(Modifier.size(26.dp).background(tinta.copy(alpha = 0.16f), RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
             Icon(icona, null, Modifier.size(15.dp), tint = tinta)
         }
-        Text(valore, color = col.inchiostro, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.padding(start = 9.dp))
+        Text(valore, color = col.inchiostro, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.padding(start = 9.dp))
         Text(" $unita", color = col.sotto, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

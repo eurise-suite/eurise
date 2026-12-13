@@ -1,5 +1,7 @@
 package eu.eurise.office.home
 
+import eu.eurise.core.designsystem.component.satin
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -69,7 +71,7 @@ fun CloudSheet(
             if (clouds.isEmpty()) {
                 Text(stringResource(R.string.office_cloud_none), fontSize = 13.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(4.dp))
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(scheme.surface).clickable(onClick = onConnect).padding(horizontal = 12.dp),
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).satin(RoundedCornerShape(14.dp), 4.dp).clickable(onClick = onConnect).padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) { Text(stringResource(R.string.office_cloud_connect), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = scheme.primary) }
             }

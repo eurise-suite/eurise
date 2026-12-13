@@ -8,7 +8,7 @@ import android.provider.Settings
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.layout.imePadding
@@ -86,7 +86,7 @@ internal fun LockSheet(backupOn: Boolean, onLock: (hideTitle: Boolean) -> Unit, 
                     Icon(EuriseIcons.lock(), contentDescription = null, tint = scheme.primary, modifier = Modifier.size(24.dp))
                 }
                 Column {
-                    Text(stringResource(R.string.notes_lock_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.notes_lock_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
                     Text(stringResource(R.string.notes_lock_sub), fontSize = 13.sp, color = scheme.onSurfaceVariant)
                 }
             }
@@ -268,7 +268,7 @@ internal fun LockedNoteView(missingKey: Boolean, onUnlock: () -> Unit) {
         Box(Modifier.size(88.dp).clip(CircleShape).background(scheme.primaryContainer), contentAlignment = Alignment.Center) {
             Icon(EuriseIcons.lock(), contentDescription = null, tint = scheme.primary, modifier = Modifier.size(40.dp))
         }
-        Text(stringResource(R.string.notes_locked), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.notes_locked), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         Text(
             stringResource(if (missingKey) R.string.notes_locked_missing_key else R.string.notes_locked_hint),
             fontSize = 14.sp,

@@ -1,5 +1,7 @@
 package eu.eurise.browser
 
+import eu.eurise.core.designsystem.component.satin
+
 import eu.eurise.core.designsystem.component.RoundButton
 
 import eu.eurise.core.designsystem.component.ground
@@ -81,7 +83,7 @@ internal fun ImportScreen(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(horizontal = 14.dp)) {
+            Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(horizontal = 14.dp)) {
                 found.forEachIndexed { i, s ->
                     if (i > 0) HorizontalDivider(color = scheme.onSurface.copy(alpha = 0.07f))
                     SourceRow(s.label, stringResource(R.string.brw_import_found), stringResource(R.string.brw_import_choose), strong = s == source) {
@@ -100,7 +102,7 @@ internal fun ImportScreen(
                 else -> R.string.brw_import_steps_chrome
             }
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp),
+                Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 stringResource(steps, source.label).split("\n").forEachIndexed { i, line ->
@@ -114,7 +116,7 @@ internal fun ImportScreen(
             }
             if (model.picked.isNotEmpty()) {
                 Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp),
+                    Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(stringResource(R.string.brw_import_found_in_files), fontSize = 14.sp, fontWeight = FontWeight.Bold)

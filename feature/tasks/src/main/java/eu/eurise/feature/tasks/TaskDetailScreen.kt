@@ -229,7 +229,7 @@ internal fun TaskDetailScreen(
                         BasicTextField(
                             value = draft.title,
                             onValueChange = { draft = draft.copy(title = it.replace("\n", " ")) },
-                            textStyle = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Bold, lineHeight = 31.sp, color = scheme.onSurface),
+                            textStyle = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.SemiBold, lineHeight = 31.sp, color = scheme.onSurface),
                             cursorBrush = SolidColor(scheme.primary),
                             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                             modifier = Modifier.fillMaxWidth(),

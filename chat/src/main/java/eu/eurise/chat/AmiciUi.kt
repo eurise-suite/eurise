@@ -2,6 +2,8 @@
 
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -111,7 +113,7 @@ internal fun TripPane(model: ChatModel, actions: ChatActions, roomId: String, on
 @Composable
 private fun Tile(big: String, small: String, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    Column(Modifier.width(150.dp).clip(RoundedCornerShape(16.dp)).background(scheme.surface).clickable(role = Role.Button, onClick = onClick).padding(12.dp)) {
+    Column(Modifier.width(150.dp).satin(RoundedCornerShape(16.dp), 4.dp).clickable(role = Role.Button, onClick = onClick).padding(12.dp)) {
         Text(big, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
         Text(small, fontSize = 11.5.sp, color = scheme.onSurfaceVariant)
     }
@@ -298,7 +300,7 @@ internal fun TranslateSheet(model: ChatModel, roomId: String, onClose: () -> Uni
     val name = model.room(roomId)?.name.orEmpty()
     Sheet(onClose) {
         Text(stringResource(R.string.tr_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.tr_read, name), fontSize = 13.5.sp, modifier = Modifier.weight(1f))
                 eu.eurise.core.designsystem.component.Switch(checked = read, onCheckedChange = { read = it })
@@ -331,7 +333,7 @@ internal fun StatusSheet(model: ChatModel, actions: ChatActions, onClose: () -> 
     var email by remember { mutableStateOf(cur?.email ?: true) }
     Sheet(onClose) {
         Text(stringResource(R.string.ls_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.ls_now), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(eu.eurise.core.insieme.Assenza.Now.Libero to R.string.ls_free, eu.eurise.core.insieme.Assenza.Now.Cantiere to R.string.ls_site,

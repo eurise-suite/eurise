@@ -179,7 +179,7 @@ private fun WidgetChoice(info: AppWidgetProviderInfo, modifier: Modifier, onClic
     }
     val cells = "${((info.minWidth / density + 30) / 70).toInt().coerceAtLeast(1)} × ${((info.minHeight / density + 30) / 70).toInt().coerceAtLeast(1)}"
     Column(modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(2.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Box(Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(72.dp).satin(RoundedCornerShape(12.dp), 4.dp), contentAlignment = Alignment.Center) {
             preview?.let { Image(it.asImageBitmap(), null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(6.dp)) }
         }
         Text(info.loadLabel(context.packageManager), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)

@@ -1,5 +1,7 @@
 package eu.eurise.gallery.ui
 
+import eu.eurise.core.designsystem.component.RoundButton
+
 import eu.eurise.core.designsystem.component.satin
 import android.Manifest
 import android.content.pm.PackageManager
@@ -42,7 +44,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import eu.eurise.core.designsystem.component.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import eu.eurise.core.designsystem.component.Switch
 import androidx.compose.material3.Text
@@ -99,7 +101,7 @@ private val BottomClearance = GlassDefaults.PillHeight + 56.dp
 internal fun ScreenBar(title: String, onClose: () -> Unit, trailing: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 4.dp, end = 8.dp).height(56.dp), verticalAlignment = Alignment.CenterVertically) {
         eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.back), onClick = onClose, modifier = Modifier.padding(start = 8.dp, end = 4.dp))
-        Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(title, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         trailing()
     }
 }
@@ -190,7 +192,7 @@ internal fun AlbumsPage(
                     Column(Modifier.clip(RoundedCornerShape(16.dp)).clickable { onDiary(diary.id) }) {
                         val cover = diary.uris.firstNotNullOfOrNull(byUri::get)
                         if (cover != null) Thumb(cover, Modifier.fillMaxWidth().aspectRatio(1.4f).clip(RoundedCornerShape(16.dp)))
-                        else Box(Modifier.fillMaxWidth().aspectRatio(1.4f).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer), contentAlignment = Alignment.Center) { Icon(EuriseIcons.book(), null) }
+                        else Box(Modifier.fillMaxWidth().aspectRatio(1.4f).satin(RoundedCornerShape(16.dp), 4.dp), contentAlignment = Alignment.Center) { Icon(EuriseIcons.book(), null) }
                         Text(diary.title, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp, start = 2.dp))
                         Text(pluralStringResource(R.plurals.items_count, diary.uris.size, diary.uris.size), fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 2.dp))
                     }
@@ -226,7 +228,7 @@ internal fun PlacesPage(list: List<Place>, settings: GallerySettings, vm: Galler
         Text(stringResource(R.string.tab_places), fontSize = 30.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 20.dp, top = 20.dp, bottom = 12.dp))
         if (!settings.placesOn) {
             Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.places_off_title), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.places_off_title), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                 Text(stringResource(R.string.places_off_message), fontSize = 15.sp, lineHeight = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Button(onClick = {
                     if (context.checkSelfPermission(Manifest.permission.ACCESS_MEDIA_LOCATION) == PackageManager.PERMISSION_GRANTED) vm.setPlaces(true)
@@ -339,7 +341,7 @@ internal fun SearchPage(all: List<MediaItem>, places: PlaceData, onOpen: (List<M
 internal fun ShareSheet(onClose: () -> Unit, onChoose: (Boolean) -> Unit, onSaveIn: (() -> Unit)? = null) {
     ModalBottomSheet(onDismissRequest = onClose) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.share_title), fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 20.dp))
+            Text(stringResource(R.string.share_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 20.dp))
             Card {
                 ToolRow(EuriseIcons.shield(), stringResource(R.string.share_clean), stringResource(R.string.share_clean_hint)) { onChoose(true) }
                 CardDivider()
@@ -365,7 +367,7 @@ internal fun DeleteSheet(items: List<MediaItem>, cloudLabel: String, onClose: ()
     ModalBottomSheet(onDismissRequest = onClose) {
         Column(Modifier.navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val title = if (anyUploaded || allCloud) R.plurals.delete_title else R.plurals.trash_title
-            Text(pluralStringResource(title, items.size, items.size), fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 4.dp))
+            Text(pluralStringResource(title, items.size, items.size), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
             if (anyUploaded) {
                 Column(Modifier.satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) {
                     Choice(stringResource(R.string.delete_phone), stringResource(R.string.delete_phone_hint, cloudLabel, freed), choice == DeleteChoice.PhoneOnly) { choice = DeleteChoice.PhoneOnly }

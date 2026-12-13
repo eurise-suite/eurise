@@ -1,5 +1,7 @@
 package eu.eurise.feature.tasks
 
+import eu.eurise.core.designsystem.component.euriseFieldColors
+
 import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.GroundPattern
 import androidx.activity.compose.BackHandler
@@ -29,7 +31,7 @@ import eu.eurise.core.designsystem.component.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -348,11 +350,7 @@ private fun TasksScreen(
                         leadingIcon = { Icon(EuriseIcons.search(), contentDescription = null, modifier = Modifier.size(20.dp)) },
                         singleLine = true,
                         shape = CircleShape,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                            unfocusedBorderColor = Color.Transparent,
-                        ),
+                        colors = euriseFieldColors(),
                         modifier = Modifier.weight(1f).focusRequester(focus),
                     )
                     IconButton(onClick = { onQuery(""); searching = false }) {

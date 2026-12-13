@@ -1,5 +1,7 @@
 package eu.eurise.feature.notes
 
+import eu.eurise.core.designsystem.theme.EuriseThemeExtras
+
 import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.RoundButton
 import eu.eurise.core.designsystem.component.EuriseMenu
@@ -41,7 +43,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import eu.eurise.core.designsystem.component.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -310,7 +312,7 @@ private fun NoteEditorScreen(
                 decorationBox = { inner ->
                     Box {
                         if (state.title.isEmpty()) {
-                            Text(stringResource(R.string.notes_title_placeholder), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(R.string.notes_title_placeholder), fontSize = 28.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         inner()
                     }

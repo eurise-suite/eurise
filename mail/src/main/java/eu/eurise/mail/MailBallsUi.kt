@@ -1,5 +1,7 @@
 package eu.eurise.mail
 
+import eu.eurise.core.designsystem.component.satin
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -57,7 +59,7 @@ internal fun BallDialog(onClose: () -> Unit, content: @Composable () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.BottomCenter) {
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
+                Modifier.fillMaxWidth().satin(RoundedCornerShape(26.dp), 4.dp)
                     .verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) { content() }
@@ -90,7 +92,7 @@ internal fun MailBallSheet(model: MailModel, actions: MailActions, o: Opened, on
     val failed = stringResource(R.string.ml_send_failed)
     BallDialog(onClose) {
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).border(2.dp, scheme.primary, RoundedCornerShape(18.dp)).padding(14.dp),
+            Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).border(2.dp, scheme.primary, RoundedCornerShape(18.dp)).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -142,7 +144,7 @@ internal fun MailBallsList(model: MailModel, onClose: () -> Unit) {
     BallDialog(onClose) {
         Text(stringResource(R.string.ml_balls_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         model.balls.sortedByDescending { it.sentAt }.take(30).forEach { b ->
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(scheme.surface).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().satin(RoundedCornerShape(14.dp), 4.dp).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(EuriseIcons.mail(2.2f), null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
@@ -205,7 +207,7 @@ internal fun MailApprovalsList(model: MailModel, onClose: () -> Unit) {
     BallDialog(onClose) {
         Text(stringResource(R.string.ml_ap_list), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         model.approvals.sortedByDescending { it.sentAt }.take(30).forEach { r ->
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(scheme.surface).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().satin(RoundedCornerShape(14.dp), 4.dp).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(r.title, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val sub = when (r.verdict) {
@@ -245,7 +247,7 @@ internal fun OffHoursCard(model: MailModel) {
     val scheme = MaterialTheme.colorScheme
     val r = model.offRules
     var word by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.ml_off_title), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.ml_off_sub), fontSize = 12.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -1,5 +1,8 @@
 package eu.eurise.office.home
 
+import eu.eurise.core.designsystem.component.RoundButton
+import eu.eurise.core.designsystem.component.satin
+
 import eu.eurise.core.designsystem.component.ground
 import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
@@ -84,7 +87,7 @@ private fun whenText(time: Long): String {
 fun ReportCard(report: Reports.Report, onSee: () -> Unit, onIgnore: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Column(
-        Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(scheme.surface).padding(14.dp),
+        Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().satin(RoundedCornerShape(20.dp), 4.dp).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -138,7 +141,7 @@ fun ReportScreen(
         if (shown == null) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) {
                 if (reports.isEmpty()) Text(stringResource(R.string.report_none), color = scheme.onSurfaceVariant, fontSize = 14.sp)
-                else Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(horizontal = 14.dp)) {
+                else Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(horizontal = 14.dp)) {
                     reports.forEachIndexed { i, r ->
                         if (i > 0) CardDivider()
                         Column(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { current = r }.padding(vertical = 10.dp)) {
@@ -161,7 +164,7 @@ fun ReportScreen(
             append(Reports.technical(shown))
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(horizontal = 14.dp)) {
+            Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(horizontal = 14.dp)) {
                 Field(stringResource(R.string.report_what_label), what)
                 CardDivider()
                 Field(stringResource(R.string.report_when_label), whenLabel)
@@ -179,7 +182,7 @@ fun ReportScreen(
             }
             Text(stringResource(R.string.report_inside), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Green,
                 modifier = Modifier.padding(start = 4.dp, top = 8.dp))
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(horizontal = 14.dp)) {
+            Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(horizontal = 14.dp)) {
                 Inside("✓", Green, stringResource(R.string.report_inside_yes))
                 CardDivider()
                 Inside("✕", Wine, stringResource(R.string.report_inside_no))
@@ -201,10 +204,10 @@ fun ReportScreen(
                 Text(stringResource(R.string.report_share), fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { onCopy(text) }, modifier = Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(22.dp)).background(scheme.surface)) {
+                TextButton(onClick = { onCopy(text) }, modifier = Modifier.weight(1f).height(44.dp).satin(RoundedCornerShape(22.dp), 4.dp)) {
                     Text(stringResource(R.string.report_copy), fontWeight = FontWeight.Bold, color = Ink)
                 }
-                TextButton(onClick = { onDelete(shown); current = null }, modifier = Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(22.dp)).background(scheme.surface)) {
+                TextButton(onClick = { onDelete(shown); current = null }, modifier = Modifier.weight(1f).height(44.dp).satin(RoundedCornerShape(22.dp), 4.dp)) {
                     Text(stringResource(R.string.report_delete), fontWeight = FontWeight.Bold, color = Wine)
                 }
             }

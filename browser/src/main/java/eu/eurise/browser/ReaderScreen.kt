@@ -1,5 +1,7 @@
 package eu.eurise.browser
 
+import eu.eurise.core.designsystem.component.satin
+
 import eu.eurise.core.designsystem.component.ground
 
 import androidx.compose.foundation.background
@@ -160,7 +162,7 @@ internal fun ReaderScreen(
                 }
                 if (note.isNotBlank()) item(key = "note") {
                     Row(
-                        Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(14.dp)).background(scheme.surface)
+                        Modifier.fillMaxWidth().padding(bottom = 10.dp).satin(RoundedCornerShape(14.dp), 4.dp)
                             .clickable { editingNote = true }.padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.Top,
                     ) {
@@ -267,7 +269,7 @@ internal fun ReaderScreen(
             } else {
                 Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp), contentAlignment = Alignment.Center) {
                     Row(
-                        Modifier.height(40.dp).clip(RoundedCornerShape(20.dp)).background(scheme.surfaceContainer)
+                        Modifier.height(40.dp).satin(RoundedCornerShape(20.dp), 4.dp)
                             .clickable(role = Role.Button) { toolsOpen = true }.padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -312,7 +314,7 @@ private fun ToolButton(icon: ImageVector, label: String, enabled: Boolean, modif
             .alpha(if (enabled) 1f else 0.4f).padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(scheme.surface), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(46.dp).satin(RoundedCornerShape(15.dp), 4.dp), contentAlignment = Alignment.Center) {
             Icon(icon, null, tint = scheme.primary, modifier = Modifier.size(20.dp))
         }
         Spacer(Modifier.height(4.dp))
@@ -331,7 +333,7 @@ private fun ReaderFind(query: String, count: Int, current: Int, onQuery: (String
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(22.dp)).background(scheme.surface).padding(horizontal = 14.dp),
+            Modifier.weight(1f).height(44.dp).satin(RoundedCornerShape(22.dp), 4.dp).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
@@ -370,7 +372,7 @@ internal fun SiteNoteSheet(host: String, start: String, onSave: (String) -> Unit
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     BottomSheet(onClose = onClose) {
         Text(stringResource(R.string.brw_note_title, host), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Box(Modifier.fillMaxWidth().heightIn(min = 110.dp).clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(12.dp)) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 110.dp).satin(RoundedCornerShape(16.dp), 4.dp).padding(12.dp)) {
             if (text.isEmpty()) Text(stringResource(R.string.brw_note_hint), fontSize = 14.sp, color = scheme.onSurfaceVariant)
             BasicTextField(
                 value = text, onValueChange = { text = it },

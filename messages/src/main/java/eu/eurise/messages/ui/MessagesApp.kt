@@ -46,7 +46,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import eu.eurise.core.designsystem.component.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
+import eu.eurise.core.designsystem.component.OutlinedTextField
 import eu.eurise.core.designsystem.component.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -294,7 +294,7 @@ private fun ListScreen(rows: List<Entry>, isDefault: Boolean, onBecomeDefault: (
             var confirmDelete by remember { mutableStateOf(false) }
             val single = r.thread.addresses.singleOrNull()
             Column(Modifier.navigationBarsPadding().padding(start = 18.dp, end = 18.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(name(r), fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(name(r), fontSize = 19.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (!isDefault) Text(stringResource(R.string.ms_actions_need_default), fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (r.thread.unread) SheetAction(stringResource(R.string.ms_mark_read), enabled = isDefault) {
                     scope.launch { SmsStore.markRead(context, r.thread.id); eu.eurise.messages.system.Notifications.cancel(context, r.thread.id) }; actionFor = null
@@ -318,7 +318,7 @@ private fun ListScreen(rows: List<Entry>, isDefault: Boolean, onBecomeDefault: (
         ModalBottomSheet(onDismissRequest = { settings = false }, containerColor = MaterialTheme.colorScheme.background) {
             var cleanup by remember { mutableStateOf(Codes.enabled(context)) }
             Column(Modifier.navigationBarsPadding().padding(start = 18.dp, end = 18.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(stringResource(R.string.ms_settings), fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.ms_settings), fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f).padding(end = 12.dp)) {
                         Text(stringResource(R.string.ms_set_cleanup), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
@@ -390,7 +390,7 @@ private fun NewScreen(onBack: () -> Unit, onPick: (List<String>) -> Unit) {
 internal fun TopBar(title: String, onBack: () -> Unit, actions: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         IconCircle(EuriseIcons.chevronLeft(), stringResource(R.string.ms_back), onClick = onBack)
-        Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text(title, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
         actions()
     }
 }

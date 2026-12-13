@@ -628,7 +628,7 @@ private fun ConfirmPage(page: File, count: Int, onRedo: () -> Unit, onAnother: (
     }
     Column(Modifier.fillMaxSize().background(Color(0xFF14171C)).statusBarsPadding().navigationBarsPadding()) {
         Text(
-            stringResource(R.string.scan_confirm_title, count), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+            stringResource(R.string.scan_confirm_title, count), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp),
         )
         Text(stringResource(R.string.scan_confirm_hint), color = Color(0xFFC9CED8), fontSize = 13.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))

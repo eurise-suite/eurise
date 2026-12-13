@@ -2,6 +2,8 @@
 
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import android.Manifest
 import android.content.ComponentName
 import android.content.Context
@@ -175,7 +177,7 @@ internal fun SummaryCard(model: ChatModel, actions: ChatActions, roomId: String,
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { brain.close() } }
     val found = remember(unread.size) { unread.flatMap { e -> proposals(e.text, e.time).map { e to it } }.take(4) }
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(12.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).satin(RoundedCornerShape(16.dp), 4.dp).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

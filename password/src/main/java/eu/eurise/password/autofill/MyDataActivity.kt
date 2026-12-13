@@ -100,7 +100,7 @@ private fun MyDataSheet(caller: String, onCancel: () -> Unit, onPick: (String, L
                 VaultState.Empty -> Text(stringResource(R.string.pwd_fill_no_vault), modifier = Modifier.padding(20.dp))
                 VaultState.Locked -> UnlockScreen(vm, compact = true)
                 is VaultState.Open -> {
-                    Text(stringResource(R.string.pwd_fill_choose_profile), fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 20.dp))
+                    Text(stringResource(R.string.pwd_fill_choose_profile), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 20.dp))
                     Text(stringResource(R.string.pwd_mydata_for, caller), fontSize = 13.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp))
                     val profiles = s.entries.filter { it.profile != null }
                     if (profiles.isEmpty()) {

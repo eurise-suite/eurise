@@ -121,7 +121,7 @@ private fun NfcSheet(activity: Activity, onClose: () -> Unit, onCard: (String, S
     }
     ModalBottomSheet(onDismissRequest = onClose) {
         Column(Modifier.navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(stringResource(R.string.pwd_card_nfc_title), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.pwd_card_nfc_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             if (!enabled) {
                 Text(stringResource(R.string.pwd_card_nfc_off), fontSize = 14.sp)
                 TextButton(onClick = { runCatching { activity.startActivity(Intent(android.provider.Settings.ACTION_NFC_SETTINGS)) } }) {
