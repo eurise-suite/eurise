@@ -1444,6 +1444,35 @@ patch(res / "layout" / "toolbar_search_controls.xml", """    android:textCursorD
       """    android:textCursorDrawable="@drawable/eurise_search_cursor" />""")
 print("eurise_patch: testata della ricerca perla con il campo bianco (F2 · Mappe)")
 
+# Design unico (13 dicembre 2026): tutte le barre in alto delle pagine di CoMaps (impostazioni, mappe scaricate,
+# segnalibri, editor…) passano dal blu al fondo perla della suite (Notte di sera) con titolo e icone in inchiostro.
+# Lo stile e il tema della barra sono gli stessi in tutte le pagine, quindi basta cambiarli qui. La barra di stato di
+# giorno prende lo stesso fondo con le icone scure; di sera resta com'è (già scura).
+styles = res / "values" / "styles.xml"
+patch(styles, """  <style name="MwmWidget.ToolbarStyle" parent="Widget.Material3.Toolbar">
+    <item name="android:background">?colorPrimary</item>""", """  <style name="MwmWidget.ToolbarStyle" parent="Widget.Material3.Toolbar">
+    <item name="android:background">@color/eurise_search_bar</item>""")
+patch(styles, """    <item name="titleTextColor">@color/text_light</item>
+    <item name="buttonGravity">center_vertical</item>""", """    <item name="titleTextColor">@color/eurise_search_ink</item>
+    <item name="subtitleTextColor">@color/eurise_search_hint</item>
+    <item name="buttonGravity">center_vertical</item>""")
+patch(styles, """    <item name="colorAccent">@android:color/white</item>
+    <item name="colorPrimary">@color/bg_primary</item>
+    <item name="colorSecondary">@android:color/white</item>
+    <item name="iconTint">@color/white_primary</item>""", """    <item name="colorAccent">@color/eurise_search_accent</item>
+    <item name="colorPrimary">@color/bg_primary</item>
+    <item name="colorSecondary">@color/eurise_search_accent</item>
+    <item name="iconTint">@color/eurise_search_ink</item>
+    <item name="colorControlNormal">@color/eurise_search_ink</item>
+    <item name="colorOnSurface">@color/eurise_search_ink</item>
+    <item name="android:textColorPrimary">@color/eurise_search_ink</item>
+    <item name="android:textColorSecondary">@color/eurise_search_hint</item>""")
+patch(res / "values" / "themes.xml", """    <item name="clickableBackground">?selectableItemBackground</item>
+    <item name="android:statusBarColor">?colorPrimary</item>""", """    <item name="clickableBackground">?selectableItemBackground</item>
+    <item name="android:statusBarColor">@color/eurise_search_bar</item>
+    <item name="android:windowLightStatusBar">true</item>""")
+print("eurise_patch: barre delle pagine di CoMaps sul fondo della suite (design unico)")
+
 # Scheda del luogo aperta (tavola MapLuogoAperta): sotto gli orari di CoMaps, contatti e indirizzo, «Nella suite» e «Altro».
 patch(res / "layout" / "place_page_details.xml", """    <androidx.fragment.app.FragmentContainerView
       android:id="@+id/place_page_opening_hours_fragment"
