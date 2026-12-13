@@ -69,9 +69,13 @@ data class EuriseExtraColors(
     /** Fondo delle schermate: una sfumatura solo di chiaro-scuro attorno a Perla (o a Notte), dall'alto al basso. */
     val groundTop: Color = Color(0xFFF7F7F4),
     val groundBottom: Color = Color(0xFFEAEAE5),
-    /** Superficie satinata (schede, tasti, barre): sfumatura verticale leggera e ombra morbida intorno, nessun bordo. */
-    val satinTop: Color = Color(0xC7FFFFFF),
-    val satinBottom: Color = Color(0xB3FCFCFA),
+    /**
+     * Superficie satinata (schede, tasti, barre): sfumatura verticale leggera e ombra morbida intorno, nessun bordo.
+     * Quasi piena (proprietario, 13 dicembre 2026): con meno opacità il disegno del fondo e il testo che scorre sotto
+     * trasparivano e facevano un brutto effetto; resta solo un accenno di vetro.
+     */
+    val satinTop: Color = Color(0xF5FFFFFF),
+    val satinBottom: Color = Color(0xEDFCFCFA),
     val satinShadow: Color = Color(0x2E1E1D1B),
     /** Superficie d'accento: sfumatura in diagonale e ombra del suo colore. */
     val accentTop: Color = Color(0xFF4074C9),
@@ -84,7 +88,7 @@ data class EuriseExtraColors(
 )
 
 internal val PerlaExtra = EuriseExtraColors(
-    glass = Color(0x9EFFFFFF),
+    glass = Color(0xD9FFFFFF), // più pieno: senza sfocatura il testo sotto traspariva (13 dicembre 2026)
     glassOutline = Color(0x0A1E1D1B),
     glassSelected = Color(0xE6FFFFFF),
     now = EurisePalette.Borgogna,
@@ -95,7 +99,7 @@ internal val PerlaExtra = EuriseExtraColors(
 )
 
 internal val NotteExtra = EuriseExtraColors(
-    glass = Color(0x9E262C36),
+    glass = Color(0xD9262C36),
     glassOutline = Color(0x0AFFFFFF),
     glassSelected = Color(0xF2262B33),
     now = EurisePalette.BorgognaNotte,
@@ -105,8 +109,8 @@ internal val NotteExtra = EuriseExtraColors(
     isDark = true,
     groundTop = Color(0xFF171A20),
     groundBottom = Color(0xFF101317),
-    satinTop = Color(0xBD262B33),
-    satinBottom = Color(0xAD20252C),
+    satinTop = Color(0xF2262B33),
+    satinBottom = Color(0xEB20252C),
     satinShadow = Color(0x80000000),
     accentTop = Color(0xFFA6C3F7),
     accentBottom = Color(0xFF7FA5E8),

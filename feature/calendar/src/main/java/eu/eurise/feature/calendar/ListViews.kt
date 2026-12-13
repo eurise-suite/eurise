@@ -108,10 +108,9 @@ internal fun DayHeader(day: LocalDate, today: LocalDate, modifier: Modifier = Mo
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            label.uppercase(Locale.ITALIAN),
+            label.replaceFirstChar { it.titlecase(Locale.ITALIAN) },
             fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 0.8.sp,
+            fontWeight = FontWeight.SemiBold,
             color = if (day == today) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(sub, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -145,14 +144,15 @@ internal fun EventRow(event: CalendarEvent, day: LocalDate, now: LocalDateTime, 
         }
         Box(Modifier.width(4.dp).heightIn(min = 36.dp).background(tint.dot, RoundedCornerShape(2.dp)))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(event.title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            // Il titolo si legge sempre intero (proprietario, 13 dicembre 2026).
+            Text(event.title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             val sub = listOfNotNull(
                 event.location.takeIf { it.isNotBlank() },
                 event.calendarName.takeIf { it.isNotBlank() },
                 if (event.recurring) stringResource(R.string.cal_repeats) else null,
             ).joinToString(" · ")
             if (sub.isNotEmpty()) {
-                Text(sub, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(sub, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

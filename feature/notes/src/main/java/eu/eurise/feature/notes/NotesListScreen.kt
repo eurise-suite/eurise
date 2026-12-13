@@ -45,6 +45,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -169,6 +170,11 @@ private fun NotesListScreen(
     val tap = { id: Long -> if (selected.isNotEmpty()) toggle(id) else onOpenNote(id) }
     var searching by rememberSaveable { mutableStateOf(false) }
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    // L'elenco parte sotto la testata misurata (titolo, riga di stato, capsula dei filtri): niente sotto la capsula a
+    // riposo (prova del proprietario, 13 dicembre 2026).
+    var headerPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val headerTop = if (headerPx > 0) with(density) { headerPx.toDp() } + 6.dp else statusTop + 150.dp
     val books = state.notebooks.associateBy { it.notebook.id }
     val notes = state.notes
     val grouped = query.isBlank() && state.filter == NotesFilter.All
@@ -179,7 +185,7 @@ private fun NotesListScreen(
         GroundPattern(pattern, Modifier.matchParentSize())
         LazyColumn(
             modifier = Modifier.fillMaxSize().hazeSource(haze),
-            contentPadding = PaddingValues(top = statusTop + 132.dp, bottom = LocalDockClearance.current + GlassDefaults.PillHeight + 24.dp),
+            contentPadding = PaddingValues(top = headerTop, bottom = LocalDockClearance.current + GlassDefaults.PillHeight + 24.dp),
         ) {
             when {
                 notes == null -> Unit
@@ -231,7 +237,9 @@ private fun NotesListScreen(
         Column(
             Modifier
                 .fillMaxWidth()
-                .glass(haze, RoundedCornerShape(0.dp), elevation = 0.dp)
+                .onSizeChanged { headerPx = it.height }
+                // Testata piena: quello che scorre sotto non deve trasparire (prova del proprietario, 13 dicembre 2026).
+                .glass(haze, RoundedCornerShape(0.dp), elevation = 0.dp, solid = true)
                 .windowInsetsPadding(WindowInsets.statusBars)
                 .padding(top = 8.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),

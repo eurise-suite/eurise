@@ -312,7 +312,7 @@ private fun EventBlock(
                 lineHeight = if (compact) 13.sp else 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = ink,
-                maxLines = 2,
+                maxLines = Int.MAX_VALUE, // il titolo intero, fin dove la scheda arriva
                 overflow = TextOverflow.Ellipsis,
             )
             if (!compact) {

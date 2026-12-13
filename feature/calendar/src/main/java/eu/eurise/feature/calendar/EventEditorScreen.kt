@@ -1,5 +1,6 @@
 package eu.eurise.feature.calendar
 
+import androidx.compose.foundation.layout.statusBarsPadding
 import eu.eurise.core.designsystem.component.EuriseMenu
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -168,7 +169,7 @@ internal fun EventEditorScreen(
                     }
                 ),
                 null,
-                Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.statusBars).padding(top = 8.dp, bottom = 4.dp),
+                Modifier.statusBarsPadding().padding(top = 8.dp, bottom = 4.dp),
                 leading = { eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.close(), stringResource(R.string.cal_close), onClick = onClose) },
             )
         },

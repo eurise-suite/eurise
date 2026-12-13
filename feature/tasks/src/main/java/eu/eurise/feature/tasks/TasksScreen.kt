@@ -43,6 +43,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -193,6 +194,11 @@ private fun TasksScreen(
     var expanded by rememberSaveable { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    // L'elenco parte sotto la testata misurata (titolo, riga di stato, capsula dei filtri): niente sotto la capsula a
+    // riposo (prova del proprietario, 13 dicembre 2026).
+    var headerPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val headerTop = if (headerPx > 0) with(density) { headerPx.toDp() } + 6.dp else statusTop + 150.dp
     val lists = state.lists.associate { it.list.id to it.list }
     val all = state.tasks
     val open = all?.filter { !it.done }.orEmpty()
@@ -258,7 +264,7 @@ private fun TasksScreen(
         GroundPattern(pattern, Modifier.matchParentSize())
         LazyColumn(
             modifier = Modifier.fillMaxSize().hazeSource(haze),
-            contentPadding = PaddingValues(top = statusTop + 132.dp, bottom = LocalDockClearance.current + 16.dp),
+            contentPadding = PaddingValues(top = headerTop, bottom = LocalDockClearance.current + 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             // Elenco condiviso (tavola CollElenchi): chi c'è e come si usa; per un elenco tuo il tocco apre la condivisione.
@@ -324,7 +330,9 @@ private fun TasksScreen(
         Column(
             Modifier
                 .fillMaxWidth()
-                .glass(haze, RoundedCornerShape(0.dp), elevation = 0.dp)
+                .onSizeChanged { headerPx = it.height }
+                // Testata piena: quello che scorre sotto non deve trasparire (prova del proprietario, 13 dicembre 2026).
+                .glass(haze, RoundedCornerShape(0.dp), elevation = 0.dp, solid = true)
                 .windowInsetsPadding(WindowInsets.statusBars)
                 .padding(top = 8.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),

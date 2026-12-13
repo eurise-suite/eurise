@@ -1710,3 +1710,19 @@ né telemetria trovata.
   grafite con l'azzurro (tavola F2); impostazioni con l'accento nuovo; etichette dei pannelli come frasi. I menu restano
   senza vetro, come deciso.
 - Sicurezza: nessun permesso, porta, firma o libreria cambiati. Le variabili di prova di Mappe restano «prova».
+
+### Design unico, completamento (13 dicembre 2026, ramo `prova-design`)
+- Data della Postazione e dell'Agenda: domeniche e feste in rosso amaranto (proprietario: «niente rosa pallido»);
+  #8C2F39 sul cielo chiaro, #D63A55 (amaranto acceso) sul cielo scuro, dove il pieno sparirebbe.
+- Postazione come la tavola F2: la scheda aperta è una capsula chiara, le altre solo il nome; niente foglio a cartellina,
+  le bolle stanno sul cielo, quasi piene e con un'ombra morbida.
+- Pagine interne: editor delle note, dettaglio dell'attività ed editor degli impegni con Indietro, Chiudi e i comandi
+  come tasti tondi di vetro; Indietro tondo anche nelle pagine di Email e Chat; sezioni della stanza di Chat in una
+  capsula; Traduttore, pagina delle lingue e prototipo AI sul fondo comune con il titolo grande.
+- Pulsanti della suite (`component/Buttons.kt`): `Button` è la capsula blu sfumata, `FilledTonalButton` la capsula
+  chiara con il testo in accento, `OutlinedButton` la capsula di vetro; stessi nomi e parametri di Material, le app
+  importano questi (46 file). Chi passa colori propri tiene il pulsante di Material.
+- Restano come sono, per scelta: visore ed editor delle foto e dei documenti (scuri o con la barra degli strumenti),
+  Fotocamera (già come la tavola), la testata blu della ricerca di Mappe (schermata di CoMaps a View: cambiarla vuol
+  dire rifare la barra di base) e il pannello di Alfred di notte (le sue schede interne sono bianche).
+- Sicurezza: nessun permesso, porta, firma o libreria cambiati.
