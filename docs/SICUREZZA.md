@@ -3,6 +3,8 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 13 dicembre 2026)
+- **Design unico in Mappe e Tastiera (13 dicembre)**: giro **1386** con Mappe **149** in `apk-prova-design` (sezione in
+  fondo). Tutta la suite è ora nel design unico; resta da provare sul telefono e poi unire `prova-design` a `brand`.
 - **Design unico, terzo giro (13 dicembre)**: giro **1384** in `apk-prova-design`: Calendario, Browser, pannello di
   Alfred, bolle di Chat e Messaggi, etichette delle pagine interne; la prova d'avvio fotografa ogni app (ramo
   `schermate-avvio`). Restano Mappe e Tastiera (sezione in fondo «Design unico, terzo giro»).
@@ -1698,3 +1700,13 @@ né telemetria trovata.
 - Sicurezza: nessun permesso, porta, firma o libreria cambiati; nessun dato in uscita.
 - Restano: Mappe (motore a parte, giro lungo) e Tastiera (il proprietario l'aveva tenuta fuori dai menu di vetro): da
   decidere se toccarle; il pannello di Alfred di notte resta chiaro come le sue schede interne.
+
+### Design unico in Mappe e Tastiera (13 dicembre 2026, giro 1386 e Mappe 149 su `prova-design`)
+- Mappe: accento blu della suite (#2E5AA6, di notte #A6C3F7) al posto del blu notte, sia nelle schermate di CoMaps
+  (`maps/eurise_style.py`) sia nei pezzi Eurise in Compose e Java; Notte con i valori della suite; schede di vetro
+  quasi pieno con ombra morbida (`mapSatin` in `eurise/ui/EuriseMapStyle.kt`, sotto c'è la mappa), barra in basso senza
+  contorno con l'inchiostro della suite; etichette come frasi. Cartelli e scena degli incroci restano come sono.
+- Tastiera: tema Perla con fondo perla, tasti bianchi, tasti funzione appena più scuri e Invio nel blu della suite; Notte
+  grafite con l'azzurro (tavola F2); impostazioni con l'accento nuovo; etichette dei pannelli come frasi. I menu restano
+  senza vetro, come deciso.
+- Sicurezza: nessun permesso, porta, firma o libreria cambiati. Le variabili di prova di Mappe restano «prova».

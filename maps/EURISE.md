@@ -223,3 +223,8 @@ serve un modello nostro (dataset liberi piccoli), fuori da GitHub Actions.
   CoMaps non si aggiunge più (`PlacePageView.updateOpeningHoursView`). Lo stato «Aperto · chiude alle…» in testa resta di
   CoMaps.
 - Prove senza telefono: `maps/test/` (Java puro), lanciate da `maps-engine.yml` prima di compilare.
+
+## Design unico (13 dicembre 2026, giro 149, ramo `prova-design`)
+- Accento blu della suite (#2E5AA6 / #A6C3F7) in `eurise_style.py` e nei pezzi Eurise; Notte con i valori della suite;
+  schede di vetro quasi pieno (`mapSatin`, `mapAccent` in `eurise/ui/EuriseMapStyle.kt`); barra senza contorno; etichette
+  come frasi. Dettagli in `docs/SICUREZZA.md`.
