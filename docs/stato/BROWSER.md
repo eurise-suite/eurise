@@ -184,3 +184,6 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
 ## 8 dicembre 2026 (dalla chat di Sicurezza, giro 1355)
 - `WebAppActivity` esportata con il permesso di firma della suite: la Postazione apre i siti aggiunti «come webapp».
   Solo indirizzi http/https con un host. Prova d'avvio: dalla shell (uid 2000) respinta.
+
+### Design unico, terzo giro (13 dicembre 2026, giro 1384, `prova-design`, fatto dal progetto Sicurezza)
+- Barra in basso di vetro (più piena, sotto scorre la pagina), tondi e capsule di vetro, foglio dei comandi sul fondo comune, etichette come frasi. Nessun cambio al motore o ai permessi. Dettagli in `docs/SICUREZZA.md`.

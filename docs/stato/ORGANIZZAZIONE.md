@@ -972,3 +972,6 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
   filtri in una capsula (`FilterGroup`), Indietro come tasto tondo; Note e sveglie in un solo foglio; in File le azioni
   sono capsule chiare (Scansiona) e di vetro (Carica, Cartella), «Scanner» non è più blu pieno. Dialoghi e fogli dal
   basso di vetro in tutta la suite. Dettagli in `docs/SICUREZZA.md`.
+
+### Design unico, terzo giro (13 dicembre 2026, giro 1384, `prova-design`)
+- Calendario: eventi come schede di vetro con la barretta del colore a sinistra; assistente con Indietro tondo. Dettagli in `docs/SICUREZZA.md`.

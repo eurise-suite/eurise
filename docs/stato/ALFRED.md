@@ -249,3 +249,6 @@ Riccardo e Paola, Kokoro Nicola e Sara), 5 frasi con «Alfred» e 12 senza («Al
   Torcia, volume, musica e timer restano immediati (si annullano da sé).
 - Prova sull'emulatore nella prova delle porte (la curiosa apre Alfred; la shell lo apre come il sistema). Da provare sul
   telefono: tasto home tenuto premuto (non deve comparire l'avviso) e il «sì» a voce.
+
+### Design unico, terzo giro (13 dicembre 2026, giro 1384, `prova-design`, fatto dal progetto Sicurezza)
+- Pannello di vetro chiaro (prima blu notte), microfono e invio nel tondo blu dell'accento, scritte in inchiostro, campo e tasti di vetro. Nessun cambio a ciò che Alfred legge o ricorda. Dettagli in `docs/SICUREZZA.md`.

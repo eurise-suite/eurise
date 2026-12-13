@@ -895,3 +895,6 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
   penna. Email: da leggere e caselle sotto il titolo, Per te · Aspetti · Squadra in capsula, Persone · Avvisi ·
   Newsletter come linguette di testo, messaggi in un foglio. Chat: tasti tondi, capsule e ricerca come le altre app.
   Nessun permesso o porta cambiati. Dettagli in `docs/SICUREZZA.md`.
+
+### Design unico, terzo giro (13 dicembre 2026, giro 1384, `prova-design`)
+- Chat e Messaggi: i miei messaggi in blu sfumato, gli altri sul vetro chiaro; Indietro della chat tondo; capsule chiare. Dettagli in `docs/SICUREZZA.md`.

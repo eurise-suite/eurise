@@ -135,7 +135,7 @@ private fun ReadScreen() {
                 Icon(EuriseIcons.image(), null, tint = scheme.primary, modifier = Modifier.size(20.dp))
             }
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.read_card_title), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.read_card_title), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(stringResource(R.string.read_card_sub), fontSize = 12.5.sp, color = scheme.onSurfaceVariant)
             }
             if (hasModel) LangChip(stringResource(R.string.read_choose), strong = true, enabled = busy == null) { pick.launch("image/*") }

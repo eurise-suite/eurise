@@ -3,6 +3,9 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 13 dicembre 2026)
+- **Design unico, terzo giro (13 dicembre)**: giro **1384** in `apk-prova-design`: Calendario, Browser, pannello di
+  Alfred, bolle di Chat e Messaggi, etichette delle pagine interne; la prova d'avvio fotografa ogni app (ramo
+  `schermate-avvio`). Restano Mappe e Tastiera (sezione in fondo «Design unico, terzo giro»).
 - **Design unico, secondo giro (13 dicembre)**: il 1377 è piaciuto per Eurise e Postazione; giro **1381** di
   `prova-design` pubblicato in `apk-prova-design` con la base comune (dialoghi e fogli di vetro, testata, tasti tondi,
   filtri in capsula, ricerca di vetro) e le app Eurise, Telefono, Messaggi, Email, Chat, Password, Galleria, Leggi,
@@ -1681,3 +1684,17 @@ né telemetria trovata.
   porte; nessun dato che esce. Solo interfaccia. Si installa sopra (stessa chiave di prova).
 - **Ancora da fare**: Browser (barra in basso), Mappe, Tastiera, pannello di Alfred, Fotocamera (già vicina), Calendario
   (eventi bianchi con la barretta), le pagine interne delle app (impostazioni, dettagli) che usano ancora i pezzi propri.
+
+### Design unico, terzo giro (13 dicembre 2026, giro 1384 su `prova-design`)
+- Calendario: gli eventi sono schede di vetro con la barretta del colore del calendario a sinistra e il testo in
+  inchiostro (tavola F2). Browser: barra in basso, tondi e capsule di vetro, foglio dei comandi sul fondo comune.
+  Pannello di Alfred: vetro chiaro come il resto della suite (prima blu notte), microfono e invio nel tondo blu
+  dell'accento, scritte in inchiostro; le schede bianche interne restano. Chat e Messaggi: i miei messaggi in blu
+  sfumato, gli altri sul vetro chiaro; Indietro della chat tondo; «Copia» e simili capsule chiare. Etichette di gruppo
+  come frasi anche nelle pagine interne (Voce, Calcolatrice, Meteo, Ponte, Scanner, Browser, Email, Chat, Office,
+  filtro del Telefono, scelta del servizio di Alfred). Assistente del Calendario e pagine della Galleria con Indietro tondo.
+- Prova d'avvio: ora fotografa la prima schermata di ogni app e la mette nel ramo `schermate-avvio` (lavoro a parte con
+  la sola scrittura su quel ramo; la prova resta in sola lettura). Serve a vedere le app separate senza il telefono.
+- Sicurezza: nessun permesso, porta, firma o libreria cambiati; nessun dato in uscita.
+- Restano: Mappe (motore a parte, giro lungo) e Tastiera (il proprietario l'aveva tenuta fuori dai menu di vetro): da
+  decidere se toccarle; il pannello di Alfred di notte resta chiaro come le sue schede interne.
