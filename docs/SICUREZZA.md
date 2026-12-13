@@ -1733,3 +1733,14 @@ né telemetria trovata.
   vetro delle barre all'85%), perché con meno opacità il disegno del fondo e il testo che scorre sotto trasparivano;
   testate di Attività e Note piene e misurate (l'elenco parte sotto la capsula dei filtri); nel Calendario il titolo
   degli impegni si legge intero (elenco del mese senza limite di righe, schede delle griglie fin dove arrivano).
+
+### Design unico, ultime parti (13 dicembre 2026, sera, `prova-design`)
+- Pannello di Alfred che segue il tema (di sera Notte, di giorno Perla); Indietro tondo nei visori di Office (testo,
+  fogli, presentazioni, PDF), nelle pagine di Password, nelle impostazioni e nell'importazione del Browser, nel filtro del
+  Telefono; titoli delle pagine interne più leggeri (SemiBold come nelle tavole). Amaranto meno sgargiante sul cielo scuro.
+- Mappe: il proprietario non vedeva più musica e testi in Android Auto dopo l'aggiornamento a Mappe 149. Il codice della
+  bolla non è cambiato (solo colori); la causa probabile è Android che dopo un aggiornamento non ricollega l'ascolto
+  delle notifiche. Ora Mappe chiede di ricollegarlo (`EuriseNowPlaying.ensureBound`, `requestRebind`) quando
+  l'interruttore di Livelli e l'accesso alle notifiche ci sono ma il servizio non è collegato. Nessun permesso nuovo.
+- Restano come sono: la testata blu della ricerca di Mappe (schermata di CoMaps a View; i sorgenti di CoMaps non sono
+  raggiungibili da qui per controllare i colori del testo), visore ed editor scuri di foto e video.

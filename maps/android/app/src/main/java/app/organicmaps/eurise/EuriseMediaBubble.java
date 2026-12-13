@@ -253,6 +253,7 @@ public final class EuriseMediaBubble extends LinearLayout implements Runnable
   @NonNull
   public static View car(@NonNull Context car, @NonNull Night night)
   {
+    EuriseNowPlaying.ensureBound(car.getApplicationContext());
     final EuriseMediaBubble b = new EuriseMediaBubble(car, true, night);
     // In alto a destra, come deciso, ma dentro l'«area stabile» dell'auto: quella che i 4 tasti tondi non coprono mai,
     // nemmeno quando ricompaiono (prova del proprietario, 17 novembre). Vedi stackAboveSiblings.
@@ -276,6 +277,7 @@ public final class EuriseMediaBubble extends LinearLayout implements Runnable
     if (!(navFrame instanceof FrameLayout))
       return;
     final FrameLayout frame = (FrameLayout) navFrame;
+    EuriseNowPlaying.ensureBound(frame.getContext().getApplicationContext());
     final EuriseMediaBubble b = new EuriseMediaBubble(frame.getContext(), false,
                                                       app.organicmaps.util.ThemeUtils::isNightTheme);
     final FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,

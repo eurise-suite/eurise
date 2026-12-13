@@ -246,6 +246,25 @@ public final class EuriseNowPlaying
     return NotificationManagerCompat.getEnabledListenerPackages(c).contains(c.getPackageName());
   }
 
+  /**
+   * Dopo un aggiornamento dell'app Android a volte non ricollega l'ascolto delle notifiche finché non lo si spegne e
+   * riaccende a mano: la musica e i testi sparivano dalla bolla, anche in Android Auto (prova del proprietario, 13
+   * dicembre 2026). Se l'interruttore e l'accesso ci sono ma il servizio non è collegato, si chiede di ricollegarlo.
+   */
+  public static void ensureBound(@NonNull Context c)
+  {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || EuriseNowPlayingService.sInstance != null || !enabled(c))
+      return;
+    try
+    {
+      NotificationListenerService.requestRebind(new ComponentName(c, EuriseNowPlayingService.class));
+    }
+    catch (RuntimeException ignored)
+    {
+      // Senza accesso o su sistemi che non lo permettono resta com'era: la bolla si accende quando il sistema collega.
+    }
+  }
+
   public static void setWanted(@NonNull Context c, boolean on)
   {
     final SharedPreferences p = PreferenceManager.getDefaultSharedPreferences(c);

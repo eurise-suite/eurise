@@ -228,3 +228,5 @@ serve un modello nostro (dataset liberi piccoli), fuori da GitHub Actions.
 - Accento blu della suite (#2E5AA6 / #A6C3F7) in `eurise_style.py` e nei pezzi Eurise; Notte con i valori della suite;
   schede di vetro quasi pieno (`mapSatin`, `mapAccent` in `eurise/ui/EuriseMapStyle.kt`); barra senza contorno; etichette
   come frasi. Dettagli in `docs/SICUREZZA.md`.
+- Musica e testi spariti in Android Auto dopo l'aggiornamento (13 dicembre): `EuriseNowPlaying.ensureBound` chiede ad Android di
+  ricollegare l'ascolto delle notifiche quando interruttore e accesso ci sono ma il servizio non è collegato.
