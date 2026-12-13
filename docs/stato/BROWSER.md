@@ -194,3 +194,4 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
   Segnalibri si aprono dal menu.
 - `Hardening.kt`: niente DNS anticipato, preconnect e previsione dei link (dettagli in `docs/SICUREZZA.md`).
 
+- 13 dicembre 2026 (area Sicurezza, ramo `prova-design`): revisione di tutte le pagine nel design unico: interruttore e campo di testo della suite al posto di quelli di Material, fondo comune, schede e pannelli di vetro, etichette come frasi, titoli SemiBold. Dettagli in `docs/SICUREZZA.md` («revisione di tutte le pagine»).

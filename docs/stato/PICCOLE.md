@@ -476,3 +476,5 @@ Password con **R8 pieno** dal giro 1103: niente più «tieni tutto eu.eurise» (
 ### Design unico in Tastiera e Mappe (13 dicembre 2026, giro 1386, `prova-design`, fatto dal progetto Sicurezza)
 - Tastiera Perla con Invio blu della suite, tasti bianchi su fondo perla; Notte grafite con l'azzurro; etichette come frasi.
   Mappe con l'accento blu della suite e schede di vetro (giro 149). Dettagli in `docs/SICUREZZA.md`.
+
+- 13 dicembre 2026 (area Sicurezza, ramo `prova-design`): revisione di tutte le pagine nel design unico: interruttore e campo di testo della suite al posto di quelli di Material, fondo comune, schede e pannelli di vetro, etichette come frasi, titoli SemiBold. Dettagli in `docs/SICUREZZA.md` («revisione di tutte le pagine»).

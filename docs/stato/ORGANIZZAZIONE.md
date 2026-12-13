@@ -978,3 +978,5 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
 
 ### Design unico, completamento (13 dicembre 2026, giro 1388, `prova-design`)
 - Editor delle note, dettaglio dell'attività, editor degli impegni con tasti tondi; Attività e Note con testata piena e misurata; titoli degli impegni sempre interi nel Calendario; domeniche e feste dell'Agenda in amaranto. Dettagli in `docs/SICUREZZA.md`.
+
+- 13 dicembre 2026 (area Sicurezza, ramo `prova-design`): revisione di tutte le pagine nel design unico: interruttore e campo di testo della suite al posto di quelli di Material, fondo comune, schede e pannelli di vetro, etichette come frasi, titoli SemiBold. Dettagli in `docs/SICUREZZA.md` («revisione di tutte le pagine»).

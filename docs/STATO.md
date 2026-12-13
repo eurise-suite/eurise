@@ -3502,3 +3502,4 @@ Suite nel motore (OffTelefono, OffTablet, OffCerca), presentazioni nella vista r
 - 13 dicembre, Sicurezza: design unico, ultime parti (Alfred di notte, visori di Office, pagine interne) e Mappe che ricollega l'ascolto delle notifiche per musica e testi in Android Auto → `docs/SICUREZZA.md`, `maps/EURISE.md`.
 - 13 dicembre, Sicurezza: Mappe 152, testata della ricerca perla con il campo bianco a pillola (design unico) → `docs/SICUREZZA.md`, `maps/EURISE.md`.
 - 13 dicembre, Sicurezza: Browser giro 1396, niente DNS anticipato e preconnect verso le agenzie pubblicitarie (segnalate da Advanced Privacy) e barra come la tavola F2 → `docs/SICUREZZA.md`, `docs/stato/BROWSER.md`.
+- 13 dicembre, Sicurezza: revisione di tutte le pagine nel design unico (giro 1401 con Mappe 154; Tastiera nel giro seguente): visori PDF, interruttori e campi della suite, vetro, barre chiare in Mappe → `docs/SICUREZZA.md`.

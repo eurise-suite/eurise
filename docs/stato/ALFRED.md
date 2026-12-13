@@ -252,3 +252,5 @@ Riccardo e Paola, Kokoro Nicola e Sara), 5 frasi con «Alfred» e 12 senza («Al
 
 ### Design unico, terzo giro (13 dicembre 2026, giro 1384, `prova-design`, fatto dal progetto Sicurezza)
 - Pannello di vetro chiaro (prima blu notte), microfono e invio nel tondo blu dell'accento, scritte in inchiostro, campo e tasti di vetro. Nessun cambio a ciò che Alfred legge o ricorda. Dettagli in `docs/SICUREZZA.md`.
+
+- 13 dicembre 2026 (area Sicurezza, ramo `prova-design`): revisione di tutte le pagine nel design unico: interruttore e campo di testo della suite al posto di quelli di Material, fondo comune, schede e pannelli di vetro, etichette come frasi, titoli SemiBold. Dettagli in `docs/SICUREZZA.md` («revisione di tutte le pagine»).
