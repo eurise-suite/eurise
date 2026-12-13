@@ -3,6 +3,8 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 13 dicembre 2026)
+- **Design unico, ultime parti (13 dicembre, sera)**: giro **1390** con Mappe **150** in `apk-prova-design`; prova
+  d'avvio verde. Mappe ricollega l'ascolto delle notifiche (musica e testi in Android Auto). Sezione in fondo.
 - **Design unico, completamento (13 dicembre)**: giro **1388** in `apk-prova-design` (Mappe resta 149): data in rosso
   amaranto, Postazione con capsule e bolle sul cielo, pagine interne, pulsanti della suite, vetro quasi pieno, titoli
   interi nel Calendario. Prova d'avvio verde. Sezione in fondo «Design unico, completamento».
@@ -1734,7 +1736,7 @@ né telemetria trovata.
   testate di Attività e Note piene e misurate (l'elenco parte sotto la capsula dei filtri); nel Calendario il titolo
   degli impegni si legge intero (elenco del mese senza limite di righe, schede delle griglie fin dove arrivano).
 
-### Design unico, ultime parti (13 dicembre 2026, sera, `prova-design`)
+### Design unico, ultime parti (13 dicembre 2026, sera: giro 1390 e Mappe 150 in `apk-prova-design`)
 - Pannello di Alfred che segue il tema (di sera Notte, di giorno Perla); Indietro tondo nei visori di Office (testo,
   fogli, presentazioni, PDF), nelle pagine di Password, nelle impostazioni e nell'importazione del Browser, nel filtro del
   Telefono; titoli delle pagine interne più leggeri (SemiBold come nelle tavole). Amaranto meno sgargiante sul cielo scuro.
