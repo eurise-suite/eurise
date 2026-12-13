@@ -3,6 +3,8 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 13 dicembre 2026)
+- **Mappe 151 (13 dicembre, sera)**: testata della ricerca perla con il campo bianco (design unico), in
+  `apk-prova-design` insieme al giro 1390. Sezione in fondo «testata della ricerca di Mappe».
 - **Design unico, ultime parti (13 dicembre, sera)**: giro **1390** con Mappe **150** in `apk-prova-design`; prova
   d'avvio verde. Mappe ricollega l'ascolto delle notifiche (musica e testi in Android Auto). Sezione in fondo.
 - **Design unico, completamento (13 dicembre)**: giro **1388** in `apk-prova-design` (Mappe resta 149): data in rosso
@@ -1744,5 +1746,12 @@ né telemetria trovata.
   bolla non è cambiato (solo colori); la causa probabile è Android che dopo un aggiornamento non ricollega l'ascolto
   delle notifiche. Ora Mappe chiede di ricollegarlo (`EuriseNowPlaying.ensureBound`, `requestRebind`) quando
   l'interruttore di Livelli e l'accesso alle notifiche ci sono ma il servizio non è collegato. Nessun permesso nuovo.
-- Restano come sono: la testata blu della ricerca di Mappe (schermata di CoMaps a View; i sorgenti di CoMaps non sono
-  raggiungibili da qui per controllare i colori del testo), visore ed editor scuri di foto e video.
+- Restano come sono: visore ed editor scuri di foto e video (scelta voluta, come le app di sistema).
+
+### Design unico, testata della ricerca di Mappe (13 dicembre 2026, Mappe 151 in `apk-prova-design`)
+- I sorgenti di CoMaps si leggono dalla copia su GitHub (`github.com/comaps/comaps`, stesso commit fissato): la testata
+  della ricerca non è più blu. Fondo perla (Notte di sera), campo bianco a pillola, testo, suggerimento, Indietro,
+  cancella, microfono e rotellina in inchiostro, cursore nel blu d'accento (`eurise_patch.py`, colori `eurise_search_*`).
+  Anche la fascia sopra (barra dell'app della ricerca) prende il fondo perla. Le altre barre di CoMaps restano.
+- Vetro della guida più pieno (94%) e inchiostro della suite al posto del blu notte, come le altre app.
+- Solo risorse e layout: nessun permesso, nessuna firma cambiata; si installa sopra.
