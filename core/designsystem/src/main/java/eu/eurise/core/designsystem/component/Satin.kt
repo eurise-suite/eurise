@@ -134,39 +134,18 @@ fun EuriseMenu(
     modifier: Modifier = Modifier,
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
-    val c = EuriseThemeExtras.colors
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val blur = remember(context) {
-        Build.VERSION.SDK_INT >= 31 && runCatching {
-            (context.getSystemService(android.content.Context.WINDOW_SERVICE) as android.view.WindowManager).isCrossWindowBlurEnabled
-        }.getOrDefault(false)
-    }
-    val base = if (c.isDark) Color(0xFF242930) else Color(0xFFFDFDFB)
+    val blur = rememberWindowBlur()
     androidx.compose.material3.DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
-        containerColor = base.copy(alpha = if (blur) 0.74f else 0.96f),
+        containerColor = glassPanelColor(blur),
         tonalElevation = 0.dp,
         // Con il vetro semitrasparente l'ombra di Material si vedrebbe da dentro: la sfocatura dietro basta a staccarlo.
         shadowElevation = if (blur) 0.dp else 6.dp,
     ) {
-        if (blur) {
-            val view = androidx.compose.ui.platform.LocalView.current
-            androidx.compose.runtime.DisposableEffect(view) {
-                runCatching {
-                    val root = view.rootView
-                    val lp = root.layoutParams as? android.view.WindowManager.LayoutParams
-                    if (lp != null && Build.VERSION.SDK_INT >= 31) {
-                        lp.flags = lp.flags or android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND
-                        lp.blurBehindRadius = 26
-                        (context.getSystemService(android.content.Context.WINDOW_SERVICE) as android.view.WindowManager).updateViewLayout(root, lp)
-                    }
-                }
-                onDispose { }
-            }
-        }
+        if (blur) BlurBehind()
         content()
     }
 }

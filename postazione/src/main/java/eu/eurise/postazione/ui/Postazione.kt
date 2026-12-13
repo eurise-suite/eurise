@@ -71,7 +71,7 @@ import eu.eurise.postazione.data.Cosa
 import eu.eurise.postazione.data.Siti
 import eu.eurise.core.suite.PostazioneContract
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.material3.AlertDialog
+import eu.eurise.core.designsystem.component.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.TextButton

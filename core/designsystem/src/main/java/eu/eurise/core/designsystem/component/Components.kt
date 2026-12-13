@@ -16,16 +16,20 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 
-/** Intestazione di sezione: maiuscoletto piccolo, annunciata come titolo da TalkBack. */
+/** Intestazione di sezione: come [SectionLabel], scritta come una frase; annunciata come titolo da TalkBack. */
 @Composable
 fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     Text(
-        text = text.uppercase(),
-        style = MaterialTheme.typography.labelSmall,
+        text = sentence(text),
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+        fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier
-            .padding(horizontal = 20.dp, vertical = 8.dp)
+            .padding(horizontal = 22.dp, vertical = 8.dp)
             .semantics { heading() },
     )
 }

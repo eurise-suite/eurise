@@ -34,7 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
+import eu.eurise.core.designsystem.component.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -523,7 +523,7 @@ private fun MoveEventDialog(e: CalendarEvent, onDismiss: () -> Unit, onMove: (Lo
         ) { androidx.compose.material3.DatePicker(state) }
     } else {
         val time = androidx.compose.material3.rememberTimePickerState(e.start.hour, e.start.minute, is24Hour = true)
-        androidx.compose.material3.AlertDialog(
+        eu.eurise.core.designsystem.component.AlertDialog(
             onDismissRequest = onDismiss,
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = { onMove(picked.atTime(time.hour, time.minute)) }) {

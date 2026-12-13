@@ -40,7 +40,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import eu.eurise.core.designsystem.component.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -158,7 +158,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import android.provider.MediaStore
-import androidx.compose.material3.ModalBottomSheet
+import eu.eurise.core.designsystem.component.ModalBottomSheet
 import androidx.compose.material3.ExperimentalMaterial3Api
 import eu.eurise.gallery.logic.Perspective
 import eu.eurise.gallery.logic.ExpandFill

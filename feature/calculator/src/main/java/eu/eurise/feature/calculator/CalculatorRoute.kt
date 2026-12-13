@@ -241,7 +241,7 @@ private fun CalcScreen(tape: Tape, onSaveNote: (String, String) -> Unit) {
     }
     labeling?.let { i ->
         var text by remember(i) { mutableStateOf(lines.getOrNull(i)?.label.orEmpty()) }
-        androidx.compose.material3.AlertDialog(
+        eu.eurise.core.designsystem.component.AlertDialog(
             onDismissRequest = { labeling = null },
             title = { Text(stringResource(R.string.calc_label_title)) },
             text = { OutlinedTextField(text, { text = it }, singleLine = true, placeholder = { Text(stringResource(R.string.calc_label_hint)) }) },

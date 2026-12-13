@@ -79,6 +79,8 @@ data class EuriseExtraColors(
     val accentShadow: Color = Color(0x662E5AA6),
     /** Contorno dei cerchi da spuntare non ancora spuntati. */
     val checkRing: Color = Color(0xFFA3A39B),
+    /** Voce scelta dentro la capsula dei filtri: piena, sopra il vetro. */
+    val chipSelected: Color = Color(0xFFFFFFFF),
 )
 
 internal val PerlaExtra = EuriseExtraColors(
@@ -110,6 +112,7 @@ internal val NotteExtra = EuriseExtraColors(
     accentBottom = Color(0xFF7FA5E8),
     accentShadow = Color(0x66000000),
     checkRing = Color(0x6BECE9E3),
+    chipSelected = Color(0xFF353B46),
 )
 
 val LocalEuriseColors = staticCompositionLocalOf { PerlaExtra }

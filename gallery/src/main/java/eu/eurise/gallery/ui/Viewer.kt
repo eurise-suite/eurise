@@ -175,7 +175,7 @@ private fun PhotoInfoAction(item: MediaItem) {
         scope.launch { rows = withContext(Dispatchers.IO) { photoInfo(context, item) } }
     }
     rows?.let { list ->
-        androidx.compose.material3.AlertDialog(
+        eu.eurise.core.designsystem.component.AlertDialog(
             onDismissRequest = { rows = null },
             title = { Text(stringResource(R.string.info_title)) },
             text = {

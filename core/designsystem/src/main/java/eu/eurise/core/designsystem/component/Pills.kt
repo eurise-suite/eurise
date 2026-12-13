@@ -20,6 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import eu.eurise.core.designsystem.theme.EuriseThemeExtras
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -40,23 +42,34 @@ import java.util.Locale
 @Composable
 fun FilterPill(label: String, dot: Color?, selected: Boolean, closable: Boolean = false, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
+    val inGroup = LocalInFilterGroup.current
+    val chip = EuriseThemeExtras.colors.chipSelected
     Row(
         modifier = Modifier
-            .height(36.dp)
-            // Design unico (12 dicembre 2026): il blu pieno resta all'azione principale. La voce scelta è una capsula di
-            // vetro chiaro con il testo in accento; le altre un velo appena visibile.
-            .then(if (selected) Modifier.satin(CircleShape, 4.dp) else Modifier.clip(CircleShape).background(scheme.onSurface.copy(alpha = 0.05f)))
+            .height(if (inGroup) 32.dp else 36.dp)
+            // Design unico (12 dicembre 2026): il blu pieno resta all'azione principale. La voce scelta è una capsula
+            // chiara con il testo in accento. Dentro la capsula dei filtri ([FilterGroup]) le altre stanno sul vetro;
+            // da sole hanno un velo appena visibile.
+            .then(
+                when {
+                    inGroup && selected -> Modifier.shadow(1.5.dp, CircleShape).background(chip, CircleShape)
+                    inGroup -> Modifier.clip(CircleShape)
+                    selected -> Modifier.satin(CircleShape, 4.dp)
+                    else -> Modifier.clip(CircleShape).background(scheme.onSurface.copy(alpha = 0.05f))
+                },
+            )
+            .clip(CircleShape)
             .clickable(role = Role.Tab, onClick = onClick)
             .semantics { this.selected = selected }
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = if (inGroup) 13.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         if (dot != null) Box(Modifier.size(8.dp).clip(CircleShape).background(dot))
         Text(
             label,
-            fontSize = 14.sp,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+            fontSize = if (inGroup) 13.sp else 14.sp,
+            fontWeight = if (selected) FontWeight.Bold else if (inGroup) FontWeight.Medium else FontWeight.SemiBold,
             color = if (selected) scheme.primary else scheme.onSurface,
             maxLines = 1,
         )
@@ -64,17 +77,26 @@ fun FilterPill(label: String, dot: Color?, selected: Boolean, closable: Boolean 
     }
 }
 
-/** Etichetta di gruppo in maiuscolo sopra le schede bianche; annunciata come titolo dal lettore dello schermo. */
+/**
+ * Etichetta di gruppo sopra le schede («In ritardo», «Oggi · sabato 12 dicembre»): scritta come una frase, non più in
+ * maiuscolo (design unico, 13 dicembre 2026); annunciata come titolo dal lettore dello schermo.
+ */
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     Text(
-        text.uppercase(Locale.getDefault()),
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 0.9.sp,
+        sentence(text),
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+        fontWeight = FontWeight.SemiBold,
         color = color,
-        modifier = modifier.padding(start = 20.dp, top = 6.dp, end = 20.dp).semantics { heading() },
+        modifier = modifier.padding(start = 22.dp, top = 4.dp, end = 20.dp).semantics { heading() },
     )
+}
+
+/** Testo da frase: la prima lettera maiuscola, il resto com'è (le etichette tutte in maiuscolo tornano minuscole). */
+internal fun sentence(text: String): String {
+    val t = if (text.length > 3 && text == text.uppercase(Locale.getDefault())) text.lowercase(Locale.getDefault()) else text
+    return t.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
 }
 
 /** Linea sottile tra le righe di una scheda bianca. */

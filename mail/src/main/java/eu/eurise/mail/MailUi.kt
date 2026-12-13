@@ -1139,7 +1139,7 @@ private fun ClosedWarning(onAccept: () -> Unit, onClose: () -> Unit) {
 @Composable
 private fun SnoozeDialog(onDismiss: () -> Unit, onPick: (MailSnooze.When) -> Unit) {
     val fmt = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM, HH:mm", java.util.Locale.ITALIAN)
-    androidx.compose.material3.AlertDialog(
+    eu.eurise.core.designsystem.component.AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.ml_snooze_title)) },
         text = {
@@ -1164,7 +1164,7 @@ private fun SnoozeDialog(onDismiss: () -> Unit, onPick: (MailSnooze.When) -> Uni
 @Composable
 private fun SnoozedDialog(model: MailModel, onDismiss: () -> Unit) {
     val fmt = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
-    androidx.compose.material3.AlertDialog(
+    eu.eurise.core.designsystem.component.AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.ml_snoozed_title)) },
         text = {

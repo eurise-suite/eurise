@@ -283,7 +283,7 @@ internal fun TidyCard(
 
 @Composable
 private fun TidyConfirm(title: String, note: String, lines: List<String>, confirm: String, onClose: () -> Unit, onConfirm: () -> Unit) {
-    androidx.compose.material3.AlertDialog(
+    eu.eurise.core.designsystem.component.AlertDialog(
         onDismissRequest = onClose,
         title = { Text(title) },
         text = {
