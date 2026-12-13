@@ -70,6 +70,8 @@ object Gecko {
                 .build(),
         ).also { rt ->
             runtime = rt
+            // Nessuna domanda al DNS per indirizzi che la pagina non carica (Hardening.kt).
+            Hardening.apply()
             // Gli accessi ai siti vengono da Eurise Password (Logins).
             rt.autocompleteStorageDelegate = Logins
             // Estensioni di Firefox scelte dall'utente (tavola BrwEstensioni): prima di installarne una, i permessi.
