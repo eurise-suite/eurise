@@ -234,5 +234,5 @@ serve un modello nostro (dataset liberi piccoli), fuori da GitHub Actions.
 ### Testata della ricerca (13 dicembre 2026, Mappe 151)
 - Design unico F2: la barra della ricerca di CoMaps passa da blu a perla (Notte di sera) con il campo bianco a pillola;
   testo, icone e rotellina in inchiostro, cursore d'accento. Colori `eurise_search_*` in `values*/eurise_colors.xml`,
-  patch in `eurise_patch.py` su `toolbar_with_search_no_elevation.xml`, `toolbar_search_controls.xml` e
-  `fragment_search.xml` (barra dell'app). Le altre barre di CoMaps non cambiano.
+  patch in `eurise_patch.py` su `toolbar_with_search_no_elevation.xml` e `toolbar_search_controls.xml` (la barra
+  dell'app resta trasparente e in basso). Le altre barre di CoMaps non cambiano.

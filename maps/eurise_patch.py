@@ -1442,13 +1442,6 @@ patch(res / "layout" / "toolbar_search_controls.xml", """    app:trackColor="@co
     app:indicatorColor="@color/eurise_search_ink\"""")
 patch(res / "layout" / "toolbar_search_controls.xml", """    android:textCursorDrawable="@drawable/cursor_drawable" />""",
       """    android:textCursorDrawable="@drawable/eurise_search_cursor" />""")
-patch(search_layout, """      android:id="@+id/app_bar"
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:background="?colorPrimary\"""", """      android:id="@+id/app_bar"
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:background="@color/eurise_search_bar\"""")
 print("eurise_patch: testata della ricerca perla con il campo bianco (F2 · Mappe)")
 
 # Scheda del luogo aperta (tavola MapLuogoAperta): sotto gli orari di CoMaps, contatti e indirizzo, «Nella suite» e «Altro».

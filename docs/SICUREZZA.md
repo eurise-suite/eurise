@@ -1752,6 +1752,6 @@ né telemetria trovata.
 - I sorgenti di CoMaps si leggono dalla copia su GitHub (`github.com/comaps/comaps`, stesso commit fissato): la testata
   della ricerca non è più blu. Fondo perla (Notte di sera), campo bianco a pillola, testo, suggerimento, Indietro,
   cancella, microfono e rotellina in inchiostro, cursore nel blu d'accento (`eurise_patch.py`, colori `eurise_search_*`).
-  Anche la fascia sopra (barra dell'app della ricerca) prende il fondo perla. Le altre barre di CoMaps restano.
+  La barra sta in basso sotto il pollice (MapViaggio2Dove) e ora è perla come la pagina. Le altre barre di CoMaps restano.
 - Vetro della guida più pieno (94%) e inchiostro della suite al posto del blu notte, come le altre app.
 - Solo risorse e layout: nessun permesso, nessuna firma cambiata; si installa sopra.
