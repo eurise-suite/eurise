@@ -10,6 +10,11 @@
     <string name="brw_address_hint_engine">Cerca con %1$s o scrivi un indirizzo</string>
     <string name="brw_cancel">Annulla</string>
     <string name="brw_menu">Menu</string>
+    <string name="brw_tabs_short">Schede</string>
+    <plurals name="brw_blocked_chip">
+        <item quantity="one">%1$d bloccato</item>
+        <item quantity="other">%1$d bloccati</item>
+    </plurals>
     <string name="brw_back">Indietro</string>
     <string name="brw_forward">Avanti</string>
     <string name="brw_reload">Ricarica</string>

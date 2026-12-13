@@ -1,5 +1,10 @@
 package eu.eurise.browser
 
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.ui.res.pluralStringResource
 import eu.eurise.core.designsystem.component.satin
 import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.accentSatin
@@ -205,9 +210,10 @@ fun BrowserScreen(
             onShield = { sheet = Sheet.Protection },
             onAddress = { if (tab?.url?.startsWith("http") == true) sheet = Sheet.Address else editing = true },
             onEditAddress = { editing = true },
-            onBookmarks = { sheet = Sheet.Bookmarks },
+            onShare = { tab?.let(model::share) },
             onTabs = { model.current?.let(model::snapshot); model.tabsSearch = false; model.tabsOpen = true },
             onMenu = { sheet = Sheet.Menu },
+            leftHanded = model.leftHanded,
             top = top,
             onPull = if (!barTopSetting) null else { down -> barPulledDown = down },
         )
@@ -418,8 +424,10 @@ private fun Panes(model: BrowserModel, tab: Tab) {
 }
 
 /**
- * La barra del browser (tavole BrwIndirizzo, BrwSegnalibri): una pillola galleggiante con protezione, indirizzo (tocco: il
- * menu dell'indirizzo; tieni premuto: scrivi subito un altro indirizzo), segnalibri, schede e menu.
+ * La barra del browser (tavola F2 · Browser, design unico): un pannello di vetro galleggiante con due file. Sopra
+ * l'indirizzo in capsula: scudo della protezione, indirizzo (tocco: il menu dell'indirizzo; tieni premuto: scrivi subito un
+ * altro indirizzo; scorri: scheda accanto), tracciatori bloccati e Ricarica. Sotto cinque comandi con l'etichetta:
+ * Indietro, Condividi, Schede, Traduci (o la voce fissata nella barra dal menu) e Menu, dal lato della mano dominante.
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
@@ -432,9 +440,10 @@ private fun BottomBar(
     onShield: () -> Unit,
     onAddress: () -> Unit,
     onEditAddress: () -> Unit,
-    onBookmarks: () -> Unit,
+    onShare: () -> Unit,
     onTabs: () -> Unit,
     onMenu: () -> Unit,
+    leftHanded: Boolean = false,
     top: Boolean = false,
     onPull: ((down: Boolean) -> Unit)? = null,
 ) {
@@ -451,17 +460,15 @@ private fun BottomBar(
             onVerticalDrag = { change, amount -> change.consume(); total += amount },
         )
     }
-    Row(
+    val url = tab?.url.orEmpty()
+    val blank = url.isBlank() || url == "about:blank"
+    val page = url.startsWith("http")
+    Column(
         Modifier.fillMaxWidth().then(if (top) Modifier else Modifier.navigationBarsPadding())
-            .padding(start = 12.dp, end = 12.dp, top = if (top) 8.dp else 6.dp, bottom = if (top) 6.dp else 10.dp).then(pull).height(60.dp)
-            // Design unico: lo stesso vetro delle altre barre, più pieno perché sotto scorre la pagina web.
-            .satin(RoundedCornerShape(30.dp), 8.dp).background(scheme.surface.copy(alpha = 0.6f)).padding(horizontal = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(start = 16.dp, end = 16.dp, top = if (top) 8.dp else 6.dp, bottom = if (top) 6.dp else 12.dp).then(pull)
+            .satin(RoundedCornerShape(24.dp), 8.dp).padding(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        val shield = stringResource(R.string.brw_protection)
-        BarButton(shield, onShield) { Icon(EuriseIcons.shield(2.2f), null, tint = if (tab?.protectionOn != false) Safe else Half, modifier = Modifier.size(20.dp)) }
-        val url = tab?.url.orEmpty()
-        val blank = url.isBlank() || url == "about:blank"
         val shown = if (blank) stringResource(R.string.brw_address_hint) else Links.queryOf(url) ?: Links.host(url)
         // Scorrere a destra o a sinistra sull'indirizzo passa alla scheda accanto (Impostazioni › Gesti).
         val swipe = if (onSwipe == null) Modifier else Modifier.pointerInput(onSwipe) {
@@ -474,39 +481,78 @@ private fun BottomBar(
         }
         val addressLabel = stringResource(R.string.brw_addr_label)
         Row(
-            Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(22.dp)).background(scheme.onSurface.copy(alpha = 0.06f)).then(swipe)
-                .combinedClickable(onClick = onAddress, onLongClick = onEditAddress).semantics { contentDescription = addressLabel }
-                .padding(horizontal = 12.dp),
+            Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(23.dp)).background(scheme.onSurface.copy(alpha = 0.06f)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (tab?.private == true) { Icon(EuriseIcons.mask(1.8f), null, tint = scheme.primary, modifier = Modifier.size(15.dp)); Spacer(Modifier.width(6.dp)) }
-            if (url.startsWith("https")) { Icon(EuriseIcons.lock(2f), null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(13.dp)); Spacer(Modifier.width(6.dp)) }
-            Text(shown, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (blank) scheme.onSurfaceVariant else scheme.onSurface)
-        }
-        if (barAction != null && barAction != MenuItem.Bookmarks) {
-            val label = stringResource(barAction.label)
-            BarButton(label, { onBarAction(barAction) }) { Icon(barAction.icon(), null, tint = scheme.primary, modifier = Modifier.size(20.dp)) }
-        }
-        val bookmarks = stringResource(R.string.brw_bookmarks)
-        BarButton(bookmarks, onBookmarks) { Icon(EuriseIcons.bookmark(2.2f), null, tint = scheme.primary, modifier = Modifier.size(20.dp)) }
-        val tabsLabel = stringResource(R.string.brw_tabs_title, count)
-        BarButton(tabsLabel, onTabs) {
-            Box(Modifier.size(22.dp).border(2.dp, scheme.onSurface, RoundedCornerShape(7.dp)), contentAlignment = Alignment.Center) {
-                Text(if (count > 99) "∞" else "$count", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+            val shield = stringResource(R.string.brw_protection)
+            Box(
+                Modifier.size(width = 40.dp, height = 46.dp).clickable(role = Role.Button, onClick = onShield).semantics { contentDescription = shield },
+                contentAlignment = Alignment.Center,
+            ) { Icon(EuriseIcons.shield(2.3f), null, tint = if (tab?.protectionOn != false) Safe else Half, modifier = Modifier.size(17.dp)) }
+            Row(
+                Modifier.weight(1f).fillMaxHeight().then(swipe)
+                    .combinedClickable(onClick = onAddress, onLongClick = onEditAddress).semantics { contentDescription = addressLabel },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (tab?.private == true) { Icon(EuriseIcons.mask(1.8f), null, tint = scheme.primary, modifier = Modifier.size(15.dp)); Spacer(Modifier.width(6.dp)) }
+                Text(shown, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    color = if (blank) scheme.onSurfaceVariant else scheme.onSurface, modifier = Modifier.weight(1f, fill = false))
+            }
+            val blocked = tab?.blocked ?: 0
+            if (page && blocked > 0 && tab?.protectionOn != false) {
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    pluralStringResource(R.plurals.brw_blocked_chip, blocked, blocked), fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                    color = if (isSystemInDarkTheme()) Color(0xFFA9D3B6) else Safe, maxLines = 1,
+                    modifier = Modifier.clip(RoundedCornerShape(11.dp))
+                        .background(if (isSystemInDarkTheme()) Color(0xFF2C3D33) else Color(0xFFDCE7DF))
+                        .clickable(role = Role.Button, onClick = onShield).padding(horizontal = 8.dp, vertical = 3.dp),
+                )
+            }
+            Spacer(Modifier.width(6.dp))
+            if (page) {
+                val loading = tab?.progress in 1..99
+                val reload = stringResource(if (loading) R.string.brw_stop else R.string.brw_reload)
+                Box(
+                    Modifier.size(36.dp).satin(CircleShape, 4.dp).clickable(role = Role.Button) {
+                        tab?.session?.let { if (loading) it.stop() else it.reload() }
+                    }.semantics { contentDescription = reload },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(if (loading) EuriseIcons.close(2.3f) else EuriseIcons.refresh(2.3f), null, tint = scheme.onSurface, modifier = Modifier.size(17.dp)) }
+                Spacer(Modifier.width(5.dp))
             }
         }
-        val more = stringResource(R.string.brw_menu)
-        BarButton(more, onMenu) { Icon(EuriseIcons.more(2.2f), null, modifier = Modifier.size(20.dp)) }
+        val slot = barAction?.takeIf { it != MenuItem.Translate } ?: MenuItem.Translate
+        val actions: List<@Composable RowScope.() -> Unit> = listOf(
+            { BarAction(stringResource(R.string.brw_back), tab?.canBack == true, { tab?.session?.goBack() }) {
+                Icon(EuriseIcons.chevronLeft(2.4f), null, modifier = Modifier.size(21.dp)) } },
+            { BarAction(stringResource(R.string.brw_share), page, onShare) { Icon(EuriseIcons.share(2.3f), null, modifier = Modifier.size(21.dp)) } },
+            { BarAction(stringResource(R.string.brw_tabs_short), true, onTabs, stringResource(R.string.brw_tabs_title, count)) {
+                Box(Modifier.size(21.dp).border(2.dp, LocalContentColor.current, RoundedCornerShape(6.dp)), contentAlignment = Alignment.Center) {
+                    Text(if (count > 99) "∞" else "$count", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            } },
+            { BarAction(stringResource(slot.label), !slot.needsPage || page, { onBarAction(slot) }) { Icon(slot.icon(), null, modifier = Modifier.size(21.dp)) } },
+            { BarAction(stringResource(R.string.brw_menu), true, onMenu) { Icon(EuriseIcons.more(2.8f), null, modifier = Modifier.size(21.dp)) } },
+        )
+        Row(Modifier.fillMaxWidth()) { (if (leftHanded) actions.reversed() else actions).forEach { it() } }
     }
 }
 
+/** Un comando della barra: icona sopra, etichetta sotto (tavola F2 · Browser); spento resta al suo posto, sbiadito. */
 @Composable
-private fun BarButton(label: String, onClick: () -> Unit, content: @Composable () -> Unit) {
-    Box(
-        Modifier.size(width = 42.dp, height = 44.dp).clip(RoundedCornerShape(22.dp)).clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center,
-    ) { content() }
+private fun RowScope.BarAction(label: String, enabled: Boolean, onClick: () -> Unit, description: String = label, icon: @Composable () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        Modifier.weight(1f).height(50.dp).clip(RoundedCornerShape(14.dp)).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+    ) {
+        CompositionLocalProvider(LocalContentColor provides if (enabled) scheme.onSurface else scheme.onSurface.copy(alpha = 0.35f)) { icon() }
+        Text(label, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1,
+            color = if (enabled) scheme.onSurfaceVariant else scheme.onSurfaceVariant.copy(alpha = 0.45f))
+    }
 }
 
 @Composable
