@@ -257,7 +257,7 @@ class PonteActivity : ComponentActivity() {
 
     @Composable
     private fun Section(text: String) =
-        Text(text.uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
     @Composable
     private fun Flow(icon: ImageVector, title: Int, sub: Int, kind: Kind, explain: Int? = null) {

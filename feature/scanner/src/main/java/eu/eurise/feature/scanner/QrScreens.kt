@@ -345,7 +345,7 @@ private fun PagoPaPart(content: QrContent.PagoPa, onClose: () -> Unit) {
         CardDivider()
         Field(stringResource(R.string.qr_pagopa_creditor), content.creditorTaxCode)
     }
-    Text(stringResource(R.string.qr_remind).uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(stringResource(R.string.qr_remind), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         FilterPill(stringResource(R.string.qr_in_a_week), null, due == today.plusDays(7)) { due = today.plusDays(7) }
         FilterPill(stringResource(R.string.qr_end_of_month), null, due == today.withDayOfMonth(today.lengthOfMonth())) { due = today.withDayOfMonth(today.lengthOfMonth()) }

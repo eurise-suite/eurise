@@ -98,7 +98,7 @@ private val BottomClearance = GlassDefaults.PillHeight + 56.dp
 @Composable
 internal fun ScreenBar(title: String, onClose: () -> Unit, trailing: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 4.dp, end = 8.dp).height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onClose) { Icon(EuriseIcons.chevronLeft(), stringResource(R.string.back), modifier = Modifier.size(22.dp)) }
+        eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.back), onClick = onClose, modifier = Modifier.padding(start = 8.dp, end = 4.dp))
         Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         trailing()
     }

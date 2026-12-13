@@ -1,5 +1,8 @@
 package eu.eurise.feature.assistant
 
+import androidx.compose.ui.draw.alpha
+import eu.eurise.core.designsystem.component.accentSatin
+import eu.eurise.core.designsystem.component.satin
 import eu.eurise.core.designsystem.component.EuriseMenu
 import eu.eurise.core.data.alfred.Address
 import eu.eurise.core.data.alfred.addressSuffix
@@ -90,16 +93,17 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
-private val Panel = Color(0xE6181E2C)
-private val Line = Color(0x24FFFFFF)
-private val Muted = Color(0xFFA9B4C4)
-private val Soft = Color(0xFFCBD5E1)
-private val Gold = Color(0xFFE9C77B)
-private val Safe = Color(0xFF9FD3B0)
+// Design unico (tavola F2 · Alfred, 13 dicembre 2026): il pannello è vetro chiaro come il resto della suite, il microfono blu.
+private val Panel = Color(0xF7F4F4F1)
+private val Line = Color(0x141E1D1B)
+private val Muted = Color(0xFF56564F)
+private val Soft = Color(0xFF3A3A35)
+private val Gold = Color(0xFF2E5AA6)
+private val Safe = Color(0xFF4F6B5A)
 private val Ink = Color(0xFF1E1D1B)
 private val InkSoft = Color(0xFF56564F)
 private val Navy = Color(0xFF1F2A44)
-private val Mic = Brush.linearGradient(listOf(Color(0xFFFF9A5B), Color(0xFFFF3D77)))
+private val Mic = Brush.linearGradient(listOf(Color(0xFF4074C9), Color(0xFF2E5AA6)))
 private val Seal = Brush.linearGradient(listOf(Color(0xFF3E5C8A), Color(0xFF8A3A5C)))
 
 private sealed interface Phase {
@@ -745,7 +749,7 @@ fun AlfredPanel(
                     ) {
                         Box(
                             Modifier.size(20.dp).clip(RoundedCornerShape(6.dp))
-                                .then(if (p.remember) Modifier.background(Gold) else Modifier.border(1.5.dp, Color(0x66FFFFFF), RoundedCornerShape(6.dp))),
+                                .then(if (p.remember) Modifier.background(Gold) else Modifier.border(1.5.dp, Color(0x661E1D1B), RoundedCornerShape(6.dp))),
                             contentAlignment = Alignment.Center,
                         ) { if (p.remember) Text("✓", fontSize = 13.sp, fontWeight = FontWeight.Black, color = Navy) }
                         Text(stringResource(R.string.alfred_which_remember, first), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Soft)
@@ -829,7 +833,7 @@ private fun Header(line: String, mood: Mood, onSettings: () -> Unit, onHelp: (()
             contentAlignment = Alignment.Center,
         ) { BowTie(mood, Modifier.size(19.dp)) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(stringResource(R.string.alfred_name).uppercase(), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.9.sp, color = Gold)
+            Text(stringResource(R.string.alfred_name), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Ink)
             Text(line, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, color = Soft)
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -880,16 +884,16 @@ private fun HelpList() {
 
 @Composable
 private fun Quote(text: String) {
-    if (text.isNotBlank()) Text("“$text”", fontSize = 21.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium, color = Color.White)
+    if (text.isNotBlank()) Text("“$text”", fontSize = 21.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium, color = Ink)
 }
 
 @Composable
 private fun OutlineChip(label: String, onClick: () -> Unit) {
     Box(
-        Modifier.heightIn(min = 34.dp).clip(RoundedCornerShape(17.dp)).border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(17.dp))
+        Modifier.heightIn(min = 34.dp).satin(RoundedCornerShape(17.dp), 3.dp)
             .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = Color.White) }
+    ) { Text(label, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = Ink) }
 }
 
 @Composable
@@ -900,14 +904,14 @@ private fun InputRow(
     val label = stringResource(R.string.alfred_input_label)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(
-            Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(23.dp)).background(Color(0x1AFFFFFF)).padding(horizontal = 14.dp),
+            Modifier.weight(1f).height(46.dp).satin(RoundedCornerShape(23.dp), 3.dp).padding(horizontal = 14.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
             if (value.isEmpty()) Text(hint, fontSize = 14.5.sp, color = Muted)
             BasicTextField(
                 value, onValue, singleLine = true,
-                textStyle = TextStyle(color = Color.White, fontSize = 14.5.sp),
-                cursorBrush = SolidColor(Color.White),
+                textStyle = TextStyle(color = Ink, fontSize = 14.5.sp),
+                cursorBrush = SolidColor(Navy),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { onSend() }),
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
@@ -1020,11 +1024,11 @@ private fun BigButton(label: String, primary: Boolean, enabled: Boolean, modifie
     val shape = RoundedCornerShape(24.dp)
     Box(
         modifier.height(48.dp).clip(shape)
-            .then(if (primary) Modifier.background(if (enabled) Color.White else Color(0x66FFFFFF)) else Modifier.border(1.dp, Color(0x38FFFFFF), shape))
+            .then(if (primary) Modifier.accentSatin(shape).alpha(if (enabled) 1f else 0.5f) else Modifier.satin(shape, 3.dp))
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, fontSize = 14.5.sp, fontWeight = if (primary) FontWeight.ExtraBold else FontWeight.Bold, color = if (primary) Navy else Color.White)
+        Text(label, fontSize = 14.5.sp, fontWeight = if (primary) FontWeight.ExtraBold else FontWeight.Bold, color = if (primary) Color.White else Ink)
     }
 }
 

@@ -323,7 +323,7 @@ internal fun HistorySheet(model: BrowserModel, onOpen: (String) -> Unit, onClose
                 if (day != lastDay) {
                     lastDay = day
                     item(key = "d$day${v.time}") {
-                        Text(day.uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp,
+                        Text(day, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                             color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
                     }
                 }

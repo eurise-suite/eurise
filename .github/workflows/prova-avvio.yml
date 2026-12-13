@@ -86,3 +86,12 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: true
           script: bash .github/scripts/prova-avvio-emulatore.sh
+
+      - name: Carica le prime schermate delle app
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: schermate-avvio-${{ github.run_number }}
+          path: schermate-avvio
+          if-no-files-found: ignore
+

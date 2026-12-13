@@ -65,7 +65,7 @@ fun EngineSheet(
             Modifier.fillMaxWidth().padding(horizontal = 18.dp).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(13.dp),
         ) {
-            Text(stringResource(R.string.engine_once).uppercase(), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp, color = Green)
+            Text(stringResource(R.string.engine_once), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Green)
             Text(
                 stringResource(if (state == EngineState.Ready) R.string.engine_ready_title else R.string.engine_title),
                 fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 27.sp,

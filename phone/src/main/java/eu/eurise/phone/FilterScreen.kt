@@ -237,7 +237,7 @@ internal fun FilterScreen(isDefault: Boolean, onBecomeDefault: () -> Unit, onBac
 
 @Composable
 private fun Label(text: String) {
-    Text(text.uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+    Text(text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 8.dp))
 }
 

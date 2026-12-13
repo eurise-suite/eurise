@@ -193,7 +193,7 @@ fun ChooseView(
     var refresh by remember { mutableStateOf(0) }
     val list = remember(refresh) { services.all() }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(R.string.alfred_choose_kicker).uppercase(), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.9.sp, color = Gold)
+        Text(stringResource(R.string.alfred_choose_kicker), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Gold)
         Text(stringResource(R.string.alfred_choose_title), fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Color.White)
         if (question.isNotBlank()) {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White).padding(10.dp)) {
@@ -237,13 +237,13 @@ fun ChooseView(
                             onRemove = if (s.custom) ({ services.remove(s); refresh++ }) else null)
                     }
                 }
-                Text(stringResource(R.string.alfred_choose_add).uppercase(), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.9.sp, color = Soft)
+                Text(stringResource(R.string.alfred_choose_add), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Soft)
                 WhiteList {
                     AddRow(EuriseIcons.grid(2.1f), stringResource(R.string.alfred_add_app), stringResource(R.string.alfred_add_app_d)) { mode = 1 }
                     HorizontalDivider(color = Rule)
                     AddRow(EuriseIcons.link(2.1f), stringResource(R.string.alfred_add_web), stringResource(R.string.alfred_add_web_d)) { mode = 2 }
                 }
-                Text(stringResource(R.string.alfred_choose_closed).uppercase(), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.9.sp, color = Color(0xFFE88A93))
+                Text(stringResource(R.string.alfred_choose_closed), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFFE88A93))
                 WhiteList {
                     val addable = services.closedOptions.filter { c -> list.none { it.id == c.id } }
                     addable.forEachIndexed { i, s ->

@@ -6,6 +6,8 @@
 set -uo pipefail
 source "$(dirname "$0")/emulatore-root.sh"
 esito=0
+# La prima schermata di ogni app «dopo» si fotografa (design unico, 13 dicembre 2026): si guarda senza il telefono.
+mkdir -p schermate-avvio
 
 misura() { # cartella, etichetta
   for f in "$1"/*.apk; do
@@ -37,6 +39,7 @@ misura() { # cartella, etichetta
       arresti=$(adb logcat -d -b crash | grep -c "Process: $pkg")
       if [ -n "$vivo" ] && [ "$arresti" = 0 ]; then
         echo "OK   $2 $nome · avvii a freddo (ms):$tempi"
+        [ "$2" = dopo ] && adb exec-out screencap -p > "schermate-avvio/${nome// /_}.png" 2>/dev/null || true
       else
         echo "NO   $2 $nome · viva=${vivo:-no} arresti=$arresti · avvii (ms):$tempi"
         [ "$2" = dopo ] && esito=1

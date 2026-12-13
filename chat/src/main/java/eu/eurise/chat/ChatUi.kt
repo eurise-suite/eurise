@@ -712,10 +712,12 @@ private fun Conversation(model: ChatModel, actions: ChatActions, roomId: String,
             if (thread == null && last != null && last >= events.size - 2) model.older(roomId)
         }
     }
-    Column(Modifier.fillMaxSize().statusBarsPadding().windowInsetsPadding(WindowInsets.ime)) {
+    Column(Modifier.fillMaxSize().ground().statusBarsPadding().windowInsetsPadding(WindowInsets.ime)) {
         if (thread != null) ThreadHeader(model, room?.name.orEmpty(), threadRoot, threads[thread]?.count ?: events.size)
         else Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            RoundIcon(EuriseIcons.chevronLeft(2.2f), stringResource(R.string.ch_back), flat = true) { model.open(null) }
+            // Design unico (tavola F2 · Chat): Indietro come tasto tondo di vetro.
+            RoundIcon(EuriseIcons.chevronLeft(2.2f), stringResource(R.string.ch_back)) { model.open(null) }
+            Spacer(Modifier.width(8.dp))
             val name = room?.name ?: ""
             Box(Modifier.size(38.dp).clip(CircleShape).background(tintFor(roomId).copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
                 Text(initials(name), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = tintFor(roomId))
@@ -1058,8 +1060,9 @@ private fun Bubble(model: ChatModel, roomId: String, e: Event, mine: Boolean, on
     }
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
         Column(
-            Modifier.widthIn(max = 300.dp).clip(RoundedCornerShape(18.dp))
-                .background(if (mine) scheme.primary else scheme.surface)
+            // Design unico (tavola F2 · Chat): i miei in blu sfumato, gli altri sul vetro chiaro.
+            Modifier.widthIn(max = 300.dp)
+                .then(if (mine) Modifier.accentSatin(RoundedCornerShape(18.dp), 3.dp) else Modifier.satin(RoundedCornerShape(18.dp), 3.dp))
                 .combinedClickable(onClick = { if (e.mediaUrl != null) onMedia() }, onLongClick = onLong)
                 .padding(horizontal = 13.dp, vertical = 8.dp),
         ) {
@@ -1112,7 +1115,7 @@ internal fun Divider() = HorizontalDivider(color = MaterialTheme.colorScheme.onS
 
 @Composable
 internal fun SectionTitle(text: String) {
-    Text(text.uppercase(), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.5.sp,
+    Text(text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp, start = 4.dp))
 }
 

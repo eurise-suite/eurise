@@ -218,7 +218,7 @@ internal fun DocReadingSheet(onClose: () -> Unit, onTurnedOn: () -> Unit) {
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(R.string.doc_privacy_kicker).uppercase(), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp, color = scheme.onSurfaceVariant)
+            Text(stringResource(R.string.doc_privacy_kicker), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = scheme.onSurfaceVariant)
             Text(stringResource(R.string.doc_privacy_title), fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Group {
                 FactRow(EuriseIcons.pdf(), stringResource(R.string.doc_privacy_what), stringResource(R.string.doc_privacy_what_text)) {}
@@ -268,7 +268,7 @@ private fun Hint(title: String, text: String, action: String, onClick: () -> Uni
 
 @Composable
 private fun Section(label: String) {
-    Text(label.uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
+    Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
 }
 
 @Composable

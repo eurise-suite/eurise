@@ -210,7 +210,7 @@ private fun Card(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 private fun Title(text: String) {
-    Text(text.uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp,
+    Text(text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
 }
 

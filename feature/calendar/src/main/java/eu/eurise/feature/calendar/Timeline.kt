@@ -1,5 +1,6 @@
 package eu.eurise.feature.calendar
 
+import eu.eurise.core.designsystem.component.satin
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -251,16 +252,19 @@ private fun EventBlock(
 ) {
     val event = group.first
     val tint = CalendarTint.nearest(event.color).colors()
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(10.dp)
     val time = event.start.toLocalTime().format(TimeFormat)
     val endTime = event.end.toLocalTime().format(TimeFormat)
     val label = group.shiftLabel
+    // Design unico (tavola F2 · Calendario): scheda di vetro con la barretta del colore del calendario a sinistra.
+    val bar = tint.dot
+    val ink = MaterialTheme.colorScheme.onSurface
     Column(
         modifier
-            .background(tint.fill, shape)
-            .border(1.dp, tint.outline, shape)
+            .satin(shape, 3.dp)
+            .drawBehind { drawRect(bar, size = androidx.compose.ui.geometry.Size(3.dp.toPx(), size.height)) }
             .clickable(onClick = onClick)
-            .padding(horizontal = if (compact) 4.dp else 7.dp, vertical = if (compact) 3.dp else 5.dp),
+            .padding(start = if (compact) 6.dp else 9.dp, end = if (compact) 4.dp else 7.dp, top = if (compact) 3.dp else 5.dp, bottom = if (compact) 3.dp else 5.dp),
         verticalArrangement = Arrangement.spacedBy(1.dp),
     ) {
         if (label != null || group.events.size > 1) {
@@ -270,24 +274,24 @@ private fun EventBlock(
                     label ?: "$time–$endTime",
                     fontSize = if (compact) 10.5.sp else 11.sp,
                     fontWeight = FontWeight.Bold,
-                    color = tint.content,
+                    color = ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
                 if (group.events.size > 1) {
-                    Text("${group.events.size}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = tint.content.copy(alpha = 0.8f))
+                    Text("${group.events.size}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ink.copy(alpha = 0.6f))
                 }
             }
             if (!compact && label != null && !short) {
-                Text("$time–$endTime", fontSize = 11.sp, color = tint.content.copy(alpha = 0.85f), maxLines = 1)
+                Text("$time–$endTime", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
             group.lines.forEach { line ->
                 Text(
                     line,
                     fontSize = if (compact) 11.sp else 12.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = tint.content,
+                    color = ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -296,8 +300,8 @@ private fun EventBlock(
             Text(
                 "${event.title}  $time",
                 fontSize = 12.5.sp,
-                fontWeight = FontWeight.Bold,
-                color = tint.content,
+                fontWeight = FontWeight.SemiBold,
+                color = ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -306,14 +310,14 @@ private fun EventBlock(
                 event.title.ifBlank { "—" },
                 fontSize = if (compact) 11.sp else 12.5.sp,
                 lineHeight = if (compact) 13.sp else 15.sp,
-                fontWeight = FontWeight.Bold,
-                color = tint.content,
+                fontWeight = FontWeight.SemiBold,
+                color = ink,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             if (!compact) {
                 val sub = listOfNotNull("$time–$endTime", event.location.takeIf { it.isNotBlank() }).joinToString(" · ")
-                Text(sub, fontSize = 11.5.sp, color = tint.content.copy(alpha = 0.85f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(sub, fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }

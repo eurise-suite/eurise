@@ -1,5 +1,8 @@
 package eu.eurise.browser
 
+import eu.eurise.core.designsystem.component.satin
+import eu.eurise.core.designsystem.component.ground
+import eu.eurise.core.designsystem.component.accentSatin
 import eu.eurise.core.designsystem.component.PrivacyMeter
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -451,8 +454,8 @@ private fun BottomBar(
     Row(
         Modifier.fillMaxWidth().then(if (top) Modifier else Modifier.navigationBarsPadding())
             .padding(start = 12.dp, end = 12.dp, top = if (top) 8.dp else 6.dp, bottom = if (top) 6.dp else 10.dp).then(pull).height(60.dp)
-            .shadow(10.dp, RoundedCornerShape(30.dp), ambientColor = Color.Black.copy(alpha = 0.1f), spotColor = Color.Black.copy(alpha = 0.1f))
-            .clip(RoundedCornerShape(30.dp)).background(scheme.surface.copy(alpha = 0.94f)).padding(horizontal = 6.dp),
+            // Design unico: lo stesso vetro delle altre barre, più pieno perché sotto scorre la pagina web.
+            .satin(RoundedCornerShape(30.dp), 8.dp).background(scheme.surface.copy(alpha = 0.6f)).padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val shield = stringResource(R.string.brw_protection)
@@ -543,7 +546,7 @@ internal fun BottomSheet(onClose: () -> Unit, content: @Composable ColumnScope.(
         contentAlignment = Alignment.BottomCenter,
     ) {
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(scheme.surfaceContainer)
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).ground()
                 .pointerInput(Unit) { detectTapGestures { } }.navigationBarsPadding()
                 .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -576,7 +579,7 @@ internal fun RoundAction(icon: ImageVector, label: String, enabled: Boolean = tr
     val scheme = MaterialTheme.colorScheme
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
-            Modifier.size(48.dp).clip(CircleShape).background(scheme.surface).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            Modifier.size(48.dp).satin(CircleShape, 4.dp).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
                 .semantics { contentDescription = label },
             contentAlignment = Alignment.Center,
         ) { Icon(icon, null, tint = if (enabled) scheme.onSurface else scheme.onSurfaceVariant.copy(alpha = 0.4f), modifier = Modifier.size(20.dp)) }
@@ -589,12 +592,12 @@ internal fun RoundAction(icon: ImageVector, label: String, enabled: Boolean = tr
 internal fun Pill(label: String, icon: ImageVector, modifier: Modifier, strong: Boolean = false, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(
-        modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).background(if (strong) scheme.primary else scheme.surface)
+        modifier.height(44.dp).then(if (strong) Modifier.accentSatin(RoundedCornerShape(22.dp)) else Modifier.satin(RoundedCornerShape(22.dp), 4.dp))
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        Icon(icon, null, tint = if (strong) scheme.onPrimary else scheme.primary, modifier = Modifier.size(17.dp))
+        Icon(icon, null, tint = if (strong) scheme.onPrimary else scheme.onSurface, modifier = Modifier.size(17.dp))
         Spacer(Modifier.width(8.dp))
         Text(label, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = if (strong) scheme.onPrimary else scheme.onSurface)
     }

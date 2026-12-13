@@ -179,7 +179,7 @@ fun ReportScreen(
                     modifier = Modifier.padding(bottom = 10.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(scheme.background).padding(10.dp),
                 )
             }
-            Text(stringResource(R.string.report_inside).uppercase(), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.9.sp, color = Green,
+            Text(stringResource(R.string.report_inside), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Green,
                 modifier = Modifier.padding(start = 4.dp, top = 8.dp))
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(horizontal = 14.dp)) {
                 Inside("✓", Green, stringResource(R.string.report_inside_yes))

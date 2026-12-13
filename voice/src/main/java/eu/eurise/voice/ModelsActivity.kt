@@ -289,7 +289,7 @@ private fun Choice(title: String, detail: String, selected: Boolean, enabled: Bo
 
 @Composable
 private fun Section(title: String) =
-    Text(title.uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp,
+    Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
 
 @Composable

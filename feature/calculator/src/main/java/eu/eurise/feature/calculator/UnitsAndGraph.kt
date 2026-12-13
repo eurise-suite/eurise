@@ -202,7 +202,7 @@ internal fun GraphScreen(tape: Tape) {
             Triple(i, zeros, extremes)
         }
         if (notes.isNotEmpty()) {
-            Text(stringResource(R.string.calc_notable).uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp, color = scheme.onSurfaceVariant)
+            Text(stringResource(R.string.calc_notable), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = scheme.onSurfaceVariant)
             Card {
                 notes.forEachIndexed { k, (i, zeros, extremes) ->
                     if (k > 0) CardDivider()

@@ -1032,7 +1032,7 @@ internal fun Card(content: @Composable androidx.compose.foundation.layout.Column
 
 @Composable
 internal fun SectionTitle(text: String) {
-    Text(text.uppercase(), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.5.sp,
+    Text(text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp, start = 4.dp))
 }
 

@@ -389,7 +389,7 @@ private fun Fixed(pages: List<File>, origins: Map<File, Origin>, onUndoEdges: (F
     val anyClean = pages.any { f -> origins[f]?.mode.let { it == ScanMode.Document || it == ScanMode.Gray || it == ScanMode.Color } }
     if (rows.isEmpty() && !anyClean) return
     Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) {
-        Text(stringResource(R.string.ed_fixed).uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
+        Text(stringResource(R.string.ed_fixed), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
         rows.forEachIndexed { i, (file, edges, n) ->
             if (i > 0) CardDivider()
             Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {

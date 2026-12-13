@@ -508,7 +508,7 @@ private fun Tile(title: String, modifier: Modifier, content: @Composable () -> U
 
 @Composable
 private fun Caption(text: String) = Text(
-    text.uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+    text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant,
 )
 
 @Composable
