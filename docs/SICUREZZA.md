@@ -3,6 +3,9 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 13 dicembre 2026)
+- **Design unico, completamento (13 dicembre)**: giro **1388** in `apk-prova-design` (Mappe resta 149): data in rosso
+  amaranto, Postazione con capsule e bolle sul cielo, pagine interne, pulsanti della suite, vetro quasi pieno, titoli
+  interi nel Calendario. Prova d'avvio verde. Sezione in fondo «Design unico, completamento».
 - **Design unico in Mappe e Tastiera (13 dicembre)**: giro **1386** con Mappe **149** in `apk-prova-design` (sezione in
   fondo). Tutta la suite è ora nel design unico; resta da provare sul telefono e poi unire `prova-design` a `brand`.
 - **Design unico, terzo giro (13 dicembre)**: giro **1384** in `apk-prova-design`: Calendario, Browser, pannello di
@@ -1711,7 +1714,7 @@ né telemetria trovata.
   senza vetro, come deciso.
 - Sicurezza: nessun permesso, porta, firma o libreria cambiati. Le variabili di prova di Mappe restano «prova».
 
-### Design unico, completamento (13 dicembre 2026, ramo `prova-design`)
+### Design unico, completamento (13 dicembre 2026, giro 1388 su `prova-design`)
 - Data della Postazione e dell'Agenda: domeniche e feste in rosso amaranto (proprietario: «niente rosa pallido»);
   #8C2F39 sul cielo chiaro, #D63A55 (amaranto acceso) sul cielo scuro, dove il pieno sparirebbe.
 - Postazione come la tavola F2: la scheda aperta è una capsula chiara, le altre solo il nome; niente foglio a cartellina,
@@ -1726,3 +1729,7 @@ né telemetria trovata.
   Fotocamera (già come la tavola), la testata blu della ricerca di Mappe (schermata di CoMaps a View: cambiarla vuol
   dire rifare la barra di base) e il pannello di Alfred di notte (le sue schede interne sono bianche).
 - Sicurezza: nessun permesso, porta, firma o libreria cambiati.
+- Dopo la prova del proprietario (13 dicembre, pomeriggio): vetro quasi pieno ovunque (`satinTop`/`satinBottom` a 96/93%,
+  vetro delle barre all'85%), perché con meno opacità il disegno del fondo e il testo che scorre sotto trasparivano;
+  testate di Attività e Note piene e misurate (l'elenco parte sotto la capsula dei filtri); nel Calendario il titolo
+  degli impegni si legge intero (elenco del mese senza limite di righe, schede delle griglie fin dove arrivano).

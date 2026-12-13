@@ -975,3 +975,6 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
 
 ### Design unico, terzo giro (13 dicembre 2026, giro 1384, `prova-design`)
 - Calendario: eventi come schede di vetro con la barretta del colore a sinistra; assistente con Indietro tondo. Dettagli in `docs/SICUREZZA.md`.
+
+### Design unico, completamento (13 dicembre 2026, giro 1388, `prova-design`)
+- Editor delle note, dettaglio dell'attività, editor degli impegni con tasti tondi; Attività e Note con testata piena e misurata; titoli degli impegni sempre interi nel Calendario; domeniche e feste dell'Agenda in amaranto. Dettagli in `docs/SICUREZZA.md`.
