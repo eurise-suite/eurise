@@ -87,7 +87,7 @@ fun ServicesWelcome() {
             Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(R.string.ds_w_kicker).uppercase(), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = scheme.secondary)
+            Text(stringResource(R.string.ds_w_kicker), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = scheme.secondary)
             Text(stringResource(R.string.ds_w_title), fontSize = 23.sp, fontWeight = FontWeight.Bold, lineHeight = 29.sp)
             Text(stringResource(R.string.ds_w_text), fontSize = 14.sp, lineHeight = 21.sp, color = scheme.onSurfaceVariant)
 
@@ -104,7 +104,7 @@ fun ServicesWelcome() {
 
             for ((title, list) in listOf(R.string.ds_w_desk to DESK, R.string.ds_w_maps to MAPS, R.string.ds_w_alfred to ALFRED, R.string.ds_w_phone to PHONE, R.string.ds_w_closed to CLOSED)) {
                 Text(
-                    stringResource(title).uppercase(), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold,
+                    stringResource(title), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                     color = if (list === CLOSED) scheme.error else scheme.secondary, modifier = Modifier.padding(start = 4.dp, top = 6.dp),
                 )
                 Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) {

@@ -966,3 +966,9 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
   icone in un solo inchiostro, lente nel colore d'accento. Attività, Note, Orologio e Agenda con fondo sfumato e trama
   (`GroundPattern`); Calendario con il pop-up del mese. Capsule dei filtri chiare, scritta della barra solo sulla sezione
   attiva. Non unito a `brand`: si decide dopo la prova del proprietario. Dettagli in `docs/SICUREZZA.md`.
+
+### Design unico, secondo giro (13 dicembre 2026, `prova-design`, fatto dal progetto Sicurezza)
+- Attività, Note, Orologio, File, Cloud e Backup con la testata comune (`ScreenTitle`: titolo, riga di stato, tasti tondi),
+  filtri in una capsula (`FilterGroup`), Indietro come tasto tondo; Note e sveglie in un solo foglio; in File le azioni
+  sono capsule chiare (Scansiona) e di vetro (Carica, Cartella), «Scanner» non è più blu pieno. Dialoghi e fogli dal
+  basso di vetro in tutta la suite. Dettagli in `docs/SICUREZZA.md`.

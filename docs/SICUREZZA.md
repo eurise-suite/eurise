@@ -1651,3 +1651,27 @@ né telemetria trovata.
 - **Ancora diverso dalle tavole**: linguette della Postazione (restano a cartellina), bolle e foglio della Postazione
   (colori loro), fogli dal basso e dialoghi senza vetro, le altre app solo con la base comune.
 - **Macro di Office**: restano sul ramo `prova-sicurezza`, non pubblicate (fase «da-office» della prova da chiarire).
+
+### Design unico, secondo giro: base comune e app una alla volta (13 dicembre 2026, ramo `prova-design`)
+- Il proprietario ha provato il giro 1377 sul telefono: Eurise e Postazione vanno bene così. Avanti con il resto, sullo
+  stesso ramo `prova-design` (non unito a `brand`), pubblicato in `apk-prova-design`.
+- **Base comune** (`core/designsystem`): dialoghi e fogli dal basso di vetro in tutta la suite (`component/Sheets.kt`:
+  `AlertDialog` e `ModalBottomSheet` con gli stessi nomi e parametri di Material, le app importano questi; da Android 12
+  sfocano ciò che sta dietro, come i menu); testata comune `ScreenTitle` (titolo grande, riga di stato sotto, tasti a
+  destra), tasto tondo di vetro `RoundButton` (blu pieno solo per l'azione principale), capsula dei filtri `FilterGroup`,
+  campo di ricerca di vetro `SearchField`, capsula d'azione `ActionPill`, righe a foglio unico `sheetRow`
+  (`component/Header.kt`); etichette di gruppo scritte come frasi e non più in maiuscolo (`SectionLabel`,
+  `SectionHeader`); fondo sfumato comune (`ground`) nelle pagine che avevano il colore pieno.
+- **App Eurise**: Attività, Note, Orologio, File, Cloud, Backup, elenchi delle Attività, Organizza delle Note e scheda
+  Persona con la testata comune, Indietro come tasto tondo, filtri in capsula, Note e sveglie in un solo foglio.
+- **App separate**: Telefono (titolo «Telefono · Recenti», Cerca e filtro tondi, recenti in un solo foglio, azioni della
+  scheda come tondi con Chiama blu), Messaggi (ricerca di vetro, Persone · Codici · Avvisi in capsula al posto delle
+  linguette, conversazioni in un foglio, tondo blu per scrivere), Email (da leggere e caselle sotto il titolo, Per te ·
+  Aspetti · Squadra in capsula, Persone · Avvisi · Newsletter come linguette di testo), Chat (tasti, capsule e ricerca
+  come le altre), Password (**la ricerca torna in alto**, sotto il titolo, come nella tavola; il + è il tondo blu in
+  basso a destra), Galleria (foto e video sotto il titolo, filtri in capsula, miniature arrotondate), Leggi (schermata
+  rifatta come la tavola, stessa logica), Detta (microfono blu mentre ascolta), Office (testata, ricerca e schede di vetro).
+- **Sicurezza**: nessun permesso, nessun componente esportato, nessuna libreria, nessuna modifica alla firma o alle
+  porte; nessun dato che esce. Solo interfaccia. Si installa sopra (stessa chiave di prova).
+- **Ancora da fare**: Browser (barra in basso), Mappe, Tastiera, pannello di Alfred, Fotocamera (già vicina), Calendario
+  (eventi bianchi con la barretta), le pagine interne delle app (impostazioni, dettagli) che usano ancora i pezzi propri.

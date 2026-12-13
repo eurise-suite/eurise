@@ -223,7 +223,7 @@ fun ColorPickerSheet(initial: Color, title: String, suite: List<Color> = SuiteCo
 
 @Composable
 private fun Label(text: String) =
-    Text(text.uppercase(), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 /** Ruota: l'angolo è la tinta, la distanza dal centro l'intensità (al centro il bianco). */
 @Composable

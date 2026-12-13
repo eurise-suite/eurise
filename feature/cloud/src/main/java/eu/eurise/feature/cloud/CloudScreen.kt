@@ -679,12 +679,11 @@ internal fun Divider() = HorizontalDivider(color = MaterialTheme.colorScheme.bac
 @Composable
 internal fun Label(text: String) {
     Text(
-        text.uppercase(Locale.getDefault()),
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 0.9.sp,
+        text,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 20.dp, top = 6.dp),
+        modifier = Modifier.padding(start = 22.dp, top = 4.dp),
     )
 }
 

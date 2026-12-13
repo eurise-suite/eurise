@@ -226,10 +226,10 @@ private fun Overview(onBack: () -> Unit, onLog: () -> Unit) {
 
     LazyColumn(Modifier.fillMaxSize().ground(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item(key = "head") {
-            Row(Modifier.statusBarsPadding().padding(start = 4.dp, end = 8.dp).height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(EuriseIcons.chevronLeft(), stringResource(R.string.pv_back), modifier = Modifier.size(22.dp)) }
-                Text(stringResource(R.string.pv_title), fontSize = 30.sp, fontWeight = FontWeight.SemiBold)
-            }
+            eu.eurise.core.designsystem.component.ScreenTitle(
+                stringResource(R.string.pv_title), null, Modifier.statusBarsPadding().padding(top = 8.dp, bottom = 4.dp), large = true,
+                leading = { eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.pv_back), onClick = onBack) },
+            )
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.secondaryContainer).padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -470,10 +470,10 @@ private fun LogScreen(onBack: () -> Unit) {
     val format = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
     LazyColumn(Modifier.fillMaxSize().ground(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item(key = "head") {
-            Row(Modifier.statusBarsPadding().padding(start = 4.dp, end = 8.dp).height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) { Icon(EuriseIcons.chevronLeft(), stringResource(R.string.pv_back), modifier = Modifier.size(22.dp)) }
-                Text(stringResource(R.string.pv_log), fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            }
+            eu.eurise.core.designsystem.component.ScreenTitle(
+                stringResource(R.string.pv_log), null, Modifier.statusBarsPadding().padding(top = 8.dp, bottom = 4.dp),
+                leading = { eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.pv_back), onClick = onBack) },
+            )
             Text(stringResource(R.string.pv_log_intro), fontSize = 13.sp, lineHeight = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp))
         }
         item(key = "permissions") {

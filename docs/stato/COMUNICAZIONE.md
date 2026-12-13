@@ -887,3 +887,11 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
   come Galleria, Fotocamera e Chat); toccato di nuovo rimette gli originali. Gli originali nel telefono non si toccano.
 - Codice: `MailModel.photos` e `cleanPhotos`, pulsante in `MailUi.kt` (Scrivi). Prova sull'emulatore nella prova delle
   porte (foto con posizione, seriale, proprietario e identificativo condivisa verso Scrivi).
+
+### Design unico, secondo giro (13 dicembre 2026, `prova-design`, fatto dal progetto Sicurezza)
+- Telefono: «Telefono · Recenti» con Cerca e filtro tondi (la ricerca si apre dal tasto), recenti in un solo foglio,
+  «Richiama» capsula chiara, azioni della scheda come tondi (Chiama blu). Messaggi: ricerca di vetro, Persone · Codici e
+  consegne · Avvisi in una capsula al posto delle linguette a cartellina, conversazioni in un foglio, tondo blu con la
+  penna. Email: da leggere e caselle sotto il titolo, Per te · Aspetti · Squadra in capsula, Persone · Avvisi ·
+  Newsletter come linguette di testo, messaggi in un foglio. Chat: tasti tondi, capsule e ricerca come le altre app.
+  Nessun permesso o porta cambiati. Dettagli in `docs/SICUREZZA.md`.

@@ -466,3 +466,9 @@ Password con **R8 pieno** dal giro 1103: niente più «tieni tutto eu.eurise» (
 - All'apertura della cartella (frase, codice o impronta) le foto arrivate entrano come le altre: aperte, ricifrate con la
   chiave della cartella, rilette e confrontate, miniatura girata secondo l'EXIF; una consegna rotta si scarta. A cartella
   aperta entrano subito. Il conteggio della cartella chiusa comprende quelle in arrivo.
+
+### Design unico, secondo giro (13 dicembre 2026, `prova-design`, fatto dal progetto Sicurezza)
+- Password: la ricerca torna in alto sotto il titolo (tavola F2), schede in capsula, nuvola e lucchetto tondi, il + è il
+  tondo blu in basso a destra; voci in un foglio. Galleria: foto e video sotto il titolo, filtri in capsula, miniature
+  arrotondate. Leggi: schermata rifatta come la tavola (stessa logica). Detta: microfono blu mentre ascolta. Dettagli in
+  `docs/SICUREZZA.md`.

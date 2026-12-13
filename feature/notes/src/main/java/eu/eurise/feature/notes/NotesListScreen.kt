@@ -506,21 +506,24 @@ private fun NoteRow(
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    note.heading().ifBlank { stringResource(if (NoteLock.isLocked(note)) R.string.notes_locked else R.string.notes_untitled) },
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                if (note.pinned) Icon(
-                    EuriseIcons.pin(),
-                    contentDescription = stringResource(R.string.notes_pinned),
-                    tint = scheme.primary,
-                    modifier = Modifier.padding(start = 5.dp).size(13.dp),
-                )
-                Spacer(Modifier.weight(1f).width(8.dp))
+                // Titolo e puntina insieme a sinistra (la puntina subito dopo il titolo), l'ora a destra.
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        note.heading().ifBlank { stringResource(if (NoteLock.isLocked(note)) R.string.notes_locked else R.string.notes_untitled) },
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (note.pinned) Icon(
+                        EuriseIcons.pin(),
+                        contentDescription = stringResource(R.string.notes_pinned),
+                        tint = scheme.primary,
+                        modifier = Modifier.padding(start = 5.dp).size(13.dp),
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
                 Text(shortTime(note.updatedAt, today), fontSize = 12.sp, color = scheme.onSurfaceVariant)
             }
             if (NoteLock.isLocked(note)) LockedLine()

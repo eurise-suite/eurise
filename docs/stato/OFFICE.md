@@ -267,3 +267,7 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
   domanda); si toglie `COOLKITCONFIG_XCU` e il riavvio del motore, perché il livello vale documento per documento. Solo
   `office-app.yml` (circa 25 minuti), il motore non si ricompila. Poi la prova con `office-prova.yml` `macro=true`, con
   i ritagli delle schermate nel registro, e l'interruttore in Impostazioni di Office.
+
+### Design unico, secondo giro (13 dicembre 2026, `prova-design`, fatto dal progetto Sicurezza)
+- Schermata iniziale con la testata comune (titolo, «Recenti, ovunque siano», tasti tondi), ricerca, schede dei documenti
+  nuovi e recenti di vetro; «Recenti» scritto come frase. Il motore non cambia. Dettagli in `docs/SICUREZZA.md`.

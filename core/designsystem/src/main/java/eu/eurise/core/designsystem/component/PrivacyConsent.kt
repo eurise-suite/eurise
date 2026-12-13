@@ -48,7 +48,7 @@ fun PrivacyConsentSheet(
     val scheme = MaterialTheme.colorScheme
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = scheme.background) {
         Column(Modifier.navigationBarsPadding().padding(start = 18.dp, end = 18.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.ds_on_title).uppercase(), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = scheme.secondary)
+            Text(stringResource(R.string.ds_on_title), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = scheme.secondary)
             Text(title, fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 27.sp)
             Column(Modifier.satin(RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) {
                 Line(stringResource(R.string.ds_pc_read), read)
