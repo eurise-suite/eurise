@@ -231,7 +231,7 @@ serve un modello nostro (dataset liberi piccoli), fuori da GitHub Actions.
 - Musica e testi spariti in Android Auto dopo l'aggiornamento (13 dicembre): `EuriseNowPlaying.ensureBound` chiede ad Android di
   ricollegare l'ascolto delle notifiche quando interruttore e accesso ci sono ma il servizio non è collegato.
 
-### Testata della ricerca (13 dicembre 2026, Mappe 151)
+### Testata della ricerca (13 dicembre 2026, Mappe 152)
 - Design unico F2: la barra della ricerca di CoMaps passa da blu a perla (Notte di sera) con il campo bianco a pillola;
   testo, icone e rotellina in inchiostro, cursore d'accento. Colori `eurise_search_*` in `values*/eurise_colors.xml`,
   patch in `eurise_patch.py` su `toolbar_with_search_no_elevation.xml` e `toolbar_search_controls.xml` (la barra

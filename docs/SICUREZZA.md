@@ -3,7 +3,7 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 13 dicembre 2026)
-- **Mappe 151 (13 dicembre, sera)**: testata della ricerca perla con il campo bianco (design unico), in
+- **Mappe 152 (13 dicembre, sera)**: testata della ricerca perla con il campo bianco (design unico), in
   `apk-prova-design` insieme al giro 1390. Sezione in fondo «testata della ricerca di Mappe».
 - **Design unico, ultime parti (13 dicembre, sera)**: giro **1390** con Mappe **150** in `apk-prova-design`; prova
   d'avvio verde. Mappe ricollega l'ascolto delle notifiche (musica e testi in Android Auto). Sezione in fondo.
@@ -1748,7 +1748,7 @@ né telemetria trovata.
   l'interruttore di Livelli e l'accesso alle notifiche ci sono ma il servizio non è collegato. Nessun permesso nuovo.
 - Restano come sono: visore ed editor scuri di foto e video (scelta voluta, come le app di sistema).
 
-### Design unico, testata della ricerca di Mappe (13 dicembre 2026, Mappe 151 in `apk-prova-design`)
+### Design unico, testata della ricerca di Mappe (13 dicembre 2026, Mappe 152 in `apk-prova-design`)
 - I sorgenti di CoMaps si leggono dalla copia su GitHub (`github.com/comaps/comaps`, stesso commit fissato): la testata
   della ricerca non è più blu. Fondo perla (Notte di sera), campo bianco a pillola, testo, suggerimento, Indietro,
   cancella, microfono e rotellina in inchiostro, cursore nel blu d'accento (`eurise_patch.py`, colori `eurise_search_*`).
