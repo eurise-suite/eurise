@@ -84,6 +84,9 @@ import eu.eurise.core.designsystem.component.DockItem
 import eu.eurise.core.designsystem.component.EmptyState
 import eu.eurise.core.designsystem.component.EuriseDock
 import eu.eurise.core.designsystem.component.FilterPill
+import eu.eurise.core.designsystem.component.ScreenTitle
+import eu.eurise.core.designsystem.component.FilterGroup
+import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.GlassDefaults
 import eu.eurise.core.designsystem.component.ScrubRail
 import eu.eurise.core.designsystem.icon.EuriseIcons
@@ -318,7 +321,7 @@ private fun GalleryApp(media: List<MediaItem>?, vm: GalleryViewModel, ops: Syste
     }
     val openIn: (List<MediaItem>, MediaItem) -> Unit = { list, item -> viewer = list.map { it.uri } to item.uri }
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize().ground()) {
         Box(Modifier.fillMaxSize().hazeSource(haze)) {
             when (section) {
                 0 -> PhotosPage(
@@ -519,8 +522,8 @@ private fun PhotosPage(
             columns = GridCells.Fixed(3),
             state = grid,
             contentPadding = PaddingValues(start = 12.dp, end = if (marks.size > 1) 42.dp else 12.dp, top = headerDp + 8.dp, bottom = GlassDefaults.PillHeight + 56.dp),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
             memory?.let { m ->
@@ -534,7 +537,7 @@ private fun PhotosPage(
                     val ids = group.items.map { it.id }.toSet()
                     Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         val place = remember(group, places) { dayPlace(group.items, places.cells, places.names) }
-                        Text(if (place != null) "${dayLabel(group.date)} · $place" else dayLabel(group.date), fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text(if (place != null) "${dayLabel(group.date)} · $place" else dayLabel(group.date), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                         TextButton(onClick = { onSelected(if (selected.containsAll(ids)) selected - ids else selected + ids) }) {
                             Text(stringResource(R.string.select), fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
                         }
@@ -568,7 +571,7 @@ private fun PhotosPage(
                 .fillMaxWidth()
                 // Prima dei margini: la griglia deve partire sotto tutta la testata, barra di stato compresa.
                 .onSizeChanged { headerPx = it.height }
-                .background(MaterialTheme.colorScheme.background)
+                .background(eu.eurise.core.designsystem.theme.EuriseThemeExtras.colors.groundTop)
                 .windowInsetsPadding(WindowInsets.statusBars)
                 .padding(top = 8.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -600,8 +603,14 @@ private fun PhotosPage(
                     }
                 }
             } else {
-                Row(Modifier.padding(start = 20.dp, end = 8.dp).height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(album ?: placeLabel ?: stringResource(R.string.tab_photos), fontSize = 30.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                // Design unico (tavola F2 · Galleria): titolo con foto e video, filtri in una capsula di vetro.
+                val photos = visible.count { !it.isVideo }
+                val videos = visible.size - photos
+                val counts = if (visible.isEmpty()) null else listOfNotNull(
+                    pluralStringResource(R.plurals.gal_count_photos, photos, photos).takeIf { photos > 0 },
+                    pluralStringResource(R.plurals.gal_count_videos, videos, videos).takeIf { videos > 0 },
+                ).joinToString(" · ")
+                ScreenTitle(album ?: placeLabel ?: stringResource(R.string.tab_photos), counts) {
                     if (status != null) {
                         Row(
                             Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onStatus).padding(horizontal = 8.dp, vertical = 6.dp),
@@ -614,9 +623,9 @@ private fun PhotosPage(
                     }
                 }
             }
-            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                (album ?: placeLabel)?.let { scope -> item(key = "scope") { FilterPill(scope, null, true, closable = true, onClick = onClearScope) } }
-                items(Filter.entries, key = { it.name }) { f -> FilterPill(stringResource(f.label), null, filter == f) { onFilter(f) } }
+            FilterGroup(Modifier.padding(horizontal = 16.dp)) {
+                (album ?: placeLabel)?.let { scope -> FilterPill(scope, null, true, closable = true, onClick = onClearScope) }
+                Filter.entries.forEach { f -> FilterPill(stringResource(f.label), null, filter == f) { onFilter(f) } }
             }
         }
     }
@@ -629,8 +638,9 @@ internal fun Tile(item: MediaItem, chosen: Boolean, waiting: Boolean, onClick: (
     Box(
         Modifier
             .aspectRatio(1f)
+            .clip(RoundedCornerShape(10.dp))
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .then(if (chosen) Modifier.border(3.dp, primary) else Modifier),
+            .then(if (chosen) Modifier.border(3.dp, primary, RoundedCornerShape(10.dp)) else Modifier),
     ) {
         Thumb(item, Modifier.fillMaxSize())
         if (item.isVideo) {

@@ -1,5 +1,8 @@
 package eu.eurise.office.home
 
+import eu.eurise.core.designsystem.component.satin
+import eu.eurise.core.designsystem.component.RoundButton
+import eu.eurise.core.designsystem.component.ScreenTitle
 import eu.eurise.core.designsystem.component.ground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -129,9 +132,9 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        stringResource(if (query.isBlank()) R.string.office_recent_title else R.string.office_found_title).uppercase(),
-                        modifier = Modifier.weight(1f),
-                        fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.8.sp,
+                        stringResource(if (query.isBlank()) R.string.office_recent_title else R.string.office_found_title),
+                        modifier = Modifier.weight(1f).padding(start = 2.dp),
+                        fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     TextButton(onClick = actions::openFrom) {
@@ -152,7 +155,7 @@ fun HomeScreen(
                 item(key = "recenti") {
                     Column(
                         Modifier.padding(horizontal = 16.dp).fillMaxWidth()
-                            .clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surface)
+                            .satin(RoundedCornerShape(24.dp))
                             .padding(horizontal = 14.dp),
                     ) {
                         shown.forEachIndexed { index, recent ->
@@ -200,17 +203,13 @@ fun HomeScreen(
 
 @Composable
 private fun Header(actions: HomeActions) {
-    Row(
-        Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(start = 20.dp, end = 8.dp, top = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    // Design unico (tavola F2 · Office): titolo con la riga sotto, tasti tondi di vetro.
+    ScreenTitle(
+        stringResource(R.string.office_app_name), stringResource(R.string.office_home_sub),
+        Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(top = 10.dp),
     ) {
-        Text(stringResource(R.string.office_app_name), modifier = Modifier.weight(1f), fontSize = 28.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.6).sp)
-        IconButton(onClick = actions::calendar) {
-            Icon(EuriseIcons.calendar(), contentDescription = stringResource(R.string.office_open_calendar))
-        }
-        IconButton(onClick = actions::settings) {
-            Icon(EuriseIcons.gear(), contentDescription = stringResource(R.string.office_settings))
-        }
+        RoundButton(EuriseIcons.calendar(), stringResource(R.string.office_open_calendar), onClick = actions::calendar)
+        RoundButton(EuriseIcons.gear(), stringResource(R.string.office_settings), onClick = actions::settings)
     }
 }
 
@@ -219,7 +218,7 @@ private fun Header(actions: HomeActions) {
 private fun SearchField(query: String, onQuery: (String) -> Unit, leftHanded: Boolean) {
     Row(
         Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().height(48.dp)
-            .clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 16.dp),
+            .satin(RoundedCornerShape(24.dp), 4.dp).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -264,8 +263,8 @@ private fun NewGrid(actions: HomeActions) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { key ->
                     Column(
-                        Modifier.weight(1f).height(64.dp).clip(RoundedCornerShape(16.dp))
-                            .background(MaterialTheme.colorScheme.surface).clickable { key.run(actions) },
+                        Modifier.weight(1f).height(64.dp).satin(RoundedCornerShape(18.dp), 4.dp)
+                            .clickable { key.run(actions) },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
@@ -330,7 +329,7 @@ private fun whenText(at: Long): String {
 private fun EngineRow(actions: HomeActions) {
     Row(
         Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 14.dp, vertical = 10.dp),
+            .satin(RoundedCornerShape(20.dp)).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

@@ -2,6 +2,10 @@
 <resources>
     <string name="pwd_app_name">Password</string>
     <string name="pwd_title">Password</string>
+    <plurals name="pwd_count">
+        <item quantity="one">%1$d voce</item>
+        <item quantity="other">%1$d voci</item>
+    </plurals>
     <string name="pwd_search_hint">Cerca tra le voci</string>
     <string name="pwd_lock_now">Blocca subito</string>
     <string name="pwd_add">Nuova voce</string>

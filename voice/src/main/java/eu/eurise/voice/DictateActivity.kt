@@ -1,6 +1,8 @@
 package eu.eurise.voice
 
 import eu.eurise.core.designsystem.component.satin
+import eu.eurise.core.designsystem.component.ground
+import eu.eurise.core.designsystem.component.accentSatin
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -193,7 +195,7 @@ private fun DictateSheet(language: String, fromKeyboard: Boolean, onDeliver: (St
 
     Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.25f)).clickable(onClick = { recorder.stop(); onClose() }), contentAlignment = Alignment.BottomCenter) {
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(scheme.background)
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).ground()
                 .clickable(enabled = false) {}.navigationBarsPadding().padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -221,11 +223,12 @@ private fun DictateSheet(language: String, fromKeyboard: Boolean, onDeliver: (St
                     Text(stringResource(if (listening) R.string.voice_listening else R.string.voice_tap), fontSize = 15.sp)
                     if (listening && live.isNotEmpty()) Text(live, fontSize = 14.sp, color = scheme.onSurfaceVariant, maxLines = 4)
                     val label = stringResource(if (listening) R.string.voice_stop else R.string.voice_start)
-                    Box(Modifier.align(Alignment.CenterHorizontally).size(84.dp).scale(1f + level * 0.6f).clip(CircleShape)
-                        .background(if (listening) scheme.primary else scheme.surfaceContainerLow)
+                    // Design unico (tavola F2 · Detta): il microfono è il tondo blu mentre ascolta, di vetro quando aspetta.
+                    Box(Modifier.align(Alignment.CenterHorizontally).size(84.dp).scale(1f + level * 0.6f)
+                        .then(if (listening) Modifier.accentSatin(CircleShape) else Modifier.satin(CircleShape))
                         .clickable { if (listening) recorder.stop() else start() }.semantics { contentDescription = label },
                         contentAlignment = Alignment.Center) {
-                        Icon(EuriseIcons.mic(), null, tint = if (listening) scheme.onPrimary else scheme.primary, modifier = Modifier.size(34.dp))
+                        Icon(EuriseIcons.mic(), null, tint = if (listening) scheme.onPrimary else scheme.onSurface, modifier = Modifier.size(34.dp))
                     }
                 }
                 Phase.Working -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -241,7 +244,10 @@ private fun DictateSheet(language: String, fromKeyboard: Boolean, onDeliver: (St
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = { phase = Phase.Ready; start() }) { Text(stringResource(R.string.voice_again)) }
                         Spacer(Modifier.weight(1f))
-                        Button(onClick = { onDeliver(text) }) { Text(stringResource(if (fromKeyboard) R.string.voice_insert else R.string.voice_copy), fontWeight = FontWeight.Bold) }
+                        Text(
+                            stringResource(if (fromKeyboard) R.string.voice_insert else R.string.voice_copy), fontWeight = FontWeight.Bold, color = scheme.onPrimary,
+                            modifier = Modifier.accentSatin(CircleShape).clickable { onDeliver(text) }.padding(horizontal = 20.dp, vertical = 12.dp),
+                        )
                     }
                 }
                 is Phase.Failed -> {

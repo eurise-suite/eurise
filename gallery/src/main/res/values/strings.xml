@@ -3,6 +3,14 @@
     <string name="gallery_app_name">Galleria</string>
     <string name="gallery_edit_label">Modifica con Eurise</string>
     <string name="tab_photos">Foto</string>
+    <plurals name="gal_count_photos">
+        <item quantity="one">%1$d foto</item>
+        <item quantity="other">%1$d foto</item>
+    </plurals>
+    <plurals name="gal_count_videos">
+        <item quantity="one">%1$d video</item>
+        <item quantity="other">%1$d video</item>
+    </plurals>
     <string name="tab_albums">Album</string>
     <string name="filter_all">Tutte</string>
     <string name="filter_favorites">Preferite</string>

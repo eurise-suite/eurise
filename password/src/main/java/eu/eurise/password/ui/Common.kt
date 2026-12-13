@@ -173,8 +173,8 @@ internal fun rememberNow(): Long {
 }
 
 internal fun rowShape(index: Int, size: Int): Shape {
-    val top = if (index == 0) 18.dp else 0.dp
-    val bottom = if (index == size - 1) 18.dp else 0.dp
+    val top = if (index == 0) 24.dp else 0.dp
+    val bottom = if (index == size - 1) 24.dp else 0.dp
     return RoundedCornerShape(top, top, bottom, bottom)
 }
 

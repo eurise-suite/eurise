@@ -87,6 +87,10 @@ import dev.chrisbanes.haze.hazeSource
 import eu.eurise.core.designsystem.component.CardDivider
 import eu.eurise.core.designsystem.component.EmptyState
 import eu.eurise.core.designsystem.component.FilterPill
+import eu.eurise.core.designsystem.component.ScreenTitle
+import eu.eurise.core.designsystem.component.SearchField
+import eu.eurise.core.designsystem.component.FilterGroup
+import eu.eurise.core.designsystem.component.RoundButton
 import eu.eurise.core.designsystem.component.GroupCard
 import eu.eurise.core.designsystem.component.SectionLabel
 import eu.eurise.core.designsystem.component.glass
@@ -167,7 +171,7 @@ internal fun VaultList(vm: PasswordViewModel, entries: List<VaultEntry>, onOpen:
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().hazeSource(haze),
-            contentPadding = PaddingValues(top = topInset + 150.dp, bottom = 110.dp),
+            contentPadding = PaddingValues(top = topInset + 194.dp, bottom = 110.dp),
             verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
             if ((issues.isNotEmpty() || expiring.isNotEmpty()) && tab == Tab.All && query.isBlank()) {
@@ -194,49 +198,25 @@ internal fun VaultList(vm: PasswordViewModel, entries: List<VaultEntry>, onOpen:
 
         Column(Modifier.fillMaxWidth().glass(haze, RectangleShape, elevation = 0.dp, outline = false).statusBarsPadding().padding(top = 8.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val (syncText, syncTint) = syncLabel(sync)
-            Row(Modifier.padding(start = 20.dp, end = 12.dp).height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.pwd_title), fontSize = 30.sp, fontWeight = FontWeight.SemiBold)
-                Text(" ${entries.size}", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = scheme.onSurfaceVariant)
-                Spacer(Modifier.weight(1f))
-                IconButton(onClick = { vm.lock() }) { Icon(EuriseIcons.lock(), contentDescription = stringResource(R.string.pwd_lock_now)) }
+            // Design unico (tavola F2 · Password): titolo con il numero delle voci, la nuvola (stato della
+            // sincronizzazione, nel suo colore) e il lucchetto come tasti tondi, la ricerca di vetro, le schede in capsula.
+            ScreenTitle(stringResource(R.string.pwd_title), pluralStringResource(R.plurals.pwd_count, entries.size, entries.size)) {
+                RoundButton(EuriseIcons.cloud(), syncText, onClick = onSync, tint = syncTint)
+                RoundButton(EuriseIcons.lock(), stringResource(R.string.pwd_lock_now), onClick = { vm.lock() })
             }
-            // Lo stato della sincronizzazione sta qui; la ricerca è scesa in basso, vicino al pollice.
-            Row(
-                Modifier.padding(start = 20.dp, end = 16.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onSync).padding(vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Icon(EuriseIcons.cloud(), contentDescription = null, tint = syncTint, modifier = Modifier.size(14.dp))
-                Text(syncText, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = syncTint, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SearchField(query, { query = it }, stringResource(R.string.pwd_search_hint), Modifier.padding(horizontal = 16.dp).fillMaxWidth(), clearLabel = stringResource(R.string.pwd_cancel))
+            FilterGroup(Modifier.padding(horizontal = 16.dp)) {
                 Tab.entries.filter { it != Tab.Fix || issues.isNotEmpty() || expiring.isNotEmpty() || tab == Tab.Fix }.forEach { t ->
                     FilterPill(stringResource(t.label), dot = null, selected = tab == t) { tab = t }
                 }
             }
         }
 
-        Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            // La ricerca in basso (come nelle altre app della suite): si scrive subito, la ✕ svuota.
-            Row(
-                Modifier.weight(1f).height(52.dp).glass(haze, CircleShape).padding(start = 16.dp, end = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Icon(EuriseIcons.search(), contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    if (query.isEmpty()) Text(stringResource(R.string.pwd_search_hint), fontSize = 15.sp, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    BasicTextField(
-                        query, { query = it }, singleLine = true,
-                        textStyle = TextStyle(fontSize = 15.sp, color = scheme.onSurface), cursorBrush = SolidColor(scheme.primary),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(EuriseIcons.close(), contentDescription = stringResource(R.string.pwd_cancel), modifier = Modifier.size(18.dp)) }
-            }
-            Box(Modifier.size(52.dp).glass(haze, CircleShape).clickable(onClick = { onAdd(tab) }), contentAlignment = Alignment.Center) {
-                Icon(EuriseIcons.plus(), contentDescription = stringResource(R.string.pwd_add), tint = scheme.primary)
-            }
-        }
+        // Azione principale: il tondo blu, sotto il pollice.
+        RoundButton(
+            EuriseIcons.plus(), stringResource(R.string.pwd_add), onClick = { onAdd(tab) }, accent = true, size = 56.dp, iconSize = 24.dp,
+            modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(16.dp),
+        )
     }
 }
 
@@ -261,7 +241,7 @@ internal fun syncLabel(sync: SyncState): Pair<String, Color> {
 internal fun FixBanner(issues: Collection<HealthIssue>, expiring: Int, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(
-        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.errorContainer).clickable(onClick = onClick).padding(14.dp),
+        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(scheme.errorContainer).clickable(onClick = onClick).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -284,7 +264,7 @@ internal fun EntryRow(entry: VaultEntry, issue: HealthIssue?, now: Long, index: 
     val scheme = MaterialTheme.colorScheme
     val totp = remember(entry.otp) { Totp.parse(entry.otp) }
     val title = entry.title.ifBlank { stringResource(R.string.pwd_untitled) }
-    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(rowShape(index, size)).background(scheme.surfaceContainerLow).clickable(onClick = onClick).padding(horizontal = 14.dp)) {
+    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().satin(rowShape(index, size), 0.dp).clickable(onClick = onClick).padding(horizontal = 14.dp)) {
         if (index > 0) CardDivider()
         Row(Modifier.heightIn(min = 60.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Avatar(title, 36, 11, 14)
