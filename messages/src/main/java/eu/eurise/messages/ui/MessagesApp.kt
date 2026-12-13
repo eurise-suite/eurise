@@ -415,15 +415,16 @@ internal fun Banner(text: String, action: String, onClick: () -> Unit) {
 @Composable
 internal fun Pill(label: String, light: Boolean = false, onClick: () -> Unit) {
     Text(label, fontSize = 12.5.sp, fontWeight = FontWeight.Bold,
-        color = if (light) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimary,
-        modifier = Modifier.heightIn(min = 34.dp).clip(RoundedCornerShape(17.dp)).background(if (light) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.primary)
+        // Design unico: capsula chiara con il testo in accento; il blu pieno resta al tondo per scrivere.
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.heightIn(min = 34.dp).then(if (light) Modifier.satin(RoundedCornerShape(17.dp), 3.dp) else Modifier.clip(RoundedCornerShape(17.dp)).background(MaterialTheme.colorScheme.primaryContainer))
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp))
 }
 
 @Composable
 internal fun IconCircle(icon: ImageVector, label: String, tint: Color? = null, onClick: () -> Unit) {
     Box(Modifier.size(44.dp).satin(CircleShape).clickable(role = Role.Button, onClickLabel = label, onClick = onClick), contentAlignment = Alignment.Center) {
-        Icon(icon, label, tint = tint ?: MaterialTheme.colorScheme.primary, modifier = Modifier.size(19.dp))
+        Icon(icon, label, tint = tint ?: MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(19.dp))
     }
 }
 

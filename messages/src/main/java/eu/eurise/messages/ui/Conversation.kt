@@ -1,5 +1,6 @@
 package eu.eurise.messages.ui
 
+import eu.eurise.core.designsystem.component.accentSatin
 import eu.eurise.core.designsystem.component.satin
 import android.content.ClipData
 import eu.eurise.core.suite.ScamCheck
@@ -303,9 +304,11 @@ private fun Bubble(m: Message, insights: List<Insight>, translation: String?, on
     val mine = !m.incoming
     Column(Modifier.fillMaxWidth(), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
         Column(
+            // Design unico: i miei in blu sfumato, gli altri sul vetro chiaro (come la Chat).
             Modifier.widthIn(max = 300.dp)
-                .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = if (mine) 18.dp else 6.dp, bottomEnd = if (mine) 6.dp else 18.dp))
-                .background(if (mine) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow)
+                .then(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = if (mine) 18.dp else 6.dp, bottomEnd = if (mine) 6.dp else 18.dp).let { s ->
+                    if (mine) Modifier.accentSatin(s, 3.dp) else Modifier.satin(s, 3.dp)
+                })
                 .combinedClickable(onClick = { if (m.status == Message.Status.Failed) onRetry() }, onLongClick = { menu = !menu })
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
