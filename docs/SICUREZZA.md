@@ -2,7 +2,13 @@
 
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
-### Per ripartire (aggiornato il 12 dicembre 2026)
+### Per ripartire (aggiornato il 13 dicembre 2026)
+- **Design unico, secondo giro (13 dicembre)**: il 1377 è piaciuto per Eurise e Postazione; giro **1381** di
+  `prova-design` pubblicato in `apk-prova-design` con la base comune (dialoghi e fogli di vetro, testata, tasti tondi,
+  filtri in capsula, ricerca di vetro) e le app Eurise, Telefono, Messaggi, Email, Chat, Password, Galleria, Leggi,
+  Detta, Office. Prova d'avvio di tutte le app verde; nessun permesso, porta o firma cambiati. Il giro dopo (f88d7b8:
+  Privacy, etichette di Backup e dei fogli dei servizi, titolo delle note) è in compilazione. Restano Browser, Mappe,
+  Tastiera, pannello di Alfred, Calendario e le pagine interne (sezione in fondo «Design unico, secondo giro»).
 - **In prova dal proprietario (design unico)**: giro **1377** del ramo `prova-design`, pubblicato nella pre-release
   **`apk-prova-design`** (non in `apk-prova`, che resta al 1357 con Mappe 148). Proposta F2 portata nel codice per
   **Agenda e Postazione** (più base comune in tutta la suite); il ramo **non è unito a `brand`**. Si installa sopra
@@ -1652,7 +1658,7 @@ né telemetria trovata.
   (colori loro), fogli dal basso e dialoghi senza vetro, le altre app solo con la base comune.
 - **Macro di Office**: restano sul ramo `prova-sicurezza`, non pubblicate (fase «da-office» della prova da chiarire).
 
-### Design unico, secondo giro: base comune e app una alla volta (13 dicembre 2026, ramo `prova-design`)
+### Design unico, secondo giro: base comune e app una alla volta (13 dicembre 2026, giro 1381 su `prova-design`)
 - Il proprietario ha provato il giro 1377 sul telefono: Eurise e Postazione vanno bene così. Avanti con il resto, sullo
   stesso ramo `prova-design` (non unito a `brand`), pubblicato in `apk-prova-design`.
 - **Base comune** (`core/designsystem`): dialoghi e fogli dal basso di vetro in tutta la suite (`component/Sheets.kt`:
