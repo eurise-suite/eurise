@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Eurise: cursore del campo di ricerca nel colore d'accento (blu Perla, azzurro Notte), visibile sulla pillola chiara. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+  <size android:width="2dp" />
+  <solid android:color="@color/eurise_search_accent" />
+</shape>

@@ -1420,6 +1420,36 @@ patch(res / "layout" / "toolbar_search_controls.xml", """  android:id="@+id/sear
   android:layout_marginEnd="12dp"
   android:background="@drawable/eurise_search_pill\"""")
 print("eurise_patch: campo di ricerca a pillola (MapCerca)")
+# Design unico (13 dicembre 2026, tavola F2 · Mappe): la testata della ricerca non è più blu. Fondo perla (Notte di
+# sera), campo bianco a pillola, testo, suggerimento e icone in inchiostro: gli attributi nel layout vincono sullo stile
+# chiaro-su-scuro della barra di CoMaps (MwmWidget.ToolbarTheme), che resta per le altre barre.
+patch(res / "layout" / "toolbar_with_search_no_elevation.xml", """  android:theme="@style/MwmWidget.ToolbarTheme">""",
+      """  android:theme="@style/MwmWidget.ToolbarTheme"
+  android:background="@color/eurise_search_bar">""")
+patch(res / "layout" / "toolbar_search_controls.xml", """    android:background="@null"
+    android:hint="@string/search\"""", """    android:background="@null"
+    android:textColor="@color/eurise_search_ink"
+    android:textColorHint="@color/eurise_search_hint"
+    android:hint="@string/search\"""")
+patch(res / "layout" / "toolbar_search_controls.xml", """    app:srcCompat="?homeAsUpIndicator\"""", """    app:srcCompat="?homeAsUpIndicator"
+    app:tint="@color/eurise_search_ink\"""")
+patch(res / "layout" / "toolbar_search_controls.xml", """    app:srcCompat="@drawable/ic_close"/>""", """    app:srcCompat="@drawable/ic_close"
+    app:tint="@color/eurise_search_ink"/>""")
+patch(res / "layout" / "toolbar_search_controls.xml", """    app:srcCompat="@drawable/ic_mic_white\"""", """    app:srcCompat="@drawable/ic_mic_white"
+    app:tint="@color/eurise_search_ink\"""")
+patch(res / "layout" / "toolbar_search_controls.xml", """    app:trackColor="@color/text_light"
+    app:indicatorColor="@color/text_light\"""", """    app:trackColor="@color/eurise_search_hint"
+    app:indicatorColor="@color/eurise_search_ink\"""")
+patch(res / "layout" / "toolbar_search_controls.xml", """    android:textCursorDrawable="@drawable/cursor_drawable" />""",
+      """    android:textCursorDrawable="@drawable/eurise_search_cursor" />""")
+patch(search_layout, """      android:id="@+id/app_bar"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:background="?colorPrimary\"""", """      android:id="@+id/app_bar"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:background="@color/eurise_search_bar\"""")
+print("eurise_patch: testata della ricerca perla con il campo bianco (F2 · Mappe)")
 
 # Scheda del luogo aperta (tavola MapLuogoAperta): sotto gli orari di CoMaps, contatti e indirizzo, «Nella suite» e «Altro».
 patch(res / "layout" / "place_page_details.xml", """    <androidx.fragment.app.FragmentContainerView

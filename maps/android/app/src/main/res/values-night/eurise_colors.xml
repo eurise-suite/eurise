@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="eurise_glass">#E61C2333</color>
-    <color name="eurise_glass_edge">#29FFFFFF</color>
-    <color name="eurise_guide_ink">#E8ECF4</color>
-    <color name="eurise_guide_ink_dim">#59E8ECF4</color>
+    <color name="eurise_glass">#F01C2027</color>
+    <color name="eurise_glass_edge">#00000000</color>
+    <color name="eurise_guide_ink">#ECE9E3</color>
+    <color name="eurise_guide_ink_dim">#59ECE9E3</color>
+    <color name="eurise_search_bar">#14171C</color>
+    <color name="eurise_search_pill">#262B33</color>
+    <color name="eurise_search_ink">#ECE9E3</color>
+    <color name="eurise_search_hint">#A4A9B2</color>
+    <color name="eurise_search_accent">#A6C3F7</color>
 </resources>
