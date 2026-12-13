@@ -187,3 +187,10 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
 
 ### Design unico, terzo giro (13 dicembre 2026, giro 1384, `prova-design`, fatto dal progetto Sicurezza)
 - Barra in basso di vetro (più piena, sotto scorre la pagina), tondi e capsule di vetro, foglio dei comandi sul fondo comune, etichette come frasi. Nessun cambio al motore o ai permessi. Dettagli in `docs/SICUREZZA.md`.
+
+### 13 dicembre 2026 (giro 1396, ramo `prova-design`, area Sicurezza)
+- Barra come la tavola F2: pannello di vetro con l'indirizzo in capsula (scudo, bloccati, Ricarica) e cinque comandi con
+  l'etichetta (Indietro, Condividi, Schede, Traduci o la voce fissata, Menu; ordine rovesciato per i mancini). I
+  Segnalibri si aprono dal menu.
+- `Hardening.kt`: niente DNS anticipato, preconnect e previsione dei link (dettagli in `docs/SICUREZZA.md`).
+

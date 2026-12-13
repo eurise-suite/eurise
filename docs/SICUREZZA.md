@@ -3,6 +3,9 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 13 dicembre 2026)
+- **Browser, giro 1396 (13 dicembre, sera)**: niente DNS anticipato né preconnect (Advanced Privacy contava 25 agenzie
+  pubblicitarie nel Browser) e barra come la tavola F2. Da verificare sul telefono nei prossimi giorni (vista «Giorno»
+  di Advanced Privacy). Prossimo passo proposto: un elenco di blocco più ampio (tipo uBlock) dentro il Browser.
 - **Mappe 152 (13 dicembre, sera)**: testata della ricerca perla con il campo bianco (design unico), in
   `apk-prova-design` insieme al giro 1390. Sezione in fondo «testata della ricerca di Mappe».
 - **Design unico, ultime parti (13 dicembre, sera)**: giro **1390** con Mappe **150** in `apk-prova-design`; prova
@@ -1755,3 +1758,21 @@ né telemetria trovata.
   La barra sta in basso sotto il pollice (MapViaggio2Dove) e ora è perla come la pagina. Le altre barre di CoMaps restano.
 - Vetro della guida più pieno (94%) e inchiostro della suite al posto del blu notte, come le altre app.
 - Solo risorse e layout: nessun permesso, nessuna firma cambiata; si installa sopra.
+
+### Browser: domande al DNS per le agenzie pubblicitarie (13 dicembre 2026, giro 1396 in `apk-prova-design`)
+- Segnalazione del proprietario: Advanced Privacy di /e/OS mette il Browser al primo posto per tracciatori (25 in 30
+  giorni, contro 4 di Vivaldi), tutti bloccati da Advanced Privacy (0 permessi). L'elenco è fatto solo di agenzie della
+  pubblicità all'asta e di misura (Criteo, PubMatic, Index Exchange, Taboola, Google Tag e AdServices, Amazon, OpenX…):
+  vengono dalle pagine visitate, non dal motore (nessun servizio di Mozilla o di Google del motore compare).
+- Causa: Advanced Privacy vede le domande al DNS. Le pagine con la pubblicità all'asta chiedono al motore di preparare in
+  anticipo i collegamenti alle agenzie (`dns-prefetch`, `preconnect`, Early Hints, previsione dei link); la protezione
+  stretta di Gecko blocca le richieste, ma la domanda al DNS partiva prima, già dal telefono.
+- Correzione: `Hardening.kt` spegne con `GeckoPreferenceController` (preferenze utente del motore) DNS anticipato,
+  prefetch, preconnect, Early Hints, previsione dei link e collegamenti speculativi (scelte di arkenfox e Mullvad Browser).
+  Nessun permesso cambiato, nessuna firma cambiata: si installa sopra.
+- Da verificare: nei giorni successivi la vista «Giorno» di Advanced Privacy deve scendere. Le agenzie che la protezione
+  stretta di Gecko non conosce (l'elenco di Disconnect è più corto di quelli di uBlock) possono restare: il prossimo passo
+  proposto è un elenco di blocco più ampio nel Browser, scaricato a parte con impronta, da decidere con il proprietario.
+- Il confronto con Vivaldi non è del tutto alla pari: un motore Chromium può risolvere i nomi da solo senza passare dal
+  DNS del sistema, e allora Advanced Privacy non vede quelle domande.
+
