@@ -227,7 +227,7 @@ private fun DaysLine(days: Set<DayOfWeek>, enabled: Boolean, date: java.time.Loc
             Text(
                 d.getDisplayName(TextStyle.NARROW, Locale.ITALIAN),
                 fontSize = 13.sp,
-                fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Normal,
+                fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
                 color = if (on && enabled) scheme.primary else scheme.onSurfaceVariant.copy(alpha = if (on) 1f else 0.6f),
             )
         }

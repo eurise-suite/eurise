@@ -108,9 +108,9 @@ fun BriefingPanel(source: BriefingSource, onClose: () -> Unit) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         (b?.label ?: stringResource(R.string.alfred_brief_preparing)).uppercase(),
-                        fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.9.sp, color = Brass,
+                        fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp, color = Brass,
                     )
-                    Text(b?.greeting ?: stringResource(R.string.alfred_brief_wait), fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.ExtraBold, color = Navy)
+                    Text(b?.greeting ?: stringResource(R.string.alfred_brief_wait), fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = Navy)
                 }
             }
             if (b == null) return@Column
@@ -154,12 +154,12 @@ fun BriefingPanel(source: BriefingSource, onClose: () -> Unit) {
                             Icon(icon(s.kind), null, tint = ink, modifier = Modifier.size(15.dp))
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(s.title, fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+                            Text(s.title, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = Ink)
                             Text(s.text, fontSize = 12.5.sp, lineHeight = 18.sp, color = InkSoft)
                             s.music?.let { pearl -> MusicRow(pearl, prefs) }
                         }
                         if (i == reader.current && !reader.finished) {
-                            Text(stringResource(R.string.alfred_brief_now), fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.6.sp, color = Plum)
+                            Text(stringResource(R.string.alfred_brief_now), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp, color = Plum)
                         }
                     }
                 }

@@ -1,5 +1,11 @@
 package eu.eurise.office.pdf
 
+import eu.eurise.core.designsystem.component.RoundButton
+import eu.eurise.core.designsystem.component.ground
+import eu.eurise.core.designsystem.component.satin
+import eu.eurise.core.designsystem.component.accentSatin
+import eu.eurise.core.designsystem.theme.EuriseThemeExtras
+import androidx.compose.foundation.isSystemInDarkTheme
 import eu.eurise.core.designsystem.component.SecretEye
 import eu.eurise.core.designsystem.component.secretText
 import android.content.Intent
@@ -106,7 +112,6 @@ import eu.eurise.office.data.DocKind
 import eu.eurise.office.data.Engine
 import kotlinx.coroutines.launch
 
-private val SuiteInk = Color(0xFF7A3440)
 private val SuiteStar = Color(0xFFB8923F)
 
 /**
@@ -149,7 +154,7 @@ fun PdfScreen(model: PdfModel, writable: Boolean, onBack: () -> Unit) {
         }
     }
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))) {
+    Box(Modifier.fillMaxSize().ground()) {
         Column(Modifier.fillMaxSize()) {
             if (barsShown) Header(model, state, onBack, onFullscreen = { fullChoice = true }.takeIf { !immersive })
             if (model.searching) SearchBar(model)
@@ -185,13 +190,13 @@ fun PdfScreen(model: PdfModel, writable: Boolean, onBack: () -> Unit) {
 @Composable
 private fun Header(model: PdfModel, state: PdfState, onBack: () -> Unit, onFullscreen: (() -> Unit)? = null) {
     Row(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
-            .windowInsetsPadding(WindowInsets.statusBars).padding(start = 4.dp, end = 10.dp, top = 4.dp, bottom = 6.dp),
+        Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.pdf_back), onClick = onBack, size = 40.dp, iconSize = 18.dp, modifier = Modifier.padding(horizontal = 4.dp))
+        RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.pdf_back), onClick = onBack, size = 40.dp, iconSize = 18.dp)
         Column(Modifier.weight(1f)) {
-            Text(state.name, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(state.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val status = when (state.save) {
                 SaveState.Saved -> stringResource(R.string.pdf_saved, state.where)
                 SaveState.Saving -> stringResource(R.string.pdf_saving)
@@ -202,20 +207,20 @@ private fun Header(model: PdfModel, state: PdfState, onBack: () -> Unit, onFulls
             }
             val ok = state.save == SaveState.Saved || state.save == SaveState.Saving || state.save == SaveState.Pending
             Text(
-                status, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                color = if (ok) Color(0xFF3F5E4B) else MaterialTheme.colorScheme.onSurfaceVariant,
+                status, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                color = if (ok) (if (isSystemInDarkTheme()) Color(0xFF9CC7AA) else Color(0xFF3F5E4B)) else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        onFullscreen?.let { IconButton(onClick = it) { Icon(EuriseIcons.fullscreen(), contentDescription = stringResource(eu.eurise.core.designsystem.R.string.ds_fullscreen)) } }
-        IconButton(onClick = { model.searching = !model.searching }) {
-            Icon(EuriseIcons.search(), contentDescription = stringResource(R.string.pdf_search))
-        }
-        Box(
-            Modifier.height(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)
-                .clickable { model.showShare = true }.padding(horizontal = 14.dp),
-            contentAlignment = Alignment.Center,
+        onFullscreen?.let { RoundButton(EuriseIcons.fullscreen(), stringResource(eu.eurise.core.designsystem.R.string.ds_fullscreen), onClick = it, size = 40.dp, iconSize = 18.dp) }
+        RoundButton(EuriseIcons.search(), stringResource(R.string.pdf_search), onClick = { model.searching = !model.searching }, size = 40.dp, iconSize = 18.dp)
+        // Condividi: il comando principale, nel blu della suite (tavola F2).
+        Row(
+            Modifier.height(40.dp).accentSatin(CircleShape).clickable { model.showShare = true }.padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(stringResource(R.string.pdf_share), fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
+            Icon(EuriseIcons.share(), null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.pdf_share), fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onPrimary)
         }
     }
 }
@@ -223,12 +228,12 @@ private fun Header(model: PdfModel, state: PdfState, onBack: () -> Unit, onFulls
 @Composable
 private fun SearchBar(model: PdfModel) {
     Row(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(horizontal = 12.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
-            Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surface)
+            Modifier.weight(1f).height(44.dp).satin(RoundedCornerShape(22.dp), 4.dp)
                 .padding(horizontal = 16.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
@@ -574,8 +579,7 @@ private fun ToolPanel(model: PdfModel, state: PdfState) {
         }
     }
     val panel = Modifier.padding(horizontal = 12.dp, vertical = 6.dp).fillMaxWidth()
-        .shadow(10.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp))
-        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.97f)).padding(horizontal = 8.dp, vertical = 8.dp)
+        .satin(RoundedCornerShape(24.dp), 8.dp).padding(horizontal = 8.dp, vertical = 8.dp)
     when (model.tab) {
         PdfTab.Annotate -> Column(panel, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -621,7 +625,7 @@ private fun ToolPanel(model: PdfModel, state: PdfState) {
             if (state.canUndo) ToolKey(R.string.pdf_undo, { EuriseIcons.undo(it) }, false) { model.session.undo() }
         }
         PdfTab.Suite -> Row(panel.padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.pdf_suite).uppercase(), fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, color = SuiteInk)
+            Text(stringResource(R.string.pdf_suite), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
             val subject = model.selectedText.ifBlank { state.name }
             Chip(stringResource(R.string.pdf_suite_task), false) { toHub(context, HubBridge.ACTION_TASK, subject) }
             Chip(stringResource(R.string.pdf_suite_note), false) { toHub(context, HubBridge.ACTION_NOTE, subject) }
@@ -657,46 +661,52 @@ private fun ToolKey(label: Int, icon: (Float) -> androidx.compose.ui.graphics.ve
     val ink = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
     Column(
         Modifier.size(width = 54.dp, height = 52.dp).clip(RoundedCornerShape(14.dp))
-            .background(if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+            .background(if (active) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent)
             .clickable(onClick = onClick).semantics { selected = active },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(icon(if (active) EuriseIcons.StrokeSelected else EuriseIcons.Stroke), contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
-        Text(stringResource(label), fontSize = 10.sp, fontWeight = if (active) FontWeight.ExtraBold else FontWeight.SemiBold, color = ink, maxLines = 1)
+        Text(stringResource(label), fontSize = 11.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium, color = ink, maxLines = 1)
     }
 }
 
 @Composable
 private fun Chip(text: String, on: Boolean, onClick: () -> Unit) {
     Box(
-        Modifier.height(32.dp).clip(CircleShape)
-            .background(if (on) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background)
-            .clickable(onClick = onClick).padding(horizontal = 12.dp),
+        Modifier.height(34.dp).then(if (on) Modifier.accentSatin(CircleShape) else Modifier.satin(CircleShape, 3.dp))
+            .clickable(onClick = onClick).padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, fontSize = 12.sp, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Bold, maxLines = 1)
+        Text(text, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+            color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
     }
 }
 
-/** La barra in basso (tavola OffPdf): la scheda attiva è piena, «Suite» ha la stellina. */
+/**
+ * La barra in basso (design unico, come il Browser della tavola F2): vetro con cinque comandi, icona sopra ed etichetta
+ * sotto; la scheda aperta prende il fondo chiaro e l'inchiostro d'accento, «Suite» ha la stellina dorata.
+ */
 @Composable
 private fun BottomTabs(model: PdfModel) {
+    val scheme = MaterialTheme.colorScheme
     Row(
-        Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp).fillMaxWidth().height(60.dp)
-            .shadow(10.dp, CircleShape).clip(CircleShape).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))
-            .padding(horizontal = 6.dp),
+        Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp).fillMaxWidth()
+            .satin(RoundedCornerShape(24.dp), 8.dp).padding(6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         listOf(
-            PdfTab.Annotate to R.string.pdf_tab_annotate, PdfTab.Edit to R.string.pdf_tab_edit, PdfTab.Pages to R.string.pdf_tab_pages,
-            PdfTab.Suite to R.string.pdf_tab_suite, PdfTab.More to R.string.pdf_tab_more,
-        ).forEach { (tab, label) ->
+            Triple(PdfTab.Annotate, R.string.pdf_tab_annotate, EuriseIcons.highlighter()),
+            Triple(PdfTab.Edit, R.string.pdf_tab_edit, EuriseIcons.pen()),
+            Triple(PdfTab.Pages, R.string.pdf_tab_pages, EuriseIcons.grid()),
+            Triple(PdfTab.Suite, R.string.pdf_tab_suite, EuriseIcons.spark()),
+            Triple(PdfTab.More, R.string.pdf_tab_more, EuriseIcons.more()),
+        ).forEach { (tab, label, icon) ->
             val active = model.panel && model.tab == tab
-            Row(
-                Modifier.weight(1f).height(46.dp).clip(CircleShape)
-                    .background(if (active) MaterialTheme.colorScheme.primary else Color.Transparent)
+            val ink = if (active) scheme.primary else scheme.onSurface
+            Column(
+                Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(16.dp))
+                    .background(if (active) EuriseThemeExtras.colors.chipSelected else Color.Transparent)
                     .clickable {
                         model.tool = Tool.None
                         when {
@@ -707,20 +717,12 @@ private fun BottomTabs(model: PdfModel) {
                         }
                     }
                     .semantics { role = Role.Tab; selected = active },
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
             ) {
-                if (tab == PdfTab.Suite) {
-                    Icon(EuriseIcons.spark(), contentDescription = null, tint = if (active) MaterialTheme.colorScheme.onPrimary else SuiteStar, modifier = Modifier.size(11.dp))
-                    Spacer(Modifier.width(3.dp))
-                }
-                val ink = when {
-                    active -> MaterialTheme.colorScheme.onPrimary
-                    tab == PdfTab.Suite -> SuiteInk
-                    tab == PdfTab.More -> Color(0xFF3E5C8A)
-                    else -> MaterialTheme.colorScheme.onSurface
-                }
-                Text(stringResource(label), fontSize = 12.sp, fontWeight = if (active) FontWeight.ExtraBold else FontWeight.Bold, color = ink, maxLines = 1)
+                Icon(icon, contentDescription = null, tint = if (tab == PdfTab.Suite && !active) SuiteStar else ink, modifier = Modifier.size(20.dp))
+                Text(stringResource(label), fontSize = 11.sp, lineHeight = 14.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                    color = if (active) scheme.primary else scheme.onSurfaceVariant, maxLines = 1)
             }
         }
     }

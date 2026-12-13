@@ -201,7 +201,7 @@ private fun ListScreen(rows: List<Entry>, isDefault: Boolean, onBecomeDefault: (
                     Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).fillMaxWidth().satin(RoundedCornerShape(24.dp)).padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-                            Text("123", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+                            Text("123", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         }
                         Column(Modifier.weight(1f)) {
                             Text(stringResource(R.string.ms_code_from, r.code.orEmpty(), name(r)), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
@@ -240,7 +240,7 @@ private fun ListScreen(rows: List<Entry>, isDefault: Boolean, onBecomeDefault: (
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(name(r), fontSize = 15.sp, fontWeight = if (r.thread.unread) FontWeight.ExtraBold else FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            Text(name(r), fontSize = 15.sp, fontWeight = if (r.thread.unread) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                             Text(DateUtils.getRelativeTimeSpanString(r.thread.date, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE).toString(),
                                 fontSize = 12.sp, fontWeight = if (r.thread.unread) FontWeight.Bold else FontWeight.Normal,
                                 color = if (r.thread.unread) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)

@@ -152,7 +152,7 @@ internal fun BudgetPane(model: ChatModel, actions: ChatActions, roomId: String) 
 
 @Composable
 private fun Titoletto(t: String) =
-    Text(t, fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+    Text(t, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
 
 @Composable
 private fun Riga(a: String, b: String) = Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp)) {

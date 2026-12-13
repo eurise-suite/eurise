@@ -160,7 +160,7 @@ internal fun LocationBubble(model: ChatModel, actions: ChatActions, roomId: Stri
                     else -> stringResource(R.string.lo_ended)
                 }
                 if (!mine) Text(model.nameOf(e.sender), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = tintFor(e.sender))
-                Text(title, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 val sub = when {
                     pos == null && live -> stringResource(R.string.lo_waiting)
                     pos == null -> stringResource(R.string.lo_no_point)

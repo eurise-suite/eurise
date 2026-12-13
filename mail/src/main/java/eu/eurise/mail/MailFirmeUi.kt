@@ -63,7 +63,7 @@ internal fun RispondiCome(model: MailModel, from: Account?, arrivedId: String?, 
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    Text(a.name.ifBlank { a.label }, fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold, color = if (on) scheme.primary else scheme.onSurface, maxLines = 1)
+                    Text(a.name.ifBlank { a.label }, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = if (on) scheme.primary else scheme.onSurface, maxLines = 1)
                     Text(
                         when {
                             reply && a.id == arrivedId -> stringResource(R.string.ml_arrived_here)
@@ -105,11 +105,11 @@ internal fun GiaRisposto(r: MailClient.Reply) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(title, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onTertiaryContainer)
+                Text(title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = scheme.onTertiaryContainer)
                 Text(stringResource(if (r.date != null) R.string.ml_answered_where else R.string.ml_answered_flag_sub), fontSize = 11.5.sp, color = scheme.onTertiaryContainer)
             }
             if (r.text.isNotBlank()) TextButton({ open = !open }) {
-                Text(stringResource(if (open) R.string.ml_close_short else R.string.ml_answered_see), fontWeight = FontWeight.ExtraBold, color = scheme.onTertiaryContainer)
+                Text(stringResource(if (open) R.string.ml_close_short else R.string.ml_answered_see), fontWeight = FontWeight.Bold, color = scheme.onTertiaryContainer)
             }
         }
         if (open) Text(r.text.trim(), fontSize = 12.5.sp, lineHeight = 18.sp, color = scheme.onTertiaryContainer,
@@ -129,9 +129,9 @@ internal fun FirmaAnteprima(text: String, breve: Boolean, puoiCambiare: Boolean,
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(scheme.onSurface.copy(alpha = 0.05f)).padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp)) {
         Text("— \n$text", fontSize = 12.5.sp, lineHeight = 18.sp, color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
         Column(horizontalAlignment = Alignment.End) {
-            Text(stringResource(if (breve) R.string.ml_sig_short_tag else R.string.ml_sig_full_tag), fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold,
+            Text(stringResource(if (breve) R.string.ml_sig_short_tag else R.string.ml_sig_full_tag), fontSize = 10.5.sp, fontWeight = FontWeight.Bold,
                 color = scheme.onSurfaceVariant, modifier = Modifier.padding(end = 8.dp))
-            TextButton(if (puoiCambiare) onCambia else onScrivi) { Text(stringResource(R.string.ml_sig_change), fontWeight = FontWeight.ExtraBold) }
+            TextButton(if (puoiCambiare) onCambia else onScrivi) { Text(stringResource(R.string.ml_sig_change), fontWeight = FontWeight.Bold) }
         }
     }
 }
@@ -147,7 +147,7 @@ internal fun FirmaSheet(model: MailModel, a: Account, onClose: () -> Unit) {
     var warn by remember { mutableStateOf(a.warnAnswered) }
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text(stringResource(R.string.ml_sig_title, a.email), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold) },
+        title = { Text(stringResource(R.string.ml_sig_title, a.email), fontSize = 17.sp, fontWeight = FontWeight.SemiBold) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(name, { name = it.take(120) }, label = { Text(stringResource(R.string.ml_sig_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -162,7 +162,7 @@ internal fun FirmaSheet(model: MailModel, a: Account, onClose: () -> Unit) {
             TextButton({
                 model.saveAccount(a.copy(name = name.trim(), signature = sig.trimEnd(), shortSignature = short.trimEnd(), replier = replier, warnAnswered = warn))
                 onClose()
-            }) { Text(stringResource(R.string.ml_sig_save), fontWeight = FontWeight.ExtraBold) }
+            }) { Text(stringResource(R.string.ml_sig_save), fontWeight = FontWeight.Bold) }
         },
         dismissButton = { TextButton(onClose) { Text(stringResource(R.string.ml_cancel_short)) } },
     )

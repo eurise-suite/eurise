@@ -1,5 +1,7 @@
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -136,7 +138,7 @@ private fun BigButton(label: String, strong: Boolean, onClick: () -> Unit) {
 @Composable
 private fun Tag(text: String, fg: Color, bg: Color) {
     Box(Modifier.clip(RoundedCornerShape(9.dp)).background(bg).padding(horizontal = 8.dp, vertical = 2.dp)) {
-        Text(text, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = fg)
+        Text(text, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = fg)
     }
 }
 
@@ -198,7 +200,7 @@ fun BussolaBubble(model: ChatModel, actions: ChatActions, roomId: String, e: Eve
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(if (mine) stringResource(R.string.bu_you) else model.nameOf(e.sender) + if (e.sender == studio) " · " + stringResource(R.string.bu_studio) else "",
-                    fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = petrol(), modifier = Modifier.weight(1f, fill = false))
+                    fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = petrol(), modifier = Modifier.weight(1f, fill = false))
                 Spacer(Modifier.width(6.dp))
                 Tag(stringResource(when {
                     report != null -> R.string.bu_tag_report
@@ -242,11 +244,11 @@ private fun RequestBody(
         val nre = Bussola.nreGroups(code)
         Column(Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(14.dp)).background(petrol().copy(alpha = 0.10f)).padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.bu_nre), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.bu_nre), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                 if (shown == Prescription.Expired) Tag(stringResource(R.string.bu_expired), BORDEAUX, BORDEAUX_BG)
                 else if (shown == Prescription.Valid) Tag(stringResource(R.string.bu_valid), SAGE, SAGE_BG)
             }
-            Text(nre, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+            Text(nre, fontSize = 21.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
             if (at != null) Text(stringResource(if (shown == Prescription.Expired) R.string.bu_expired_long else R.string.bu_valid_until, day(Bussola.validUntil(at))),
                 fontSize = 12.5.sp, color = scheme.onSurfaceVariant)
             Text(stringResource(R.string.bu_pharmacy), fontSize = 12.5.sp, color = scheme.onSurfaceVariant)
@@ -323,7 +325,7 @@ private fun ReportBody(model: ChatModel, actions: ChatActions, e: Event, r: Buss
             Text(r.name, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, maxLines = 2)
             Text(if (local) stringResource(R.string.bu_rep_sending) else sizeLabel(r.size), fontSize = 12.sp, color = scheme.onSurfaceVariant)
         }
-        if (!local) Text(stringResource(R.string.bu_rep_open), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = petrol())
+        if (!local) Text(stringResource(R.string.bu_rep_open), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = petrol())
     }
     if (r.note.isNotBlank()) Text(r.note, fontSize = 14.5.sp, lineHeight = 20.sp, modifier = Modifier.padding(top = 6.dp))
     if (!local) Text(stringResource(R.string.bu_rep_until, day(r.expiresAt)), fontSize = 12.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
@@ -455,7 +457,7 @@ private fun PrescriptionsSheet(model: ChatModel, actions: ChatActions, roomId: S
                     Text(stringResource(R.string.bu_asked_on, day(item.time)), fontSize = 12.sp, color = scheme.onSurfaceVariant)
                     val code = status.nre
                     if (shown == Prescription.Valid && code != null) {
-                        Text(Bussola.nreGroups(code), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp, modifier = Modifier.padding(top = 6.dp))
+                        Text(Bussola.nreGroups(code), fontSize = 19.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp, modifier = Modifier.padding(top = 6.dp))
                         if (at != null) Text(stringResource(R.string.bu_valid_until, day(Bussola.validUntil(at))), fontSize = 12.sp, color = scheme.onSurfaceVariant)
                     }
                 }
@@ -472,7 +474,7 @@ private fun InfoSheet(model: ChatModel, actions: ChatActions, roomId: String, on
     val items = model.bussolaItems(roomId)
     val info = Bussola.latestStudio(items, Bussola.studioSender(items))
     Sheet(onClose) {
-        Text(info?.name?.ifBlank { null } ?: stringResource(R.string.bu_hours), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+        Text(info?.name?.ifBlank { null } ?: stringResource(R.string.bu_hours), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (info != null && info.absence.isNotBlank()) {
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(BRASS_BG).padding(12.dp)) {
@@ -494,7 +496,7 @@ private fun InfoSheet(model: ChatModel, actions: ChatActions, roomId: String, on
 @Composable
 private fun NumberRow(label: String, number: String, tint: Color, actions: ChatActions) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 54.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surface)
+        Modifier.fillMaxWidth().heightIn(min = 54.dp).satin(RoundedCornerShape(14.dp), 4.dp)
             .clickable(role = Role.Button) { actions.launch(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + number.filter { it.isDigit() || it == '+' }))) }
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

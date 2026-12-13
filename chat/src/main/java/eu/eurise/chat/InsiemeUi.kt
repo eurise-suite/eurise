@@ -301,7 +301,7 @@ internal fun MeetingPane(model: ChatModel, actions: ChatActions, roomId: String)
                 Chip(stringResource(R.string.dc_add), false) { model.addDecision(roomId, d, me, "nota", "") { actions.toast(failed) } }
             }
         }
-        Text(stringResource(R.string.dc_title, register.size), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+        Text(stringResource(R.string.dc_title, register.size), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
         if (register.isEmpty()) Text(stringResource(R.string.dc_empty), fontSize = 12.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant)
         else Card {
             register.forEachIndexed { i, d ->
@@ -365,14 +365,14 @@ internal fun TeamPane(model: ChatModel, actions: ChatActions, roomId: String) {
                 }
             }
         }
-        Text(stringResource(R.string.tm_who), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+        Text(stringResource(R.string.tm_who), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             model.members[roomId].orEmpty().forEach { u -> Text(if (u == me) stringResource(R.string.fa_you) else personLabel(model, u), fontSize = 12.5.sp,
                 modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(scheme.surface).padding(horizontal = 10.dp, vertical = 5.dp)) }
         }
         // Le ferie della squadra (tavola LavStato).
         TeamHolidays(model, roomId)
-        Text(stringResource(R.string.tm_since, recent.size), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+        Text(stringResource(R.string.tm_since, recent.size), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
         if (recent.isNotEmpty()) Card {
             recent.asReversed().take(10).forEachIndexed { i, e ->
                 if (i > 0) Divider()
@@ -386,7 +386,7 @@ internal fun TeamPane(model: ChatModel, actions: ChatActions, roomId: String) {
                 }
             }
         }
-        Text(stringResource(R.string.tm_files, files.size), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+        Text(stringResource(R.string.tm_files, files.size), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
         Card {
             if (files.isEmpty()) Text(stringResource(R.string.tm_no_files), fontSize = 13.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(14.dp))
             files.take(60).forEachIndexed { i, e ->

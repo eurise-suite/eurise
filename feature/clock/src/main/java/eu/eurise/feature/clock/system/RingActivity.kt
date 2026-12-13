@@ -147,7 +147,7 @@ private fun AlfredRingScreen(r: Ringing, a: AlfredScreen, onSnooze: () -> Unit, 
                     Modifier.size(76.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Color(0xFF3E5C8A), Color(0xFF8A3A5C)))),
                     contentAlignment = Alignment.Center,
                 ) { Icon(EuriseIcons.bowtie(1.7f), null, tint = Color.White, modifier = Modifier.size(42.dp)) }
-                Text(stringResource(R.string.alfred_label), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp, color = gold, modifier = Modifier.padding(top = 8.dp))
+                Text(stringResource(R.string.alfred_label), fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, color = gold, modifier = Modifier.padding(top = 8.dp))
                 Text(now.format(DateTimeFormatter.ofPattern("H:mm")), fontSize = 64.sp, fontWeight = FontWeight.Medium, color = Color.White)
                 Text(date, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFFCBD5E1))
             }
@@ -168,7 +168,7 @@ private fun AlfredRingScreen(r: Ringing, a: AlfredScreen, onSnooze: () -> Unit, 
                         Icon(EuriseIcons.music(), null, tint = Color(0xFF8A3A5C), modifier = Modifier.size(20.dp))
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("${p.artist} · «${p.title}» (${p.year})", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF1E1D1B))
+                        Text("${p.artist} · «${p.title}» (${p.year})", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1E1D1B))
                         val from = when (a.music) {
                             null -> null
                             AlfredRing.PHONE -> stringResource(R.string.alfred_from_phone)
@@ -199,6 +199,6 @@ private fun AlfredButton(label: String, filled: Boolean, modifier: Modifier, onC
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, fontSize = 15.sp, fontWeight = if (filled) FontWeight.ExtraBold else FontWeight.Bold, color = if (filled) Color(0xFF1F2A44) else Color.White)
+        Text(label, fontSize = 15.sp, fontWeight = if (filled) FontWeight.Bold else FontWeight.Bold, color = if (filled) Color(0xFF1F2A44) else Color.White)
     }
 }

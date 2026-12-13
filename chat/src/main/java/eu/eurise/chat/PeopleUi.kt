@@ -1,5 +1,6 @@
 package eu.eurise.chat
 
+
 import eu.eurise.core.designsystem.component.ground
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -217,7 +218,7 @@ private fun PersonRow(model: ChatModel, r: People.Row) {
                     Text(preview(r.last), fontSize = 13.sp, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     if (r.unread > 0) {
                         Box(Modifier.heightIn(min = 20.dp).widthIn(min = 20.dp).clip(RoundedCornerShape(10.dp)).background(scheme.primary).padding(horizontal = 6.dp),
-                            contentAlignment = Alignment.Center) { Text("${r.unread}", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onPrimary) }
+                            contentAlignment = Alignment.Center) { Text("${r.unread}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = scheme.onPrimary) }
                     }
                 }
             }
@@ -280,7 +281,7 @@ internal fun PersonScreen(model: ChatModel, actions: ChatActions) {
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(who.name, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(who.name, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(stringResource(R.string.pe_together), fontSize = 12.sp, color = scheme.onSurfaceVariant, maxLines = 1)
             }
             // Chi è solo nella Chat si unisce al suo contatto della Rubrica: da lì arrivano SMS, chiamate ed email.
@@ -332,7 +333,7 @@ internal fun PersonScreen(model: ChatModel, actions: ChatActions) {
                 if (channel != null) {
                     Icon(icon(channel), null, tint = color(channel), modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(channelName(channel), fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold, color = color(channel))
+                    Text(channelName(channel), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = color(channel))
                 } else Text(stringResource(R.string.pe_no_channel), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
                 Icon(EuriseIcons.chevronDown(2.2f), null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(12.dp))
             }
@@ -415,7 +416,7 @@ private fun EntryView(uni: Uni, actions: ChatActions, e: People.Entry, encrypted
                     )
                     if (e.note.isNotBlank()) Text(stringResource(R.string.pe_note_quote, e.note), fontSize = 12.sp, color = scheme.onSurfaceVariant)
                 }
-                if (e.missed) Text(stringResource(R.string.pe_call_back), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = scheme.primary,
+                if (e.missed) Text(stringResource(R.string.pe_call_back), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = scheme.primary,
                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { uni.call(actions, e.address) }.padding(6.dp))
                 else Text(clock(e.time), fontSize = 11.sp, color = scheme.onSurfaceVariant)
             }
@@ -432,7 +433,7 @@ private fun EntryView(uni: Uni, actions: ChatActions, e: People.Entry, encrypted
                     Text(stringResource(R.string.pe_email_from, e.address), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Text(e.subject.ifBlank { stringResource(R.string.pe_no_subject) }, fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold)
+                Text(e.subject.ifBlank { stringResource(R.string.pe_no_subject) }, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
                 Text(clock(e.time) + " · " + stringResource(R.string.pe_open_email), fontSize = 11.sp, color = scheme.onSurfaceVariant,
                     modifier = Modifier.align(Alignment.End))
             }
@@ -500,7 +501,7 @@ private fun ChannelSheet(
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(if (c == Channel.Chat) stringResource(R.string.pe_ch_chat_ciarly) else channelName(c), fontSize = 15.sp,
-                            fontWeight = if (c == current) FontWeight.ExtraBold else FontWeight.Bold,
+                            fontWeight = if (c == current) FontWeight.Bold else FontWeight.Bold,
                             color = if (can) scheme.onSurface else scheme.onSurfaceVariant)
                         Text(sub, fontSize = 12.sp, lineHeight = 16.sp, color = scheme.onSurfaceVariant)
                     }
@@ -523,7 +524,7 @@ private fun ChannelSheet(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(horizontal = 14.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(stringResource(R.string.pe_auto_title), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.pe_auto_title), fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.pe_auto_where), fontSize = 13.sp, modifier = Modifier.weight(1f))
                 Switch(checked = uni.auto, onCheckedChange = uni::changeAuto)

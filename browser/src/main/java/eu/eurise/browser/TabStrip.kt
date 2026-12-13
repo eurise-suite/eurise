@@ -195,6 +195,6 @@ private fun TabInitial(t: Tab, on: Boolean) {
     ) {
         if (t.private) Icon(EuriseIcons.mask(1.8f), null, tint = scheme.primary, modifier = Modifier.size(10.dp))
         else Text(Links.host(t.url.ifBlank { t.pending.orEmpty() }).removePrefix("www.").take(1).uppercase().ifBlank { "+" }, fontSize = 9.sp,
-            fontWeight = FontWeight.ExtraBold, color = if (on) scheme.primary else scheme.onSurfaceVariant)
+            fontWeight = FontWeight.Bold, color = if (on) scheme.primary else scheme.onSurfaceVariant)
     }
 }

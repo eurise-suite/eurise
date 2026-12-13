@@ -392,7 +392,7 @@ fun HomeBoard(
                                     if (snapped == slot.key) {
                                         Text(
                                             stringResource(R.string.home_same_height),
-                                            fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onPrimary,
+                                            fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary,
                                             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp)
                                                 .clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primary).padding(horizontal = 10.dp, vertical = 4.dp),
                                         )

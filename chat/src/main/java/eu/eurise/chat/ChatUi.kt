@@ -2,6 +2,8 @@
 
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.FilterGroup
+
 import eu.eurise.core.designsystem.component.accentSatin
 import eu.eurise.core.designsystem.component.satin
 import eu.eurise.core.designsystem.component.ground
@@ -462,11 +464,11 @@ private fun AccountBar(model: ChatModel, modifier: Modifier, onNew: () -> Unit) 
                         .clickable(role = Role.Tab) { model.switchTo(a) },
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(accountName(a), fontSize = 14.sp, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold, color = accountColor(a))
+                    Text(accountName(a), fontSize = 14.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, color = accountColor(a))
                     if (count > 0) {
                         Spacer(Modifier.width(6.dp))
                         Box(Modifier.heightIn(min = 18.dp).widthIn(min = 18.dp).clip(RoundedCornerShape(9.dp)).background(accountColor(a)).padding(horizontal = 5.dp),
-                            contentAlignment = Alignment.Center) { Text("$count", fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, color = Color.White) }
+                            contentAlignment = Alignment.Center) { Text("$count", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = Color.White) }
                     }
                 }
             }
@@ -494,7 +496,7 @@ private fun AccountsPanel(model: ChatModel, onOffHours: () -> Unit = {}, onClose
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(38.dp).clip(CircleShape).background(accountColor(a).copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-                    Text(accountName(a).take(1), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = accountColor(a))
+                    Text(accountName(a).take(1), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = accountColor(a))
                 }
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
@@ -586,7 +588,7 @@ internal fun RoomRow(model: ChatModel, r: Room, onLong: (() -> Unit)? = null, ma
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     if (r.unread > 0) {
                         Box(Modifier.heightIn(min = 20.dp).widthIn(min = 20.dp).clip(RoundedCornerShape(10.dp)).background(mark ?: scheme.primary).padding(horizontal = 6.dp),
-                            contentAlignment = Alignment.Center) { Text("${r.unread}", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onPrimary) }
+                            contentAlignment = Alignment.Center) { Text("${r.unread}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = scheme.onPrimary) }
                     }
                 }
                 // Le discussioni a filo della chat (tavola ChatCartelle e ChatThread).
@@ -1108,7 +1110,7 @@ private fun Bubble(model: ChatModel, roomId: String, e: Event, mine: Boolean, on
 
 @Composable
 internal fun Card(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 14.dp), content = content)
+    Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(horizontal = 14.dp), content = content)
 }
 
 @Composable
@@ -1144,7 +1146,7 @@ private fun SeesRow(icon: ImageVector, title: String, sub: String, who: String, 
             Text(sub, fontSize = 12.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.width(8.dp))
-        Text(who, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = color)
+        Text(who, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = color)
     }
 }
 
@@ -1259,12 +1261,12 @@ private fun AccountsPill(model: ChatModel) {
             Text("▾", fontSize = 10.sp, color = scheme.onSurfaceVariant)
         }
         EuriseMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            Text(stringResource(R.string.ch_show_title), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant,
+            Text(stringResource(R.string.ch_show_title), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
             listOf(Account.Personal, Account.Work).forEach { a ->
                 val on = model.show == Entrambi.Show.One && model.account == a
                 DropdownMenuItem(
-                    text = { Text(accountName(a), fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold) },
+                    text = { Text(accountName(a), fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold) },
                     leadingIcon = { AccountDot(a, unread(a)) },
                     trailingIcon = { if (on) Icon(EuriseIcons.check(2.4f), null, modifier = Modifier.size(16.dp)) },
                     onClick = { menu = false; model.changeShow(Entrambi.Show.One); model.switchTo(a) },
@@ -1272,7 +1274,7 @@ private fun AccountsPill(model: ChatModel) {
             }
             val on = model.show == Entrambi.Show.Both
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.ch_show_both), fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold) },
+                text = { Text(stringResource(R.string.ch_show_both), fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold) },
                 leadingIcon = { Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) { AccountDot(Account.Personal, unread(Account.Personal)); AccountDot(Account.Work, unread(Account.Work)) } },
                 trailingIcon = { if (on) Icon(EuriseIcons.check(2.4f), null, modifier = Modifier.size(16.dp)) },
                 onClick = { menu = false; model.changeShow(Entrambi.Show.Both) },
@@ -1289,7 +1291,7 @@ private fun AccountDot(a: Account, unread: Int) {
     Box(
         Modifier.heightIn(min = 20.dp).widthIn(min = 20.dp).clip(RoundedCornerShape(10.dp)).background(accountColor(a)).padding(horizontal = 5.dp),
         contentAlignment = Alignment.Center,
-    ) { if (unread > 0) Text(if (unread > 99) "99+" else "$unread", fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, color = Color.White) }
+    ) { if (unread > 0) Text(if (unread > 99) "99+" else "$unread", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = Color.White) }
 }
 
 /** Fuori orario, in «Entrambi»: il Lavoro si è fatto da parte; la riga dice quante aspettano e le riporta per ora. */
@@ -1303,7 +1305,7 @@ private fun WorkPausedRow(waiting: Int, onShow: () -> Unit) {
     ) {
         Box(Modifier.size(8.dp).clip(CircleShape).background(c))
         Text(stringResource(R.string.ch_work_paused, waiting), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c, modifier = Modifier.weight(1f))
-        Text(stringResource(R.string.ch_work_show), fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold, color = c)
+        Text(stringResource(R.string.ch_work_show), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = c)
     }
 }
 

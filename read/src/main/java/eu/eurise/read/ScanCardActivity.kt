@@ -155,7 +155,7 @@ private fun Pill(label: String, primary: Boolean, onClick: () -> Unit) {
     Box(
         Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(23.dp)).background(if (primary) Color(0xFFA9C1F2) else Color(0xFF262B33)).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Text(label, color = if (primary) Color(0xFF14203A) else Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold) }
+    ) { Text(label, color = if (primary) Color(0xFF14203A) else Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.Bold) }
 }
 
 /** La sagoma della carta: fuori velato, dentro trasparente, bordo arrotondato. */

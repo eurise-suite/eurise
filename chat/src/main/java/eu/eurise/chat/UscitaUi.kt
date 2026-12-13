@@ -169,7 +169,7 @@ internal fun OutingBubble(model: ChatModel, actions: ChatActions, roomId: String
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Column {
-                Text(card.title, fontSize = 15.5.sp, fontWeight = FontWeight.ExtraBold)
+                Text(card.title, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
                 Text(stringResource(R.string.us_from, card.from), fontSize = 11.5.sp, color = scheme.onSurfaceVariant)
             }
             card.options.forEachIndexed { i, o ->
@@ -180,7 +180,7 @@ internal fun OutingBubble(model: ChatModel, actions: ChatActions, roomId: String
                     .clickable(enabled = st.fixed == null, role = Role.Button) { vote(if (on) myVotes - i else myVotes + i, sharing) }.padding(horizontal = 12.dp, vertical = 9.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text((if (on) "✓ " else "") + o.label, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        Text("${st.count(i)}", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = if (fixed) GREEN else scheme.primary)
+                        Text("${st.count(i)}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = if (fixed) GREEN else scheme.primary)
                     }
                     if (st.sharing() > 0 && st.calendarFree(i) > 0) Text(stringResource(R.string.us_cal_free, st.calendarFree(i), st.sharing()), fontSize = 11.sp, color = scheme.onSurfaceVariant)
                     busy[i]?.let { Text(stringResource(R.string.us_you_busy, it.ifBlank { stringResource(R.string.us_busy_generic) }), fontSize = 11.sp, color = AMBER) }
@@ -211,7 +211,7 @@ internal fun OutingBubble(model: ChatModel, actions: ChatActions, roomId: String
                 }
             }
             // Passaggi in macchina.
-            Text(stringResource(R.string.us_rides), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+            Text(stringResource(R.string.us_rides), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
             st.cars.forEach { car ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {

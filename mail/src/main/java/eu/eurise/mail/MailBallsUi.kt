@@ -96,7 +96,7 @@ internal fun MailBallSheet(model: MailModel, actions: MailActions, o: Opened, on
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(EuriseIcons.ball(2.2f), null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.ml_ball), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.ml_ball), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 people.forEach { (addr, name) -> BallChip(name.substringBefore(' '), to.equals(addr, true)) { to = addr } }
@@ -246,7 +246,7 @@ internal fun OffHoursCard(model: MailModel) {
     val r = model.offRules
     var word by remember { mutableStateOf("") }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.ml_off_title), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.ml_off_title), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.ml_off_sub), fontSize = 12.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             java.time.DayOfWeek.entries.forEach { d ->

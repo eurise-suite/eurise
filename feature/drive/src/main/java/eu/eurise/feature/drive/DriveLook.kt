@@ -87,7 +87,7 @@ internal fun kindColors(extension: String): Pair<Color, Color> {
 internal fun KindTile(extension: String, width: Dp, height: Dp, corner: Dp, fontSize: Int) {
     val (bg, ink) = kindColors(extension)
     Box(Modifier.size(width, height).clip(RoundedCornerShape(corner)).background(bg), contentAlignment = Alignment.Center) {
-        Text(extension.take(4).uppercase().ifEmpty { "FILE" }, fontSize = fontSize.sp, fontWeight = FontWeight.ExtraBold, color = ink)
+        Text(extension.take(4).uppercase().ifEmpty { "FILE" }, fontSize = fontSize.sp, fontWeight = FontWeight.Bold, color = ink)
     }
 }
 

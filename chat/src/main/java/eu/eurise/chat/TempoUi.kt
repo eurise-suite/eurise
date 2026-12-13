@@ -71,7 +71,7 @@ internal fun TimeboxBar(model: ChatModel, actions: ChatActions, roomId: String, 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(EuriseIcons.parcel(2.2f), null, tint = GREEN, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(6.dp))
-            Text(stringResource(R.string.tb_done), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = GREEN)
+            Text(stringResource(R.string.tb_done), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = GREEN)
         }
         Text(stringResource(R.string.tb_recap, r.photos, r.expenses, r.files), fontSize = 14.sp, lineHeight = 21.sp)
         if (r.expenses > 0) Chip(stringResource(R.string.tb_expenses), false, onExpenses)

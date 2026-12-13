@@ -354,7 +354,7 @@ internal fun PollBubble(model: ChatModel, actions: ChatActions, roomId: String, 
                 Spacer(Modifier.width(4.dp))
                 Text(stringResource(R.string.ba_poll_by, model.nameOf(e.sender)), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
             }
-            Text(poll.question, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            Text(poll.question, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             poll.answers.forEach { (id, label) ->
                 val n = t.counts[id] ?: 0
                 val chosen = id in t.mine

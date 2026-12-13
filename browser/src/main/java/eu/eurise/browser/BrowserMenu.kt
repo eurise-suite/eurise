@@ -146,7 +146,7 @@ internal fun MenuSheet(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 if (page) Links.host(tab!!.url) else stringResource(R.string.brw_new_tab),
-                fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
             if (tab != null) {

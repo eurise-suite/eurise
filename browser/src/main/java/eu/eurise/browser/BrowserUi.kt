@@ -274,7 +274,7 @@ fun BrowserScreen(
         Sheet.Protection -> BottomSheet(onClose = { sheet = Sheet.None }) {
             val t = tab
             val host = t?.url?.takeIf { it.startsWith("http") }?.let(Links::host) ?: stringResource(R.string.brw_new_tab)
-            Text(host, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Text(host, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
             Text(
                 stringResource(if (t?.secure != false) R.string.brw_secure else R.string.brw_not_secure),
                 fontSize = 13.sp, color = if (t?.secure != false) Safe else Low,

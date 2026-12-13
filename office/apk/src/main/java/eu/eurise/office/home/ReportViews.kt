@@ -89,10 +89,10 @@ fun ReportCard(report: Reports.Report, onSee: () -> Unit, onIgnore: () -> Unit) 
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Sand), contentAlignment = Alignment.Center) {
-                Text("!", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Brass)
+                Text("!", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Brass)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(stringResource(R.string.report_card_title), fontSize = 15.5.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 20.sp)
+                Text(stringResource(R.string.report_card_title), fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, lineHeight = 20.sp)
                 Text(
                     whenText(report.exit.time) + " · " + reportWhat(report) + " " + stringResource(R.string.report_card_untouched),
                     fontSize = 13.sp, lineHeight = 19.sp, color = scheme.onSurfaceVariant,
@@ -105,7 +105,7 @@ fun ReportCard(report: Reports.Report, onSee: () -> Unit, onIgnore: () -> Unit) 
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = onSee, modifier = Modifier.weight(1f).height(44.dp), colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = Color.White)) {
-                Text(stringResource(R.string.report_see), fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.report_see), fontWeight = FontWeight.Bold)
             }
             TextButton(onClick = onIgnore, modifier = Modifier.height(44.dp)) { Text(stringResource(R.string.report_ignore), fontWeight = FontWeight.Bold) }
         }
@@ -200,7 +200,7 @@ fun ReportScreen(
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.report_you_choose), fontSize = 12.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant)
             Button(onClick = { onShare(text) }, modifier = Modifier.fillMaxWidth().height(50.dp), colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = Color.White)) {
-                Text(stringResource(R.string.report_share), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                Text(stringResource(R.string.report_share), fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = { onCopy(text) }, modifier = Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(22.dp)).background(scheme.surface)) {
@@ -226,7 +226,7 @@ private fun Field(label: String, value: String) {
 @Composable
 private fun Inside(mark: String, color: Color, text: String) {
     Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(mark, color = color, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+        Text(mark, color = color, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         Text(text, fontSize = 13.5.sp)
     }
 }

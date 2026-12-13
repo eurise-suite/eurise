@@ -567,7 +567,7 @@ private fun PriorityRow(priority: Int, onChange: (Int) -> Unit) {
                     Text(
                         stringResource(label),
                         fontSize = 13.sp,
-                        fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
                         color = when {
                             !selected -> scheme.onSurfaceVariant
                             value == Task.PRIORITY_HIGH -> importantColors().first

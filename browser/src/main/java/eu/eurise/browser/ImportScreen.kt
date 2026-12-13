@@ -1,5 +1,7 @@
 package eu.eurise.browser
 
+import eu.eurise.core.designsystem.component.RoundButton
+
 import eu.eurise.core.designsystem.component.ground
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -115,7 +117,7 @@ internal fun ImportScreen(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text(stringResource(R.string.brw_import_found_in_files), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(R.string.brw_import_found_in_files), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     if (pwdCount > 0) FoundRow(
                         stringResource(R.string.brw_import_passwords, pwdCount) +
                             (if (dupCount > 0) " · " + stringResource(R.string.brw_import_duplicates, dupCount) else ""),

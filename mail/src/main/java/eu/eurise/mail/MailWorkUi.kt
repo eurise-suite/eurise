@@ -79,7 +79,7 @@ fun DigestCard(model: MailModel, mine: Set<String>) {
             Icon(EuriseIcons.spark(2.2f), null, tint = scheme.primary, modifier = Modifier.size(17.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(stringResource(R.string.ml_digest_title, java.time.LocalTime.now().format(timeFmt)), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.ml_digest_title, java.time.LocalTime.now().format(timeFmt)), fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Text(lines.joinToString(" "), fontSize = 12.5.sp, lineHeight = 18.sp, color = scheme.onSurface.copy(alpha = 0.85f))
             Text(stringResource(R.string.ml_digest_local), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = scheme.primary)
         }
@@ -135,7 +135,7 @@ fun WaitingList(model: MailModel, actions: MailActions) {
     val cancelled = stringResource(R.string.ml_out_cancelled)
     Column {
         if (model.outbox.isNotEmpty()) {
-            Text(stringResource(R.string.ml_out_title), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
+            Text(stringResource(R.string.ml_out_title), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
             model.outbox.forEach { o ->
                 val at = Instant.ofEpochMilli(o.at).atZone(ZoneId.systemDefault()).toLocalDateTime()
                 WaitRow(o.name.ifBlank { o.to }, o.subject, stringResource(R.string.ml_out_at, whenText(at)), null) {

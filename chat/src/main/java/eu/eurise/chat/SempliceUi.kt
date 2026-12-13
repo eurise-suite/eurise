@@ -1,5 +1,7 @@
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.compose.foundation.background
@@ -71,7 +73,7 @@ internal fun SimpleHome(model: ChatModel, actions: ChatActions) {
         Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(stringResource(R.string.sm_hello, Semplice.greetingName(c, model.session?.userId.orEmpty())), fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.sm_hello, Semplice.greetingName(c, model.session?.userId.orEmpty())), fontSize = 34.sp, fontWeight = FontWeight.SemiBold)
         if (rooms.isEmpty()) Text(stringResource(R.string.sm_empty), fontSize = 18.sp, color = scheme.onSurfaceVariant)
         rooms.forEach { r -> BigPerson(r) { model.open(r.id) } }
         Row(
@@ -152,7 +154,7 @@ private fun HelpSheet(model: ChatModel, actions: ChatActions, onClose: () -> Uni
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
         ) { Text(stringResource(R.string.sm_help_yes), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = Color.White) }
         Row(
-            Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surface).clickable(role = Role.Button, onClick = onClose),
+            Modifier.fillMaxWidth().height(64.dp).satin(RoundedCornerShape(22.dp), 4.dp).clickable(role = Role.Button, onClick = onClose),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
         ) { Text(stringResource(R.string.sm_help_no), fontSize = 20.sp, fontWeight = FontWeight.Bold) }
     }

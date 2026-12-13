@@ -495,7 +495,7 @@ internal fun EditorScreen(item: MediaItem, onClose: () -> Unit, onSaved: (Uri) -
                 Modifier.height(40.dp).clip(RoundedCornerShape(20.dp)).background(if (busy || shown == null) Raised else Accent)
                     .clickable(enabled = !busy && shown != null) { saving = true }.padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text(stringResource(R.string.editor_save), color = if (busy) Muted else OnAccent, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold) }
+            ) { Text(stringResource(R.string.editor_save), color = if (busy) Muted else OnAccent, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
         }
 
         // Zoom con due dita: ingrandisce e sposta la foto mentre la si modifica (un dito resta per ritagliare,
@@ -1277,7 +1277,7 @@ internal fun EditorScreen(item: MediaItem, onClose: () -> Unit, onSaved: (Uri) -
                 ) {
                     Icon(t.icon(if (on) 2.7f else 2.3f), null, tint = if (on) Accent else Muted, modifier = Modifier.size(19.dp))
                     Spacer(Modifier.height(3.dp))
-                    Text(stringResource(t.label), color = if (on) Accent else Muted, fontSize = 10.5.sp, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold)
+                    Text(stringResource(t.label), color = if (on) Accent else Muted, fontSize = 10.5.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold)
                 }
             }
         }
@@ -1452,7 +1452,7 @@ private fun Chip(label: String, on: Boolean, strong: Boolean = false, onClick: (
     Box(
         Modifier.height(40.dp).clip(RoundedCornerShape(20.dp)).background(if (on) Accent else if (strong) AccentVeil else Raised).clickable(onClick = onClick).padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(label, color = if (on) OnAccent else if (strong) Accent else Text1, fontSize = 13.5.sp, fontWeight = if (on || strong) FontWeight.ExtraBold else FontWeight.SemiBold, maxLines = 1) }
+    ) { Text(label, color = if (on) OnAccent else if (strong) Accent else Text1, fontSize = 13.5.sp, fontWeight = if (on || strong) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1) }
 }
 
 @Composable
@@ -1479,7 +1479,7 @@ private fun LookTile(thumb: ImageBitmap?, name: String, on: Boolean, onLongClick
                 Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             }
         }
-        Text(name, color = if (on) Accent else Text1, fontSize = 11.sp, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold, maxLines = 1)
+        Text(name, color = if (on) Accent else Text1, fontSize = 11.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1)
     }
 }
 
@@ -1669,7 +1669,7 @@ private fun SaveSheet(initial: SaveOptions, onDismiss: () -> Unit, onShare: (Sav
                     Text(stringResource(R.string.share), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
                 Box(Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(16.dp)).background(Accent).clickable { onSave(o) }, contentAlignment = Alignment.Center) {
-                    Text(stringResource(if (o.replace) R.string.editor_save_replace_go else R.string.editor_save_go), color = OnAccent, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(if (o.replace) R.string.editor_save_replace_go else R.string.editor_save_go), color = OnAccent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -1793,7 +1793,7 @@ private fun Dial(degrees: Float, onChange: (Float) -> Unit) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             if (degrees == 0f) "0°" else "%s%.1f°".format(if (degrees < 0) "−" else "+", abs(degrees)).replace('.', ','),
-            color = Accent, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
+            color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
         )
         Canvas(
             Modifier.fillMaxWidth().height(28.dp).semantics { contentDescription = label }

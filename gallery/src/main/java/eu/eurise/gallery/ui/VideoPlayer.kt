@@ -464,7 +464,7 @@ private fun TrimBar(trim: Trim, duration: Long, onCancel: () -> Unit, onSave: ()
                 Text(stringResource(R.string.cancel), color = Text1, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
             Box(Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(23.dp)).background(if (trim.isFull) Raised else Accent).clickable(enabled = !trim.isFull, onClick = onSave), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.video_cut_save), color = if (trim.isFull) Muted else Color(0xFF14203A), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.video_cut_save), color = if (trim.isFull) Muted else Color(0xFF14203A), fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

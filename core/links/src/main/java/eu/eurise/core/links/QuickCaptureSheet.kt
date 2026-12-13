@@ -346,7 +346,7 @@ private fun TargetOption(label: Int, selected: Boolean, modifier: Modifier, onCl
         Text(
             stringResource(label),
             fontSize = 14.sp,
-            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
             color = if (selected) scheme.primary else scheme.onSurfaceVariant,
         )
     }

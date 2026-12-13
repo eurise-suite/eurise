@@ -122,7 +122,7 @@ internal fun RulesScreen(newPersonSound: String?, onClose: () -> Unit) {
                 if (i > 0) SndDivider()
                 Row(Modifier.fillMaxWidth().clickable { editPerson = p }.padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-                        Text(Contacts.initials(p.name), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+                        Text(Contacts.initials(p.name), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(p.name, fontSize = 15.sp, fontWeight = FontWeight.Bold)

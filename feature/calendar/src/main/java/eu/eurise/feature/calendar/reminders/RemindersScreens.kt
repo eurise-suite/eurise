@@ -1,5 +1,7 @@
 package eu.eurise.feature.calendar.reminders
 
+import eu.eurise.core.designsystem.component.satin
+
 import android.Manifest
 import android.os.Build
 import android.provider.ContactsContract
@@ -115,7 +117,7 @@ private fun Chip(text: String, on: Boolean, onClick: () -> Unit) {
 @Composable
 private fun Field(value: String, hint: String, onChange: (String) -> Unit, keyboard: KeyboardType = KeyboardType.Text) {
     Box(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surface)
+        Modifier.fillMaxWidth().satin(RoundedCornerShape(14.dp), 4.dp)
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         if (value.isEmpty()) Text(hint, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 15.sp)
@@ -291,7 +293,7 @@ private fun DateEditor(initial: ImportantDate, onSave: (ImportantDate) -> Unit, 
                     }
                 }
             }
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 14.dp, vertical = 4.dp)) {
+            Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(16.dp), 4.dp).padding(horizontal = 14.dp, vertical = 4.dp)) {
                 if (relation != ImportantDate.Relation.Self) {
                     ToggleRow(stringResource(R.string.dates_gift), stringResource(R.string.dates_gift_sub), gift) { gift = it; giftTouched = true }
                 }

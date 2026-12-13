@@ -96,7 +96,7 @@ internal fun SiteDot(url: String, size: Int = 32) {
         return
     }
     Box(Modifier.size(size.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
-        Text(host.take(1).uppercase(), fontSize = (size * 0.4f).sp, fontWeight = FontWeight.ExtraBold, color = fg)
+        Text(host.take(1).uppercase(), fontSize = (size * 0.4f).sp, fontWeight = FontWeight.Bold, color = fg)
     }
 }
 

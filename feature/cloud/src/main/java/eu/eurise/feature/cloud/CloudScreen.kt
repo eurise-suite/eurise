@@ -429,7 +429,7 @@ private fun AccountCard(account: CloudAccount, quota: DavQuota?, onRemove: () ->
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(40.dp).clip(CircleShape).background(tintFill(tint)), contentAlignment = Alignment.Center) {
-                Text(kindLabel(account.kind).take(1), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = tintInk(tint))
+                Text(kindLabel(account.kind).take(1), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = tintInk(tint))
             }
             Column(Modifier.weight(1f)) {
                 Text(kindLabel(account.kind), fontSize = 16.sp, fontWeight = FontWeight.Bold)
@@ -504,7 +504,7 @@ private fun ConnectSheet(onPick: (CloudKind) -> Unit, onDismiss: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainer), contentAlignment = Alignment.Center) {
-                    Text("P", fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("P", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Column {
                     Text(stringResource(R.string.cloud_proton), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -523,7 +523,7 @@ private fun ProviderRow(letter: String, tint: String, title: String, hint: Strin
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(Modifier.size(40.dp).clip(CircleShape).background(tintFill(tint)), contentAlignment = Alignment.Center) {
-            Text(letter, fontWeight = FontWeight.ExtraBold, color = tintInk(tint))
+            Text(letter, fontWeight = FontWeight.Bold, color = tintInk(tint))
         }
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 15.sp, fontWeight = FontWeight.Bold)

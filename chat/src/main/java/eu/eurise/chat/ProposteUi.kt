@@ -151,10 +151,10 @@ private fun ProposalRow(icon: ImageVector, tint: Color, title: String, sub: Stri
         Icon(icon, null, tint = tint, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(sub, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Text(stringResource(if (done) R.string.pp_added else R.string.pp_add), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
+        Text(stringResource(if (done) R.string.pp_added else R.string.pp_add), fontSize = 13.sp, fontWeight = FontWeight.Bold,
             color = if (done) tint else MaterialTheme.colorScheme.primary,
             modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(enabled = !done, role = Role.Button, onClick = onAdd).padding(8.dp))
     }
@@ -181,7 +181,7 @@ internal fun SummaryCard(model: ChatModel, actions: ChatActions, roomId: String,
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(EuriseIcons.spark(2.2f), null, tint = BLUE, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(6.dp))
-            Text(stringResource(R.string.rs_title, unread.size), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = BLUE, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.rs_title, unread.size), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = BLUE, modifier = Modifier.weight(1f))
             Icon(EuriseIcons.close(2.2f), stringResource(R.string.rs_close), tint = scheme.onSurfaceVariant,
                 modifier = Modifier.size(28.dp).clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClick = onClose).padding(6.dp))
         }

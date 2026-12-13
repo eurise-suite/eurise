@@ -161,7 +161,7 @@ internal fun MailCardsList(model: MailModel, actions: MailActions, onClose: () -
                     val counts = Scheda.counts(s.card, s.answers.mapValues { it.value.answer })
                     s.card.options.forEachIndexed { i, o ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("${i + 1} · $o", fontSize = 13.sp, fontWeight = if (s.fixed == i) FontWeight.ExtraBold else FontWeight.Normal, modifier = Modifier.weight(1f))
+                            Text("${i + 1} · $o", fontSize = 13.sp, fontWeight = if (s.fixed == i) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.weight(1f))
                             Text(stringResource(R.string.ml_cd_votes, counts[i]), fontSize = 12.sp, color = scheme.onSurfaceVariant)
                             if (s.fixed < 0 && s.card.origin == "mail") BallChip(stringResource(R.string.ml_cd_fix), false) {
                                 model.fixCard(s.card.id, i) { ok -> if (!ok) actions.toast(failed) }

@@ -76,7 +76,7 @@ internal fun AskApprovalSheet(model: ChatModel, actions: ChatActions, roomId: St
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(EuriseIcons.check(2.4f), null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.ap_title), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.ap_title), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(R.string.ap_kind_quote, R.string.ap_kind_expense, R.string.ap_kind_leave).forEach { k ->
@@ -125,7 +125,7 @@ internal fun ApprovalBubble(model: ChatModel, actions: ChatActions, roomId: Stri
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(EuriseIcons.check(2.4f), null, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.ap_request), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.ap_request), fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 last?.let { VerdictChip(it.second.second) }
             }
             Text(card.title + if (card.amount.isNotBlank()) " · " + card.amount else "", fontSize = 15.sp, fontWeight = FontWeight.Bold)

@@ -120,7 +120,7 @@ internal fun FormatToolbar(
                 }
             }
             ToolButton(stringResource(R.string.notes_format_bold), pressed = Mark.Bold in active, enabled = enabled, onClick = { actions.onToggle(Mark.Bold) }) {
-                Text("B", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = it)
+                Text("B", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = it)
             }
             ToolButton(stringResource(R.string.notes_format_italic), pressed = Mark.Italic in active, enabled = enabled, onClick = { actions.onToggle(Mark.Italic) }) {
                 Text("I", fontSize = 17.sp, fontStyle = FontStyle.Italic, fontFamily = FontFamily.Serif, color = it)

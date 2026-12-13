@@ -1,5 +1,7 @@
 package eu.eurise.password.ui
 
+import eu.eurise.core.designsystem.component.RoundButton
+
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -192,7 +194,7 @@ internal fun Avatar(title: String, size: Int, corner: Int, fontSize: Int) {
     )
     val (back, front) = tints[Math.floorMod(title.hashCode(), tints.size)]
     Box(Modifier.size(size.dp).clip(RoundedCornerShape(corner.dp)).background(back), contentAlignment = Alignment.Center) {
-        Text(title.take(1).uppercase().ifEmpty { "?" }, fontSize = fontSize.sp, fontWeight = FontWeight.ExtraBold, color = front)
+        Text(title.take(1).uppercase().ifEmpty { "?" }, fontSize = fontSize.sp, fontWeight = FontWeight.Bold, color = front)
     }
 }
 

@@ -78,7 +78,7 @@ internal fun BookmarksPopup(
 
     FloatingCard(onClose) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(if (pinMode) R.string.brw_bm_pin_title else R.string.brw_bookmarks), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+            Text(stringResource(if (pinMode) R.string.brw_bm_pin_title else R.string.brw_bookmarks), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             val page = tab?.takeIf { it.url.startsWith("http") }
             if (page != null && !pinMode) {
                 val on = model.isBookmarked(page.url)

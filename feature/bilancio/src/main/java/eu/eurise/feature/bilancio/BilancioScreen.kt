@@ -233,8 +233,8 @@ private fun Home(
     LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Scheda {
-                Text(stringResource(R.string.bl_resta_mese, oggi.month.getDisplayName(TextStyle.FULL, Locale.ITALIAN).uppercase()), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(euro(mese.resta, true), fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = if (mese.resta >= 0) Verde else Rosso)
+                Text(stringResource(R.string.bl_resta_mese, oggi.month.getDisplayName(TextStyle.FULL, Locale.ITALIAN).uppercase()), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(euro(mese.resta, true), fontSize = 30.sp, fontWeight = FontWeight.SemiBold, color = if (mese.resta >= 0) Verde else Rosso)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Cifra(stringResource(R.string.bl_entrate), euro(mese.entrate), Verde, Modifier.weight(1f))
                     Cifra(stringResource(R.string.bl_uscite), euro(mese.uscite), Rosso, Modifier.weight(1f))
@@ -251,13 +251,13 @@ private fun Home(
         }
         item {
             Scheda {
-                Text(stringResource(R.string.bl_12_mesi), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.bl_12_mesi), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Linee(Conti.mesi(movimenti, YearMonth.from(oggi), 12))
             }
         }
         item {
             Scheda {
-                Text(stringResource(R.string.bl_dove_vanno), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.bl_dove_vanno), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val righe = Categoria.entries.filter { !it.entrata }.map { it to (mese.perCategoria[it] ?: 0L) }.filter { (c, v) -> v > 0 || (tetti[c] ?: 0) > 0 }
                 if (righe.isEmpty()) Text(stringResource(R.string.bl_vuoto), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 righe.sortedByDescending { it.second }.forEach { (c, v) ->
@@ -275,7 +275,7 @@ private fun Home(
             }
         }
         val ultimi = movimenti.sortedByDescending { it.giorno }.take(30)
-        if (ultimi.isNotEmpty()) item { Text(stringResource(R.string.bl_ultimi), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        if (ultimi.isNotEmpty()) item { Text(stringResource(R.string.bl_ultimi), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         items(ultimi, key = { it.id }) { m -> RigaMovimento(m, onTogli) }
     }
 }
@@ -293,8 +293,8 @@ private fun FamigliaHome(c: eu.eurise.core.bilancio.Famiglia.Conto) {
         item {
             Scheda {
                 Text(stringResource(R.string.bl_fam_mese, oggi.month.getDisplayName(TextStyle.FULL, Locale.ITALIAN).uppercase(), c.stanza), fontSize = 11.5.sp,
-                    fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(euro(c.uscite), fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = if (c.tetto in 1 until c.uscite) Rosso else MaterialTheme.colorScheme.onSurface)
+                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(euro(c.uscite), fontSize = 30.sp, fontWeight = FontWeight.SemiBold, color = if (c.tetto in 1 until c.uscite) Rosso else MaterialTheme.colorScheme.onSurface)
                 if (c.tetto > 0) {
                     Barra(c.uscite.toFloat() / c.tetto, if (c.uscite > c.tetto) Rosso else Verde)
                     Text(if (c.uscite <= c.tetto) stringResource(R.string.bl_fam_resta, euro(c.tetto - c.uscite), euro(c.tetto))
@@ -305,7 +305,7 @@ private fun FamigliaHome(c: eu.eurise.core.bilancio.Famiglia.Conto) {
         }
         if (c.chi.isNotEmpty()) item {
             Scheda {
-                Text(stringResource(R.string.bl_fam_chi), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.bl_fam_chi), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 c.chi.forEach { (chi, v) ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                         Text(chi, fontSize = 14.sp, modifier = Modifier.weight(1f))
@@ -316,14 +316,14 @@ private fun FamigliaHome(c: eu.eurise.core.bilancio.Famiglia.Conto) {
         }
         item {
             Scheda {
-                Text(stringResource(R.string.bl_12_mesi), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.bl_12_mesi), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val m = YearMonth.from(oggi)
                 Linee(c.anno.mapIndexed { i, (u, e) -> Mese(m.minusMonths((c.anno.size - 1 - i).toLong()), e, u, emptyMap()) })
             }
         }
         if (c.categorie.isNotEmpty()) item {
             Scheda {
-                Text(stringResource(R.string.bl_dove_vanno), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.bl_dove_vanno), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 c.categorie.forEach { (n, v, tetto) ->
                     val k = cat(n)
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -339,7 +339,7 @@ private fun FamigliaHome(c: eu.eurise.core.bilancio.Famiglia.Conto) {
                 Text(stringResource(R.string.bl_fam_tetti), fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        if (c.ultimi.isNotEmpty()) item { Text(stringResource(R.string.bl_ultimi), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        if (c.ultimi.isNotEmpty()) item { Text(stringResource(R.string.bl_ultimi), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         items(c.ultimi.size) { i ->
             val v = c.ultimi[i]
             val k = cat(v.categoria)
@@ -355,7 +355,7 @@ private fun FamigliaHome(c: eu.eurise.core.bilancio.Famiglia.Conto) {
                     val g = runCatching { LocalDate.parse(v.giorno).format(DateTimeFormatter.ofPattern("d MMM", Locale.ITALIAN)) }.getOrDefault(v.giorno)
                     Text(listOf(v.chi, nome, g).filter { it.isNotBlank() }.joinToString(" · "), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text(euro(v.centesimi, true), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (v.centesimi >= 0) Verde else Rosso)
+                Text(euro(v.centesimi, true), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (v.centesimi >= 0) Verde else Rosso)
             }
         }
         item { Text(stringResource(R.string.bl_fam_privacy), fontSize = 11.sp, lineHeight = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -377,7 +377,7 @@ private fun RigaMovimento(m: Movimento, onTogli: (Movimento) -> Unit) {
             Text(m.giorno.format(DateTimeFormatter.ofPattern("d MMM", Locale.ITALIAN)) + " · " + stringResource(Cattura.nomeCategoria(m.categoria)) +
                 if (m.famiglia) " · " + stringResource(R.string.bl_famiglia) else "", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text(euro(m.centesimi, true), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (m.centesimi >= 0) Verde else Rosso)
+        Text(euro(m.centesimi, true), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (m.centesimi >= 0) Verde else Rosso)
     }
     if (chiedi) AlertDialog(
         onDismissRequest = { chiedi = false },
@@ -517,7 +517,7 @@ private fun AndamentoVista(movimenti: List<Movimento>) {
         }.sortedByDescending { kotlin.math.abs(it.third) }.take(4)
         if (cambi.isNotEmpty()) item {
             Scheda {
-                Text(stringResource(R.string.bl_cosa_cambia), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.bl_cosa_cambia), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 cambi.forEach { (c, a, p) ->
                     Text(stringResource(R.string.bl_cambio, stringResource(Cattura.nomeCategoria(c)), (if (p >= 0) "+" else "") + p, Conti.euro(a / 12)), fontSize = 13.5.sp)
                 }
@@ -566,7 +566,7 @@ private fun ArchivioVista(movimenti: List<Movimento>, onEsporta: (String) -> Uni
                         fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold)
                     Text(stringResource(R.string.bl_entrate_uscite, euro(m.entrate), euro(m.uscite)), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text(euro(m.resta, true), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (m.resta >= 0) Verde else Rosso)
+                Text(euro(m.resta, true), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (m.resta >= 0) Verde else Rosso)
             }
         }
     }
@@ -597,7 +597,7 @@ private fun FontiVista(store: BilancioStore) {
                 Switch(store.accesa(f), enabled = pronta, onCheckedChange = { on -> if (on) chiedi = f else { store.accendi(f, false); giro++ } })
             }
         }
-        item { Text(stringResource(R.string.bl_mittenti), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        item { Text(stringResource(R.string.bl_mittenti), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         items(app, key = { it.first }) { (pkg, nome) ->
             val dentro = pkg in mittenti
             if (dentro || BilancioStore.MITTENTI.any { pkg.startsWith(it.substringBeforeLast('.')) } || nome.contains(Regex("(?i)banca|bank|pay|poste|carta|fineco|satispay|revolut|hype|n26|ing"))) {
@@ -643,7 +643,7 @@ private fun Scheda(content: @Composable () -> Unit) {
 private fun Cifra(nome: String, valore: String, colore: Color, modifier: Modifier) {
     Column(modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.background).padding(10.dp)) {
         Text(nome, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(valore, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = colore)
+        Text(valore, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = colore)
     }
 }
 
@@ -738,7 +738,7 @@ private fun Torta(valori: List<Long>, colori: List<Color>, centro: String) {
                 inizio += ampiezza
             }
         }
-        Text(centro, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        Text(centro, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 

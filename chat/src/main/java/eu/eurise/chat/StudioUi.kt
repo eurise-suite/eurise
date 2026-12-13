@@ -1,5 +1,6 @@
 package eu.eurise.chat
 
+
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -279,7 +280,7 @@ private fun StudioHome(model: ChatModel, actions: ChatActions, state: StudioStat
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 Icon(channelIcon(c), null, tint = scheme.primary, modifier = Modifier.size(18.dp))
-                                Text("${sum.byChannel[c] ?: 0}", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("${sum.byChannel[c] ?: 0}", fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(channelLabel(c)), fontSize = 11.5.sp, color = scheme.onSurfaceVariant)
                             }
                         }
@@ -720,7 +721,7 @@ private fun VerifySheet(model: ChatModel, state: StudioState, p: Patient, onClos
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.st_code), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(code ?: "…", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, fontFamily = FontFamily.Monospace, letterSpacing = 2.sp)
+                    Text(code ?: "…", fontSize = 30.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace, letterSpacing = 2.sp)
                     Text(stringResource(R.string.st_code_valid), fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

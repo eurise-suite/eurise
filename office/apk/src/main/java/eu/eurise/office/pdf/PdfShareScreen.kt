@@ -1,5 +1,8 @@
 package eu.eurise.office.pdf
 
+import eu.eurise.core.designsystem.component.satin
+import eu.eurise.core.designsystem.component.accentSatin
+
 import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.suite.FilesContract
 import android.content.Intent
@@ -159,7 +162,7 @@ fun PdfShareScreen(model: PdfModel, onClose: () -> Unit) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         val all = options.redact.size == list.size
                         Box(
-                            Modifier.height(38.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)
+                            Modifier.height(38.dp).accentSatin(CircleShape)
                                 .clickable { options = options.copy(redact = if (all) emptySet() else list.indices.toSet()) }.padding(horizontal = 14.dp),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -197,7 +200,7 @@ fun PdfShareScreen(model: PdfModel, onClose: () -> Unit) {
                 }
             }
             Box(
-                Modifier.fillMaxWidth().height(52.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)
+                Modifier.fillMaxWidth().height(52.dp).accentSatin(CircleShape)
                     .clickable { ready { PdfOut.share(context, PdfOut.copy(context, it, name), name) } },
                 contentAlignment = Alignment.Center,
             ) { Text(stringResource(R.string.pdf_share_copy), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary) }
@@ -211,12 +214,12 @@ fun PdfShareScreen(model: PdfModel, onClose: () -> Unit) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(
-                    Modifier.weight(1f).height(46.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface)
+                    Modifier.weight(1f).height(46.dp).satin(CircleShape, 3.dp)
                         .clickable { ready { PdfOut.saveIn(context, it, name) } },
                     contentAlignment = Alignment.Center,
                 ) { Text(stringResource(R.string.pdf_more_save_in), fontSize = 13.5.sp, fontWeight = FontWeight.Bold) }
                 Box(
-                    Modifier.weight(1f).height(46.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface)
+                    Modifier.weight(1f).height(46.dp).satin(CircleShape, 3.dp)
                         .clickable {
                             ready {
                                 val intent = PdfOut.linkIntent(context, it, name)
@@ -265,7 +268,7 @@ private suspend fun prepare(context: Context, model: PdfModel, o: ShareOptions, 
 
 @Composable
 private fun Card(content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 14.dp, vertical = 4.dp)) {
+    Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(horizontal = 14.dp, vertical = 4.dp)) {
         content()
     }
 }
@@ -288,5 +291,5 @@ private fun Choice(text: String, on: Boolean, onClick: () -> Unit) {
             .background(if (on) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background)
             .clickable(onClick = onClick).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(text, fontSize = 12.5.sp, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold) }
+    ) { Text(text, fontSize = 12.5.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold) }
 }

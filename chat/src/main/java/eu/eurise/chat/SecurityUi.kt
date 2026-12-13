@@ -176,7 +176,7 @@ internal fun RecoveryScreen(model: ChatModel, actions: ChatActions, onClose: () 
                 Card {
                     KeepRow(EuriseIcons.cloud(2.2f), stringResource(R.string.ch_rec_backup),
                         if (st.backup) stringResource(R.string.ch_rec_backup_on, st.backedUp, st.keys) else stringResource(R.string.ch_rec_backup_off)) {
-                        Text(stringResource(if (st.backup) R.string.ch_rec_active else R.string.ch_rec_inactive), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold,
+                        Text(stringResource(if (st.backup) R.string.ch_rec_active else R.string.ch_rec_inactive), fontSize = 12.sp, fontWeight = FontWeight.Bold,
                             color = if (st.backup) SALVIA else OTTONE)
                     }
                 }
@@ -342,8 +342,8 @@ internal fun VerifyScreen(model: ChatModel, actions: ChatActions, onClose: () ->
                     listOf(if (d.current) d.name else "", seen).filter { it.isNotBlank() }.joinToString(" · "),
                 ) {
                     when {
-                        d.verified -> Text(stringResource(R.string.ch_dev_verified), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = SALVIA)
-                        d.current -> Text(stringResource(R.string.ch_dev_unverified), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = OTTONE)
+                        d.verified -> Text(stringResource(R.string.ch_dev_verified), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SALVIA)
+                        d.current -> Text(stringResource(R.string.ch_dev_unverified), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = OTTONE)
                         else -> Chip(stringResource(R.string.ch_dev_logout), selected = false) { logout(d.id) }
                     }
                 }

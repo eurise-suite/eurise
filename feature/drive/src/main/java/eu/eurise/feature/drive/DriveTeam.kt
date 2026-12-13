@@ -66,7 +66,7 @@ internal fun TeamCard(team: Team, onManage: () -> Unit, onOpenPath: (String) -> 
             Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp))) {
                 Row(Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(EuriseIcons.history(), null, tint = scheme.primary, modifier = Modifier.size(16.dp))
-                    Text(stringResource(R.string.drive_team_changes, team.changes.size), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(R.string.drive_team_changes, team.changes.size), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
                 team.changes.take(8).forEachIndexed { i, c ->
                     if (i > 0) Box(Modifier.padding(horizontal = 14.dp)) { CardDivider() }

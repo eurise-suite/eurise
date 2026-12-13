@@ -60,7 +60,7 @@ private fun InviteHeader(title: String, sub: String?, onBack: () -> Unit) {
         RoundIcon(EuriseIcons.chevronLeft(2.2f), stringResource(R.string.ch_back), onClick = onBack)
         Spacer(Modifier.width(6.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (sub != null) Text(sub, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
         }
     }
@@ -113,7 +113,7 @@ internal fun InviteScreen(model: ChatModel, actions: ChatActions) {
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(stringResource(R.string.inv_title), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.inv_title), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     targets.forEach { t ->
                         Chip(stringResource(if (t.channel == Channel.Sms) R.string.inv_by_sms else R.string.inv_by_email, t.address), target == t) { target = t }
@@ -139,7 +139,7 @@ internal fun InviteScreen(model: ChatModel, actions: ChatActions) {
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text(stringResource(R.string.inv_meanwhile), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.inv_meanwhile), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.inv_meanwhile_text), fontSize = 13.sp, lineHeight = 19.sp)
             }
             Spacer(Modifier.navigationBarsPadding().heightIn(min = 16.dp))
@@ -204,7 +204,7 @@ internal fun InviteListScreen(model: ChatModel, actions: ChatActions) {
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(stringResource(R.string.inv_mail_left), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.inv_mail_left), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 pendingMail.forEach { (w, address) ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(w.name, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))

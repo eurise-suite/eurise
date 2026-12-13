@@ -1,5 +1,9 @@
 package eu.eurise.browser
 
+import eu.eurise.core.designsystem.component.satin
+
+import eu.eurise.core.designsystem.component.RoundButton
+
 import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.Jurisdiction
 import eu.eurise.core.designsystem.component.PrivacyMeter
@@ -201,7 +205,7 @@ private fun SettingsList(model: BrowserModel, onSection: (SettingsSection) -> Un
 
 @Composable
 private fun Card(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 14.dp), content = content)
+    Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(horizontal = 14.dp), content = content)
 }
 
 @Composable
@@ -728,6 +732,6 @@ private fun ExtensionsPage(onOpenUrl: (String) -> Unit) {
 private fun ExtDot(name: String) {
     val (bg, fg) = siteTint(name)
     Box(Modifier.size(36.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
-        Text(name.take(1).uppercase(), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = fg)
+        Text(name.take(1).uppercase(), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = fg)
     }
 }

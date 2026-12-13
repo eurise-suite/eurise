@@ -104,7 +104,7 @@ internal fun AddressMenu(model: BrowserModel, tab: Tab, actions: BrowserActions,
             SiteDot(tab.url, 36)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(title, fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (tab.url.startsWith("https")) { Icon(EuriseIcons.lock(2.4f), null, tint = Safe, modifier = Modifier.size(12.dp)); Spacer(Modifier.width(5.dp)) }
                     Text(tab.url.substringAfter("://").removePrefix("www."), fontSize = 12.sp, color = if (tab.secure) Safe else Low, maxLines = 1, overflow = TextOverflow.Ellipsis)

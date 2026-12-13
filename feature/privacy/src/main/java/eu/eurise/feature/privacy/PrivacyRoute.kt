@@ -1,5 +1,8 @@
 package eu.eurise.feature.privacy
 
+import eu.eurise.core.designsystem.component.RoundButton
+import eu.eurise.core.designsystem.component.ScreenTitle
+
 import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.satin
 import android.Manifest
@@ -235,7 +238,7 @@ private fun Overview(onBack: () -> Unit, onLog: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(Modifier.size(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Column(Modifier.size(48.dp).satin(CircleShape, 3.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Icon(EuriseIcons.shield(), null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(24.dp))
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {

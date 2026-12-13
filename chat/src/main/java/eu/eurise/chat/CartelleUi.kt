@@ -187,7 +187,7 @@ internal fun FoldersSheet(model: ChatModel, onEdit: (String?) -> Unit, onClose: 
 internal fun RoomFoldersSheet(model: ChatModel, room: Room, onNew: () -> Unit, onClose: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Sheet(onClose) {
-        Text(room.name, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 4.dp))
+        Text(room.name, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 4.dp))
         Text(stringResource(R.string.cr_room_sub), fontSize = 12.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             model.folders.forEach { f -> Chip(f.name, room.id in f.rooms) { model.toggleFolder(f.id, room.id) } }

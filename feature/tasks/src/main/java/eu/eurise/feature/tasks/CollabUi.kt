@@ -87,7 +87,7 @@ internal fun PersonDot(name: String, size: Dp = 26.dp, ring: Color? = null) {
             .clip(CircleShape).background(PersonTints[(name.lowercase().hashCode() and 0x7fffffff) % PersonTints.size]),
         contentAlignment = Alignment.Center,
     ) {
-        Text(letters, color = Color.White, fontSize = (size.value * 0.36f).sp, fontWeight = FontWeight.ExtraBold)
+        Text(letters, color = Color.White, fontSize = (size.value * 0.36f).sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -276,7 +276,7 @@ private fun EditSegmented(edit: Boolean, onChange: (Boolean) -> Unit) {
                     .clickable(role = Role.RadioButton) { if (!on) onChange(value) },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(label), fontSize = 12.5.sp, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold, color = if (on) scheme.primary else scheme.onSurfaceVariant)
+                Text(stringResource(label), fontSize = 12.5.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, color = if (on) scheme.primary else scheme.onSurfaceVariant)
             }
         }
     }
@@ -334,7 +334,7 @@ internal fun ShareListSheet(list: TaskList, onClose: () -> Unit) {
         when {
             members == null -> Text(stringResource(R.string.collab_share_pending), fontSize = 12.5.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
             members.isNotEmpty() -> {
-                Text(stringResource(R.string.collab_share_already, members.size), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+                Text(stringResource(R.string.collab_share_already, members.size), fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 4.dp))
                 Column(Modifier.satin(RoundedCornerShape(18.dp))) {
                     members.forEach { m ->
                         Row(

@@ -219,7 +219,7 @@ internal fun QrSheet(text: String, onClose: () -> Unit) {
                 }
                 is QrContent.PagoPa -> PagoPaPart(content, onClose)
                 is QrContent.Sepa -> {
-                    content.amount?.let { Text("${it.replace('.', ',')} €", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold) }
+                    content.amount?.let { Text("${it.replace('.', ',')} €", fontSize = 30.sp, fontWeight = FontWeight.SemiBold) }
                     Group {
                         Field(stringResource(R.string.qr_sepa_name), content.name)
                         CardDivider(); Field("IBAN", content.iban)
@@ -339,7 +339,7 @@ private fun PagoPaPart(content: QrContent.PagoPa, onClose: () -> Unit) {
     val today = remember { LocalDate.now() }
     var due by remember { mutableStateOf<LocalDate?>(today.plusDays(7)) }
     val notice = content.notice.chunked(4).joinToString(" ")
-    Text(euro(content.amountCents), fontSize = 32.sp, fontWeight = FontWeight.ExtraBold)
+    Text(euro(content.amountCents), fontSize = 32.sp, fontWeight = FontWeight.SemiBold)
     Group {
         Field(stringResource(R.string.qr_pagopa_notice), notice)
         CardDivider()

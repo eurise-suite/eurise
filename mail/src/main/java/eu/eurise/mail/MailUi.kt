@@ -443,7 +443,7 @@ private fun Reader(model: MailModel, actions: MailActions, onForward: (Opened) -
             return@Column
         }
         Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(o.summary.subject.ifBlank { stringResource(R.string.ml_no_subject) }, fontSize = 21.sp, lineHeight = 27.sp, fontWeight = FontWeight.ExtraBold)
+            Text(o.summary.subject.ifBlank { stringResource(R.string.ml_no_subject) }, fontSize = 21.sp, lineHeight = 27.sp, fontWeight = FontWeight.Bold)
             Text(o.summary.fromName + if (o.summary.fromName != o.summary.fromAddress) " · ${o.summary.fromAddress}" else "",
                 fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             Text(
@@ -595,7 +595,7 @@ private fun ActionPill(items: List<PillAction>, modifier: Modifier) {
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
                 Icon(a.icon, null, tint = color, modifier = Modifier.size(20.dp))
-                Text(a.label, color = color, fontSize = 10.sp, fontWeight = if (a.strong) FontWeight.ExtraBold else FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                Text(a.label, color = color, fontSize = 10.sp, fontWeight = if (a.strong) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1, softWrap = false)
             }
         }
     }
@@ -703,7 +703,7 @@ private fun Writer(model: MailModel, actions: MailActions, start: Draft, onClose
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             RoundIcon(EuriseIcons.close(2.2f), stringResource(R.string.ml_cancel), onClick = onClose)
             Text(stringResource(if (start.inReplyTo != null) R.string.ml_reply else R.string.ml_write), fontSize = 18.sp,
-                fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f).padding(start = 6.dp))
+                fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(start = 6.dp))
             Row(
                 Modifier.height(40.dp).clip(RoundedCornerShape(20.dp)).background(if (sending) scheme.primary.copy(alpha = 0.5f) else scheme.primary)
                     .clickable(enabled = !sending, role = Role.Button) {
@@ -1027,7 +1027,7 @@ private fun LinkSheet(model: MailModel, actions: MailActions, onClose: () -> Uni
 
 @Composable
 internal fun Card(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 14.dp), content = content)
+    Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(horizontal = 14.dp), content = content)
 }
 
 @Composable
@@ -1059,7 +1059,7 @@ private fun AddRow(icon: ImageVector, title: String, sub: String, onClick: () ->
 @Composable
 private fun AccountDot(a: Account) {
     Row(
-        Modifier.clip(RoundedCornerShape(11.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 9.dp, vertical = 4.dp),
+        Modifier.satin(RoundedCornerShape(11.dp), 4.dp).padding(horizontal = 9.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(8.dp).clip(CircleShape).background(Color(ACCOUNT_TINTS[a.tint % ACCOUNT_TINTS.size])))

@@ -171,7 +171,7 @@ internal fun CardBubble(model: ChatModel, actions: ChatActions, roomId: String, 
                 Icon(EuriseIcons.task(2.2f), null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(if (mine) stringResource(R.string.af_you_gave, w.tag(card.kind)) else stringResource(R.string.af_given_by, w.tag(card.kind), card.from),
-                    fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (mine && card.kind == Scheda.Kind.Affida) {
                     val peer = model.peerOf(roomId)
                     val read = peer?.let { model.readers[roomId]?.get(it) } ?: 0L

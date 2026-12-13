@@ -1,5 +1,10 @@
 package eu.eurise.read.traduttore
 
+import eu.eurise.core.designsystem.component.accentSatin
+
+import eu.eurise.core.designsystem.component.RoundButton
+import eu.eurise.core.designsystem.component.ScreenTitle
+
 import eu.eurise.core.designsystem.component.satin
 import eu.eurise.core.designsystem.component.ground
 import eu.eurise.core.designsystem.component.EuriseMenu
@@ -500,7 +505,7 @@ private fun SceltaLingua(lingua: String, pronte: List<String>, modifier: Modifie
 @Composable
 private fun Tondo(icona: ImageVector, nome: String, onClick: () -> Unit) {
     Box(
-        Modifier.size(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClickLabel = nome, onClick = onClick),
+        Modifier.size(48.dp).satin(CircleShape, 3.dp).clickable(onClickLabel = nome, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Icon(icona, nome, Modifier.size(21.dp)) }
 }
@@ -565,7 +570,7 @@ private fun Mirino(
         DisposableEffect(Unit) { onDispose { onVista(null) } }
         vivi?.let { (misure, r) -> TraduzioneSopra(misure.first, misure.second, r, Modifier.fillMaxSize()) }
         Box(
-            Modifier.align(if (riempi) Alignment.CenterEnd else Alignment.BottomCenter).padding(16.dp).size(72.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)
+            Modifier.align(if (riempi) Alignment.CenterEnd else Alignment.BottomCenter).padding(16.dp).size(72.dp).accentSatin(CircleShape)
                 .clickable { vista?.bitmap?.let(onFerma) },
             contentAlignment = Alignment.Center,
         ) { Icon(EuriseIcons.translate(), stringResource(R.string.trd_traduci_inquadratura), Modifier.size(30.dp), tint = MaterialTheme.colorScheme.onPrimary) }

@@ -134,7 +134,7 @@ internal fun ShiftsPane(model: ChatModel, actions: ChatActions, roomId: String) 
                 if (model.loadingHistory[roomId] != true) item {
                     Card {
                         Spacer(Modifier.height(12.dp))
-                        Text(stringResource(R.string.sh_empty_title), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(stringResource(R.string.sh_empty_title), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(4.dp))
                         Text(stringResource(R.string.sh_empty_text), fontSize = 13.sp, lineHeight = 18.sp, color = scheme.onSurfaceVariant)
                         Spacer(Modifier.height(12.dp))
@@ -218,7 +218,7 @@ private fun WeekCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(EuriseIcons.calendar(2.2f), null, tint = scheme.primary, modifier = Modifier.size(15.dp))
             Spacer(Modifier.width(6.dp))
-            Text(stringResource(R.string.sh_week, week.get(WeekFields.ISO.weekOfWeekBasedYear())), fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.sh_week, week.get(WeekFields.ISO.weekOfWeekBasedYear())), fontSize = 13.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             RoundIcon(EuriseIcons.chevronLeft(2.2f), stringResource(R.string.sh_prev_week), flat = true) { onWeek(week.minusDays(7)) }
             RoundIcon(EuriseIcons.chevronRight(2.2f), stringResource(R.string.sh_next_week), flat = true) { onWeek(week.plusDays(7)) }
         }
@@ -226,13 +226,13 @@ private fun WeekCard(
             Spacer(Modifier.width(48.dp))
             days.forEach { d ->
                 Text(d.format(DAY).replaceFirstChar { it.uppercase() }, fontSize = 10.5.sp, textAlign = TextAlign.Center, maxLines = 1,
-                    fontWeight = if (d == today) FontWeight.ExtraBold else FontWeight.SemiBold,
+                    fontWeight = if (d == today) FontWeight.Bold else FontWeight.SemiBold,
                     color = if (d == today) scheme.primary else scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             }
         }
         people.forEach { p ->
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(name(model, p), fontSize = 12.5.sp, fontWeight = if (p == me) FontWeight.ExtraBold else FontWeight.SemiBold,
+                Text(name(model, p), fontSize = 12.5.sp, fontWeight = if (p == me) FontWeight.Bold else FontWeight.SemiBold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(48.dp))
                 days.forEach { d ->
                     val here = eff.entries.filter { it.date == d && p in it.people }
@@ -248,7 +248,7 @@ private fun WeekCard(
                                 if (e != null) open(ShiftSheet.Cell(e.key)) else if (canEdit) open(ShiftSheet.Add(d, p))
                             },
                         contentAlignment = Alignment.Center,
-                    ) { Text(label, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = fg, maxLines = 1) }
+                    ) { Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = fg, maxLines = 1) }
                 }
             }
         }
@@ -256,7 +256,7 @@ private fun WeekCard(
         val holes = days.map { d -> Shifts.typesOn(plan, d).sumOf { t -> (t.people - (eff.entries.firstOrNull { it.date == d && it.type == t.code }?.people?.size ?: 0)).coerceAtLeast(0) } }
         if (holes.any { it > 0 }) Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.sh_uncovered_row), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = WARN, modifier = Modifier.width(48.dp), maxLines = 1)
-            holes.forEach { n -> Text(if (n > 0) "$n" else "", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = WARN, textAlign = TextAlign.Center, modifier = Modifier.weight(1f)) }
+            holes.forEach { n -> Text(if (n > 0) "$n" else "", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = WARN, textAlign = TextAlign.Center, modifier = Modifier.weight(1f)) }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             plan.types.forEach { t ->
@@ -354,11 +354,11 @@ private fun CellSheet(
             val (bg, fg) = colors(plan, e.type)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(bg), contentAlignment = Alignment.Center) {
-                    Text(e.type, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = fg)
+                    Text(e.type, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = fg)
                 }
                 Spacer(Modifier.width(10.dp))
                 Column {
-                    Text(e.date.format(LONG_DAY).replaceFirstChar { it.uppercase() }, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(e.date.format(LONG_DAY).replaceFirstChar { it.uppercase() }, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                     if (t != null) Text("${t.name} · ${t.start.format(HM)}–${t.end.format(HM)}", fontSize = 13.sp, color = scheme.onSurfaceVariant)
                 }
             }
@@ -388,7 +388,7 @@ private fun CellSheet(
                     if (canEdit) Pill(stringResource(R.string.sh_edit), EuriseIcons.pen(2.2f), Modifier.fillMaxWidth(), strong = false) { mode = CellMode.Edit }
                 }
                 CellMode.Swap -> {
-                    Text(stringResource(R.string.sh_pick_swap), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+                    Text(stringResource(R.string.sh_pick_swap), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
                     val today = LocalDate.now()
                     val options = eff.entries.filter { o -> !o.date.isBefore(today) && o.date.isBefore(today.plusDays(28)) && me !in o.people }
                         .flatMap { o -> o.people.map { p -> o to p } }
@@ -409,7 +409,7 @@ private fun CellSheet(
                                 actions.toast(sent); onClose()
                             }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(colors(plan, o.type).first), contentAlignment = Alignment.Center) {
-                                    Text(o.type, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = colors(plan, o.type).second)
+                                    Text(o.type, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = colors(plan, o.type).second)
                                 }
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
@@ -422,7 +422,7 @@ private fun CellSheet(
                     }
                 }
                 CellMode.Give -> {
-                    Text(stringResource(R.string.sh_pick_give), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+                    Text(stringResource(R.string.sh_pick_give), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
                     val label = "${e.date.format(DAY)} ${e.type}"
                     Pill(stringResource(R.string.sh_anyone), EuriseIcons.send(2.2f), Modifier.fillMaxWidth(), strong = true) {
                         val c = Shifts.Change(UUID.randomUUID().toString(), Shifts.Kind.Give, me, e.date, e.type)
@@ -453,13 +453,13 @@ private fun CellSheet(
                     var minutes by remember { mutableStateOf(15) }
                     val reasons = listOf(R.string.sh_extra_r1, R.string.sh_extra_r2, R.string.sh_extra_r3, R.string.sh_extra_r4).map { stringResource(it) }
                     var reason by remember { mutableStateOf(reasons[0]) }
-                    Text(stringResource(R.string.sh_extra_title), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+                    Text(stringResource(R.string.sh_extra_title), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         RoundIcon(EuriseIcons.minus(2.4f), "−15") { minutes = (minutes - 15).coerceAtLeast(15) }
-                        Text(Shifts.duration(minutes.toLong()), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.width(110.dp), textAlign = TextAlign.Center)
+                        Text(Shifts.duration(minutes.toLong()), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(110.dp), textAlign = TextAlign.Center)
                         RoundIcon(EuriseIcons.plus(2.4f), "+15") { minutes = (minutes + 15).coerceAtMost(12 * 60) }
                     }
-                    Text(stringResource(R.string.sh_extra_why), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+                    Text(stringResource(R.string.sh_extra_why), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         reasons.forEach { r -> Chip(r, selected = reason == r) { reason = r } }
                     }
@@ -486,7 +486,7 @@ private fun EditEntry(model: ChatModel, actions: ChatActions, roomId: String, pl
     var locked by remember(e.key) { mutableStateOf(true) }
     val failed = stringResource(R.string.ch_send_failed)
     val bodyFmt = stringResource(R.string.sh_plan_body)
-    Text(stringResource(R.string.sh_cell_people), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+    Text(stringResource(R.string.sh_cell_people), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         (plan.people.map { it.id } + model.members[roomId].orEmpty()).distinct().forEach { p ->
             Chip(model.shiftName(p), selected = p in people) {
@@ -496,12 +496,12 @@ private fun EditEntry(model: ChatModel, actions: ChatActions, roomId: String, pl
         }
     }
     if (people.size > 1) {
-        Text(stringResource(R.string.sh_who_phone), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+        Text(stringResource(R.string.sh_who_phone), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             people.forEach { p -> Chip(model.shiftName(p), selected = phone == p) { phone = p } }
         }
         if (t != null) {
-            Text(stringResource(R.string.sh_split), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+            Text(stringResource(R.string.sh_split), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
             // Gli orari del cambio: ogni ora dentro il turno (es. sabato 10–14 e 14–20, festivi 8–13 e 13–20).
             val hours = (1 until t.minutes / 60).map { t.start.plusHours(it.toLong()) }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -535,8 +535,8 @@ private fun AddSheet(model: ChatModel, actions: ChatActions, roomId: String, pla
     val failed = stringResource(R.string.ch_send_failed)
     val bodyFmt = stringResource(R.string.sh_plan_body)
     Sheet(onClose) {
-        Text(date.format(LONG_DAY).replaceFirstChar { it.uppercase() } + " · " + name(model, person), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-        Text(stringResource(R.string.sh_add_here), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(date.format(LONG_DAY).replaceFirstChar { it.uppercase() } + " · " + name(model, person), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.sh_add_here), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val types = Shifts.typesOn(plan, date).ifEmpty { plan.types }
         types.forEach { t ->
             Pill("${t.code} · ${t.name} ${t.start.format(HM)}–${t.end.format(HM)}", EuriseIcons.plus(2.4f), Modifier.fillMaxWidth(), strong = false) {
@@ -567,7 +567,7 @@ private fun AvailSheet(model: ChatModel, actions: ChatActions, roomId: String, p
     Sheet(onClose) {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.sh_avail_title), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
-            Text(stringResource(R.string.sh_avail_days), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+            Text(stringResource(R.string.sh_avail_days), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf("L", "M", "M", "G", "V", "S", "D").forEach { Text(it, fontSize = 11.sp, color = scheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.weight(1f)) }
             }
@@ -581,19 +581,19 @@ private fun AvailSheet(model: ChatModel, actions: ChatActions, roomId: String, p
                                 .clickable(role = Role.Checkbox) { if (on) off.remove(d) else off.add(d) }
                                 .semantics { contentDescription = d.format(LONG_DAY) },
                             contentAlignment = Alignment.Center,
-                        ) { Text("${d.dayOfMonth}", fontSize = 13.sp, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Medium, color = if (on) WARN else scheme.onSurface) }
+                        ) { Text("${d.dayOfMonth}", fontSize = 13.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, color = if (on) WARN else scheme.onSurface) }
                     }
                 }
             }
-            Text(stringResource(R.string.sh_prefer), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+            Text(stringResource(R.string.sh_prefer), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 plan.types.forEach { t -> Chip(t.name, selected = t.code in prefer) { if (t.code in prefer) prefer.remove(t.code) else { prefer.add(t.code); avoid.remove(t.code) } } }
             }
-            Text(stringResource(R.string.sh_avoid), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+            Text(stringResource(R.string.sh_avoid), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 plan.types.forEach { t -> Chip(t.name, selected = t.code in avoid) { if (t.code in avoid) avoid.remove(t.code) else { avoid.add(t.code); prefer.remove(t.code) } } }
             }
-            Text(stringResource(R.string.sh_avoid_days), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+            Text(stringResource(R.string.sh_avoid_days), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 (1..7).forEach { k ->
                     val label = java.time.DayOfWeek.of(k).getDisplayName(java.time.format.TextStyle.SHORT, IT)
@@ -719,7 +719,7 @@ private fun CreateSheet(
             Text(stringResource(R.string.sh_create_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             Text(stringResource(R.string.sh_create_hint), fontSize = 12.sp, color = scheme.onSurfaceVariant)
             // 1 · Chi: ruolo (tocca per cambiarlo), monte ore, per i sostituti chi sostituiscono e quando.
-            Text(stringResource(R.string.sh_step_who), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.sh_step_who), fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Card {
                 people.forEachIndexed { i, p ->
                     if (i > 0) Divider()
@@ -743,7 +743,7 @@ private fun CreateSheet(
                         }
                         if (on && p.role != Shifts.Role.External) Field(stringResource(R.string.sh_target), p.target, KeyboardType.Number) { p.target = it }
                         if (on && p.role == Shifts.Role.Substitute) {
-                            Text(stringResource(R.string.sh_replaces), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+                            Text(stringResource(R.string.sh_replaces), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
                             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 people.filter { it.id != p.id && it.role == Shifts.Role.Holder && it.id in included }.forEach { h ->
                                     Chip(model.shiftName(h.id), selected = p.replaces == h.id) { p.replaces = if (p.replaces == h.id) null else h.id }
@@ -771,7 +771,7 @@ private fun CreateSheet(
                 }
             }
             // 2 · Che turni: modelli pronti per contesti diversi, poi sigla, nome, orari, quante persone e in che giorni.
-            Text(stringResource(R.string.sh_step_types), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.sh_step_types), fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(
                     Shifts.Preset.Ward to R.string.sh_preset_ward, Shifts.Preset.TwelveHours to R.string.sh_preset_12,
@@ -817,7 +817,7 @@ private fun CreateSheet(
                 Switch(checked = holidays, onCheckedChange = { holidays = it })
             }
             // Regole: riposo minimo tra due turni e giorni di fila al massimo (cambiano da un contesto all'altro).
-            Text(stringResource(R.string.sh_rules), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+            Text(stringResource(R.string.sh_rules), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(0, 8, 11, 12).forEach { h -> Chip(if (h == 0) stringResource(R.string.sh_rest_none) else stringResource(R.string.sh_rest_h, h), selected = rest == h * 60) { rest = h * 60 } }
             }
@@ -826,7 +826,7 @@ private fun CreateSheet(
             }
             Field(stringResource(R.string.sh_doc_title), title, KeyboardType.Text) { title = it }
             // 3 · Come girano.
-            Text(stringResource(R.string.sh_step_how), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.sh_step_how), fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Chip(stringResource(R.string.sh_how_generate), selected = how == How.Generate) { how = How.Generate }
                 if (plan?.entries?.isNotEmpty() == true) Chip(stringResource(R.string.sh_how_repeat), selected = how == How.Repeat) { how = How.Repeat }

@@ -76,7 +76,7 @@ internal fun PassBallSheet(model: ChatModel, actions: ChatActions, roomId: Strin
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(EuriseIcons.ball(2.2f), null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.pa_title), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.pa_title), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             }
             if (people.isEmpty()) Text(stringResource(R.string.pa_nobody), fontSize = 13.sp, color = scheme.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -135,7 +135,7 @@ internal fun BallBubble(model: ChatModel, actions: ChatActions, roomId: String, 
                 Icon(EuriseIcons.ball(2.2f), null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(if (mine) stringResource(R.string.pa_you_passed) else stringResource(R.string.pa_passed_by, card.from), fontSize = 12.sp,
-                    fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                    fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 answer?.let { StateChip(it) }
             }
             if (card.quote.isNotBlank()) Text("«" + card.quote + "»", fontSize = 13.sp, lineHeight = 18.sp, color = scheme.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)

@@ -147,7 +147,7 @@ private fun Key(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Icon(icon, null, tint = fg, modifier = Modifier.size(19.dp))
-            Text(label, fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, color = fg, maxLines = 1)
+            Text(label, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = fg, maxLines = 1)
         }
         if (star) Icon(EuriseIcons.star(2.4f), null, tint = Gold, modifier = Modifier.align(Alignment.TopEnd).padding(top = 5.dp, end = 6.dp).size(11.dp))
     }

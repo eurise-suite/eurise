@@ -254,7 +254,7 @@ internal fun ConversationScreen(threadId: Long, addresses: List<String>, draft: 
                     BasicTextField(text, { text = it }, textStyle = TextStyle(fontSize = 14.5.sp, color = MaterialTheme.colorScheme.onSurface),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary), modifier = Modifier.fillMaxWidth())
                 }
-                Box(Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary).clickable(role = Role.Button, onClickLabel = stringResource(R.string.ms_send)) { send() }, contentAlignment = Alignment.Center) {
+                Box(Modifier.size(44.dp).accentSatin(CircleShape).clickable(role = Role.Button, onClickLabel = stringResource(R.string.ms_send)) { send() }, contentAlignment = Alignment.Center) {
                     Icon(EuriseIcons.send(), stringResource(R.string.ms_send), tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
                 }
             }
@@ -451,7 +451,7 @@ private fun ScamCard(v: ScamCheck.Verdict, number: String, isDefault: Boolean, o
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(EuriseIcons.shield(), null, tint = red, modifier = Modifier.size(18.dp))
-            Text(stringResource(R.string.ms_scam_title), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = red)
+            Text(stringResource(R.string.ms_scam_title), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = red)
         }
         Text(stringResource(when (v.kind) {
             ScamCheck.Kind.Family -> R.string.ms_scam_family
@@ -477,7 +477,7 @@ private fun ScamCard(v: ScamCheck.Verdict, number: String, isDefault: Boolean, o
             if (isDefault && number.any(Char::isDigit)) {
                 var confirm by remember { mutableStateOf(false) }
                 Box(
-                    Modifier.height(48.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface).clickable(role = Role.Button) {
+                    Modifier.height(48.dp).satin(RoundedCornerShape(24.dp), 4.dp).clickable(role = Role.Button) {
                         if (!confirm) { confirm = true; return@clickable }
                         val ok = runCatching {
                             context.contentResolver.insert(android.provider.BlockedNumberContract.BlockedNumbers.CONTENT_URI,

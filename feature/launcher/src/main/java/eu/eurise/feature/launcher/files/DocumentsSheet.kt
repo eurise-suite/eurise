@@ -164,7 +164,7 @@ fun DocumentsSheet(query: String, files: RecentFilesRepository, onOpenDrive: () 
                                 Modifier.size(36.dp).satin(RoundedCornerShape(10.dp)),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Text(doc.name.substringAfterLast('.', "").take(4).uppercase(), fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.primary)
+                                Text(doc.name.substringAfterLast('.', "").take(4), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = scheme.primary)
                             }
                             Column(Modifier.weight(1f)) {
                                 Text(doc.name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)

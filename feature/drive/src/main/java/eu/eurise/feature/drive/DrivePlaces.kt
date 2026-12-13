@@ -1,5 +1,7 @@
 package eu.eurise.feature.drive
 
+import eu.eurise.core.designsystem.component.ActionPill
+
 import eu.eurise.core.designsystem.component.satin
 import android.content.Context
 import android.os.Environment
@@ -96,7 +98,7 @@ internal fun SpaceCard(space: Space?, modifier: Modifier = Modifier) {
         val used = Formatter.formatShortFileSize(context, space.used)
         val total = space.total?.let { Formatter.formatShortFileSize(context, it) }
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(used, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+            Text(used, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             if (total != null) Text(" " + stringResource(R.string.drive_space_on, total), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = scheme.onSurfaceVariant)
             Box(Modifier.weight(1f))
             space.total?.let { t ->
@@ -218,7 +220,7 @@ private fun PlaceRow(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    name, fontSize = 15.sp, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                    name, fontSize = 15.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
                     color = if (selected) scheme.onPrimaryContainer else scheme.onSurface,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                 )
@@ -240,7 +242,7 @@ private fun PlaceRow(
 private fun Letter(label: String) {
     val tints = listOf(Color(0xFF4F6B5A), Color(0xFF1F2A44), Color(0xFF5B6FA8), Color(0xFF6D4AA8), Color(0xFFA8742A))
     Box(Modifier.size(30.dp).clip(CircleShape).background(tints[(label.hashCode() and 0x7fffffff) % tints.size]), contentAlignment = Alignment.Center) {
-        Text(label.take(1).uppercase(), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+        Text(label.take(1).uppercase(), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }
 

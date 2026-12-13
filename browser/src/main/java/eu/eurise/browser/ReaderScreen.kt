@@ -153,7 +153,7 @@ internal fun ReaderScreen(
             }
             LazyColumn(state = list, modifier = Modifier.weight(1f).fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 22.dp, end = 22.dp, bottom = 240.dp)) {
                 item(key = "title") {
-                    Text(title, fontSize = (22 * scale).sp, lineHeight = (29 * scale).sp, fontWeight = FontWeight.ExtraBold,
+                    Text(title, fontSize = (22 * scale).sp, lineHeight = (29 * scale).sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 4.dp, bottom = 10.dp))
                 }
                 if (note.isNotBlank()) item(key = "note") {
@@ -222,7 +222,7 @@ internal fun ReaderScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.brw_tools_title), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.brw_tools_title), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                         val hide = stringResource(R.string.brw_tools_hide)
                         Box(Modifier.size(32.dp).clip(CircleShape).clickable { toolsOpen = false }.semantics { contentDescription = hide }, contentAlignment = Alignment.Center) {
                             Icon(EuriseIcons.close(2f), null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(14.dp))

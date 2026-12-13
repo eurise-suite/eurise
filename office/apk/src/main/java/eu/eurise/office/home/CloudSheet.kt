@@ -64,7 +64,7 @@ fun CloudSheet(
             Modifier.fillMaxWidth().padding(horizontal = 14.dp).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(stringResource(R.string.office_cloud_title), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+            Text(stringResource(R.string.office_cloud_title), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
             Text(stringResource(R.string.office_cloud_hint), fontSize = 12.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 4.dp))
             if (clouds.isEmpty()) {
                 Text(stringResource(R.string.office_cloud_none), fontSize = 13.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(4.dp))

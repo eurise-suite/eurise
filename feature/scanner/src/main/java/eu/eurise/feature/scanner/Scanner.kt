@@ -405,7 +405,7 @@ private fun Camera(pages: MutableList<File>, origins: MutableMap<File, Origin>, 
                     pages.lastOrNull()?.let { Thumb(it, Modifier.fillMaxSize().padding(6.dp)) }
                     if (pages.isNotEmpty()) {
                         Box(Modifier.align(Alignment.TopEnd).size(22.dp).clip(CircleShape).background(Color(0xFFA9C1F2)), contentAlignment = Alignment.Center) {
-                            Text("${pages.size}", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF14203A))
+                            Text("${pages.size}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF14203A))
                         }
                     }
                 }

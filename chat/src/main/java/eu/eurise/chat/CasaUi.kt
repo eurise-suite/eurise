@@ -51,7 +51,7 @@ private val RED = Color(0xFFA4502E)
 private fun Section(title: String, action: String? = null, onAction: () -> Unit = {}) {
     val scheme = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        Text(title, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
         action?.let { Text(it, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = scheme.primary, modifier = Modifier.clickable(role = Role.Button, onClick = onAction).padding(4.dp)) }
     }
 }

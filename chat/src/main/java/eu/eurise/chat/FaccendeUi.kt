@@ -60,7 +60,7 @@ private fun Initials(model: ChatModel, user: String?, me: String) {
     val scheme = MaterialTheme.colorScheme
     val label = if (user == me) stringResource(R.string.fa_you_short) else user?.let { model.nameOf(it).split(' ').take(2).joinToString("") { p -> p.take(1) }.uppercase() } ?: "?"
     Box(Modifier.size(36.dp).clip(CircleShape).background(if (user == me) scheme.primary else scheme.primary.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-        Text(label, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = if (user == me) scheme.onPrimary else scheme.primary)
+        Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (user == me) scheme.onPrimary else scheme.primary)
     }
 }
 
@@ -82,7 +82,7 @@ internal fun ChoresPane(model: ChatModel, actions: ChatActions, roomId: String) 
     val time = DateFormat.getTimeInstance(DateFormat.SHORT)
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { Text(stringResource(R.string.fa_week), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp)) }
+            item { Text(stringResource(R.string.fa_week), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp)) }
             if (list.isEmpty()) item { Text(stringResource(R.string.fa_empty), fontSize = 13.sp, lineHeight = 19.sp, color = scheme.onSurfaceVariant) }
             items(list, key = { it.id }) { c ->
                 val st = Faccende.status(c, now) { Programma.toMs(it) }
@@ -112,7 +112,7 @@ internal fun ChoresPane(model: ChatModel, actions: ChatActions, roomId: String) 
             }
             item {
                 Column(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.fa_how), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+                    Text(stringResource(R.string.fa_how), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
                     Text("· " + stringResource(R.string.fa_how_1), fontSize = 12.5.sp)
                     Text("· " + stringResource(R.string.fa_how_2), fontSize = 12.5.sp)
                     Text("· " + stringResource(R.string.fa_how_3), fontSize = 12.5.sp)
@@ -133,7 +133,7 @@ internal fun ChoresPane(model: ChatModel, actions: ChatActions, roomId: String) 
     if (adding) AddChoreSheet(model, actions, roomId) { adding = false }
     menu?.let { c ->
         Sheet({ menu = null }) {
-            Text(c.title, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+            Text(c.title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 4.dp))
             Card {
                 if (Faccende.whose(c) == me && Faccende.next(c) != me) {
                     MenuRow(EuriseIcons.chat(2f), stringResource(R.string.fa_swap, Faccende.next(c)?.let { model.nameOf(it).substringBefore(' ') }.orEmpty())) {

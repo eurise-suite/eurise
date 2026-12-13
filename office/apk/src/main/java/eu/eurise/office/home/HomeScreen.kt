@@ -1,5 +1,7 @@
 package eu.eurise.office.home
 
+import eu.eurise.core.designsystem.component.accentSatin
+
 import eu.eurise.core.designsystem.component.satin
 import eu.eurise.core.designsystem.component.RoundButton
 import eu.eurise.core.designsystem.component.ScreenTitle
@@ -287,7 +289,7 @@ private fun RecentRow(recent: Recent, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(badge), contentAlignment = Alignment.Center) {
-            Text(recent.kind.label, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, color = ink)
+            Text(recent.kind.label, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = ink)
         }
         Column(Modifier.weight(1f)) {
             Text(recent.name, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -338,7 +340,7 @@ private fun EngineRow(actions: HomeActions) {
             Text(stringResource(R.string.office_engine_missing_detail), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Box(
-            Modifier.height(38.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)
+            Modifier.height(38.dp).accentSatin(CircleShape)
                 .clickable(onClick = actions::downloadEngine).padding(horizontal = 14.dp),
             contentAlignment = Alignment.Center,
         ) {

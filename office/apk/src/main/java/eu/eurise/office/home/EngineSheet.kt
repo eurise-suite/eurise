@@ -1,5 +1,7 @@
 package eu.eurise.office.home
 
+import eu.eurise.core.designsystem.component.satin
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -71,7 +73,7 @@ fun EngineSheet(
                 fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 27.sp,
             )
             if (state != EngineState.Ready) {
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 14.dp)) {
+                Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(horizontal = 14.dp)) {
                     Fact(R.string.engine_what_label, R.string.engine_what, first = true)
                     Fact(R.string.engine_size_label, R.string.engine_size)
                     Fact(R.string.engine_from_label, R.string.engine_from)

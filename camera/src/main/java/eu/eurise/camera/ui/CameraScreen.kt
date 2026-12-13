@@ -766,7 +766,7 @@ private fun ModeChip(text: String, selected: Boolean, onClick: () -> Unit) {
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = if (selected) Color(0xFF1E1D1B) else Soft, fontSize = 13.5.sp, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold)
+        Text(text, color = if (selected) Color(0xFF1E1D1B) else Soft, fontSize = 13.5.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold)
     }
 }
 

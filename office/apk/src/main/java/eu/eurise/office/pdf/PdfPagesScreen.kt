@@ -1,5 +1,9 @@
 package eu.eurise.office.pdf
 
+import eu.eurise.core.designsystem.component.RoundButton
+import eu.eurise.core.designsystem.component.satin
+import eu.eurise.core.designsystem.component.ground
+
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -110,16 +114,17 @@ fun PdfPagesScreen(model: PdfModel, onClose: () -> Unit) {
         }
     }
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))) {
+    Box(Modifier.fillMaxSize().ground()) {
         Column(Modifier.fillMaxSize()) {
             Row(
-                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
-                    .windowInsetsPadding(WindowInsets.statusBars).padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 6.dp),
+                Modifier.fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.statusBars).padding(start = 8.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.pdf_back), onClick = onClose, size = 40.dp, iconSize = 18.dp, modifier = Modifier.padding(horizontal = 4.dp))
+                RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.pdf_back), onClick = onClose, size = 40.dp, iconSize = 18.dp)
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.pdf_pages_count, state.pages.size, chosen.size), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(R.string.pdf_pages_count, state.pages.size, chosen.size), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     Text(state.name, fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
                 TextButton(onClick = {
@@ -139,7 +144,7 @@ fun PdfPagesScreen(model: PdfModel, onClose: () -> Unit) {
                 item(key = "inserisci") {
                     Box(
                         Modifier.fillMaxWidth().aspectRatio(0.72f).clip(RoundedCornerShape(4.dp))
-                            .border(2.dp, Color(0xFFB6B6AE), RoundedCornerShape(4.dp)).clickable { pickPdf.launch(arrayOf("application/pdf")) },
+                            .border(2.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(4.dp)).clickable { pickPdf.launch(arrayOf("application/pdf")) },
                         contentAlignment = Alignment.Center,
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -152,10 +157,10 @@ fun PdfPagesScreen(model: PdfModel, onClose: () -> Unit) {
         }
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 12.dp)) {
             Column(
-                Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surface).padding(horizontal = 14.dp, vertical = 8.dp),
+                Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth()
+                    .satin(RoundedCornerShape(20.dp), 6.dp).padding(horizontal = 14.dp, vertical = 10.dp),
             ) {
-                Text(stringResource(R.string.pdf_insert_from).uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.pdf_insert_from), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Pill(stringResource(R.string.pdf_insert_scanner), Modifier.weight(1f)) {
                         val intent = eu.eurise.core.suite.ScannerContract.scanIntent(context, Suite.hub)
@@ -177,7 +182,7 @@ fun PdfPagesScreen(model: PdfModel, onClose: () -> Unit) {
             }
             Row(
                 Modifier.padding(horizontal = 12.dp, vertical = 6.dp).fillMaxWidth().height(64.dp)
-                    .shadow(10.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface),
+                    .satin(RoundedCornerShape(24.dp), 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val none = chosen.isEmpty()
@@ -253,7 +258,7 @@ private fun Thumb(model: PdfModel, index: Int, geometry: PageGeometry, version: 
         }
         Text(
             (index + 1).toString(), modifier = Modifier.padding(top = 6.dp), fontSize = 12.sp,
-            fontWeight = if (chosen) FontWeight.ExtraBold else FontWeight.SemiBold,
+            fontWeight = if (chosen) FontWeight.Bold else FontWeight.SemiBold,
             color = if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -262,9 +267,9 @@ private fun Thumb(model: PdfModel, index: Int, geometry: PageGeometry, version: 
 @Composable
 private fun Pill(text: String, modifier: Modifier, onClick: () -> Unit) {
     Box(
-        modifier.height(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.background).clickable(onClick = onClick),
+        modifier.height(40.dp).satin(CircleShape, 3.dp).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Text(text, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
+    ) { Text(text, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
 }
 
 @Composable
@@ -278,7 +283,7 @@ private fun PageAction(
 ) {
     val ink = when {
         !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
-        danger -> Color(0xFF8C2F39)
+        danger -> MaterialTheme.colorScheme.error
         else -> MaterialTheme.colorScheme.onSurface
     }
     Column(
@@ -287,6 +292,6 @@ private fun PageAction(
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(icon(EuriseIcons.Stroke), contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
-        Text(stringResource(label), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1)
+        Text(stringResource(label), fontSize = 11.sp, fontWeight = FontWeight.Medium, color = ink, maxLines = 1)
     }
 }

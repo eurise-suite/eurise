@@ -109,7 +109,7 @@ class AiWindowActivity : ComponentActivity() {
                             Icon(EuriseIcons.chevronLeft(2.2f), null, tint = Color.White, modifier = Modifier.size(20.dp))
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(name, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
+                            Text(name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1)
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 DarkMeter(score)
                                 Text(stringResource(R.string.alfred_on_window_sub, home), fontSize = 11.sp, color = Color(0xFFCBD5E1),
@@ -122,7 +122,7 @@ class AiWindowActivity : ComponentActivity() {
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Icon(EuriseIcons.bowtie(1.9f), null, tint = Navy, modifier = Modifier.size(16.dp))
-                            Text(stringResource(R.string.alfred_on_bring), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Navy)
+                            Text(stringResource(R.string.alfred_on_bring), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Navy)
                         }
                     }
                     if (loading in 1..99) LinearProgressIndicator(progress = { loading / 100f }, modifier = Modifier.fillMaxWidth().height(2.dp),

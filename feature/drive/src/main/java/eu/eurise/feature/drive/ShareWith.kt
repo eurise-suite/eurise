@@ -140,7 +140,7 @@ internal fun ShareWithSheet(data: DriveData, item: DriveItem, onClose: () -> Uni
             if (list == null) {
                 Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(22.dp)) }
             } else if (list.isNotEmpty()) {
-                Text(stringResource(R.string.drive_share_already, list.size), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+                Text(stringResource(R.string.drive_share_already, list.size), fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 4.dp))
                 Column(Modifier.satin(RoundedCornerShape(18.dp))) {
                     list.forEach { p ->
                         Row(
@@ -186,7 +186,7 @@ private fun Segmented(edit: Boolean, onChange: (Boolean) -> Unit) {
                     .clickable(role = Role.RadioButton) { if (!on) onChange(value) },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(label), fontSize = 12.5.sp, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold, color = if (on) scheme.primary else scheme.onSurfaceVariant)
+                Text(stringResource(label), fontSize = 12.5.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, color = if (on) scheme.primary else scheme.onSurfaceVariant)
             }
         }
     }
@@ -197,6 +197,6 @@ internal fun Initial(name: String) {
     val tints = listOf(Color(0xFF4F6B5A), Color(0xFFA8742A), Color(0xFF5B6FA8), Color(0xFF8C2F39), Color(0xFF6D4AA8))
     val letters = name.split(' ', '.', '@').filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }
     Box(Modifier.size(34.dp).clip(CircleShape).background(tints[(name.hashCode() and 0x7fffffff) % tints.size]), contentAlignment = Alignment.Center) {
-        Text(letters, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+        Text(letters, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }

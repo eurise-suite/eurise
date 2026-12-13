@@ -1,5 +1,7 @@
 package eu.eurise.feature.calendar.assistant
 
+import eu.eurise.core.designsystem.component.RoundButton
+
 import eu.eurise.core.designsystem.component.EuriseMenu
 import eu.eurise.core.designsystem.component.satin
 import androidx.activity.compose.BackHandler
@@ -181,7 +183,7 @@ fun AssistantAgendaRoute(calendar: CalendarRepository, onBack: () -> Unit) {
                     item("week") { WeekStrip(today, week.map { it.firstDay to it.color }, proposals.map { it.event.start.toLocalDate() }) }
                     item("pending-title") {
                         Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(R.string.asst_pending, proposals.size), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                            Text(stringResource(R.string.asst_pending, proposals.size), fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                             Text(stringResource(R.string.asst_pending_hint), fontSize = 12.sp, color = scheme.onSurfaceVariant)
                         }
                     }
@@ -283,7 +285,7 @@ private fun PersonDot(name: String, size: Dp, ring: Color? = null) {
         Modifier.size(size).then(if (ring != null) Modifier.border(2.dp, ring, CircleShape) else Modifier)
             .clip(CircleShape).background(PersonTints[(name.lowercase().hashCode() and 0x7fffffff) % PersonTints.size]),
         contentAlignment = Alignment.Center,
-    ) { Text(letters, color = Color.White, fontSize = (size.value * 0.36f).sp, fontWeight = FontWeight.ExtraBold) }
+    ) { Text(letters, color = Color.White, fontSize = (size.value * 0.36f).sp, fontWeight = FontWeight.Bold) }
 }
 
 @Composable
@@ -306,7 +308,7 @@ private fun WeekStrip(today: LocalDate, events: List<Pair<LocalDate, Int>>, prop
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(day.dayOfWeek.getDisplayName(TextStyle.SHORT, IT), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
-                    Text("${day.dayOfMonth}", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("${day.dayOfMonth}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     Row(Modifier.height(5.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         events.filter { it.first == day }.take(3).forEach { Box(Modifier.size(5.dp).clip(CircleShape).background(Color(it.second))) }
                         repeat(proposed.coerceAtMost(2)) { Box(Modifier.size(5.dp).clip(CircleShape).background(Color(AssistantAgenda.PROPOSAL_COLOR))) }
@@ -406,7 +408,7 @@ private fun SeeSegmented(sees: Boolean, onChange: (Boolean) -> Unit) {
                     .clickable(role = Role.RadioButton) { if (!on) onChange(value) },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(label), fontSize = 12.sp, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold, color = if (on) scheme.primary else scheme.onSurfaceVariant)
+                Text(stringResource(label), fontSize = 12.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, color = if (on) scheme.primary else scheme.onSurfaceVariant)
             }
         }
     }
@@ -418,7 +420,7 @@ private fun SeesCard(name: String, own: List<DavCalendar>?, sees: Set<String>, o
     val scheme = MaterialTheme.colorScheme
     Card {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.asst_sees_title, name.substringBefore(' ')).uppercase(IT), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+            Text(stringResource(R.string.asst_sees_title, name.substringBefore(' ')).uppercase(IT), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
             when {
                 own == null -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                 own.isEmpty() -> Text(stringResource(R.string.asst_sees_none), fontSize = 12.5.sp, color = scheme.onSurfaceVariant)

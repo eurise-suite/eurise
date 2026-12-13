@@ -1,5 +1,7 @@
 package eu.eurise.feature.assistant
 
+import eu.eurise.core.designsystem.theme.EuriseThemeExtras
+
 import androidx.compose.ui.draw.alpha
 import eu.eurise.core.designsystem.component.accentSatin
 import eu.eurise.core.designsystem.component.satin
@@ -742,7 +744,7 @@ fun AlfredPanel(
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Box(Modifier.size(30.dp).clip(CircleShape).background(ChipBlue), contentAlignment = Alignment.Center) {
-                                Text("${i + 1}", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Navy)
+                                Text("${i + 1}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Navy)
                             }
                             Column(Modifier.weight(1f)) {
                                 Text(o.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink)
@@ -853,7 +855,7 @@ private fun Header(line: String, mood: Mood, onSettings: () -> Unit, onHelp: (()
                 Modifier.size(36.dp).clip(CircleShape).clickable(onClick = help)
                     .semantics { contentDescription = "Cosa sa fare Alfred" },
                 contentAlignment = Alignment.Center,
-            ) { Text("?", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Soft) }
+            ) { Text("?", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Soft) }
         }
         // Le impostazioni anche da un'icona visibile (prova del 13 novembre: col solo tondo del papillon non si trovavano).
         Box(
@@ -882,7 +884,7 @@ private fun HelpList() {
         groups.forEachIndexed { i, (title, examples) ->
             if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x121E1D1B)))
             Column(Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(title), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Navy)
+                Text(stringResource(title), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Navy)
                 Text(stringResource(examples), fontSize = 12.5.sp, lineHeight = 18.sp, color = InkSoft)
             }
         }
@@ -949,7 +951,7 @@ private fun CardView(card: Card, onChange: (String, String) -> Unit) {
             Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(bg), contentAlignment = Alignment.Center) {
                 Icon(kindIcon(card.kind), null, tint = fg, modifier = Modifier.size(17.dp))
             }
-            Text(stringResource(card.title), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+            Text(stringResource(card.title), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Ink)
         }
         card.fields.forEachIndexed { i, f ->
             if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x121E1D1B)))
@@ -1035,7 +1037,7 @@ private fun BigButton(label: String, primary: Boolean, enabled: Boolean, modifie
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, fontSize = 14.5.sp, fontWeight = if (primary) FontWeight.ExtraBold else FontWeight.Bold, color = if (primary) Color.White else Ink)
+        Text(label, fontSize = 14.5.sp, fontWeight = if (primary) FontWeight.Bold else FontWeight.Bold, color = if (primary) Color.White else Ink)
     }
 }
 
@@ -1196,7 +1198,7 @@ private fun CallView(prefs: AlfredPrefs, onBack: () -> Unit) {
                     AlfredLog.Result.Cancelled -> R.string.alfred_log_cancelled to Color(0xFF8A3A5C)
                     AlfredLog.Result.Failed -> R.string.alfred_log_failed to Color(0xFFC2453F)
                 }
-                Text(stringResource(mark), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = color, modifier = Modifier.width(72.dp))
+                Text(stringResource(mark), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = color, modifier = Modifier.width(72.dp))
                 Column(Modifier.weight(1f)) {
                     Text("«${e.said}»", fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = Ink)
                     if (e.detail.isNotBlank()) Text(e.detail, fontSize = 12.sp, color = InkSoft)

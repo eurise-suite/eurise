@@ -486,7 +486,7 @@ private fun RecentCard(item: DriveItem, onClick: () -> Unit) {
     Column(Modifier.width(112.dp).satin(RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val (bg, ink) = kindColors(item.extension)
         Box(Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(10.dp)).background(bg), contentAlignment = Alignment.Center) {
-            Text(item.extension.take(4).uppercase().ifEmpty { "FILE" }, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = ink)
+            Text(item.extension.take(4).uppercase().ifEmpty { "FILE" }, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
         }
         Text(item.name, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(item.place.label, fontSize = 11.5.sp, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)

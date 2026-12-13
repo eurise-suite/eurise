@@ -1,5 +1,7 @@
 package eu.eurise.feature.people
 
+import eu.eurise.core.designsystem.component.RoundButton
+
 import eu.eurise.core.designsystem.component.satin
 import eu.eurise.core.designsystem.component.ground
 import android.Manifest
@@ -170,7 +172,7 @@ private fun Header(info: PersonInfo, birthday: java.time.MonthDay?) {
             if (info.photo != null) {
                 Image(info.photo.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             } else {
-                Text(info.name.take(1).uppercase(), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onTertiaryContainer)
+                Text(info.name.take(1).uppercase(), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = scheme.onTertiaryContainer)
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {

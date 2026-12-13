@@ -310,7 +310,7 @@ internal fun TabsScreen(model: BrowserModel, startSearch: Boolean, onOpenTab: ()
                     onClose = { sheet = TabsSheet.None },
                 )
             } else BottomSheet(onClose = { sheet = TabsSheet.None }) {
-                Text(t.title.ifBlank { Links.host(t.url) }, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(t.title.ifBlank { Links.host(t.url) }, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(stringResource(R.string.brw_group_put), fontSize = 13.sp, color = scheme.onSurfaceVariant)
                 model.groups.forEach { g ->
                     val on = t.group == g.name
@@ -368,7 +368,7 @@ private fun TabCard(model: BrowserModel, t: Tab, current: Boolean, onOpen: () ->
             Column(Modifier.weight(1f)) {
                 Text(
                     t.title.ifBlank { if (url.startsWith("http")) host else stringResource(R.string.brw_new_tab) },
-                    fontSize = 12.5.sp, lineHeight = 15.sp, fontWeight = if (current) FontWeight.ExtraBold else FontWeight.Bold,
+                    fontSize = 12.5.sp, lineHeight = 15.sp, fontWeight = if (current) FontWeight.Bold else FontWeight.Bold,
                     color = if (current) scheme.primary else scheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -396,7 +396,7 @@ private fun TabCard(model: BrowserModel, t: Tab, current: Boolean, onOpen: () ->
             else Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 if (t.private) Icon(EuriseIcons.mask(1.6f), null, tint = scheme.primary.copy(alpha = 0.6f), modifier = Modifier.size(34.dp))
                 else SiteIcon(url, 36.dp) {
-                    Text(host.take(1).uppercase().ifBlank { "+" }, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = (color ?: scheme.primary).copy(alpha = 0.6f))
+                    Text(host.take(1).uppercase().ifBlank { "+" }, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = (color ?: scheme.primary).copy(alpha = 0.6f))
                 }
                 if (host.isNotBlank()) {
                     Spacer(Modifier.height(6.dp))
@@ -413,7 +413,7 @@ private fun CardInitial(host: String, on: Boolean) {
     Box(
         Modifier.size(18.dp).clip(CircleShape).background(if (on) scheme.primary.copy(alpha = 0.16f) else scheme.onSurface.copy(alpha = 0.08f)),
         contentAlignment = Alignment.Center,
-    ) { Text(host.take(1).uppercase().ifBlank { "+" }, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, color = if (on) scheme.primary else scheme.onSurfaceVariant) }
+    ) { Text(host.take(1).uppercase().ifBlank { "+" }, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = if (on) scheme.primary else scheme.onSurfaceVariant) }
 }
 
 @Composable

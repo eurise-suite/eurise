@@ -210,7 +210,7 @@ private fun CalcScreen(tape: Tape, onSaveNote: (String, String) -> Unit) {
             Text(shown(expr).ifEmpty { "0" }, fontSize = 22.sp, fontWeight = FontWeight.Medium, color = scheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End)
             Text(
                 preview?.let { "= $it" } ?: " ",
-                fontSize = 38.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1,
+                fontSize = 38.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
                 modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { preview?.let { context.copyText(it) } }),
             )
         }

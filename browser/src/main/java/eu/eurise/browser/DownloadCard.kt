@@ -92,7 +92,7 @@ internal fun DownloadCard(
             if (!done && !state.failed && size != null && size > 0) {
                 Text(
                     "${(state.written * 100 / size).coerceIn(0, 100)}%",
-                    fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = scheme.primary,
+                    fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = scheme.primary,
                     modifier = Modifier.padding(start = 8.dp),
                 )
             }

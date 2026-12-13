@@ -159,7 +159,7 @@ private fun SoundsMain(onClose: () -> Unit, onCut: (Uri) -> Unit, onRules: () ->
                         .selectable(on, role = Role.Tab) { tab = i },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(stringResource(label), fontSize = 13.sp, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold,
+                    Text(stringResource(label), fontSize = 13.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold,
                         color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

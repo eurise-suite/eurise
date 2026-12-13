@@ -244,7 +244,7 @@ private fun androidx.compose.foundation.layout.RowScope.DockSlot(
             Modifier.align(Alignment.TopEnd).offset(x = (-1).dp, y = 3.dp).heightIn(min = 16.dp).widthIn(min = 16.dp)
                 .clip(RoundedCornerShape(8.dp)).accentBackground().padding(horizontal = 4.dp),
             contentAlignment = Alignment.Center,
-        ) { Text(if (badge > 99) "99+" else "$badge", fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onPrimary) }
+        ) { Text(if (badge > 99) "99+" else "$badge", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = scheme.onPrimary) }
     }
 }
 
@@ -298,7 +298,7 @@ fun AllAppsPanel(
     var menuKey by remember { mutableStateOf<String?>(null) }
     DockSheet(hazeState, bottom, onClose) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(cat.label, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(cat.label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 stringResource(R.string.dock_open_page), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = scheme.primary,
                 modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { onPage(cat) }.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -405,7 +405,7 @@ private fun CategoryColumn(categories: List<BarCategory>, current: Int, onAdd: (
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                 ) {
                     Icon(c.iconVector(if (on) 2.6f else 2.1f), null, tint = if (on) scheme.primary else c.tint, modifier = Modifier.size(20.dp))
-                    if (item >= 44.dp) Text(c.label, fontSize = 10.sp, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold,
+                    if (item >= 44.dp) Text(c.label, fontSize = 10.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (on) scheme.primary else scheme.onSurface)
                 }
             }
@@ -428,7 +428,7 @@ private fun CategoryColumn(categories: List<BarCategory>, current: Int, onAdd: (
 fun StarPanel(favorites: List<AppEntry>, badges: Map<String, Int>, dark: Boolean, hazeState: HazeState, bottom: Dp, onOpen: (AppEntry) -> Unit, onAdd: () -> Unit, onClose: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     DockSheet(hazeState, bottom, onClose) {
-        Text(stringResource(R.string.dock_star_title), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.dock_star_title), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
         AppGrid(favorites, badges, dark, onOpen, extra = {
             Column(
                 Modifier.clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onAdd).padding(vertical = 4.dp),
@@ -480,7 +480,7 @@ fun RolePanel(role: DockRole, apps: List<AppEntry>, current: AppEntry?, badges: 
     val scheme = MaterialTheme.colorScheme
     val name = stringResource(role.label)
     DockSheet(hazeState, bottom, onClose) {
-        Text(name, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+        Text(name, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
         if (apps.isEmpty()) Text(stringResource(R.string.dock_role_none), fontSize = 13.sp, color = scheme.onSurfaceVariant)
         Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
             apps.forEachIndexed { i, app ->
@@ -501,7 +501,7 @@ fun RolePanel(role: DockRole, apps: List<AppEntry>, current: AppEntry?, badges: 
                     if (unread > 0) Box(
                         Modifier.heightIn(min = 22.dp).widthIn(min = 22.dp).clip(RoundedCornerShape(11.dp)).accentBackground().padding(horizontal = 7.dp),
                         contentAlignment = Alignment.Center,
-                    ) { Text("$unread", fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onPrimary) }
+                    ) { Text("$unread", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onPrimary) }
                     val starLabel = stringResource(if (ref) R.string.dock_role_ref else R.string.dock_make_ref)
                     Box(
                         Modifier.size(40.dp).clip(CircleShape).clickable(role = Role.Button) { onStar(app) }.semantics { contentDescription = starLabel },
@@ -524,7 +524,7 @@ private val COMMS = setOf(DockRole.Sms, DockRole.Email, DockRole.Chat)
 fun CommsAppsPanel(apps: List<AppEntry>, badges: Map<String, Int>, dark: Boolean, hazeState: HazeState, bottom: Dp, onOpen: (AppEntry) -> Unit, onClose: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     DockSheet(hazeState, bottom, onClose) {
-        Text(stringResource(R.string.dock_comms_title), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.dock_comms_title), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         if (apps.isEmpty()) Text(stringResource(R.string.dock_role_none), fontSize = 13.sp, color = scheme.onSurfaceVariant)
         AppGrid(apps, badges, dark, onOpen)
         Text(stringResource(R.string.dock_comms_hint), fontSize = 11.5.sp, lineHeight = 16.sp, color = scheme.onSurfaceVariant)

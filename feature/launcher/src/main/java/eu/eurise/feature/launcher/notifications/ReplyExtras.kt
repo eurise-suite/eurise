@@ -272,7 +272,7 @@ internal fun AttachSheet(
                 }
             }
             if (suggested.isNotEmpty()) {
-                Text(stringResource(R.string.reply_attach_suggested).uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+                Text(stringResource(R.string.reply_attach_suggested), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = scheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(horizontal = 14.dp)) {
                     suggested.forEachIndexed { i, c ->
                         if (i > 0) HorizontalDivider(thickness = 1.dp, color = scheme.onSurface.copy(alpha = 0.07f))

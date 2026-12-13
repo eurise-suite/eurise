@@ -68,7 +68,7 @@ internal fun TripPane(model: ChatModel, actions: ChatActions, roomId: String, on
         next?.let { s ->
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.primary).padding(14.dp)) {
                 Text((if (s.day == today.toEpochDay()) stringResource(R.string.vi_today) else LocalDate.ofEpochDay(s.day).format(fmt)) +
-                    (if (s.time.isNotBlank()) " · " + s.time else "") + " · " + s.title, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onPrimary)
+                    (if (s.time.isNotBlank()) " · " + s.time else "") + " · " + s.title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = scheme.onPrimary)
                 if (s.note.isNotBlank() || s.place.isNotBlank()) Text(listOf(s.place, s.note).filter { it.isNotBlank() }.joinToString(" · "), fontSize = 12.5.sp,
                     color = scheme.onPrimary.copy(alpha = 0.85f))
                 if (s.place.isNotBlank()) Text(stringResource(R.string.vi_maps), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = scheme.onPrimary,
@@ -77,7 +77,7 @@ internal fun TripPane(model: ChatModel, actions: ChatActions, roomId: String, on
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.vi_itinerary), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.vi_itinerary), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             Text("+ " + stringResource(R.string.vi_add), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = scheme.primary, modifier = Modifier.clickable(role = Role.Button) { adding = true }.padding(4.dp))
         }
         if (stops.isEmpty()) Text(stringResource(R.string.vi_empty), fontSize = 12.5.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant)
@@ -112,7 +112,7 @@ internal fun TripPane(model: ChatModel, actions: ChatActions, roomId: String, on
 private fun Tile(big: String, small: String, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Column(Modifier.width(150.dp).clip(RoundedCornerShape(16.dp)).background(scheme.surface).clickable(role = Role.Button, onClick = onClick).padding(12.dp)) {
-        Text(big, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+        Text(big, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
         Text(small, fontSize = 11.5.sp, color = scheme.onSurfaceVariant)
     }
 }
@@ -165,12 +165,12 @@ internal fun GiftPane(model: ChatModel, actions: ChatActions, roomId: String) {
     fun save(next: Amici.Gift) = model.saveGift(roomId, next) { actions.toast(failed) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.primary).padding(14.dp)) {
-            Text(stringResource(R.string.rg_for, g.forName), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onPrimary)
+            Text(stringResource(R.string.rg_for, g.forName), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = scheme.onPrimary)
             if (g.date > 0) Text(LocalDate.ofEpochDay(g.date).format(fmt), fontSize = 12.5.sp, color = scheme.onPrimary.copy(alpha = 0.85f))
             if (g.buyer.isNotBlank()) Text(stringResource(R.string.rg_buyer, if (g.buyer == me) stringResource(R.string.fa_you) else model.nameOf(g.buyer).substringBefore(' '),
                 if (g.buyBy > 0) LocalDate.ofEpochDay(g.buyBy).format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())) else "—"), fontSize = 12.5.sp, color = scheme.onPrimary)
         }
-        Text(stringResource(R.string.rg_ideas), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+        Text(stringResource(R.string.rg_ideas), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
         Card {
             g.ideas.sortedByDescending { it.votes.size }.forEachIndexed { i, x ->
                 if (i > 0) Divider()
@@ -179,7 +179,7 @@ internal fun GiftPane(model: ChatModel, actions: ChatActions, roomId: String) {
                         Text(x.text + if (x.cents > 0) " · " + Expenses.money(x.cents) else "", fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
                         Text(stringResource(R.string.rg_by, model.nameOf(x.by).substringBefore(' ')), fontSize = 11.5.sp, color = scheme.onSurfaceVariant)
                     }
-                    Text(x.votes.size.toString(), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = if (me in x.votes) GREEN else scheme.onSurface)
+                    Text(x.votes.size.toString(), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = if (me in x.votes) GREEN else scheme.onSurface)
                 }
             }
         }
@@ -217,7 +217,7 @@ internal fun GiftPane(model: ChatModel, actions: ChatActions, roomId: String) {
                 mail = null
             }
         } }
-        Text(stringResource(R.string.rg_card, g.lines.size, everyone.size), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+        Text(stringResource(R.string.rg_card, g.lines.size, everyone.size), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
         g.lines.forEach { (who, text) -> Text("«$text» — " + model.nameOf(who).substringBefore(' '), fontSize = 13.sp) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { SmallField(line, stringResource(R.string.rg_line_hint)) { line = it.take(140) } }
@@ -373,7 +373,7 @@ internal fun TeamHolidays(model: ChatModel, roomId: String) {
     val today = LocalDate.now()
     val soon = states.filter { it.second.to >= today.toEpochDay() && it.second.from <= today.plusDays(30).toEpochDay() }
     if (soon.isEmpty()) return
-    Text(stringResource(R.string.ls_team), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+    Text(stringResource(R.string.ls_team), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
     soon.forEach { (u, s) ->
         Text((if (u == me) stringResource(R.string.fa_you) else model.nameOf(u).substringBefore(' ')) + " · " + LocalDate.ofEpochDay(s.from).format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())) +
             "–" + LocalDate.ofEpochDay(s.to).format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())), fontSize = 12.5.sp)

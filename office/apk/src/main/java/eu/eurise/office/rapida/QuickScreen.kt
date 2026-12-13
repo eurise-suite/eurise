@@ -1,5 +1,10 @@
 package eu.eurise.office.rapida
 
+import eu.eurise.core.designsystem.component.RoundButton
+import eu.eurise.core.designsystem.component.satin
+import eu.eurise.core.designsystem.component.accentSatin
+import eu.eurise.core.designsystem.component.ground
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -145,7 +150,7 @@ private fun DocScreen(model: QuickModel, engineReady: Boolean, onBack: () -> Uni
     }
     val barsShown = !immersive || dockUp
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))) {
+    Box(Modifier.fillMaxSize().ground()) {
         Column(Modifier.fillMaxSize()) {
             if (!immersive) Header(model, onBack, onExact = onFull, onFullscreen = { fullChoice = true })
             when (val s = model.state) {
@@ -244,11 +249,11 @@ private fun DocScreen(model: QuickModel, engineReady: Boolean, onBack: () -> Uni
 
 @Composable
 private fun Header(model: QuickModel, onBack: () -> Unit, onExact: () -> Unit, onFullscreen: () -> Unit) {
-    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).windowInsetsPadding(WindowInsets.statusBars)) {
-        Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.pdf_back), onClick = onBack, size = 40.dp, iconSize = 18.dp, modifier = Modifier.padding(horizontal = 4.dp))
+    Column(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)) {
+        Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 12.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.pdf_back), onClick = onBack, size = 40.dp, iconSize = 18.dp)
             Column(Modifier.weight(1f)) {
-                Text(model.name, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(model.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val status = when (model.save) {
                     QuickSave.Saved -> if (model.canUndo) stringResource(R.string.quick_saved, model.where) else model.where
                     QuickSave.Saving -> stringResource(R.string.pdf_saving)
@@ -257,19 +262,19 @@ private fun Header(model: QuickModel, onBack: () -> Unit, onExact: () -> Unit, o
                 }
                 Text(status, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            if (model.canUndo) IconButton(onClick = { model.undo() }) { Icon(EuriseIcons.undo(), contentDescription = stringResource(R.string.quick_undo)) }
-            IconButton(onClick = onFullscreen) { Icon(EuriseIcons.fullscreen(), contentDescription = stringResource(eu.eurise.core.designsystem.R.string.ds_fullscreen)) }
+            if (model.canUndo) RoundButton(EuriseIcons.undo(), stringResource(R.string.quick_undo), onClick = { model.undo() }, size = 40.dp, iconSize = 18.dp)
+            RoundButton(EuriseIcons.fullscreen(), stringResource(eu.eurise.core.designsystem.R.string.ds_fullscreen), onClick = onFullscreen, size = 40.dp, iconSize = 18.dp)
         }
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
-                Modifier.height(28.dp).clip(CircleShape).background(Color(0xFFE4E9F2)).padding(horizontal = 11.dp),
+                Modifier.height(28.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)).padding(horizontal = 11.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Icon(EuriseIcons.flash(), contentDescription = null, tint = Color(0xFF1F2A44), modifier = Modifier.size(14.dp))
-                Text(stringResource(R.string.quick_badge), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1F2A44))
+                Icon(EuriseIcons.flash(), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
+                Text(stringResource(R.string.quick_badge), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
             }
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = onExact) { Text(stringResource(R.string.quick_exact), fontSize = 12.5.sp, fontWeight = FontWeight.Bold) }
+            TextButton(onClick = onExact) { Text(stringResource(R.string.quick_exact), fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
         }
     }
 }
@@ -285,11 +290,11 @@ internal fun Message(text: String) {
 private fun Hint(text: String, action: String? = null, onAction: (() -> Unit)? = null) {
     Row(
         Modifier.padding(horizontal = 14.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp))
-            .background(Color(0xFF1F2A44)).padding(horizontal = 14.dp, vertical = 10.dp),
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, fontSize = 12.5.sp, color = Color.White, modifier = Modifier.weight(1f))
-        if (action != null && onAction != null) TextButton(onClick = onAction) { Text(action, color = Color.White, fontWeight = FontWeight.Bold) }
+        Text(text, fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+        if (action != null && onAction != null) TextButton(onClick = onAction) { Text(action, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold) }
     }
 }
 
@@ -299,7 +304,7 @@ internal fun SearchField(model: QuickModel) {
         val focus = remember { FocusRequester() }
         LaunchedEffect(Unit) { focus.requestFocus() }
         Box(
-            Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 18.dp),
+            Modifier.weight(1f).height(48.dp).satin(RoundedCornerShape(24.dp), 4.dp).padding(horizontal = 18.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
             if (model.query.isEmpty()) Text(stringResource(R.string.quick_search_hint), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
@@ -458,7 +463,7 @@ private fun ParaField(draft: Draft) {
 private fun EditBar(draft: Draft, formatting: Boolean, modifier: Modifier, onDone: () -> Unit) {
     Row(
         modifier.imePadding().windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 8.dp, vertical = 8.dp).fillMaxWidth().height(56.dp)
-            .clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.surface).border(1.dp, Color(0x1A1E1D1B), RoundedCornerShape(28.dp))
+            .satin(RoundedCornerShape(28.dp), 8.dp)
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -467,19 +472,19 @@ private fun EditBar(draft: Draft, formatting: Boolean, modifier: Modifier, onDon
             Toggle("C", draft.italic, null, FontStyle.Italic, null) { draft.italic = !draft.italic }
             Toggle("S", draft.underline, null, null, TextDecoration.Underline) { draft.underline = !draft.underline }
         }
-        IconButton(onClick = { draft.reset() }) { Icon(EuriseIcons.undo(), contentDescription = stringResource(R.string.quick_undo)) }
+        RoundButton(EuriseIcons.undo(), stringResource(R.string.quick_undo), onClick = { draft.reset() }, size = 40.dp, iconSize = 18.dp)
         Spacer(Modifier.weight(1f))
         Box(
-            Modifier.height(42.dp).clip(CircleShape).background(Color(0xFF1F2A44)).clickable(onClick = onDone).padding(horizontal = 20.dp),
+            Modifier.height(42.dp).accentSatin(CircleShape).clickable(onClick = onDone).padding(horizontal = 20.dp),
             contentAlignment = Alignment.Center,
-        ) { Text(stringResource(R.string.quick_done), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.5.sp) }
+        ) { Text(stringResource(R.string.quick_done), color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp) }
     }
 }
 
 @Composable
 private fun Toggle(label: String, on: Boolean, weight: FontWeight?, style: FontStyle?, decoration: TextDecoration?, onClick: () -> Unit) {
     Box(
-        Modifier.size(44.dp).clip(CircleShape).background(if (on) Color(0xFFE4E9F2) else Color.Transparent).clickable(onClick = onClick),
+        Modifier.size(44.dp).clip(CircleShape).background(if (on) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(label, fontFamily = FontFamily.Serif, fontSize = 17.sp, fontWeight = weight, fontStyle = style, textDecoration = decoration)
@@ -667,9 +672,9 @@ private fun SheetMenu(
     name: String, index: Int, count: Int,
     onDismiss: () -> Unit, onRename: () -> Unit, onMove: (Int) -> Unit, onDuplicate: () -> Unit, onDelete: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surface) {
+    ModalBottomSheet(onDismissRequest = onDismiss, ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 12.dp)) {
-            Text(name, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(name, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(stringResource(R.string.quick_sheet_position, index + 1, count), fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(Modifier.padding(top = 14.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 MovePill(stringResource(R.string.quick_sheet_left), EuriseIcons.chevronLeft(), index > 0, Modifier.weight(1f)) { onMove(index - 1) }
@@ -686,11 +691,11 @@ private fun SheetMenu(
 private fun MovePill(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, enabled: Boolean, modifier: Modifier, iconAfter: Boolean = false, onClick: () -> Unit) {
     val tint = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
     Row(
-        modifier.height(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant).clickable(enabled = enabled, onClick = onClick),
+        modifier.height(48.dp).satin(CircleShape, 3.dp).clickable(enabled = enabled, onClick = onClick),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
     ) {
         if (!iconAfter) Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
-        Text(label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = tint, modifier = Modifier.padding(horizontal = 6.dp))
+        Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = tint, modifier = Modifier.padding(horizontal = 6.dp))
         if (iconAfter) Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
     }
 }
@@ -765,11 +770,11 @@ private fun CellCard(model: QuickModel, doc: SheetDoc, at: Pair<Int, Int>, onFul
 
     Column(
         Modifier.padding(horizontal = 12.dp, vertical = 6.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surface).padding(horizontal = 14.dp, vertical = 12.dp),
+            .satin(RoundedCornerShape(20.dp), 6.dp).padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFFE4E9F2)).padding(horizontal = 8.dp, vertical = 3.dp)) {
-                Text(Cells.ref(col, row), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF1F2A44))
+            Box(Modifier.clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 3.dp)) {
+                Text(Cells.ref(col, row), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
             }
             Text(label, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 10.dp).weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -783,19 +788,19 @@ private fun CellCard(model: QuickModel, doc: SheetDoc, at: Pair<Int, Int>, onFul
             BasicTextField(
                 value = value, onValueChange = { value = it }, singleLine = true,
                 textStyle = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface),
-                cursorBrush = SolidColor(Color(0xFF3E5C8A)),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { if (value.text != start) model.setCell(col, row, value.text) }),
                 modifier = Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
-                    .border(2.dp, Color(0xFF3E5C8A), RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 12.dp).focusRequester(focus),
+                    .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 12.dp).focusRequester(focus),
             )
             Box(
-                Modifier.height(46.dp).clip(CircleShape).background(Color(0xFF1F2A44)).clickable {
+                Modifier.height(46.dp).accentSatin(CircleShape).clickable {
                     if (value.text != start) model.setCell(col, row, value.text)
                     scope.launch { model.selected = null }
                 }.padding(horizontal = 18.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text(stringResource(R.string.quick_done), color = Color.White, fontWeight = FontWeight.Bold) }
+            ) { Text(stringResource(R.string.quick_done), color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.SemiBold) }
         }
         model.lastResult?.let { r ->
             if (r.recalculated.isNotEmpty()) Text(stringResource(R.string.quick_recalculated, r.recalculated.joinToString(", ")), fontSize = 11.5.sp, color = Ok, modifier = Modifier.padding(top = 8.dp))
@@ -815,7 +820,7 @@ private fun CellCard(model: QuickModel, doc: SheetDoc, at: Pair<Int, Int>, onFul
 internal fun FullSheet(engineReady: Boolean, onDismiss: () -> Unit, onOpen: () -> Unit) {
     val context = LocalContext.current
     var always by remember { mutableStateOf(OfficePrefs.alwaysFull(context)) }
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surface) {
+    ModalBottomSheet(onDismissRequest = onDismiss, ) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 16.dp)) {
             Text(stringResource(R.string.quick_full_title), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
             Text(stringResource(R.string.quick_full_body), fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
@@ -825,8 +830,8 @@ internal fun FullSheet(engineReady: Boolean, onDismiss: () -> Unit, onOpen: () -
                 Triple(R.string.quick_full_reviews, R.string.quick_full_reviews_sub, EuriseIcons.chat()),
             ).forEach { (t, s, icon) ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFFEEF1F6)), contentAlignment = Alignment.Center) {
-                        Icon(icon, contentDescription = null, tint = Color(0xFF1F2A44), modifier = Modifier.size(18.dp))
+                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+                        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                     }
                     Column(Modifier.padding(start = 12.dp)) {
                         Text(stringResource(t), fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -834,19 +839,19 @@ internal fun FullSheet(engineReady: Boolean, onDismiss: () -> Unit, onOpen: () -
                     }
                 }
             }
-            if (!engineReady) Column(Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(14.dp)) {
+            if (!engineReady) Column(Modifier.padding(top = 8.dp).fillMaxWidth().satin(RoundedCornerShape(16.dp), 3.dp).padding(14.dp)) {
                 Text(stringResource(R.string.quick_full_missing), fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.quick_full_missing_sub), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Row(Modifier.padding(top = 14.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(
-                    Modifier.weight(1f).height(50.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClick = onDismiss),
+                    Modifier.weight(1f).height(50.dp).satin(CircleShape, 3.dp).clickable(onClick = onDismiss),
                     contentAlignment = Alignment.Center,
-                ) { Text(stringResource(R.string.quick_not_now), fontWeight = FontWeight.Bold) }
+                ) { Text(stringResource(R.string.quick_not_now), fontWeight = FontWeight.SemiBold) }
                 Box(
-                    Modifier.weight(1.4f).height(50.dp).clip(CircleShape).background(Color(0xFF1F2A44)).clickable(onClick = onOpen),
+                    Modifier.weight(1.4f).height(50.dp).accentSatin(CircleShape).clickable(onClick = onOpen),
                     contentAlignment = Alignment.Center,
-                ) { Text(stringResource(if (engineReady) R.string.quick_full_open else R.string.quick_full_download), color = Color.White, fontWeight = FontWeight.Bold) }
+                ) { Text(stringResource(if (engineReady) R.string.quick_full_open else R.string.quick_full_download), color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.SemiBold) }
             }
             Row(Modifier.padding(top = 12.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.quick_full_always), fontSize = 12.5.sp, modifier = Modifier.weight(1f))

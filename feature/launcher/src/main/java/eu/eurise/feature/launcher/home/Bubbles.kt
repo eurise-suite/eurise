@@ -669,7 +669,7 @@ private fun AlfredPointButton() {
             contentAlignment = Alignment.Center,
         ) { Icon(EuriseIcons.bowtie(), null, tint = Color.White, modifier = Modifier.size(15.dp)) }
         Spacer(Modifier.width(6.dp))
-        Text(label, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+        Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
     }
 }
 

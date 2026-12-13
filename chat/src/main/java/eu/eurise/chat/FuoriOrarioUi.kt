@@ -54,7 +54,7 @@ internal fun OffHoursSheet(model: ChatModel, onClose: () -> Unit) {
                 Text(stringResource(R.string.fo_quiet), fontSize = 13.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 Switch(checked = model.workQuiet, onCheckedChange = model::changeWorkQuiet)
             }
-            Text(stringResource(R.string.fo_hours), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
+            Text(stringResource(R.string.fo_hours), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 DayOfWeek.entries.forEach { d ->
                     Chip(d.getDisplayName(DayStyle.SHORT, Locale.getDefault()), d.value in h.days) {
@@ -71,7 +71,7 @@ internal fun OffHoursSheet(model: ChatModel, onClose: () -> Unit) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 FuoriOrario.ENDS.forEach { t -> Chip(Programma.time(t), h.to == t) { if (t.isAfter(h.from)) model.changeOffRules(r.copy(hours = h.copy(to = t))) } }
             }
-            Text(stringResource(R.string.fo_pass), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
+            Text(stringResource(R.string.fo_pass), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
             Text(stringResource(R.string.fo_people), fontSize = 12.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 (model.colleagues().map { it.second } + r.people).distinct().forEach { u ->

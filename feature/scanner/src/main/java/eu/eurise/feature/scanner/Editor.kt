@@ -224,7 +224,7 @@ internal fun ScanEditor(
                     Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(11.dp)).background(if (on) scheme.surface else Color.Transparent)
                         .clickable(role = Role.Tab) { all = value }.semantics { this.selected = on },
                     contentAlignment = Alignment.Center,
-                ) { Text(stringResource(label), fontSize = 13.5.sp, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold, color = if (on) scheme.primary else scheme.onSurfaceVariant) }
+                ) { Text(stringResource(label), fontSize = 13.5.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, color = if (on) scheme.primary else scheme.onSurfaceVariant) }
             }
         }
 
@@ -465,7 +465,7 @@ private fun AspectPicker(title: String, mode: ScanMode, strength: Float, enabled
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     if (m == ScanMode.Document) Icon(EuriseIcons.spark(), null, tint = if (on) Color(0xFFE4C77E) else Color(0xFFB8923F), modifier = Modifier.size(13.dp))
-                    Text(stringResource(label), fontSize = 13.5.sp, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold, color = if (on) scheme.onPrimary else scheme.onSurface)
+                    Text(stringResource(label), fontSize = 13.5.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, color = if (on) scheme.onPrimary else scheme.onSurface)
                 }
             }
         }

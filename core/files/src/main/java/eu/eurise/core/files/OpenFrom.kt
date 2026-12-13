@@ -179,7 +179,7 @@ private fun FileRow(name: String, sub: String, onClick: () -> Unit) {
     val ext = name.substringAfterLast('.', "").uppercase().take(4)
     Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(36.dp, 44.dp).clip(RoundedCornerShape(6.dp)).background(scheme.primaryContainer), contentAlignment = Alignment.Center) {
-            Text(ext, fontSize = 9.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onPrimaryContainer)
+            Text(ext, fontSize = 9.5.sp, fontWeight = FontWeight.Bold, color = scheme.onPrimaryContainer)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {

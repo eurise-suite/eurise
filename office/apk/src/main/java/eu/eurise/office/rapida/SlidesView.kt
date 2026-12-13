@@ -1,5 +1,8 @@
 package eu.eurise.office.rapida
 
+import eu.eurise.core.designsystem.component.RoundButton
+import eu.eurise.core.designsystem.component.ground
+
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import androidx.activity.compose.BackHandler
@@ -105,7 +108,7 @@ internal fun SlidesScreen(model: QuickModel, deck: SlideDeck, engineReady: Boole
         if (index >= 0) list.animateScrollToItem(index)
     }
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))) {
+    Box(Modifier.fillMaxSize().ground()) {
         Column(Modifier.fillMaxSize()) {
             SlidesHeader(model, deck, current, onBack, onFull)
             if (deck.slides.isEmpty()) Message(stringResource(R.string.slides_none))
@@ -182,11 +185,11 @@ private fun firstShown(deck: SlideDeck, from: Int): Int =
 
 @Composable
 private fun SlidesHeader(model: QuickModel, deck: SlideDeck, current: Int, onBack: () -> Unit, onExact: () -> Unit) {
-    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).windowInsetsPadding(WindowInsets.statusBars)) {
-        Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.pdf_back), onClick = onBack, size = 40.dp, iconSize = 18.dp, modifier = Modifier.padding(horizontal = 4.dp))
+    Column(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)) {
+        Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 12.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.pdf_back), onClick = onBack, size = 40.dp, iconSize = 18.dp)
             Column(Modifier.weight(1f)) {
-                Text(model.name, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(model.name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val where = if (deck.slides.isEmpty()) model.where
                 else stringResource(R.string.slides_position, model.where, (current + 1).coerceAtMost(deck.slides.size), deck.slides.size)
                 Text(where, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -194,14 +197,14 @@ private fun SlidesHeader(model: QuickModel, deck: SlideDeck, current: Int, onBac
         }
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
-                Modifier.height(28.dp).clip(CircleShape).background(Color(0xFFE4E9F2)).padding(horizontal = 11.dp),
+                Modifier.height(28.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)).padding(horizontal = 11.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Icon(EuriseIcons.flash(), contentDescription = null, tint = Navy, modifier = Modifier.size(14.dp))
-                Text(stringResource(R.string.quick_badge), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Navy)
+                Icon(EuriseIcons.flash(), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
+                Text(stringResource(R.string.quick_badge), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
             }
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = onExact) { Text(stringResource(R.string.quick_exact), fontSize = 12.5.sp, fontWeight = FontWeight.Bold) }
+            TextButton(onClick = onExact) { Text(stringResource(R.string.quick_exact), fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
         }
     }
 }
@@ -232,7 +235,7 @@ private fun SlideView(model: QuickModel, slide: Slide, ratio: Float, query: Stri
             Column(Modifier.fillMaxSize().padding(horizontal = pad), verticalArrangement = Arrangement.Center) {
                 if (slide.title.isNotBlank()) Text(
                     highlight(slide.title, query), fontSize = (22 * scale).sp, lineHeight = (27 * scale).sp,
-                    fontWeight = FontWeight.ExtraBold, color = heading,
+                    fontWeight = FontWeight.Bold, color = heading,
                 )
                 if (slide.subtitle.isNotBlank()) Text(
                     highlight(slide.subtitle, query), fontSize = (12.5f * scale).sp, lineHeight = (17 * scale).sp, color = soft,
@@ -243,7 +246,7 @@ private fun SlideView(model: QuickModel, slide: Slide, ratio: Float, query: Stri
             if (texts.isNotEmpty() || slide.title.isNotBlank()) Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy((7 * scale).dp)) {
                 if (slide.title.isNotBlank()) Text(
                     highlight(slide.title, query), fontSize = (16 * scale).sp, lineHeight = (20 * scale).sp,
-                    fontWeight = FontWeight.ExtraBold, color = heading, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                    fontWeight = FontWeight.Bold, color = heading, maxLines = 3, overflow = TextOverflow.Ellipsis,
                 )
                 if (slide.subtitle.isNotBlank()) Text(highlight(slide.subtitle, query), fontSize = (12 * scale).sp, color = soft)
                 texts.forEach { shape ->

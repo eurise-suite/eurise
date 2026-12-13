@@ -164,7 +164,7 @@ class PonteActivity : ComponentActivity() {
                             is PairState.Working -> Text(stringResource(R.string.ponte_pairing, state.name), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             is PairState.Done -> {
                                 Text(stringResource(R.string.ponte_paired, state.name), fontSize = 14.sp)
-                                Text(state.code.chunked(3).joinToString(" "), fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 4.sp)
+                                Text(state.code.chunked(3).joinToString(" "), fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 4.sp)
                             }
                             PairState.Failed -> Text(stringResource(R.string.ponte_pair_failed), fontSize = 13.5.sp)
                         }

@@ -153,7 +153,7 @@ internal fun TopBar(
             val tabsLabel = stringResource(R.string.brw_tabs_title, count)
             SmallButton(tabsLabel, onTabs) {
                 Box(Modifier.size(21.dp).border(2.dp, scheme.onSurface, RoundedCornerShape(6.dp)), contentAlignment = Alignment.Center) {
-                    Text(if (count > 99) "∞" else "$count", fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(if (count > 99) "∞" else "$count", fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }

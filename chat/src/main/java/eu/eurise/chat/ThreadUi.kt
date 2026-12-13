@@ -2,6 +2,8 @@
 
 package eu.eurise.chat
 
+import eu.eurise.core.designsystem.component.satin
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -49,7 +51,7 @@ internal fun ThreadHeader(model: ChatModel, roomName: String, root: Event?, coun
         Spacer(Modifier.width(4.dp))
         Column(Modifier.weight(1f)) {
             Text(root?.let { Threads.title(shownText(model, it)) }?.ifBlank { null } ?: stringResource(R.string.th_title),
-                fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(stringResource(R.string.th_sub, roomName, pluralStringResource(R.plurals.th_replies, count, count)),
                 fontSize = 12.sp, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -134,7 +136,7 @@ internal fun ScamCard(model: ChatModel, actions: ChatActions, roomId: String, se
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(EuriseIcons.shield(2.2f), null, tint = red, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.sc_title), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = red)
+            Text(stringResource(R.string.sc_title), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = red)
         }
         Text(stringResource(when (v.kind) {
             eu.eurise.core.suite.ScamCheck.Kind.Family -> R.string.sc_family
@@ -158,7 +160,7 @@ internal fun ScamCard(model: ChatModel, actions: ChatActions, roomId: String, se
                 }
             }
             Box(
-                Modifier.height(48.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface).clickable(role = Role.Button) {
+                Modifier.height(48.dp).satin(RoundedCornerShape(24.dp), 4.dp).clickable(role = Role.Button) {
                     if (!confirm) { confirm = true; return@clickable }
                     model.block(roomId, sender) { ok -> actions.toast(if (ok) blocked else failed) }
                 }.padding(horizontal = 16.dp),

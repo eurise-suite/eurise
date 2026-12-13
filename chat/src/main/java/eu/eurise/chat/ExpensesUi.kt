@@ -88,11 +88,11 @@ internal fun ExpensesPane(model: ChatModel, actions: ChatActions, roomId: String
                     Row(verticalAlignment = Alignment.Bottom) {
                         Column(Modifier.weight(1f)) {
                             Text(stringResource(R.string.ex_total), fontSize = 12.sp, color = scheme.onPrimary.copy(alpha = 0.75f))
-                            Text(Expenses.money(total), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onPrimary)
+                            Text(Expenses.money(total), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = scheme.onPrimary)
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             Text(stringResource(R.string.ex_your_share), fontSize = 12.sp, color = scheme.onPrimary.copy(alpha = 0.75f))
-                            Text(Expenses.money(mine?.share ?: 0), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onPrimary)
+                            Text(Expenses.money(mine?.share ?: 0), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = scheme.onPrimary)
                         }
                     }
                     Spacer(Modifier.height(8.dp))
@@ -110,7 +110,7 @@ internal fun ExpensesPane(model: ChatModel, actions: ChatActions, roomId: String
             }
             if (people.isNotEmpty()) item {
                 Card {
-                    Text(stringResource(R.string.ex_who_spent), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
+                    Text(stringResource(R.string.ex_who_spent), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
                     val top = people.maxOf { it.paid }.coerceAtLeast(1)
                     people.forEachIndexed { i, p ->
                         if (i > 0) Divider()
@@ -119,7 +119,7 @@ internal fun ExpensesPane(model: ChatModel, actions: ChatActions, roomId: String
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(who(model, p.id), fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text((if (p.balance > 0) "+" else if (p.balance < 0) "−" else "") + Expenses.money(kotlin.math.abs(p.balance)),
-                                        fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold, color = if (p.balance > 0) GREEN else if (p.balance < 0) RED else scheme.onSurfaceVariant)
+                                        fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = if (p.balance > 0) GREEN else if (p.balance < 0) RED else scheme.onSurfaceVariant)
                                 }
                                 Spacer(Modifier.height(4.dp))
                                 Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(scheme.onSurface.copy(alpha = 0.08f))) {
@@ -154,7 +154,7 @@ internal fun ExpensesPane(model: ChatModel, actions: ChatActions, roomId: String
                     }
                 }
             }
-            item { Text(stringResource(R.string.ex_latest), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp, top = 4.dp)) }
+            item { Text(stringResource(R.string.ex_latest), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp, top = 4.dp)) }
             if (expenses.isEmpty() && model.loadingHistory[roomId] != true) item {
                 Text(stringResource(R.string.ex_empty), fontSize = 13.5.sp, lineHeight = 19.sp, color = scheme.onSurfaceVariant, modifier = Modifier.padding(4.dp))
             }
@@ -166,7 +166,7 @@ internal fun ExpensesPane(model: ChatModel, actions: ChatActions, roomId: String
                         Text(e.title.ifBlank { stringResource(R.string.ex_untitled) }, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(stringResource(R.string.ex_paid_by_in, who(model, e.payer), e.owed.size), fontSize = 12.sp, color = scheme.onSurfaceVariant)
                     }
-                    Text(Expenses.money(e.cents), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(Expenses.money(e.cents), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
             }
             item { Spacer(Modifier.height(100.dp)) }
@@ -210,11 +210,11 @@ private fun AddExpenseSheet(model: ChatModel, actions: ChatActions, roomId: Stri
             Text(stringResource(R.string.ex_new), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
             Field(stringResource(R.string.ex_amount), amount, KeyboardType.Decimal) { amount = it }
             Field(stringResource(R.string.ex_what), title, KeyboardType.Text) { title = it }
-            Text(stringResource(R.string.ex_paid_by), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+            Text(stringResource(R.string.ex_paid_by), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 members.forEach { m -> Chip(who(model, m), selected = payer == m) { payer = m } }
             }
-            Text(stringResource(R.string.ex_how), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onSurfaceVariant)
+            Text(stringResource(R.string.ex_how), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(Expenses.Mode.Equal to R.string.ex_equal, Expenses.Mode.Shares to R.string.ex_shares,
                     Expenses.Mode.Amounts to R.string.ex_amounts, Expenses.Mode.Percent to R.string.ex_percent).forEach { (m, label) ->
@@ -236,7 +236,7 @@ private fun AddExpenseSheet(model: ChatModel, actions: ChatActions, roomId: Stri
                         }
                         Text(who(model, m), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (mode == Expenses.Mode.Equal) {
-                            Text(owed?.get(m)?.let(Expenses::money) ?: "—", fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(owed?.get(m)?.let(Expenses::money) ?: "—", fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
                         } else {
                             val hint = when (mode) { Expenses.Mode.Shares -> "1"; Expenses.Mode.Percent -> "%"; else -> "€" }
                             Box(Modifier.width(92.dp).height(36.dp).clip(RoundedCornerShape(10.dp)).background(scheme.background).padding(horizontal = 10.dp), contentAlignment = Alignment.CenterEnd) {
@@ -294,7 +294,7 @@ private fun SettleSheet(model: ChatModel, actions: ChatActions, roomId: String, 
                 Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.ex_arrow, who(model, t.from), who(model, t.to)), fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        Text(Expenses.money(t.cents), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(Expenses.money(t.cents), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                         // Ricordare ha senso a chi deve; «Pagato» lo segna chi paga o chi riceve.
@@ -344,7 +344,7 @@ internal fun ExpenseBubble(model: ChatModel, e: Event, mine: Boolean) {
                     fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (x != null && !x.deleted) Text(stringResource(R.string.ex_paid_by_in, who(model, x.payer), x.owed.size), fontSize = 12.sp, color = scheme.onSurfaceVariant)
             }
-            if (x != null && !x.deleted) Text(Expenses.money(x.cents), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+            if (x != null && !x.deleted) Text(Expenses.money(x.cents), fontSize = 14.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

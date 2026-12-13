@@ -189,7 +189,7 @@ internal fun CutScreen(uri: Uri, onClose: () -> Unit, onPerson: (String) -> Unit
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(if (s == 0) stringResource(R.string.cut_free) else stringResource(R.string.snd_seconds, s), fontSize = 14.sp,
-                                fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold, color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                                fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 }

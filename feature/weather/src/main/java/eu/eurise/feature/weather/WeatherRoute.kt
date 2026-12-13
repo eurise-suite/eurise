@@ -1,5 +1,7 @@
 package eu.eurise.feature.weather
 
+import eu.eurise.core.designsystem.component.satin
+
 import eu.eurise.core.suite.PrivacyService
 import eu.eurise.core.designsystem.component.rememberServiceOn
 import eu.eurise.core.designsystem.component.ServiceOffNotice
@@ -162,7 +164,7 @@ fun WeatherRoute(
                                     fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 Icon(skyIcon(h.sky), null, tint = skyTint(h.sky), modifier = Modifier.size(20.dp))
-                                Text("${h.temp}°", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("${h.temp}°", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                                 Text(if (h.rainChance >= 10) "${h.rainChance}%" else "", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.primary)
                             }
                         }
@@ -176,21 +178,21 @@ fun WeatherRoute(
                             // La freccia indica dove va il vento.
                             Icon(EuriseIcons.upload(), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp).rotate(f.now.windFrom + 180f))
                             Spacer(Modifier.width(4.dp))
-                            Text("${f.now.windKmh}", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("${f.now.windKmh}", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                         }
                         Small(stringResource(R.string.weather_wind_detail, MeteoText.windFrom(f.now.windFrom), f.now.gustKmh))
                     }
                     Tile(stringResource(R.string.weather_pollen), Modifier.weight(1f)) {
                         val p = s.pollen
                         Text(
-                            p?.let { MeteoText.pollen(it.level) } ?: "—", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold,
+                            p?.let { MeteoText.pollen(it.level) } ?: "—", fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
                             color = when (p?.level) { 3 -> Color(0xFFB4441A); 2 -> Color(0xFF9A6B12); else -> Color(0xFF2F6B45) },
                         )
                         Small(p?.top?.takeIf { it.isNotEmpty() }?.joinToString(", ") ?: stringResource(if (p == null) R.string.weather_pollen_none else R.string.weather_pollen_low))
                     }
                     Tile(stringResource(R.string.weather_sun), Modifier.weight(1f)) {
                         val today = f.days.firstOrNull()
-                        Text(today?.sunrise?.format(HourMin) ?: "—", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(today?.sunrise?.format(HourMin) ?: "—", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                         Small(stringResource(R.string.weather_sunset, today?.sunset?.format(HourMin) ?: "—"))
                     }
                 }
@@ -210,7 +212,7 @@ fun WeatherRoute(
                                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                             )
                             Text("${d.min}°", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("${d.max}°", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.width(38.dp), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                            Text("${d.max}°", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(38.dp), textAlign = androidx.compose.ui.text.style.TextAlign.End)
                             Spacer(Modifier.width(6.dp))
                             Icon(EuriseIcons.chevronRight(), null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
                         }
@@ -284,7 +286,7 @@ private fun Header(s: MeteoState?, loading: Boolean, topInset: androidx.compose.
             )
             if (f != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("${f.now.temp}°", color = Color.White, fontSize = 72.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 76.sp, style = Readable)
+                    Text("${f.now.temp}°", color = Color.White, fontSize = 72.sp, fontWeight = FontWeight.SemiBold, lineHeight = 76.sp, style = Readable)
                     Spacer(Modifier.weight(1f))
                     Icon(skyIcon(f.now.sky, f.now.day), null, tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(84.dp))
                 }
@@ -330,7 +332,7 @@ private fun AlertBanner(a: Alert, now: LocalDateTime, onOpen: () -> Unit) {
         Box(Modifier.width(12.dp).height(34.dp).clip(RoundedCornerShape(6.dp)).background(mark))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.weather_alert_title, MeteoText.level(a.level), a.event.lowercase()), color = fg, fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.weather_alert_title, MeteoText.level(a.level), a.event.lowercase()), color = fg, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
             Text(span(a, now) + if (a.source.isNotBlank()) " · ${a.source}" else "", color = fg, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
         }
         Icon(EuriseIcons.chevronRight(), null, tint = fg, modifier = Modifier.size(16.dp))
@@ -369,7 +371,7 @@ private fun AlertScreen(a: Alert, touched: suspend (LocalDateTime, LocalDateTime
         item {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface).clickable(onClick = onBack),
+                    Modifier.size(44.dp).satin(CircleShape, 3.dp).clickable(onClick = onBack),
                     contentAlignment = Alignment.Center,
                 ) { Icon(EuriseIcons.chevronLeft(), stringResource(R.string.weather_back), modifier = Modifier.size(18.dp)) }
                 Spacer(Modifier.width(10.dp))
@@ -385,9 +387,9 @@ private fun AlertScreen(a: Alert, touched: suspend (LocalDateTime, LocalDateTime
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(14.dp).clip(RoundedCornerShape(4.dp)).background(mark))
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.weather_alert_level, MeteoText.level(a.level)).uppercase(), color = fg, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.7.sp)
+                    Text(stringResource(R.string.weather_alert_level, MeteoText.level(a.level)).uppercase(), color = fg, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp)
                 }
-                Text(a.event.replaceFirstChar { it.titlecase() }, color = fg, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                Text(a.event.replaceFirstChar { it.titlecase() }, color = fg, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
                 Text(span(a, now) + " · " + a.area, color = fg, fontSize = 13.sp, lineHeight = 19.sp)
                 if (a.description.isNotBlank()) Text(a.description, color = fg, fontSize = 13.sp, lineHeight = 19.sp)
                 Text(stringResource(R.string.weather_alert_source, a.source.ifBlank { "MeteoAlarm" }), color = fg, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
@@ -491,14 +493,14 @@ private fun advice(event: String): List<String> {
 @Composable
 private fun Card(modifier: Modifier = Modifier, padding: PaddingValues = PaddingValues(14.dp), content: @Composable () -> Unit) {
     Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surface).padding(padding),
+        modifier.fillMaxWidth().satin(RoundedCornerShape(18.dp), 4.dp).padding(padding),
     ) { content() }
 }
 
 @Composable
 private fun Tile(title: String, modifier: Modifier, content: @Composable () -> Unit) {
     Column(
-        modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface).padding(12.dp),
+        modifier.satin(RoundedCornerShape(16.dp), 4.dp).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Caption(title)
@@ -572,7 +574,7 @@ private fun DayScreen(f: eu.eurise.core.data.weather.Forecast, date: java.time.L
                             color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, style = Readable,
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("${d.max}°", color = Color.White, fontSize = 64.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 68.sp, style = Readable)
+                            Text("${d.max}°", color = Color.White, fontSize = 64.sp, fontWeight = FontWeight.SemiBold, lineHeight = 68.sp, style = Readable)
                             Spacer(Modifier.width(10.dp))
                             Text("${d.min}°", color = Color.White.copy(alpha = 0.85f), fontSize = 28.sp, fontWeight = FontWeight.Bold, style = Readable)
                         }
@@ -589,7 +591,7 @@ private fun DayScreen(f: eu.eurise.core.data.weather.Forecast, date: java.time.L
                             Text("${h.time.hour}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             val dayHour = d.sunrise?.let { r -> d.sunset?.let { s -> !h.time.isBefore(r) && h.time.isBefore(s) } } ?: (h.time.hour in 7..18)
                             Icon(skyIcon(h.sky, dayHour), null, tint = skyTint(h.sky), modifier = Modifier.size(20.dp))
-                            Text("${h.temp}°", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("${h.temp}°", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                             Text(if (h.rainChance >= 10) "${h.rainChance}%" else "", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.primary)
                         }
                     }
@@ -604,15 +606,15 @@ private fun DayScreen(f: eu.eurise.core.data.weather.Forecast, date: java.time.L
         item("tiles") {
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Tile(stringResource(R.string.weather_day_rain), Modifier.weight(1f)) {
-                    Text("${d.rainChance}%", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("${d.rainChance}%", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                     Small(stringResource(R.string.weather_day_rain_sub))
                 }
                 Tile(stringResource(R.string.weather_wind), Modifier.weight(1f)) {
-                    Text("${d.gustKmh}", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("${d.gustKmh}", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                     Small(stringResource(R.string.weather_day_gusts))
                 }
                 Tile(stringResource(R.string.weather_sun), Modifier.weight(1f)) {
-                    Text(d.sunrise?.format(HourMin) ?: "—", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(d.sunrise?.format(HourMin) ?: "—", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                     Small(stringResource(R.string.weather_sunset, d.sunset?.format(HourMin) ?: "—"))
                 }
             }
