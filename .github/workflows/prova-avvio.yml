@@ -95,3 +95,27 @@ jobs:
           path: schermate-avvio
           if-no-files-found: ignore
 
+
+  # Le prime schermate nel ramo «schermate-avvio» (solo loro, sovrascritto a ogni giro), come fa screenshots.yml con il
+  # ramo «schermate»: si guardano senza scaricare gli artefatti. Unico lavoro con la scrittura, e solo su quel ramo.
+  schermate:
+    needs: avvio
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: schermate-avvio-${{ github.run_number }}
+          path: schermate-avvio
+      - name: Pubblica nel ramo schermate-avvio
+        run: |
+          cd schermate-avvio
+          ls *.png >/dev/null 2>&1 || exit 0
+          git init -q -b schermate-avvio
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Prime schermate delle app (giro ${{ github.run_number }}) [skip ci]"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" schermate-avvio
