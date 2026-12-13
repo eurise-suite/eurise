@@ -109,7 +109,7 @@ fun CalculatorRoute(onBack: () -> Unit, onSaveNote: (String, String) -> Unit) {
     BackHandler(onBack = onBack)
     Column(Modifier.fillMaxSize().ground().statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).satin(CircleShape, 3.dp).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
                 Icon(EuriseIcons.chevronLeft(), stringResource(R.string.calc_back), tint = scheme.primary)
             }
             Text(stringResource(R.string.calc_title), fontSize = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)

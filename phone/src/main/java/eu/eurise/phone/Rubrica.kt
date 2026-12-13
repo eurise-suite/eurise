@@ -549,7 +549,7 @@ private fun RigaEtichetta(
             placeholder = if (segnaposto != null) ({ Text(segnaposto) }) else null, isError = esito == false,
             keyboardOptions = KeyboardOptions(keyboardType = tastiera, capitalization = if (nome) KeyboardCapitalization.Words else KeyboardCapitalization.None),
         )
-        Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClickLabel = stringResource(R.string.rb_remove), onClick = onTogli), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp).satin(CircleShape, 3.dp).clickable(onClickLabel = stringResource(R.string.rb_remove), onClick = onTogli), contentAlignment = Alignment.Center) {
             Icon(EuriseIcons.close(), stringResource(R.string.rb_remove), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
         }
     }
@@ -574,7 +574,7 @@ private fun Indirizzo(a: Postal, onCambia: (Postal) -> Unit, onTogli: () -> Unit
                 }
             }
             Box(Modifier.weight(1f))
-            Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClickLabel = stringResource(R.string.rb_remove), onClick = onTogli), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(40.dp).satin(CircleShape, 3.dp).clickable(onClickLabel = stringResource(R.string.rb_remove), onClick = onTogli), contentAlignment = Alignment.Center) {
                 Icon(EuriseIcons.close(), stringResource(R.string.rb_remove), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
             }
         }

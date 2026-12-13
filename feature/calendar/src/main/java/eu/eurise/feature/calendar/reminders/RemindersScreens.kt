@@ -1,5 +1,7 @@
 package eu.eurise.feature.calendar.reminders
 
+import eu.eurise.core.designsystem.component.ground
+
 import eu.eurise.core.designsystem.component.satin
 
 import android.Manifest
@@ -37,7 +39,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
+import eu.eurise.core.designsystem.component.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -75,11 +77,11 @@ private val Italian = Locale.ITALIAN
 @Composable
 private fun Page(title: String, onBack: () -> Unit, action: String?, onAction: () -> Unit, content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).windowInsetsPadding(WindowInsets.safeDrawing)
+        Modifier.fillMaxSize().ground().windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(horizontal = 18.dp),
     ) {
         Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(40.dp).satin(CircleShape, 3.dp).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
                 Icon(EuriseIcons.chevronLeft(), stringResource(R.string.back), modifier = Modifier.size(18.dp))
             }
             Text(title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))

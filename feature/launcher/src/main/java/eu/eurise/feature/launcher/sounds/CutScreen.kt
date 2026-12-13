@@ -1,5 +1,7 @@
 package eu.eurise.feature.launcher.sounds
 
+import eu.eurise.core.designsystem.component.ground
+
 import eu.eurise.core.designsystem.component.satin
 import android.media.AudioAttributes
 import eu.eurise.feature.launcher.apps.accentBackground
@@ -116,7 +118,7 @@ internal fun CutScreen(uri: Uri, onClose: () -> Unit, onPerson: (String) -> Unit
     }
 
     Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pointerInput(Unit) { detectTapGestures { } }
+        Modifier.fillMaxSize().ground().pointerInput(Unit) { detectTapGestures { } }
             .windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {

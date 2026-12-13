@@ -1,5 +1,10 @@
 package eu.eurise.feature.drive
 
+import eu.eurise.core.designsystem.component.RoundButton
+import eu.eurise.core.designsystem.component.ground
+import eu.eurise.core.designsystem.component.SearchField
+
+import eu.eurise.core.designsystem.component.Button
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -60,7 +65,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
+import eu.eurise.core.designsystem.component.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -235,12 +240,12 @@ private fun PdfAnnotator(source: PdfSource, start: Int, file: File, title: Strin
     var current by remember { mutableStateOf<List<Offset>>(emptyList()) }
     var saving by remember { mutableStateOf(false) }
     BackHandler(onBack = onClose)
-    Column(Modifier.fillMaxSize().background(scheme.surfaceVariant).statusBarsPadding().navigationBarsPadding()) {
-        Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onClose) { Icon(EuriseIcons.close(), contentDescription = stringResource(R.string.drive_cancel)) }
-            Text(stringResource(R.string.drive_pdf_page, page + 1, source.pageCount), fontSize = 14.sp, modifier = Modifier.weight(1f))
-            IconButton(onClick = { ink[page] = ink[page].orEmpty().dropLast(1) }) { Icon(EuriseIcons.undo(), contentDescription = stringResource(R.string.drive_pdf_undo)) }
-            TextButton(enabled = !saving, onClick = {
+    Column(Modifier.fillMaxSize().ground().statusBarsPadding().navigationBarsPadding()) {
+        Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            RoundButton(EuriseIcons.close(), stringResource(R.string.drive_cancel), onClick = onClose, size = 40.dp, iconSize = 18.dp)
+            Text(stringResource(R.string.drive_pdf_page, page + 1, source.pageCount), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            RoundButton(EuriseIcons.undo(), stringResource(R.string.drive_pdf_undo), onClick = { ink[page] = ink[page].orEmpty().dropLast(1) }, size = 40.dp, iconSize = 18.dp)
+            Button(enabled = !saving, onClick = {
                 saving = true
                 scope.launch {
                     val ok = runCatching {
@@ -324,19 +329,19 @@ internal fun PdfViewer(file: File, title: String, onEdit: (() -> Unit)? = null, 
     BackHandler(enabled = immersive) { if (barUp) barUp = false else fullChoice = false }
 
     Box(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().background(scheme.surfaceVariant)) {
-        if (!immersive || barUp) Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onClose) { Icon(EuriseIcons.chevronLeft(), contentDescription = stringResource(R.string.drive_back), tint = scheme.primary) }
-            Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+    Column(Modifier.fillMaxSize().ground()) {
+        if (!immersive || barUp) Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.drive_back), onClick = onClose, size = 40.dp, iconSize = 18.dp)
+            Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             if (source != null) {
-                if (immersive) IconButton(onClick = { fullChoice = false }) { Icon(EuriseIcons.fullscreenExit(), contentDescription = stringResource(eu.eurise.core.designsystem.R.string.ds_fullscreen_exit)) }
-                else IconButton(onClick = { fullChoice = true }) { Icon(EuriseIcons.fullscreen(), contentDescription = stringResource(eu.eurise.core.designsystem.R.string.ds_fullscreen)) }
-                if (canSearch) IconButton(onClick = { searching = !searching; results = null }) { Icon(EuriseIcons.search(), contentDescription = stringResource(R.string.drive_pdf_search)) }
+                if (immersive) RoundButton(EuriseIcons.fullscreenExit(), stringResource(eu.eurise.core.designsystem.R.string.ds_fullscreen_exit), onClick = { fullChoice = false }, size = 40.dp, iconSize = 18.dp)
+                else RoundButton(EuriseIcons.fullscreen(), stringResource(eu.eurise.core.designsystem.R.string.ds_fullscreen), onClick = { fullChoice = true }, size = 40.dp, iconSize = 18.dp)
+                if (canSearch) RoundButton(EuriseIcons.search(), stringResource(R.string.drive_pdf_search), onClick = { searching = !searching; results = null }, size = 40.dp, iconSize = 18.dp)
                 if (onEdit != null) {
                     // Office c'è: annotare, firmare e lavorare sulle pagine si fa lì, sul file stesso.
-                    TextButton(onClick = onEdit) { Text(stringResource(R.string.drive_pdf_office), fontWeight = FontWeight.SemiBold) }
+                    Button(onClick = onEdit) { Text(stringResource(R.string.drive_pdf_office)) }
                 } else {
-                    IconButton(onClick = { annotating = true }) { Icon(EuriseIcons.pen(), contentDescription = stringResource(R.string.drive_pdf_annotate)) }
+                    RoundButton(EuriseIcons.pen(), stringResource(R.string.drive_pdf_annotate), onClick = { annotating = true }, size = 40.dp, iconSize = 18.dp)
                 }
             }
         }
@@ -346,15 +351,12 @@ internal fun PdfViewer(file: File, title: String, onEdit: (() -> Unit)? = null, 
         }
         if (searching && canSearch) {
             Column(Modifier.padding(horizontal = 12.dp)) {
-                OutlinedTextField(
-                    query, { query = it }, singleLine = true, placeholder = { Text(stringResource(R.string.drive_pdf_search_hint)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    trailingIcon = {
-                        IconButton(onClick = { if (query.isNotBlank() && Build.VERSION.SDK_INT >= 35) scope.launch { results = runCatching { source.search(query.trim()) }.getOrDefault(emptyList()) } }) {
-                            Icon(EuriseIcons.search(), contentDescription = stringResource(R.string.drive_pdf_search))
-                        }
-                    },
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SearchField(query, { query = it }, stringResource(R.string.drive_pdf_search_hint), Modifier.weight(1f))
+                    RoundButton(EuriseIcons.search(), stringResource(R.string.drive_pdf_search), accent = true, onClick = {
+                        if (query.isNotBlank() && Build.VERSION.SDK_INT >= 35) scope.launch { results = runCatching { source.search(query.trim()) }.getOrDefault(emptyList()) }
+                    })
+                }
                 results?.let { found ->
                     if (found.isEmpty()) Text(stringResource(R.string.drive_pdf_no_results), fontSize = 13.sp, modifier = Modifier.padding(8.dp))
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

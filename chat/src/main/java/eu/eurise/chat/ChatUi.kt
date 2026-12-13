@@ -508,7 +508,7 @@ private fun AccountsPanel(model: ChatModel, onOffHours: () -> Unit = {}, onClose
             Text(stringResource(if (Quiet.privacyOf(s.homeserver) <= 5) R.string.ch_acc_public else R.string.ch_acc_private), fontSize = 12.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant)
             if (a == Account.Work) Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.ch_acc_quiet), fontSize = 13.sp, modifier = Modifier.weight(1f))
-                androidx.compose.material3.Switch(checked = model.workQuiet, onCheckedChange = model::changeWorkQuiet)
+                eu.eurise.core.designsystem.component.Switch(checked = model.workQuiet, onCheckedChange = model::changeWorkQuiet)
             }
             // Fuori orario (tavola SpaFuoriOrario): l'orario e chi passa lo stesso.
             if (a == Account.Work) Text(stringResource(R.string.fo_line, Orari.label(model.offRules.hours),
@@ -525,7 +525,7 @@ private fun AccountsPanel(model: ChatModel, onOffHours: () -> Unit = {}, onClose
             Icon(EuriseIcons.volume(2f), null, tint = scheme.onSurface, modifier = Modifier.size(19.dp))
             Spacer(Modifier.width(10.dp))
             Text(stringResource(R.string.vo_auto_title), fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            androidx.compose.material3.Switch(checked = model.voice.autoRead, onCheckedChange = { model.voice.changeAutoRead(it); model.readHintDone() })
+            eu.eurise.core.designsystem.component.Switch(checked = model.voice.autoRead, onCheckedChange = { model.voice.changeAutoRead(it); model.readHintDone() })
         }
         Text(stringResource(R.string.vo_auto_sub), fontSize = 12.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant)
     }
@@ -538,7 +538,7 @@ private fun AccountsPanel(model: ChatModel, onOffHours: () -> Unit = {}, onClose
             Icon(EuriseIcons.work(2f), null, tint = scheme.onSurface, modifier = Modifier.size(19.dp))
             Spacer(Modifier.width(10.dp))
             Text(stringResource(R.string.ql_share), fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            androidx.compose.material3.Switch(checked = model.shareHours, onCheckedChange = { model.changeShareHours(it) })
+            eu.eurise.core.designsystem.component.Switch(checked = model.shareHours, onCheckedChange = { model.changeShareHours(it) })
         }
         Text(stringResource(R.string.ql_share_sub), fontSize = 12.sp, lineHeight = 17.sp, color = scheme.onSurfaceVariant)
     }

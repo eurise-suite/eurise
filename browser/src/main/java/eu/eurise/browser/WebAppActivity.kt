@@ -1,5 +1,7 @@
 package eu.eurise.browser
 
+import eu.eurise.core.designsystem.component.ground
+
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
@@ -60,7 +62,7 @@ class WebAppActivity : ComponentActivity() {
         setContent {
             EuriseTheme {
                 BackHandler { if (tab.canBack) tab.session.goBack() else finish() }
-                Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).windowInsetsPadding(WindowInsets.ime)) {
+                Column(Modifier.fillMaxSize().ground().windowInsetsPadding(WindowInsets.ime)) {
                     Box(Modifier.weight(1f).fillMaxWidth().then(if (tab.fullscreen) Modifier else Modifier.statusBarsPadding())) {
                         AndroidView(factory = { ctx -> GeckoView(ctx).also { it.setSession(tab.session) } }, modifier = Modifier.fillMaxSize())
                         if (tab.progress in 1..99) {

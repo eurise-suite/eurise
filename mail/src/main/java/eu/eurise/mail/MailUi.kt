@@ -55,7 +55,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
+import eu.eurise.core.designsystem.component.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -147,7 +147,7 @@ fun MailApp(model: MailModel, actions: MailActions, startDraft: Draft?, incoming
         }
     }
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize().ground()) {
         when (screen) {
             Screen.Inbox -> Inbox(model, actions, onAccounts = { screen = Screen.Accounts }, onWrite = { draft = Draft() })
             Screen.Accounts -> AccountsScreen(model, actions, onBack = { if (model.accounts.isNotEmpty()) screen = Screen.Inbox else actions.finish() })

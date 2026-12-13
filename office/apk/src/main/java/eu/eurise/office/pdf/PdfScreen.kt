@@ -251,8 +251,8 @@ private fun SearchBar(model: PdfModel) {
         }
         val count = model.hits.size
         Text(if (count == 0) "0" else "${model.hit + 1}/$count", fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
-        IconButton(onClick = { if (count > 0) model.hit = (model.hit - 1 + count) % count }) { Icon(EuriseIcons.chevronLeft(), stringResource(R.string.pdf_search_prev)) }
-        IconButton(onClick = { if (count > 0) model.hit = (model.hit + 1) % count else model.search() }) { Icon(EuriseIcons.chevronRight(), stringResource(R.string.pdf_search_next)) }
+        eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.pdf_search_prev), onClick = { if (count > 0) model.hit = (model.hit - 1 + count) % count }, size = 40.dp, iconSize = 18.dp)
+        RoundButton(EuriseIcons.chevronRight(), stringResource(R.string.pdf_search_next), onClick = { if (count > 0) model.hit = (model.hit + 1) % count else model.search() }, size = 40.dp, iconSize = 18.dp)
     }
 }
 

@@ -301,7 +301,7 @@ internal fun TranslateSheet(model: ChatModel, roomId: String, onClose: () -> Uni
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(scheme.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.tr_read, name), fontSize = 13.5.sp, modifier = Modifier.weight(1f))
-                androidx.compose.material3.Switch(checked = read, onCheckedChange = { read = it })
+                eu.eurise.core.designsystem.component.Switch(checked = read, onCheckedChange = { read = it })
             }
             Text(stringResource(R.string.tr_send), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -348,10 +348,10 @@ internal fun StatusSheet(model: ChatModel, actions: ChatActions, onClose: () -> 
             SmallField(sub, stringResource(R.string.ls_sub)) { sub = it.take(60) }
             SmallField(msg, stringResource(R.string.ls_msg)) { msg = it.take(300) }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.ls_chat), fontSize = 13.sp, modifier = Modifier.weight(1f)); androidx.compose.material3.Switch(checked = chat, onCheckedChange = { chat = it })
+                Text(stringResource(R.string.ls_chat), fontSize = 13.sp, modifier = Modifier.weight(1f)); eu.eurise.core.designsystem.component.Switch(checked = chat, onCheckedChange = { chat = it })
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.ls_email), fontSize = 13.sp, modifier = Modifier.weight(1f)); androidx.compose.material3.Switch(checked = email, onCheckedChange = { email = it })
+                Text(stringResource(R.string.ls_email), fontSize = 13.sp, modifier = Modifier.weight(1f)); eu.eurise.core.designsystem.component.Switch(checked = email, onCheckedChange = { email = it })
             }
         }
         Pill(stringResource(R.string.ls_save), EuriseIcons.check(2.4f), Modifier.fillMaxWidth(), strong = true) {

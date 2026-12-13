@@ -1,5 +1,7 @@
 package eu.eurise.gallery.ui
 
+import eu.eurise.core.designsystem.theme.EuriseThemeExtras
+
 import eu.eurise.core.designsystem.component.satin
 import eu.eurise.gallery.logic.EditState
 import eu.eurise.gallery.data.saveEdited
@@ -191,7 +193,7 @@ fun GalleryRoute(viewModel: GalleryViewModel = viewModel()) {
 @Composable
 private fun PermissionScreen(onAllow: () -> Unit) {
     Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding().padding(28.dp),
+        Modifier.fillMaxSize().ground().statusBarsPadding().navigationBarsPadding().padding(28.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
     ) {
         Icon(EuriseIcons.image(), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))

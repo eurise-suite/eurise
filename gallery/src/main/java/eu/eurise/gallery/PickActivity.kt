@@ -1,5 +1,7 @@
 package eu.eurise.gallery
 
+import eu.eurise.core.designsystem.component.ground
+
 import android.Manifest
 import android.app.Activity
 import android.content.ClipData
@@ -98,7 +100,7 @@ class PickActivity : ComponentActivity() {
             }
         }
         var chosen by remember { mutableStateOf(listOf<MediaItem>()) }
-        Column(Modifier.fillMaxSize().background(scheme.background).statusBarsPadding()) {
+        Column(Modifier.fillMaxSize().ground().statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(40.dp).clip(CircleShape).clickable { setResult(Activity.RESULT_CANCELED); finish() }, contentAlignment = Alignment.Center) {
                     Icon(EuriseIcons.close(), stringResource(R.string.close), tint = scheme.onSurface)

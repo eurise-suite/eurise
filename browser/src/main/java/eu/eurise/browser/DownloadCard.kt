@@ -1,5 +1,7 @@
 package eu.eurise.browser
 
+import eu.eurise.core.designsystem.component.satin
+
 import android.net.Uri
 import android.text.format.Formatter
 import androidx.compose.foundation.background
@@ -96,7 +98,7 @@ internal fun DownloadCard(
                     modifier = Modifier.padding(start = 8.dp),
                 )
             }
-            Box(Modifier.size(40.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClose), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(40.dp).satin(CircleShape, 3.dp).clickable(role = Role.Button, onClick = onClose), contentAlignment = Alignment.Center) {
                 Icon(EuriseIcons.close(2.2f), stringResource(R.string.brw_login_close), tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
             }
         }

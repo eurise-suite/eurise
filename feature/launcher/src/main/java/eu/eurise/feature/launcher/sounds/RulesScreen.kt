@@ -1,5 +1,7 @@
 package eu.eurise.feature.launcher.sounds
 
+import eu.eurise.core.designsystem.component.ground
+
 import android.Manifest
 import eu.eurise.feature.launcher.apps.accentBackground
 import android.content.Intent
@@ -110,7 +112,7 @@ internal fun RulesScreen(newPersonSound: String?, onClose: () -> Unit) {
     }
 
     Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pointerInput(Unit) { detectTapGestures { } }
+        Modifier.fillMaxSize().ground().pointerInput(Unit) { detectTapGestures { } }
             .windowInsetsPadding(WindowInsets.safeDrawing).verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {

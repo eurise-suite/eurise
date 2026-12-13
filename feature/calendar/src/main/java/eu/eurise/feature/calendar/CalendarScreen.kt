@@ -1,5 +1,7 @@
 package eu.eurise.feature.calendar
 
+import eu.eurise.core.designsystem.component.ground
+
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -191,7 +193,7 @@ internal fun CalendarScreen(
 
     // La testata è piena e ferma: il calendario scorre solo sotto di lei, così mese, viste e giorni
     // restano sempre nitidi, qualunque cosa ci sia in agenda.
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Column(Modifier.fillMaxSize().ground()) {
         Column(
             Modifier
                 .fillMaxWidth()

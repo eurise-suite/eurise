@@ -1,5 +1,7 @@
 package eu.eurise.camera.ui
 
+import eu.eurise.core.designsystem.component.satin
+
 import eu.eurise.core.designsystem.component.EuriseMenu
 import android.Manifest
 import android.annotation.SuppressLint
@@ -885,7 +887,7 @@ private fun ScanChip(working: Boolean, modifier: Modifier, onScan: () -> Unit, o
             modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.primary).clickable(onClick = onScan)
                 .padding(horizontal = 14.dp, vertical = 8.dp),
         )
-        Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp).satin(CircleShape, 3.dp).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
             Icon(EuriseIcons.close(), stringResource(R.string.scan_hide), tint = Color.White, modifier = Modifier.size(18.dp))
         }
     }

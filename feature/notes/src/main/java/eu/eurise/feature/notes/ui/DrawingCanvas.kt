@@ -319,9 +319,7 @@ internal fun DrawingEditor(
                 .padding(start = 4.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = { finish() }) {
-                Icon(EuriseIcons.chevronLeft(), contentDescription = stringResource(R.string.notes_drawing_back), modifier = Modifier.size(22.dp))
-            }
+            eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.notes_drawing_back), onClick = { finish() }, size = 40.dp, iconSize = 18.dp)
             Spacer(Modifier.weight(1f))
             IconButton(onClick = {
                 undo.removeLastOrNull()?.let { redo += strokes; strokes = it; recognized = null }

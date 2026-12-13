@@ -1,5 +1,7 @@
 package eu.eurise.browser
 
+import eu.eurise.core.designsystem.component.ground
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -133,7 +135,7 @@ internal fun ReaderScreen(
     val mark = if (dark) Color(0x664F6B5A) else Color(0xFFDCE7DF)
     val markNow = if (dark) Color(0xFF85672B) else Color(0xFFF2D58C)
 
-    Box(Modifier.fillMaxSize().background(scheme.background)) {
+    Box(Modifier.fillMaxSize().ground()) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 RoundTop(EuriseIcons.chevronLeft(2.2f), stringResource(R.string.brw_reader_exit), onClick = onClose)

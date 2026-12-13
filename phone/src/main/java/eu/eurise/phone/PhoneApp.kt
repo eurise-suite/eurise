@@ -529,7 +529,7 @@ private fun PersonScreen(
                     Text(stringResource(R.string.ph_hidden_always), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     Text(stringResource(R.string.ph_hidden_always_d), fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                androidx.compose.material3.Switch(sempre, onCheckedChange = { sempre = it; eu.eurise.phone.data.Nascosto.impostaSempre(context, numeri, it) })
+                eu.eurise.core.designsystem.component.Switch(sempre, onCheckedChange = { sempre = it; eu.eurise.phone.data.Nascosto.impostaSempre(context, numeri, it) })
             }
         }
         // Persone e ruoli (tavola InsRuoli): chi è per te; Chat ed Email lo usano per le proposte.
@@ -860,7 +860,7 @@ private fun SearchBox(search: SearchState) {
     OutlinedTextField(search.query, search.onQuery, placeholder = { Text(stringResource(R.string.ph_search_all)) }, singleLine = true,
         leadingIcon = { Icon(EuriseIcons.search(), null, modifier = Modifier.size(18.dp)) },
         trailingIcon = if (search.active) ({
-            Box(Modifier.size(40.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = stringResource(R.string.ph_cancel)) { search.onQuery("") }, contentAlignment = Alignment.Center) {
+            Box(Modifier.size(40.dp).satin(CircleShape, 3.dp).clickable(role = Role.Button, onClickLabel = stringResource(R.string.ph_cancel)) { search.onQuery("") }, contentAlignment = Alignment.Center) {
                 Icon(EuriseIcons.close(), stringResource(R.string.ph_cancel), modifier = Modifier.size(16.dp))
             }
         }) else null,

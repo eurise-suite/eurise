@@ -1,5 +1,11 @@
 package eu.eurise.feature.notes.meeting
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.statusBarsPadding
+import eu.eurise.core.designsystem.component.RoundButton
+import eu.eurise.core.designsystem.component.ground
+
 import eu.eurise.core.designsystem.component.EuriseMenu
 import android.content.Intent
 import androidx.activity.compose.BackHandler
@@ -139,27 +145,28 @@ internal fun MeetingScreen(
     var menu by remember { mutableStateOf(false) }
     var closing by rememberSaveable { mutableStateOf(false) }
     Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = Modifier.ground(),
         topBar = {
-            TopAppBar(
-                navigationIcon = {
-                    IconButton(onClick = onClose) { Icon(EuriseIcons.close(), contentDescription = stringResource(R.string.meeting_close_screen)) }
-                },
-                title = {
-                    Column {
-                        Text(state.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(stringResource(R.string.meeting_label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                },
-                actions = {
-                    IconButton(onClick = onShare, enabled = state.loaded && !state.missing) {
-                        Icon(EuriseIcons.share(), contentDescription = stringResource(R.string.meeting_share))
-                    }
-                    IconButton(onClick = { menu = true }) { Icon(EuriseIcons.more(), contentDescription = stringResource(R.string.meeting_more)) }
+            // Testata della suite (tavola F2): Chiudi tondo, titolo sul fondo, azioni tonde.
+            Row(
+                Modifier.fillMaxWidth().statusBarsPadding().padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                RoundButton(EuriseIcons.close(), stringResource(R.string.meeting_close_screen), onClick = onClose, size = 40.dp, iconSize = 18.dp)
+                Column(Modifier.weight(1f)) {
+                    Text(state.title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.meeting_label), fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (state.loaded && !state.missing) RoundButton(EuriseIcons.share(), stringResource(R.string.meeting_share), onClick = onShare, size = 40.dp, iconSize = 18.dp)
+                Box {
+                    RoundButton(EuriseIcons.more(), stringResource(R.string.meeting_more), onClick = { menu = true }, size = 40.dp, iconSize = 18.dp)
                     EuriseMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.meeting_open_note)) }, onClick = { menu = false; onOpenNote() })
                     }
-                },
-            )
+                }
+            }
         },
     ) { padding ->
         if (!state.loaded) return@Scaffold

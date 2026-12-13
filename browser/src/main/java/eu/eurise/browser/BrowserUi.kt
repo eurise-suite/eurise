@@ -49,7 +49,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
+import eu.eurise.core.designsystem.component.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -218,7 +218,7 @@ fun BrowserScreen(
             onPull = if (!barTopSetting) null else { down -> barPulledDown = down },
         )
     }
-    Column(Modifier.fillMaxSize().background(scheme.background).windowInsetsPadding(WindowInsets.ime)) {
+    Column(Modifier.fillMaxSize().ground().windowInsetsPadding(WindowInsets.ime)) {
         if (strip == StripPlace.Top) TabStrip(model, Modifier.statusBarsPadding(), StripPlace.Top, onNewTab = { model.open(); model.focusNewTab = true }, onGroups = openGroups)
         if (barAtTop) Box(if (strip == StripPlace.Top) Modifier else Modifier.background(scheme.surface).statusBarsPadding()) { bar(true) }
         Box(Modifier.weight(1f).fillMaxWidth().then(if (tab?.fullscreen == true || strip == StripPlace.Top || barAtTop) Modifier else Modifier.statusBarsPadding())) {
@@ -578,7 +578,7 @@ private fun AddressEditor(tab: Tab?, model: BrowserModel, onDone: () -> Unit) {
             )
         }
         val cancel = stringResource(R.string.brw_cancel)
-        Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onDone).semantics { contentDescription = cancel }, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(44.dp).satin(CircleShape, 3.dp).clickable(onClick = onDone).semantics { contentDescription = cancel }, contentAlignment = Alignment.Center) {
             Icon(EuriseIcons.close(2f), null, modifier = Modifier.size(18.dp))
         }
     }

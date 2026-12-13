@@ -79,7 +79,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import eu.eurise.core.designsystem.component.AlertDialog
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
+import eu.eurise.core.designsystem.component.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.unit.Dp
 import eu.eurise.postazione.data.Casella

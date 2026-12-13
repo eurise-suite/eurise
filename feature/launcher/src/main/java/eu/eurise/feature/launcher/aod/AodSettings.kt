@@ -36,7 +36,7 @@ import eu.eurise.core.designsystem.component.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
+import eu.eurise.core.designsystem.component.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -111,7 +111,7 @@ fun AodSettingsScreen(onClose: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClose), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).satin(CircleShape, 3.dp).clickable(role = Role.Button, onClick = onClose), contentAlignment = Alignment.Center) {
                 Icon(EuriseIcons.chevronLeft(), stringResource(R.string.card_done), modifier = Modifier.size(20.dp))
             }
             Text(stringResource(R.string.aod_title), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))

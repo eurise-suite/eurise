@@ -1,5 +1,7 @@
 package eu.eurise.feature.scanner
 
+import eu.eurise.core.designsystem.component.ground
+
 import eu.eurise.core.designsystem.component.EuriseMenu
 import eu.eurise.core.designsystem.component.satin
 import eu.eurise.core.pagina.Pt
@@ -45,7 +47,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
+import eu.eurise.core.designsystem.component.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -190,7 +192,7 @@ internal fun ScanEditor(
         return
     }
 
-    Column(Modifier.fillMaxSize().background(scheme.background).statusBarsPadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().ground().statusBarsPadding().navigationBarsPadding()) {
         // Testata: Indietro, titolo, Avanti; sotto «Una a una / Tutte insieme».
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onAdd) { Text(stringResource(R.string.ed_back)) }
@@ -498,7 +500,7 @@ private fun CropScreen(origin: Origin, number: Int, onCancel: () -> Unit, onDone
     var dragging by remember { mutableStateOf<Offset?>(null) }
     BackHandler(onBack = onCancel)
 
-    Column(Modifier.fillMaxSize().background(scheme.background).statusBarsPadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().ground().statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onCancel) { Text(stringResource(R.string.scan_cancel)) }
             Text(stringResource(R.string.ed_crop_title, number), fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)

@@ -1,5 +1,7 @@
 package eu.eurise.feature.launcher.sounds
 
+import eu.eurise.core.designsystem.component.ground
+
 import eu.eurise.core.designsystem.component.satin
 import android.content.Intent
 import eu.eurise.feature.launcher.apps.accentBackground
@@ -141,7 +143,7 @@ private fun SoundsMain(onClose: () -> Unit, onCut: (Uri) -> Unit, onRules: () ->
     val song = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) onCut(uri) }
 
     Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pointerInput(Unit) { detectTapGestures { } }
+        Modifier.fillMaxSize().ground().pointerInput(Unit) { detectTapGestures { } }
             .windowInsetsPadding(WindowInsets.safeDrawing).verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

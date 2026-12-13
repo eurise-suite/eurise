@@ -1,5 +1,7 @@
 package eu.eurise.hub.web
 
+import eu.eurise.core.designsystem.component.ground
+
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Bitmap
@@ -185,7 +187,7 @@ private fun Popup(url: String, title: String, ai: Boolean, onWeb: (WebView) -> U
                 // Se la pagina non si apre si dice perché, e la ricerca va nel browser già scritta.
                 error?.let { why ->
                     Column(
-                        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(24.dp),
+                        Modifier.fillMaxSize().ground().padding(24.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Text(stringResource(R.string.web_error, why), fontSize = 15.sp)

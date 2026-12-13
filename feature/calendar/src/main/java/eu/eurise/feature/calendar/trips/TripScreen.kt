@@ -1,5 +1,12 @@
 package eu.eurise.feature.calendar.trips
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.statusBarsPadding
+import eu.eurise.core.designsystem.component.RoundButton
+import eu.eurise.core.designsystem.component.ground
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
+import eu.eurise.core.designsystem.component.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -83,11 +90,17 @@ private sealed interface Picking {
 private fun TripScreen(state: TripState, vm: TripViewModel, onClose: () -> Unit) {
     var picking by remember { mutableStateOf<Picking?>(null) }
     Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        modifier = Modifier.ground(),
         topBar = {
-            TopAppBar(
-                navigationIcon = { IconButton(onClick = onClose) { Icon(EuriseIcons.close(), stringResource(R.string.cal_close)) } },
-                title = { Text(stringResource(R.string.trip_title), style = MaterialTheme.typography.titleMedium) },
-            )
+            Row(
+                Modifier.fillMaxWidth().statusBarsPadding().padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                RoundButton(EuriseIcons.close(), stringResource(R.string.cal_close), onClick = onClose, size = 40.dp, iconSize = 18.dp)
+                Text(stringResource(R.string.trip_title), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+            }
         },
     ) { padding ->
         if (state.loading) {

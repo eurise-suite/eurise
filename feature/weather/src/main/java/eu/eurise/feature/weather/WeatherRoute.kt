@@ -1,5 +1,7 @@
 package eu.eurise.feature.weather
 
+import eu.eurise.core.designsystem.component.ground
+
 import eu.eurise.core.designsystem.component.satin
 
 import eu.eurise.core.suite.PrivacyService
@@ -118,7 +120,7 @@ fun WeatherRoute(
     val alertsOn = rememberServiceOn(PrivacyService.Alerts)
     val pollenOn = rememberServiceOn(PrivacyService.Pollen)
     val insets = WindowInsets.safeDrawing.asPaddingValues()
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize().ground()) {
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = insets.calculateBottomPadding() + 20.dp),
@@ -364,7 +366,7 @@ private fun AlertScreen(a: Alert, touched: suspend (LocalDateTime, LocalDateTime
     val (bg, mark, fg) = alertColors(a.level)
     val insets = WindowInsets.safeDrawing.asPaddingValues()
     LazyColumn(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+        Modifier.fillMaxSize().ground(),
         contentPadding = PaddingValues(top = insets.calculateTopPadding() + 8.dp, bottom = insets.calculateBottomPadding() + 20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -559,7 +561,7 @@ private fun DayScreen(f: eu.eurise.core.data.weather.Forecast, date: java.time.L
     val hours = f.allHours.filter { it.time.toLocalDate() == date }
     val insets = WindowInsets.safeDrawing.asPaddingValues()
     LazyColumn(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+        Modifier.fillMaxSize().ground(),
         contentPadding = PaddingValues(bottom = insets.calculateBottomPadding() + 20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {

@@ -154,7 +154,7 @@ class OfficeActivity : ComponentActivity(), HomeActions {
                                     style = MaterialTheme.typography.bodySmall,
                                 ) else androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                     Text(stringResource(R.string.office_left_handed), modifier = androidx.compose.ui.Modifier.weight(1f))
-                                    androidx.compose.material3.Switch(checked = leftHanded, onCheckedChange = {
+                                    eu.eurise.core.designsystem.component.Switch(checked = leftHanded, onCheckedChange = {
                                         leftHanded = it
                                         OfficePrefs.setLeftHanded(this@OfficeActivity, it)
                                     })

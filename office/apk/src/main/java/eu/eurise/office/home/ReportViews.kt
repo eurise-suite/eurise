@@ -25,7 +25,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
+import eu.eurise.core.designsystem.component.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -132,9 +132,7 @@ fun ReportScreen(
     val scheme = MaterialTheme.colorScheme
     Column(Modifier.fillMaxSize().ground().statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 8.dp, top = 8.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { if (shown != null && first == null && reports.size > 1) current = null else onClose() }) {
-                Icon(EuriseIcons.chevronLeft(), contentDescription = stringResource(R.string.report_back))
-            }
+            eu.eurise.core.designsystem.component.RoundButton(EuriseIcons.chevronLeft(), stringResource(R.string.report_back), onClick = { if (shown != null && first == null && reports.size > 1) current = null else onClose() }, size = 40.dp, iconSize = 18.dp)
             Text(stringResource(if (shown == null) R.string.report_list_title else R.string.report_title), fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
         }
         if (shown == null) {

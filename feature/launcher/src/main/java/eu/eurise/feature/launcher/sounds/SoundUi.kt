@@ -21,7 +21,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
+import eu.eurise.core.designsystem.component.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,7 +46,7 @@ import eu.eurise.feature.launcher.R
 @Composable
 internal fun SndHeader(title: String, subtitle: String?, onBack: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onBack), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(44.dp).satin(CircleShape, 3.dp).clickable(role = Role.Button, onClick = onBack), contentAlignment = Alignment.Center) {
             Icon(EuriseIcons.chevronLeft(), stringResource(R.string.card_done), modifier = Modifier.size(20.dp))
         }
         Column(Modifier.weight(1f)) {

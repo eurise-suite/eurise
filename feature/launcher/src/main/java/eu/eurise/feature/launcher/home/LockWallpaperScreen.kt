@@ -1,5 +1,7 @@
 package eu.eurise.feature.launcher.home
 
+import eu.eurise.core.designsystem.component.ground
+
 import eu.eurise.core.designsystem.component.satin
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -35,7 +37,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
+import eu.eurise.core.designsystem.component.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -92,12 +94,12 @@ fun LockWallpaperScreen(homeScene: Scene, onClose: () -> Unit) {
     }
 
     Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pointerInput(Unit) { detectTapGestures { } }
+        Modifier.fillMaxSize().ground().pointerInput(Unit) { detectTapGestures { } }
             .windowInsetsPadding(WindowInsets.safeDrawing).verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClose), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).satin(CircleShape, 3.dp).clickable(role = Role.Button, onClick = onClose), contentAlignment = Alignment.Center) {
                 Icon(EuriseIcons.chevronLeft(), stringResource(R.string.card_done), modifier = Modifier.size(20.dp))
             }
             Column {

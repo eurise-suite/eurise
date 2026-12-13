@@ -47,7 +47,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
+import eu.eurise.core.designsystem.component.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -1260,10 +1260,7 @@ private fun SettingRow(title: String, detail: String, trailing: @Composable () -
 
 @Composable
 private fun Toggle(on: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
-    Switch(on, onChange, enabled = enabled, colors = SwitchDefaults.colors(
-        checkedTrackColor = Navy, checkedThumbColor = Color.White, disabledCheckedTrackColor = Navy.copy(alpha = 0.6f),
-        disabledCheckedThumbColor = Color.White, uncheckedTrackColor = Color(0xFFD6D6D0), uncheckedThumbColor = Color.White,
-    ))
+    Switch(on, onChange, enabled = enabled)
 }
 
 

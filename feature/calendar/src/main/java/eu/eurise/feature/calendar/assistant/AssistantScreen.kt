@@ -1,5 +1,7 @@
 package eu.eurise.feature.calendar.assistant
 
+import eu.eurise.core.designsystem.component.ground
+
 import eu.eurise.core.designsystem.component.RoundButton
 
 import eu.eurise.core.designsystem.component.EuriseMenu
@@ -159,7 +161,7 @@ fun AssistantAgendaRoute(calendar: CalendarRepository, onBack: () -> Unit) {
 
     val scheme = MaterialTheme.colorScheme
     val me = TaskSharing.me(context)?.first ?: stringResource(R.string.asst_me)
-    Box(Modifier.fillMaxSize().background(scheme.background)) {
+    Box(Modifier.fillMaxSize().ground()) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
             Header(
                 title = assistant?.let { stringResource(R.string.asst_title_with, it.second.substringBefore(' ')) } ?: stringResource(R.string.asst_title),
