@@ -3,6 +3,9 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 13 dicembre 2026)
+- **Revisione di tutte le pagine (13 dicembre, notte)**: giro **1403** con Mappe **154** in `apk-prova-design`, prova
+  d'avvio verde (con `run_id`: senza, la prova prende l'ultimo giro di `prova-sicurezza`). Sezione in fondo «revisione
+  di tutte le pagine». In attesa: prova del proprietario sul telefono, foto delle pagine rimaste indietro.
 - **Browser, giro 1396 (13 dicembre, sera)**: niente DNS anticipato né preconnect (Advanced Privacy contava 25 agenzie
   pubblicitarie nel Browser) e barra come la tavola F2. Da verificare sul telefono nei prossimi giorni (vista «Giorno»
   di Advanced Privacy). Prossimo passo proposto: un elenco di blocco più ampio (tipo uBlock) dentro il Browser.
