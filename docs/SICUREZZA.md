@@ -6,7 +6,8 @@ Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che ti
 - **Condividere così com'è e contatti su Murena (16 dicembre)**: giro **1406** con Mappe **154** in `apk-prova-design`,
   prova d'avvio verde (sezione in fondo).
   Galleria, Fotocamera e PDF di Office condividono di base il file com'è; togliere i dati e ridurre il peso si accendono.
-  Contatti nuovi su Murena se non c'è la stellina. Chat allineata il 16 dicembre (giro seguente).
+  Contatti nuovi su Murena se non c'è la stellina. Chat allineata nel giro **1407** (`apk-prova-design`, prova d'avvio verde).
+  Da proporre sulle tavole: «Togli dati personali» nelle condivisioni; Proton Drive in File (limite di Android, sotto).
 - **Revisione di tutte le pagine (13 dicembre, notte)**: giro **1403** con Mappe **154** in `apk-prova-design`, prova
   d'avvio verde (con `run_id`: senza, la prova prende l'ultimo giro di `prova-sicurezza`). Sezione in fondo «revisione
   di tutte le pagine». In attesa: prova del proprietario sul telefono, foto delle pagine rimaste indietro.
