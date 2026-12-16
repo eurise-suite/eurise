@@ -285,9 +285,9 @@ internal fun MemoryScreen(memory: Memory, place: String?, actions: MediaActions,
                     Text(stringResource(R.string.memory_to_diary), color = Color(0xFF1E1D1B), fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 }
                 Box(
-                    Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(24.dp)).background(Color.White.copy(alpha = 0.16f)).clickable { actions.shareClean(items) },
+                    Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(24.dp)).background(Color.White.copy(alpha = 0.16f)).clickable { actions.share(items) },
                     contentAlignment = Alignment.Center,
-                ) { Text(stringResource(R.string.share_clean_button), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+                ) { Text(stringResource(R.string.share), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
             }
         }
     }

@@ -71,10 +71,11 @@ private data class Found(val page: Int, val hit: SensitiveHit, val boxes: List<P
 
 /** Le scelte di «Prima di condividere». */
 private data class ShareOptions(
-    val reduce: Boolean = true,
+    // Tutto spento di base: il documento esce così com'è, il resto si sceglie (decisione del proprietario, 16 dicembre 2026).
+    val reduce: Boolean = false,
     val weight: Weight = Weight.Screen,
-    val hidden: Boolean = true,
-    val flatten: Boolean = true,
+    val hidden: Boolean = false,
+    val flatten: Boolean = false,
     val password: String? = null,
     val redact: Set<Int> = emptySet(),
 )
@@ -203,7 +204,8 @@ fun PdfShareScreen(model: PdfModel, onClose: () -> Unit) {
                 Modifier.fillMaxWidth().height(52.dp).accentSatin(CircleShape)
                     .clickable { ready { PdfOut.share(context, PdfOut.copy(context, it, name), name) } },
                 contentAlignment = Alignment.Center,
-            ) { Text(stringResource(R.string.pdf_share_copy), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary) }
+            ) { Text(stringResource(if (options.reduce || options.hidden || options.flatten || options.password != null || options.redact.isNotEmpty())
+                R.string.pdf_share_copy else R.string.pdf_share_as_is), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary) }
             // «Link dal cloud» (tavola OffPdfCondividi): la copia va in un cloud che sa fare i link (Murena, Nextcloud),
             // poi si condivide il link invece del file.
             val linkBack = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -252,6 +254,11 @@ private suspend fun prepare(context: Context, model: PdfModel, o: ShareOptions, 
         val source = File(dir, "stato.pdf")
         model.session.workingFile.copyTo(source, overwrite = true)
         val out = File(dir, "copia.pdf")
+        // Nessuna scelta: il file così com'è, byte per byte (niente nuovo salvataggio, password del file comprese).
+        if (!o.reduce && !o.hidden && !o.flatten && o.password == null && o.redact.isEmpty()) {
+            source.copyTo(out, overwrite = true)
+            return@runCatching out
+        }
         PDDocument.load(source, MemoryUsageSetting.setupMixed(64L * 1024 * 1024)).use { doc ->
             doc.isAllSecurityToBeRemoved = true
             val boxes = o.redact.mapNotNull { found.getOrNull(it) }.groupBy { it.page }.mapValues { (_, l) -> l.flatMap { it.boxes } }

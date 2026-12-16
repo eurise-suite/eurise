@@ -478,3 +478,4 @@ Password con **R8 pieno** dal giro 1103: niente più «tieni tutto eu.eurise» (
   Mappe con l'accento blu della suite e schede di vetro (giro 149). Dettagli in `docs/SICUREZZA.md`.
 
 - 13 dicembre 2026 (area Sicurezza, ramo `prova-design`): revisione di tutte le pagine nel design unico: interruttore e campo di testo della suite al posto di quelli di Material, fondo comune, schede e pannelli di vetro, etichette come frasi, titoli SemiBold. Dettagli in `docs/SICUREZZA.md` («revisione di tutte le pagine»).
+- 16 dicembre (Sicurezza): Galleria, Condividi di base così com'è; «Togli posizione e dati» e «Riduci il peso» (`LightMedia`) si accendono nel foglio; ricordi e diari aprono lo stesso foglio → `docs/SICUREZZA.md`.

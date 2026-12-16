@@ -22,7 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import eu.eurise.core.contacts.ContactDraft
-import eu.eurise.core.contacts.Contacts
+import eu.eurise.core.contacts.ContactForms
 import eu.eurise.core.contacts.VCard
 import eu.eurise.core.designsystem.component.ImportRow
 import eu.eurise.core.designsystem.component.ImportScreen
@@ -82,7 +82,12 @@ class VcfImportActivity : ComponentActivity() {
                 if (!allowed) { ask.launch(perms); return@action }
                 busy = true
                 scope.launch {
-                    val added = chosen.sorted().mapNotNull { list.getOrNull(it) }.count { runCatching { Contacts.save(this@VcfImportActivity, it) }.getOrNull() != null }
+                    // Dove li metterebbe l'editor: la stellina, altrimenti Murena, altrimenti il telefono.
+                    val ctx = this@VcfImportActivity
+                    val target = ContactForms.suggested(ContactForms.accounts(ctx), preferito(ctx))
+                    val added = chosen.sorted().mapNotNull { list.getOrNull(it) }.count { d ->
+                        runCatching { ContactForms.save(ctx, ContactForms.from(d).copy(account = target)) }.getOrNull() != null
+                    }
                     Toast.makeText(this@VcfImportActivity, resources.getQuantityString(R.plurals.vcf_done, added, added), Toast.LENGTH_LONG).show()
                     finish()
                 }

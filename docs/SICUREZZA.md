@@ -2,7 +2,10 @@
 
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
-### Per ripartire (aggiornato il 13 dicembre 2026)
+### Per ripartire (aggiornato il 16 dicembre 2026)
+- **Condividere così com'è e contatti su Murena (16 dicembre)**: su `prova-design`, in compilazione (sezione in fondo).
+  Galleria, Fotocamera e PDF di Office condividono di base il file com'è; togliere i dati e ridurre il peso si accendono.
+  Contatti nuovi su Murena se non c'è la stellina. Resta aperta la Chat (toglie sempre i dati).
 - **Revisione di tutte le pagine (13 dicembre, notte)**: giro **1403** con Mappe **154** in `apk-prova-design`, prova
   d'avvio verde (con `run_id`: senza, la prova prende l'ultimo giro di `prova-sicurezza`). Sezione in fondo «revisione
   di tutte le pagine». In attesa: prova del proprietario sul telefono, foto delle pagine rimaste indietro.
@@ -1797,3 +1800,24 @@ né telemetria trovata.
 - Nessun permesso, nessuna firma, nessun dato toccato: solo aspetto. Restano scuri per scelta visori ed editor di foto e
   video e la Fotocamera.
 
+### Condividere così com'è, contatti nuovi su Murena (16 dicembre 2026, ramo `prova-design`)
+- Richiesta del proprietario: i numeri nuovi della Rubrica vanno di base su Murena; foto e documenti si condividono di
+  base così come sono, e togliere i dati o ridurre il peso si sceglie.
+- **Rubrica** (Telefono): un contatto nuovo va dove c'è la stellina in «Dove lo salvo?»; senza stellina su **Murena**
+  (`ContactForms.suggested` e `murena` in `core/contacts`), poi il telefono. Vale anche per l'importazione dei vCard,
+  che prima metteva tutto nel telefono. L'avviso prima di salvare su Google, Microsoft, Apple o Samsung resta.
+- **Galleria**: il foglio Condividi ha due interruttori spenti di base, «Togli posizione e dati» (`CleanMedia`, come
+  prima) e «Riduci il peso» (`LightMedia`, nuovo in `core/suite`: 2048 pixel sul lato lungo, JPEG 85, tiene data, ora e
+  dati di scatto, e con la posizione accesa tiene anche quella; video, PNG e GIF restano come sono). Sotto il pulsante
+  «Condividi così come sono» c'è la riga «posizione compresa se c'è». Ricordi e diari, che condividevano sempre la copia
+  pulita, ora aprono lo stesso foglio.
+- **Fotocamera** (rivedi le foto della sessione): «Senza posizione» e «Più leggera» spenti sopra Condividi. Lo scatto per
+  un'altra app (`CaptureActivity`) resta pulito: non è una condivisione scelta da chi usa il telefono.
+- **Office, PDF** («Prima di condividere»): «Riduci il peso», «Togli i dati nascosti» e «Blocca campi e firme» spenti di
+  base. Senza scelte la copia è il file **byte per byte** (niente nuovo salvataggio con PDFBox, password del file comprese),
+  e il pulsante dice «Condividi così com'è». File ed Email condividevano già così com'è; Email ha già il suo pulsante
+  per togliere i dati dalle foto.
+- Restano come prima: la **Chat** toglie sempre i dati dalle foto (non c'è un foglio di scelta), e i referti di Bussola
+  escono identici. Da decidere con il proprietario se anche la Chat deve mandarle così come sono.
+- Sicurezza: nessun permesso, porta o firma cambiati; si installa sopra. Privacy: di base la posizione dello scatto ora
+  esce con la foto; la scelta è a un tocco nello stesso foglio e la riga sotto il pulsante lo dice.

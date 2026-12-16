@@ -48,11 +48,13 @@
     <string name="action_failed">Non è stato possibile completare l\'operazione</string>
 
     <string name="share_title">Come vuoi condividerle?</string>
-    <string name="share_clean">Senza la posizione</string>
+    <string name="share_clean_toggle">Togli posizione e dati</string>
     <string name="share_clean_hint">Una copia senza il luogo dello scatto né i dati che riconoscono il telefono (numero di serie, proprietario)</string>
-    <string name="share_original">Originali</string>
+    <string name="share_light">Riduci il peso</string>
+    <string name="share_light_hint">Foto più leggere, 2048 pixel sul lato lungo; i video restano come sono</string>
+    <string name="share_as_is">Condividi così come sono</string>
+    <string name="share_copy">Condividi la copia</string>
     <string name="share_original_hint">Il file così com\'è, posizione compresa se c\'è</string>
-    <string name="share_clean_button">Condividi senza la posizione</string>
     <string name="share_preparing">Preparo i file…</string>
     <string name="share_failed">Non sono riuscito a togliere la posizione: non ho condiviso nulla</string>
 

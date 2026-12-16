@@ -136,6 +136,7 @@
     <string name="pdf_search_next">Risultato dopo</string>
     <string name="pdf_search_prev">Risultato prima</string>
     <string name="pdf_share">Condividi</string>
+    <string name="pdf_share_as_is">Condividi così com\'è</string>
     <string name="pdf_share_computing">Preparo la copia…</string>
     <string name="pdf_share_copy">Condividi la copia</string>
     <string name="pdf_share_flatten">Blocca campi e firme</string>

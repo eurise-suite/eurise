@@ -77,11 +77,15 @@ suspend fun cloudFile(context: Context, item: MediaItem): File? {
 }
 
 /** Prepara e apre la condivisione. Con [clean] nessun file esce con la posizione: se non si può toglierla, si ferma. */
-suspend fun shareItems(context: Context, items: List<MediaItem>, clean: Boolean): Intent {
+/**
+ * Il foglio Condividi: di base i file così come sono (decisione del proprietario, 16 dicembre 2026). [clean] toglie
+ * posizione e dati del telefono, [lighter] riduce il peso delle foto; tutte e due lavorano su copie in cache.
+ */
+suspend fun shareItems(context: Context, items: List<MediaItem>, clean: Boolean, lighter: Boolean = false): Intent {
     val dir = File(context.cacheDir, "share").apply { deleteRecursively(); mkdirs() }
     val uris = ArrayList<Uri>()
     for ((i, item) in items.withIndex()) {
-        val needsCopy = clean || item.cloudOnly
+        val needsCopy = clean || item.cloudOnly || (lighter && !item.isVideo)
         if (!needsCopy) { uris += Uri.parse(item.uri); continue }
         val name = item.name.ifEmpty { "$i" }
         val raw = File(File(dir, "$i").apply { mkdirs() }, name)
@@ -92,7 +96,8 @@ suspend fun shareItems(context: Context, items: List<MediaItem>, clean: Boolean)
         }
         // Via la posizione e i dati che riconoscono il telefono o te (seriali, proprietario, identificativo): come la
         // Fotocamera, un posto solo (CleanMedia, 6 dicembre 2026; prima qui si toglievano solo GPS e XMP).
-        uris += context.fileUri(if (!clean) raw else if (item.isVideo) eu.eurise.core.suite.CleanMedia.video(raw) else eu.eurise.core.suite.CleanMedia.image(raw))
+        val light = if (lighter && !item.isVideo) eu.eurise.core.suite.LightMedia.image(raw, keepAll = !clean) else raw
+        uris += context.fileUri(if (!clean) light else if (item.isVideo) eu.eurise.core.suite.CleanMedia.video(light) else eu.eurise.core.suite.CleanMedia.image(light))
     }
     val type = if (items.all { it.isVideo }) "video/*" else if (items.none { it.isVideo }) "image/*" else "*/*"
     val send = if (uris.size == 1) Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])

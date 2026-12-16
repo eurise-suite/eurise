@@ -414,11 +414,26 @@ object ContactForms {
         return when {
             closed(a) -> 2
             "bitfire" in t || "davx" in t || "nextcloud" in t || "owncloud" in t -> 9
-            "murena" in t || "e.foundation" in t || "eelo" in t -> 8
+            murena(a) -> 8
             "posteo" in t || "mailbox.org" in t || "infomaniak" in t || "proton" in t || "tuta" in t -> 7
             else -> 5
         }
     }
+
+    /** L'account di Murena (/e/OS e il suo gestore degli account, o un indirizzo murena.io ed e.email). */
+    fun murena(a: ContactAccount): Boolean {
+        if (a.local) return false
+        val t = a.type.orEmpty().lowercase() + " " + a.name.orEmpty().lowercase()
+        return "murena" in t || "e.foundation" in t || "foundation.e" in t || "eelo" in t || "ecloud" in t || "@e.email" in t
+    }
+
+    /**
+     * Dove va un contatto nuovo se non si sceglie altro: quello con la stellina in «Dove lo salvo?» ([starred], chiave
+     * [ContactAccount.key]); altrimenti Murena (decisione del proprietario, 16 dicembre 2026); altrimenti il primo
+     * dell'elenco, cioè il telefono.
+     */
+    fun suggested(accounts: List<ContactAccount>, starred: String?): ContactAccount? =
+        accounts.firstOrNull { it.key == starred } ?: accounts.firstOrNull { murena(it) } ?: accounts.firstOrNull()
 
     /** Un servizio chiuso (Google, Microsoft, Apple, Samsung): si offre, in fondo e con l'avviso. */
     fun closed(a: ContactAccount): Boolean {

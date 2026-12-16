@@ -131,7 +131,7 @@ private const val PREFS = "rubrica"
 private const val K_ACCOUNT = "account"
 
 /** L'account scelto con la stellina in «Dove lo salvo?» (chiave [ContactAccount.key]); null = nessuna scelta. */
-private fun preferito(context: Context): String? = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(K_ACCOUNT, null)
+internal fun preferito(context: Context): String? = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(K_ACCOUNT, null)
 
 /**
  * L'editor della Rubrica (tavola RubNuovo): foto, titolo a pillole, nome diviso e soprannome, numeri ed email con
@@ -156,8 +156,7 @@ internal fun ContactEditor(start: ContactForm, onBack: () -> Unit, onSaved: (Lon
     var scelto by remember { mutableStateOf<ContactAccount?>(start.account) }
     LaunchedEffect(accounts) {
         if (nuovo && scelto == null && accounts.isNotEmpty()) {
-            val pref = preferito(context)
-            scelto = accounts.firstOrNull { it.key == pref } ?: accounts.first()
+            scelto = ContactForms.suggested(accounts, preferito(context))
         }
     }
     val etichette by produceState(emptyList<String>(), scelto) { value = ContactForms.labelsOf(context, scelto) }

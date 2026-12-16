@@ -336,20 +336,30 @@ internal fun SearchPage(all: List<MediaItem>, places: PlaceData, onOpen: (List<M
     }
 }
 
+/**
+ * Come condividere: di base i file così come sono (decisione del proprietario, 16 dicembre 2026); togliere posizione e
+ * dati o ridurre il peso si accende qui, ogni volta, e vale solo per questa condivisione.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ShareSheet(onClose: () -> Unit, onChoose: (Boolean) -> Unit, onSaveIn: (() -> Unit)? = null) {
+internal fun ShareSheet(onClose: () -> Unit, onShare: (clean: Boolean, lighter: Boolean) -> Unit, onSaveIn: (() -> Unit)? = null) {
+    var clean by remember { mutableStateOf(false) }
+    var lighter by remember { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = onClose) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.share_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 20.dp))
             Card {
-                ToolRow(EuriseIcons.shield(), stringResource(R.string.share_clean), stringResource(R.string.share_clean_hint)) { onChoose(true) }
+                SwitchRow(stringResource(R.string.share_clean_toggle), stringResource(R.string.share_clean_hint), clean) { clean = it }
                 CardDivider()
-                ToolRow(EuriseIcons.share(), stringResource(R.string.share_original), stringResource(R.string.share_original_hint)) { onChoose(false) }
-                if (onSaveIn != null) {
-                    CardDivider()
-                    ToolRow(EuriseIcons.folder(), stringResource(R.string.save_in), stringResource(R.string.save_in_hint)) { onSaveIn() }
-                }
+                SwitchRow(stringResource(R.string.share_light), stringResource(R.string.share_light_hint), lighter) { lighter = it }
+            }
+            Button(onClick = { onShare(clean, lighter) }, modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(50.dp)) {
+                Text(stringResource(if (clean || lighter) R.string.share_copy else R.string.share_as_is), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            }
+            if (!clean) Text(stringResource(R.string.share_original_hint), fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 20.dp))
+            if (onSaveIn != null) Card {
+                ToolRow(EuriseIcons.folder(), stringResource(R.string.save_in), stringResource(R.string.save_in_hint)) { onSaveIn() }
             }
         }
     }

@@ -63,14 +63,17 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * Le foto di questa sessione (tavola FotBlocco: dal blocco schermo si vedono solo queste). Condividi esce sempre con una
- * copia pulita; dal blocco schermo Condividi e Galleria chiedono prima lo sblocco.
+ * Le foto di questa sessione (tavola FotBlocco: dal blocco schermo si vedono solo queste). Condividi manda la foto così
+ * com'è; «Senza posizione» e «Più leggera» si accendono sopra (16 dicembre 2026). Dal blocco schermo Condividi e Galleria
+ * chiedono prima lo sblocco.
  */
 @Composable
 internal fun ReviewScreen(model: CameraModel, locked: Boolean, onClose: () -> Unit, onUnlockThen: (() -> Unit) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var selected by remember { mutableStateOf(model.session.firstOrNull()?.uri) }
+    var clean by remember { mutableStateOf(false) }
+    var lighter by remember { mutableStateOf(false) }
     BackHandler(onBack = onClose)
     val shot = model.session.firstOrNull { it.uri == selected } ?: model.session.firstOrNull()
     Column(Modifier.fillMaxSize().background(Ground).statusBarsPadding().navigationBarsPadding()) {
@@ -105,14 +108,18 @@ internal fun ReviewScreen(model: CameraModel, locked: Boolean, onClose: () -> Un
             }
         }
         if (shot != null) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ShareOption(stringResource(R.string.review_opt_clean), clean, Modifier.weight(1f)) { clean = !clean }
+                ShareOption(stringResource(R.string.review_opt_light), lighter, Modifier.weight(1f)) { lighter = !lighter }
+            }
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 PillButton(stringResource(R.string.review_delete), primary = false, modifier = Modifier.weight(1f)) { model.delete(shot) }
                 PillButton(stringResource(R.string.review_share), primary = !locked, modifier = Modifier.weight(1f)) {
                     onUnlockThen {
                         scope.launch {
-                            val chooser = model.cleanShare(listOf(shot))
+                            val chooser = model.share(listOf(shot), clean, lighter)
                             if (chooser == null) toast(context, R.string.error_save)
-                            else { toast(context, R.string.review_clean); runCatching { context.startActivity(chooser) } }
+                            else { if (clean) toast(context, R.string.review_clean); runCatching { context.startActivity(chooser) } }
                         }
                     }
                 }
@@ -132,6 +139,15 @@ internal fun ReviewScreen(model: CameraModel, locked: Boolean, onClose: () -> Un
             }
         }
     }
+}
+
+/** Una scelta da accendere prima di Condividi: chiara quando è accesa, velata quando è spenta (di base). */
+@Composable
+private fun ShareOption(text: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Box(
+        modifier.height(36.dp).clip(RoundedCornerShape(18.dp)).background(if (on) Accent else Color(0x1FFFFFFF)).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Text(text, color = if (on) OnAccent else Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
 }
 
 @Composable

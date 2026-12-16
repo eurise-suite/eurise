@@ -57,6 +57,8 @@
 
     <string name="review_title">Appena fatte · %1$d</string>
     <string name="review_share">Condividi</string>
+    <string name="review_opt_clean">Senza posizione</string>
+    <string name="review_opt_light">Più leggera</string>
     <string name="review_delete">Elimina</string>
     <string name="review_gallery">Apri nella Galleria</string>
     <string name="review_close">Chiudi</string>

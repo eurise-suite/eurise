@@ -116,3 +116,4 @@ rifiuta un indirizzo verso i nostri file, il fornitore delle copie non si apre d
   quella di partenza (con «Private» nel Rullino, in chiaro). Ora lo scatto legge la destinazione dallo stato del modello al momento
   (`destNow` in `CameraScreen`); `rememberUpdatedState(::shutter)` non bastava (Compose ricorda i riferimenti alle
   funzioni locali).
+- 16 dicembre (Sicurezza): rivedi le foto, Condividi manda la foto così com'è; «Senza posizione» e «Più leggera» si accendono sopra il pulsante. Lo scatto per un'altra app resta pulito → `docs/SICUREZZA.md`.

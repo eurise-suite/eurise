@@ -25,6 +25,7 @@ import eu.eurise.camera.data.PrimaDopo
 import eu.eurise.camera.data.Rapporto
 import eu.eurise.core.suite.AppearanceContract
 import eu.eurise.core.suite.CleanMedia
+import eu.eurise.core.suite.LightMedia
 import eu.eurise.core.suite.SuiteAccess
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -274,8 +275,11 @@ class CameraModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Il foglio Condividi con copie pulite (posizione e dati del telefono tolti). Null se una copia non riesce. */
-    suspend fun cleanShare(shots: List<Shot>): Intent? = withContext(Dispatchers.IO) {
+    /**
+     * Il foglio Condividi: di base le foto così come sono (decisione del proprietario, 16 dicembre 2026); [clean] toglie
+     * posizione e dati del telefono, [lighter] riduce il peso delle foto, sempre su copie. Null se una copia non riesce.
+     */
+    suspend fun share(shots: List<Shot>, clean: Boolean, lighter: Boolean): Intent? = withContext(Dispatchers.IO) {
         val app = getApplication<Application>()
         val dir = File(app.cacheDir, "share").apply { deleteRecursively(); mkdirs() }
         val uris = ArrayList<Uri>()
@@ -285,9 +289,11 @@ class CameraModel(app: Application) : AndroidViewModel(app) {
                 app.contentResolver.openInputStream(shot.uri)?.use { input -> raw.outputStream().use { input.copyTo(it) } } != null
             }.getOrDefault(false)
             if (!copied) return@withContext null
-            val clean = runCatching { if (shot.isVideo) CleanMedia.video(raw) else CleanMedia.image(raw) }.getOrNull()
-                ?: return@withContext null
-            uris += FileProvider.getUriForFile(app, app.packageName + ".files", clean)
+            val ready = runCatching {
+                val light = if (lighter && !shot.isVideo) LightMedia.image(raw, keepAll = !clean) else raw
+                if (!clean) light else if (shot.isVideo) CleanMedia.video(light) else CleanMedia.image(light)
+            }.getOrNull() ?: return@withContext null
+            uris += FileProvider.getUriForFile(app, app.packageName + ".files", ready)
         }
         if (uris.isEmpty()) return@withContext null
         val type = when {

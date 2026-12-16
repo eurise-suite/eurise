@@ -161,7 +161,7 @@ internal fun DiaryScreen(
     val ordered = remember(days) { days.flatMap { it.items } }
     Column(Modifier.screen()) {
         ScreenBar(title, onClose) {
-            IconButton(onClick = { actions.shareClean(ordered) }, enabled = ordered.isNotEmpty()) { Icon(EuriseIcons.share(), stringResource(R.string.share_clean_button), modifier = Modifier.size(21.dp)) }
+            IconButton(onClick = { actions.share(ordered) }, enabled = ordered.isNotEmpty()) { Icon(EuriseIcons.share(), stringResource(R.string.share), modifier = Modifier.size(21.dp)) }
             IconButton(onClick = {
                 // PDF del diario, fatto sul telefono; esce solo se lo si condivide o salva.
                 exporting = true

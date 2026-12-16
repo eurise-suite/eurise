@@ -138,7 +138,6 @@ private fun Context.canRead() = READ_PERMISSIONS.all { checkSelfPermission(it) =
 /** Azioni su foto e video, che aprono i fogli di scelta o passano dalle conferme di Android. */
 internal class MediaActions(
     val share: (List<MediaItem>) -> Unit,
-    val shareClean: (List<MediaItem>) -> Unit,
     val trash: (List<MediaItem>) -> Unit,
     val setFavorite: (MediaItem, Boolean) -> Unit,
     val play: (MediaItem) -> Unit,
@@ -268,10 +267,10 @@ private fun GalleryApp(media: List<MediaItem>?, vm: GalleryViewModel, ops: Syste
         }
     }
 
-    fun send(items: List<MediaItem>, clean: Boolean) {
-        Toast.makeText(context, preparing, Toast.LENGTH_SHORT).show()
+    fun send(items: List<MediaItem>, clean: Boolean, lighter: Boolean) {
+        if (clean || lighter || items.any { it.cloudOnly }) Toast.makeText(context, preparing, Toast.LENGTH_SHORT).show()
         scope.launch {
-            runCatching { withContext(Dispatchers.IO) { shareItems(context, items, clean) } }
+            runCatching { withContext(Dispatchers.IO) { shareItems(context, items, clean, lighter) } }
                 .onSuccess { context.startActivity(it) }
                 .onFailure { Toast.makeText(context, if (clean) failed else sendFailed, Toast.LENGTH_LONG).show() }
         }
@@ -303,7 +302,6 @@ private fun GalleryApp(media: List<MediaItem>?, vm: GalleryViewModel, ops: Syste
 
     val actions = MediaActions(
         share = { shareFor = it },
-        shareClean = { send(it, true) },
         trash = { deleteFor = it },
         setFavorite = ops.favorite,
         play = { playing = it.uri },
@@ -416,7 +414,7 @@ private fun GalleryApp(media: List<MediaItem>?, vm: GalleryViewModel, ops: Syste
     shareFor?.let { list ->
         ShareSheet(
             onClose = { shareFor = null },
-            onChoose = { clean -> shareFor = null; send(list, clean) },
+            onShare = { clean, lighter -> shareFor = null; send(list, clean, lighter) },
             onSaveIn = list.singleOrNull()?.let { item -> { shareFor = null; saveIn(item) } },
         )
     }
