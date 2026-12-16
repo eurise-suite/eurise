@@ -3,7 +3,8 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 16 dicembre 2026)
-- **Condividere così com'è e contatti su Murena (16 dicembre)**: su `prova-design`, in compilazione (sezione in fondo).
+- **Condividere così com'è e contatti su Murena (16 dicembre)**: giro **1406** con Mappe **154** in `apk-prova-design`,
+  prova d'avvio verde (sezione in fondo).
   Galleria, Fotocamera e PDF di Office condividono di base il file com'è; togliere i dati e ridurre il peso si accendono.
   Contatti nuovi su Murena se non c'è la stellina. Resta aperta la Chat (toglie sempre i dati).
 - **Revisione di tutte le pagine (13 dicembre, notte)**: giro **1403** con Mappe **154** in `apk-prova-design`, prova
@@ -1800,7 +1801,7 @@ né telemetria trovata.
 - Nessun permesso, nessuna firma, nessun dato toccato: solo aspetto. Restano scuri per scelta visori ed editor di foto e
   video e la Fotocamera.
 
-### Condividere così com'è, contatti nuovi su Murena (16 dicembre 2026, ramo `prova-design`)
+### Condividere così com'è, contatti nuovi su Murena (16 dicembre 2026, giro 1406 in `apk-prova-design`)
 - Richiesta del proprietario: i numeri nuovi della Rubrica vanno di base su Murena; foto e documenti si condividono di
   base così come sono, e togliere i dati o ridurre il peso si sceglie.
 - **Rubrica** (Telefono): un contatto nuovo va dove c'è la stellina in «Dove lo salvo?»; senza stellina su **Murena**
