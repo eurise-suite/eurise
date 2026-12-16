@@ -929,6 +929,11 @@ private fun Conversation(model: ChatModel, actions: ChatActions, roomId: String,
             // apre «Invia un referto», con le sue regole (tavola BusReferto).
             var reportSheet by remember(roomId) { mutableStateOf(false) }
             if (reportSheet && bussola != null) ReportSheet(model, actions, roomId, bussola) { reportSheet = false }
+            // Una foto: prima il foglio con le scelte, di base così com'è (16 dicembre 2026).
+            var photo by remember(roomId) { mutableStateOf<ChatModel.Picked?>(null) }
+            photo?.let { p -> PhotoSendSheet(p.name, onSend = { clean, lighter ->
+                model.sendFile(roomId, p, null, clean, lighter) { actions.toast(actions.text(it)) }
+            }) { photo = null } }
             Row(
                 Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.Bottom,
@@ -943,7 +948,8 @@ private fun Conversation(model: ChatModel, actions: ChatActions, roomId: String,
                         if (bussola != null) { reportSheet = true; return@combinedClickable }
                         actions.pickFile(arrayOf("*/*")) { uri ->
                             val p = uri?.let(model::describe) ?: return@pickFile
-                            model.sendFile(roomId, p, null) { actions.toast(actions.text(it)) }
+                            if (p.mime.startsWith("image/")) photo = p
+                            else model.sendFile(roomId, p, null) { actions.toast(actions.text(it)) }
                         }
                     }.semantics { contentDescription = attachLabel },
                     contentAlignment = Alignment.Center,

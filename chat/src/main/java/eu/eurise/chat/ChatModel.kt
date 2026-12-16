@@ -2573,7 +2573,7 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
      * cifrato), poi caricato e annunciato come `m.image` o `m.file`, che ogni app Matrix sa aprire. Con [reportNote] è un
      * referto di La mia Bussola: PDF, JPG o PNG fino a 10 MB, solo in una chat cifrata, cancellato dopo 45 giorni.
      */
-    fun sendFile(roomId: String, picked: Picked, reportNote: String?, failed: (Int) -> Unit) {
+    fun sendFile(roomId: String, picked: Picked, reportNote: String?, clean: Boolean = false, lighter: Boolean = false, failed: (Int) -> Unit) {
         val c = client ?: return
         val me = session?.userId.orEmpty()
         val report = reportNote != null
@@ -2603,9 +2603,10 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
                         buf.toByteArray()
                     } ?: throw SendProblem(R.string.ch_file_unreadable)
                     if (report) eu.eurise.core.studio.Bussola.checkReport(picked.mime, raw.size.toLong())?.let { throw SendProblem(reportProblem(it)) }
-                    // Le foto escono senza posizione, numero di serie, proprietario e identificativo (CleanMedia, come la
-                    // Galleria e la Fotocamera; 6 dicembre 2026: prima uscivano com'erano). I referti restano identici.
-                    val (bytes, mime, name) = if (image && !report) cleanPhoto(raw, picked) else Triple(raw, picked.mime, picked.name)
+                    // Le foto partono così come sono (16 dicembre 2026, decisione del proprietario); [clean] toglie posizione
+                    // e dati del telefono (CleanMedia), [lighter] riduce il peso (LightMedia). I referti restano identici.
+                    val (bytes, mime, name) = if (image && !report && (clean || lighter)) preparePhoto(raw, picked, clean, lighter)
+                        else Triple(raw, picked.mime, picked.name)
                     // Larghezza e altezza delle foto (Element le usa per l'impaginazione); solo l'intestazione, niente decodifica.
                     val dims = if (image) android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
                         .also { android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, it) }.let { it.outWidth to it.outHeight } else null
@@ -2647,18 +2648,21 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
     }
 
     /**
-     * Una foto pulita da mandare: via posizione, seriali, proprietario, identificativo ([eu.eurise.core.suite.CleanMedia]).
-     * Solo JPEG e HEIF, dove la fotocamera scrive questi dati (PNG e GIF non si ricodificano: perderebbero trasparenza o
-     * movimento). Se i dati non si possono togliere la foto non parte.
+     * La foto scelta da mandare: con [clean] via posizione, seriali, proprietario, identificativo
+     * ([eu.eurise.core.suite.CleanMedia]); con [lighter] più leggera ([eu.eurise.core.suite.LightMedia]). Solo JPEG e
+     * HEIF (PNG e GIF non si ricodificano: perderebbero trasparenza o movimento). Se i dati non si possono togliere la
+     * foto non parte.
      */
-    private fun cleanPhoto(bytes: ByteArray, picked: Picked): Triple<ByteArray, String, String> {
+    private fun preparePhoto(bytes: ByteArray, picked: Picked, clean: Boolean, lighter: Boolean): Triple<ByteArray, String, String> {
         if (picked.mime !in setOf("image/jpeg", "image/jpg", "image/heic", "image/heif")) return Triple(bytes, picked.mime, picked.name)
         val dir = java.io.File(context.cacheDir, "foto-pulite").apply { mkdirs() }
         val file = java.io.File(dir, "f" + System.nanoTime() + if (picked.mime.contains("hei")) ".heic" else ".jpg")
         var out: java.io.File? = null
         try {
             file.writeBytes(bytes)
-            out = runCatching { eu.eurise.core.suite.CleanMedia.image(file) }.getOrElse { throw SendProblem(R.string.ch_photo_not_clean) }
+            val light = if (lighter) runCatching { eu.eurise.core.suite.LightMedia.image(file, keepAll = !clean) }.getOrDefault(file) else file
+            out = if (!clean) light
+                else runCatching { eu.eurise.core.suite.CleanMedia.image(light) }.getOrElse { light.delete(); throw SendProblem(R.string.ch_photo_not_clean) }
             val again = out != file
             return Triple(out.readBytes(), if (again) "image/jpeg" else picked.mime,
                 if (again) picked.name.substringBeforeLast('.') + ".jpg" else picked.name)

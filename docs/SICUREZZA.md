@@ -6,7 +6,7 @@ Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che ti
 - **Condividere così com'è e contatti su Murena (16 dicembre)**: giro **1406** con Mappe **154** in `apk-prova-design`,
   prova d'avvio verde (sezione in fondo).
   Galleria, Fotocamera e PDF di Office condividono di base il file com'è; togliere i dati e ridurre il peso si accendono.
-  Contatti nuovi su Murena se non c'è la stellina. Resta aperta la Chat (toglie sempre i dati).
+  Contatti nuovi su Murena se non c'è la stellina. Chat allineata il 16 dicembre (giro seguente).
 - **Revisione di tutte le pagine (13 dicembre, notte)**: giro **1403** con Mappe **154** in `apk-prova-design`, prova
   d'avvio verde (con `run_id`: senza, la prova prende l'ultimo giro di `prova-sicurezza`). Sezione in fondo «revisione
   di tutte le pagine». In attesa: prova del proprietario sul telefono, foto delle pagine rimaste indietro.
@@ -1818,7 +1818,16 @@ né telemetria trovata.
   base. Senza scelte la copia è il file **byte per byte** (niente nuovo salvataggio con PDFBox, password del file comprese),
   e il pulsante dice «Condividi così com'è». File ed Email condividevano già così com'è; Email ha già il suo pulsante
   per togliere i dati dalle foto.
-- Restano come prima: la **Chat** toglie sempre i dati dalle foto (non c'è un foglio di scelta), e i referti di Bussola
-  escono identici. Da decidere con il proprietario se anche la Chat deve mandarle così come sono.
+- **Chat** (16 dicembre, deciso dal proprietario): scegliendo una foto con la graffetta si apre un foglio con «Togli
+  posizione e dati» e «Riduci il peso», spenti; «Manda così com'è» manda il file identico. Prima la Chat toglieva sempre i
+  dati. I referti di Bussola escono identici come prima.
+- **Da fare, chiesto il 16 dicembre**: «Togli dati personali» condividendo foto e documenti (nomi e cognomi, data di
+  nascita, codice fiscale, IBAN, indirizzo, telefono, email). Oggi c'è solo nei PDF di Office (codice fiscale e IBAN,
+  `office/pdf/Sensitive.kt`); l'assistente ha già un riconoscitore più ampio (`feature/assistant/online/Redactor.kt`).
+  Proposta in attesa dell'approvazione delle tavole.
+- **File e cloud di altre app** (verificato sul codice delle due app il 16 dicembre): File apre già le cartelle di altre
+  app («+ Aggiungi» nel cassetto, selettore di Android). kDrive le espone (`FLAG_SUPPORTS_IS_CHILD`); Proton Drive no
+  (flag della radice a 0), quindi Android non lo mostra nel selettore delle cartelle e un'app non di sistema non può
+  sfogliarlo. Il file manager di /e/OS ci riesce perché è l'app di sistema (permesso `MANAGE_DOCUMENTS`).
 - Sicurezza: nessun permesso, porta o firma cambiati; si installa sopra. Privacy: di base la posizione dello scatto ora
   esce con la foto; la scelta è a un tocco nello stesso foglio e la riga sotto il pulsante lo dice.

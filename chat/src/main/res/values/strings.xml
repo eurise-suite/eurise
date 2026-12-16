@@ -963,5 +963,12 @@
     <string name="bf_save">Salva</string>
     <string name="bf_cancel">Annulla</string>
     <string name="bf_caps_body">Bilancio di famiglia: tetto del mese %1$s</string>
+    <string name="ph_clean">Togli posizione e dati</string>
+    <string name="ph_clean_hint">Senza il luogo dello scatto né i dati che riconoscono il telefono</string>
+    <string name="ph_light">Riduci il peso</string>
+    <string name="ph_light_hint">2048 pixel sul lato lungo, parte prima</string>
+    <string name="ph_send_as_is">Manda così com\'è</string>
+    <string name="ph_send_copy">Manda la copia</string>
+    <string name="ph_as_is_hint">Parte il file così com\'è, posizione compresa se c\'è</string>
     <string name="ch_photo_not_clean">Non riesco a togliere dalla foto la posizione e i dati del telefono: non l\'ho mandata</string>
 </resources>
