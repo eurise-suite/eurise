@@ -7,7 +7,8 @@ Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che ti
   prova d'avvio verde (sezione in fondo).
   Galleria, Fotocamera e PDF di Office condividono di base il file com'è; togliere i dati e ridurre il peso si accendono.
   Contatti nuovi su Murena se non c'è la stellina. Chat allineata nel giro **1407** (`apk-prova-design`, prova d'avvio verde).
-  Da proporre sulle tavole: «Togli dati personali» nelle condivisioni; Proton Drive in File (limite di Android, sotto).
+  Tavole del 17 dicembre da approvare: «Togli dati personali» nelle condivisioni e Proton/kDrive in File
+  (https://claude.ai/artifact/8i3Nb6LULwgM4CKaAYAUjx).
 - **Revisione di tutte le pagine (13 dicembre, notte)**: giro **1403** con Mappe **154** in `apk-prova-design`, prova
   d'avvio verde (con `run_id`: senza, la prova prende l'ultimo giro di `prova-sicurezza`). Sezione in fondo «revisione
   di tutte le pagine». In attesa: prova del proprietario sul telefono, foto delle pagine rimaste indietro.
@@ -1825,10 +1826,18 @@ né telemetria trovata.
 - **Da fare, chiesto il 16 dicembre**: «Togli dati personali» condividendo foto e documenti (nomi e cognomi, data di
   nascita, codice fiscale, IBAN, indirizzo, telefono, email). Oggi c'è solo nei PDF di Office (codice fiscale e IBAN,
   `office/pdf/Sensitive.kt`); l'assistente ha già un riconoscitore più ampio (`feature/assistant/online/Redactor.kt`).
-  Proposta in attesa dell'approvazione delle tavole.
+  Tavole (17 dicembre) sulla tela «Eurise · Condividere senza dati personali»
+  (https://claude.ai/artifact/8i3Nb6LULwgM4CKaAYAUjx), stile F2: terza scelta «Togli dati personali» nel foglio
+  Condividi della Galleria, spenta; schermata «Dati personali trovati» con le spunte per lasciare visibile qualcosa e
+  «Copri a mano»; PDF di Office con il testo tolto dal file; Chat con le tre scelte; Impostazioni «Dati personali»
+  (i tuoi dati da Password, codice fiscale e partita IVA, IBAN e carte con controllo delle cifre, telefoni ed email,
+  nomi della rubrica spenti di base, parole tue). Foto lette da Leggi sul telefono. In attesa dell'approvazione.
 - **File e cloud di altre app** (verificato sul codice delle due app il 16 dicembre): File apre già le cartelle di altre
   app («+ Aggiungi» nel cassetto, selettore di Android). kDrive le espone (`FLAG_SUPPORTS_IS_CHILD`); Proton Drive no
   (flag della radice a 0), quindi Android non lo mostra nel selettore delle cartelle e un'app non di sistema non può
   sfogliarlo. Il file manager di /e/OS ci riesce perché è l'app di sistema (permesso `MANAGE_DOCUMENTS`).
+  Sulla stessa tela due tavole di File: «Aggiungi un posto» (Murena, kDrive come cartella, Proton Drive «Limitato»)
+  e il cassetto con i file aperti da Proton Drive e «Apri da Proton Drive». Da proporre a Proton la modifica alla loro
+  app (radice con `FLAG_SUPPORTS_IS_CHILD` e `isChildDocument`).
 - Sicurezza: nessun permesso, porta o firma cambiati; si installa sopra. Privacy: di base la posizione dello scatto ora
   esce con la foto; la scelta è a un tocco nello stesso foglio e la riga sotto il pulsante lo dice.
