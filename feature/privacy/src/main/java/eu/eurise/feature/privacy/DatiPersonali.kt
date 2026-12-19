@@ -118,7 +118,7 @@ object DatiPersonaliStore {
      * Dai campi di un profilo di «I miei dati» (nomi come li salva Password) ai dati da cercare: nome e cognome insieme
      * e anche da soli (sulla carta d'identità stanno su righe diverse), nascita, indirizzo, codici, telefono, email.
      */
-    fun daMieiDati(nomi: Array<String>, valori: Array<String>): List<Pair<Tipo, String>> {
+    fun daMieiDati(nomi: Array<out String>, valori: Array<out String>): List<Pair<Tipo, String>> {
         val m = nomi.indices.associate { nomi[it] to valori.getOrElse(it) { "" }.trim() }.filterValues { it.isNotEmpty() }
         return buildList {
             val nome = m["Nome"]; val cognome = m["Cognome"]
