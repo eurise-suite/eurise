@@ -943,7 +943,9 @@ private fun Conversation(model: ChatModel, actions: ChatActions, roomId: String,
                     actions.toast(reading)
                     reviewOptions = clean to lighter
                     uiScope.launch {
-                        val r = runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { model.preparePersonal(p) } }.getOrNull()
+                        val r: eu.eurise.core.suite.CopriDati.Preparate? = runCatching<eu.eurise.core.suite.CopriDati.Preparate> {
+                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { model.preparePersonal(p) }
+                        }.getOrNull()
                         when (r) {
                             is eu.eurise.core.suite.CopriDati.Preparate.Pronte -> review = p to r
                             is eu.eurise.core.suite.CopriDati.Preparate.Problema -> actions.toast(if (r.lettura == eu.eurise.core.suite.CopriDati.Lettura.SenzaLingua) noLanguage else readFailed)
@@ -960,7 +962,7 @@ private fun Conversation(model: ChatModel, actions: ChatActions, roomId: String,
                     eu.eurise.core.designsystem.component.DatiTrovati(ready.foto, onIndietro = { review = null }) { chosen ->
                         review = null
                         uiScope.launch {
-                            val covered = runCatching {
+                            val covered: java.io.File? = runCatching<java.io.File> {
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { eu.eurise.core.suite.CopriDati.applica(ready.foto, chosen).first() }
                             }.getOrNull()
                             if (covered == null) actions.toast(readFailed)

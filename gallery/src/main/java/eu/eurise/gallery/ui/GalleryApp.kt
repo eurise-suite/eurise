@@ -284,7 +284,9 @@ private fun GalleryApp(media: List<MediaItem>?, vm: GalleryViewModel, ops: Syste
     fun sendPersonal(items: List<MediaItem>, clean: Boolean, lighter: Boolean) {
         Toast.makeText(context, reading, Toast.LENGTH_SHORT).show()
         scope.launch {
-            val r = runCatching { withContext(Dispatchers.IO) { preparePersonal(context, items) } }.getOrNull()
+            val r: Pair<List<Int>, eu.eurise.core.suite.CopriDati.Preparate>? = runCatching<Pair<List<Int>, eu.eurise.core.suite.CopriDati.Preparate>> {
+                withContext(Dispatchers.IO) { preparePersonal(context, items) }
+            }.getOrNull()
             when (val p = r?.second) {
                 is eu.eurise.core.suite.CopriDati.Preparate.Pronte -> review = PersonalReview(items, r!!.first, p.foto, clean, lighter)
                 is eu.eurise.core.suite.CopriDati.Preparate.Problema ->
@@ -444,7 +446,9 @@ private fun GalleryApp(media: List<MediaItem>?, vm: GalleryViewModel, ops: Syste
             eu.eurise.core.designsystem.component.DatiTrovati(r.photos, onIndietro = { review = null }) { chosen ->
                 review = null
                 scope.launch {
-                    val covered = runCatching { withContext(Dispatchers.IO) { eu.eurise.core.suite.CopriDati.applica(r.photos, chosen) } }.getOrNull()
+                    val covered: List<java.io.File>? = runCatching<List<java.io.File>> {
+                        withContext(Dispatchers.IO) { eu.eurise.core.suite.CopriDati.applica(r.photos, chosen) }
+                    }.getOrNull()
                     if (covered == null) Toast.makeText(context, readFailed, Toast.LENGTH_LONG).show()
                     else send(r.items, r.clean, r.lighter, r.indices.zip(covered).toMap())
                 }
