@@ -151,7 +151,8 @@ fun PdfShareScreen(model: PdfModel, onClose: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     val pages = list.map { it.page }.distinct().size
-                    val kinds = list.groupBy { it.hit.tipo }.entries.joinToString(", ") { (t, l) -> tipoLabel(t).lowercase() + " (" + l.size + ")" }
+                    val labels = eu.eurise.core.suite.Sensibili.Tipo.entries.associateWith { tipoLabel(it) }
+                    val kinds = list.groupBy { it.hit.tipo }.entries.joinToString(", ") { (t, l) -> labels.getValue(t).lowercase() + " (" + l.size + ")" }
                     Text(stringResource(R.string.pdf_redact_title), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF4A3A18))
                     Text(pluralStringResource(R.plurals.pdf_redact_found_n, list.size, list.size, pages, kinds), fontSize = 12.5.sp, color = Color(0xFF4A3A18))
                     if (choose) {
