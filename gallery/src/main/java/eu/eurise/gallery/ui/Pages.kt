@@ -355,7 +355,8 @@ internal fun ShareSheet(onClose: () -> Unit, onShare: (clean: Boolean, lighter: 
     val context = androidx.compose.ui.platform.LocalContext.current
     // Senza Leggi le foto non si leggono: la scelta non compare (tavole del 19 dicembre 2026).
     val canRead = remember { eu.eurise.core.suite.CopriDati.leggiInstallata(context) }
-    ModalBottomSheet(onDismissRequest = onClose) {
+    // Sempre aperto per intero (19 dicembre 2026): con tre scelte, a metà altezza il pulsante restava sotto il bordo.
+    ModalBottomSheet(onDismissRequest = onClose, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.share_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 20.dp))
             Card {
