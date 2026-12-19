@@ -3,8 +3,9 @@
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
 ### Per ripartire (aggiornato il 19 dicembre 2026)
-- **Togli dati personali (foto in Galleria e Chat, PDF in Office) e File con kDrive e Proton Drive**: su `prova-design`,
-  in compilazione (sezione in fondo). Porta nuova `<hub>.datipersonali` nella prova delle porte.
+- **Giro 1415** in `apk-prova-design` (con Mappe 154): Togli dati personali, File con kDrive e Proton Drive, accento in
+  tre colori, date sul cielo, Chat con trama, graffetta unica e cartelle. **Prova delle porte verde** (147 controlli, la
+  prima su `prova-design`; `datipersonali` chiusa alle app estranee) e prova d'avvio verde.
 - **Tavole approvate e in codice** (https://claude.ai/artifact/QzkpPwNh3PZW5rbKwGTiV5): accento sfumato (giorno Decisa,
   notte Media), date della Postazione sul cielo, Chat con trama, graffetta unica e cartelle Persone e Gruppi. Della Chat
   in stile Telegram restano messaggio fissato, reazioni, strumenti nell'info del gruppo e barra in basso.
