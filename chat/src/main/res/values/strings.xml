@@ -968,6 +968,10 @@
     <string name="ph_light">Riduci il peso</string>
     <string name="ph_light_hint">2048 pixel sul lato lungo, parte prima</string>
     <string name="ph_personal_hint">Nomi, codici, IBAN, indirizzo: prima di mandare ti mostro cosa ho trovato</string>
+    <string name="cr_people">Persone</string>
+    <string name="cr_groups">Gruppi</string>
+    <string name="ch_attach_send">Manda</string>
+    <string name="ch_attach_together">Fai insieme</string>
     <string name="ph_send_as_is">Manda così com\'è</string>
     <string name="ph_send_copy">Manda la copia</string>
     <string name="ph_as_is_hint">Parte il file così com\'è, posizione compresa se c\'è</string>

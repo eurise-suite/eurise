@@ -981,3 +981,4 @@ Centro privacy: tre servizi nuovi in `PrivacyService` (ReadModels, VoiceModels, 
 
 - 13 dicembre 2026 (area Sicurezza, ramo `prova-design`): revisione di tutte le pagine nel design unico: interruttore e campo di testo della suite al posto di quelli di Material, fondo comune, schede e pannelli di vetro, etichette come frasi, titoli SemiBold. Dettagli in `docs/SICUREZZA.md` («revisione di tutte le pagine»).
 - 19 dicembre (Sicurezza): File, «+ Aggiungi un posto» (Murena, kDrive come cartella, Proton Drive file per file, server, altra app) e «Aperti da …» nel cassetto; centro privacy › Dati personali → `docs/SICUREZZA.md`.
+- 19 dicembre, sera (Sicurezza): Postazione, verde e amaranto delle date che si regolano sul cielo (capsula ad alba e tramonto); accento della suite in tre colori → `docs/SICUREZZA.md`.

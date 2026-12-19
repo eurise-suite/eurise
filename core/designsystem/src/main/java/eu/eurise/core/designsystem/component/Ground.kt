@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -105,6 +106,8 @@ fun DayHead(
     numberColor: Color = ink,
     weekdayColor: Color = ink,
     aside: String? = null,
+    /** Il giorno della settimana dentro una capsula di questo colore, con il testo bianco (date sui cieli colorati). */
+    weekdayCapsule: Color? = null,
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -118,7 +121,12 @@ fun DayHead(
         Box(Modifier.padding(horizontal = 14.dp).width(1.dp).height(40.dp).background(ink.copy(alpha = 0.14f)))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(weekday, color = weekdayColor, fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.3).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                if (weekdayCapsule != null) Box(Modifier.weight(1f)) {
+                    Text(
+                        weekday, color = Color.White, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.clip(androidx.compose.foundation.shape.CircleShape).background(weekdayCapsule).padding(horizontal = 11.dp, vertical = 2.dp),
+                    )
+                } else Text(weekday, color = weekdayColor, fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.3).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 if (aside != null) Text(aside, color = ink.copy(alpha = 0.6f), fontSize = 11.5.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, maxLines = 1)
             }
             Text(line, color = ink.copy(alpha = 0.7f), fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))

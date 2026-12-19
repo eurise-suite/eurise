@@ -82,7 +82,7 @@ fun Modifier.accentSatin(shape: Shape, elevation: Dp = 6.dp): Modifier {
     return this
         .outerShadow(shape, c.accentShadow, elevation * 2.2f, elevation * 0.8f)
         .clip(shape)
-        .background(Brush.linearGradient(listOf(c.accentTop, c.accentBottom), start = Offset.Zero, end = Offset.Infinite))
+        .background(Brush.linearGradient(listOf(c.accentTop, c.accentMid, c.accentBottom), start = Offset.Zero, end = Offset.Infinite))
 }
 
 /** Fondo di una schermata: Perla (o Notte) con una sfumatura solo di chiaro-scuro, senza virare né sul caldo né sul freddo. */

@@ -5,8 +5,9 @@ Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che ti
 ### Per ripartire (aggiornato il 19 dicembre 2026)
 - **Togli dati personali (foto in Galleria e Chat, PDF in Office) e File con kDrive e Proton Drive**: su `prova-design`,
   in compilazione (sezione in fondo). Porta nuova `<hub>.datipersonali` nella prova delle porte.
-- **Tavole in attesa** (https://claude.ai/artifact/QzkpPwNh3PZW5rbKwGTiV5): accento sfumato chiaro → attuale → scuro
-  (consigliata la Media), colori delle date della Postazione che si regolano sul cielo, Chat in stile Telegram.
+- **Tavole approvate e in codice** (https://claude.ai/artifact/QzkpPwNh3PZW5rbKwGTiV5): accento sfumato (giorno Decisa,
+  notte Media), date della Postazione sul cielo, Chat con trama, graffetta unica e cartelle Persone e Gruppi. Della Chat
+  in stile Telegram restano messaggio fissato, reazioni, strumenti nell'info del gruppo e barra in basso.
 - **Condividere così com'è e contatti su Murena (16 dicembre)**: giro **1406** con Mappe **154** in `apk-prova-design`,
   prova d'avvio verde (sezione in fondo).
   Galleria, Fotocamera e PDF di Office condividono di base il file com'è; togliere i dati e ridurre il peso si accendono.
@@ -1902,3 +1903,26 @@ né telemetria trovata.
   - la riga «Dati personali» sposta l'elenco di Alfred nel centro privacy.
 
   Prova aggiornata. In Galleria e Chat ora tutta la riga accende e spegne, non solo l'interruttore.
+
+### Accento sfumato, date della Postazione, Chat (19 dicembre 2026, sera, ramo `prova-design`)
+- Il proprietario ha scelto le tavole https://claude.ai/artifact/QzkpPwNh3PZW5rbKwGTiV5: per l'accento di giorno la
+  **Decisa**, di notte la **Media**; le date che si regolano sul cielo; la Chat in stile Telegram, con la trama del fondo
+  come nelle altre app e l'icona della Chat tra i disegni.
+- **Accento** (`core/designsystem`): la sfumatura ha tre colori, dal chiaro allo scuro con l'accento nel mezzo
+  (`accentTop`, `accentMid`, `accentBottom`).
+  - Di giorno `#4A7DD1` → `#2E5AA6` → `#1A3A70`; nell'angolo più chiaro il bianco sta a 4,1.
+  - Di notte `#C3D7FA` → `#A6C3F7` → `#7FA5E8`.
+  - La stessa sfumatura va anche nell'interruttore della suite, nei tasti di Mappe e nel microfono di Alfred.
+- **Date della Postazione**: verde e amaranto si scuriscono (cielo chiaro) o si schiariscono (cielo scuro) finché il
+  contrasto con il cielo dietro la testata arriva a 4,5 (`tintaSulCielo` in `Cielo.kt`). Ad alba e tramonto il giorno
+  della settimana va in una capsula del suo colore (`DayHead(weekdayCapsule)`).
+- **Chat**:
+  - Fondo con la trama (`GroundPattern`: Chat, messaggio, cuore, invio, microfono, fotocamera, puntina) sotto l'elenco
+    e sotto la conversazione.
+  - Graffetta con un solo foglio a riquadri: «Manda» (Foto, File, Posizione dal vivo) e «Fai insieme» (sondaggio,
+    approvazione, uscita, Affida, disponibilità, appuntamento, agenda, traduzione, sono arrivato…). La pressione lunga
+    manda subito un file.
+  - Cartelle fisse «Persone» e «Gruppi», con i non letti, accanto a quelle personali.
+  - Ancora da fare: il messaggio fissato in alto, il menu con le reazioni sul messaggio tenuto premuto, gli strumenti
+    del gruppo (Faccende, Elenchi, Spese, Programma) nell'info del gruppo e la barra in basso.
+- Sicurezza: nessuna porta, permesso o libreria nuova.

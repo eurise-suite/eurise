@@ -11,6 +11,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import eu.eurise.core.designsystem.theme.EuriseThemeExtras
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -40,7 +41,7 @@ fun Switch(
     val x by animateDpAsState(if (checked) 20.dp else 0.dp, label = "levetta")
     val track = if (checked) {
         Modifier.shadow(6.dp, shape, ambientColor = MaterialTheme.colorScheme.primary, spotColor = MaterialTheme.colorScheme.primary)
-            .clip(shape).background(Brush.linearGradient(if (dark) listOf(Color(0xFFB9D0F8), Color(0xFF8FB0EC)) else listOf(Color(0xFF4074C9), Color(0xFF2E5AA6))))
+            .clip(shape).background(EuriseThemeExtras.colors.let { c -> Brush.linearGradient(listOf(c.accentTop, c.accentMid, c.accentBottom)) })
     } else {
         Modifier.clip(shape).background(Brush.verticalGradient(if (dark) listOf(Color(0xFF2E333C), Color(0xFF282C34)) else listOf(Color(0xFFE6E6E1), Color(0xFFDCDCD6))))
     }

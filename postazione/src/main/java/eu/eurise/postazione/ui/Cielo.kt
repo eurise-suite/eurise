@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import eu.eurise.postazione.data.Cielo
 import eu.eurise.postazione.data.Fase
@@ -23,6 +25,31 @@ import kotlin.random.Random
 
 /** Il colore del testo sopra il cielo: chiaro quando il cielo è scuro (alba, tramonto, sera, notte, temporale). */
 fun testoSulCielo(c: Cielo) = if (c.scuro || ((c.fase == Fase.Notte || c.fase == Fase.Sera))) Color(0xFFF2F3F5) else Color(0xFF1B2536)
+
+/**
+ * La tinta di sabati e feste che si legge sul cielo (tavola «Date della Postazione», approvata il 19 dicembre 2026):
+ * parte da [base] e si scurisce (cielo chiaro) o si schiarisce (cielo scuro) finché il contrasto con il cielo dietro la
+ * testata arriva a 4,5. Su alba e tramonto, colorati, nessuna tinta basta: il giorno va in una capsula di [capsula]
+ * (risposta: la tinta per il numero e, se serve, il colore della capsula).
+ */
+fun tintaSulCielo(c: Cielo, base: Color, capsula: Color): Pair<Color, Color?> {
+    val buio = c.fase == Fase.Notte || c.fase == Fase.Sera
+    val (b, _) = fase(c.fase)
+    val t = tempo(c.tempo, buio)?.let { (verso, peso) -> Tinte(lerp(b.alto, verso.alto, peso), lerp(b.mezzo, verso.mezzo, peso), lerp(b.basso, verso.basso, peso)) } ?: b
+    val dietro = lerp(t.alto, t.mezzo, 0.25f).toArgb()
+    if (c.fase == Fase.Alba || c.fase == Fase.Tramonto) return testoSulCielo(c) to capsula
+    val schiarisci = testoSulCielo(c).luminance() > 0.5f
+    val hsl = FloatArray(3)
+    androidx.core.graphics.ColorUtils.colorToHSL(base.toArgb(), hsl)
+    var colore = base.toArgb()
+    var passi = 0
+    while (androidx.core.graphics.ColorUtils.calculateContrast(colore, dietro) < 4.6 && passi < 60) {
+        hsl[2] = (hsl[2] + if (schiarisci) 0.01f else -0.01f).coerceIn(0f, 1f)
+        colore = androidx.core.graphics.ColorUtils.HSLToColor(hsl)
+        passi++
+    }
+    return Color(colore) to null
+}
 
 private class Tinte(val alto: Color, val mezzo: Color, val basso: Color)
 

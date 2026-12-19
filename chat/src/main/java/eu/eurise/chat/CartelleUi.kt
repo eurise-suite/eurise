@@ -49,12 +49,22 @@ import eu.eurise.core.designsystem.icon.EuriseIcons
 
 /** La «cartella» dei gruppi a tempo scaduti (tavola ChatGruppoTempo). */
 internal const val ARCHIVE = "__archivio"
+/** Cartelle fisse come in Telegram (tavola «Chat in stile Telegram», 19 dicembre 2026): le chat a due e i gruppi. */
+internal const val PERSONE = "__persone"
+internal const val GRUPPI = "__gruppi"
 
 /** Le cartelle sopra l'elenco (tavola ChatCartelle): Tutte, le tue cartelle con le chat da leggere, «+» per crearne una. */
 @Composable
 internal fun FolderChips(model: ChatModel, archived: Int, onNew: () -> Unit) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Chip(stringResource(R.string.cr_all), model.folder == null) { model.folder = null }
+        listOf(PERSONE to R.string.cr_people, GRUPPI to R.string.cr_groups).forEach { (id, label) ->
+            val n = model.rooms.count { it.unread > 0 && it.direct == (id == PERSONE) }
+            val name = stringResource(label)
+            Chip(if (n > 0) stringResource(R.string.cr_folder_n, name, n) else name, model.folder == id) {
+                model.folder = if (model.folder == id) null else id
+            }
+        }
         model.folders.forEach { f ->
             val n = Cartelle.unread(model.rooms, f)
             Chip(if (n > 0) stringResource(R.string.cr_folder_n, f.name, n) else f.name, model.folder == f.id) {

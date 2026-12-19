@@ -146,7 +146,12 @@ fun ChatApp(model: ChatModel, actions: ChatActions) {
     BackHandler(enabled = open != null && page == null) { model.open(null) }
     // Un altro dispositivo chiede la verifica: si apre la schermata delle figure.
     LaunchedEffect(model.verify is Verify.Incoming) { if (model.verify is Verify.Incoming) page = SecurityPage.Verify }
+    // Trama del fondo come nelle altre app (proprietario, 19 dicembre 2026), con l'icona della Chat tra i disegni.
+    val pattern = remember {
+        listOf(EuriseIcons.chat(), EuriseIcons.message(), EuriseIcons.heart(), EuriseIcons.send(), EuriseIcons.mic(), EuriseIcons.camera(), EuriseIcons.pin())
+    }
     Box(Modifier.fillMaxSize().ground()) {
+        eu.eurise.core.designsystem.component.GroundPattern(pattern, Modifier.matchParentSize())
         when {
             model.session == null -> Access(model, actions)
             page == SecurityPage.Recovery -> RecoveryScreen(model, actions, onClose = { page = null })
@@ -280,8 +285,12 @@ private fun RoomList(model: ChatModel, actions: ChatActions, onRecovery: () -> U
     // Cartelle (tavola ChatCartelle): la scelta filtra l'elenco; «Messaggi a me» sta in cima e non si ripete.
     // Gruppi a tempo scaduti (tavola ChatGruppoTempo): solo nell'archivio.
     val archived = model.archived()
-    val inFolder = if (model.folder == ARCHIVE) model.rooms.filter { it.id in archived }
-        else Cartelle.shown(model.rooms, model.folders.firstOrNull { it.id == model.folder }, model.selfRoom).filter { it.id !in archived }
+    val inFolder = when (model.folder) {
+        ARCHIVE -> model.rooms.filter { it.id in archived }
+        PERSONE -> model.rooms.filter { it.direct && it.id !in archived && it.id != model.selfRoom }
+        GRUPPI -> model.rooms.filter { !it.direct && it.id !in archived && it.id != model.selfRoom }
+        else -> Cartelle.shown(model.rooms, model.folders.firstOrNull { it.id == model.folder }, model.selfRoom).filter { it.id !in archived }
+    }
     // Gli spazi (tavola SpaSpazi): Tutto, Lavoro, Famiglia, Amici.
     LaunchedEffect(Unit) { model.loadRoles() }
     @Suppress("UNUSED_VARIABLE") val spaceTick = model.relationsTick
@@ -671,6 +680,8 @@ private fun Conversation(model: ChatModel, actions: ChatActions, roomId: String,
     var forwarding by remember(roomId) { mutableStateOf<Event?>(null) }
     var pollSheet by remember(roomId) { mutableStateOf(false) }
     var moreSheet by remember(roomId) { mutableStateOf(false) }
+    // Come scegliere un file dal foglio della graffetta: lo imposta la barra in basso (non è uno stato, non ridisegna).
+    val pickAnyRef = remember(roomId) { arrayOfNulls<(Array<String>) -> Unit>(1) }
     var timeboxSheet by remember(roomId) { mutableStateOf(false) }
     var ballFor by remember(roomId) { mutableStateOf<Event?>(null) }
     var entrustFrom by remember(roomId) { mutableStateOf<String?>(null) }
@@ -714,7 +725,8 @@ private fun Conversation(model: ChatModel, actions: ChatActions, roomId: String,
             if (thread == null && last != null && last >= events.size - 2) model.older(roomId)
         }
     }
-    Column(Modifier.fillMaxSize().ground().statusBarsPadding().windowInsetsPadding(WindowInsets.ime)) {
+    // Senza fondo proprio: sotto c'è il fondo della Chat con la trama.
+    Column(Modifier.fillMaxSize().statusBarsPadding().windowInsetsPadding(WindowInsets.ime)) {
         if (thread != null) ThreadHeader(model, room?.name.orEmpty(), threadRoot, threads[thread]?.count ?: events.size)
         else Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             // Design unico (tavola F2 · Chat): Indietro come tasto tondo di vetro.
@@ -971,23 +983,26 @@ private fun Conversation(model: ChatModel, actions: ChatActions, roomId: String,
                     }
                 }
             }
+            fun pickAny(mimes: Array<String> = arrayOf("*/*")) = actions.pickFile(mimes) { uri ->
+                val p = uri?.let(model::describe) ?: return@pickFile
+                if (p.mime.startsWith("image/")) photo = p
+                else model.sendFile(roomId, p, null) { actions.toast(actions.text(it)) }
+            }
+            pickAnyRef[0] = { m -> pickAny(m) }
             Row(
                 Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.Bottom,
             ) {
-                // Tocco: un file; pressione lunga: un sondaggio (tavola ChatBasi). Non dentro una discussione.
+                // Tocco: il foglio della graffetta con tutto (tavola «Chat in stile Telegram», 19 dicembre 2026; prima il
+                // tocco sceglieva un file e il resto stava dietro la pressione lunga). Pressione lunga: subito un file.
                 if (thread == null) Box(
                     Modifier.size(46.dp).satin(CircleShape, 3.dp).combinedClickable(
                         role = Role.Button,
-                        onLongClick = { if (bussola == null) moreSheet = true },
-                        onLongClickLabel = pollLabel,
+                        onLongClick = { if (bussola == null) pickAny() },
+                        onLongClickLabel = stringResource(R.string.ch_file),
                     ) {
                         if (bussola != null) { reportSheet = true; return@combinedClickable }
-                        actions.pickFile(arrayOf("*/*")) { uri ->
-                            val p = uri?.let(model::describe) ?: return@pickFile
-                            if (p.mime.startsWith("image/")) photo = p
-                            else model.sendFile(roomId, p, null) { actions.toast(actions.text(it)) }
-                        }
+                        moreSheet = true
                     }.semantics { contentDescription = attachLabel },
                     contentAlignment = Alignment.Center,
                 ) { Icon(EuriseIcons.attach(2.2f), null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(19.dp)) }
@@ -1052,6 +1067,7 @@ private fun Conversation(model: ChatModel, actions: ChatActions, roomId: String,
     if (pollSheet) PollSheet(model, actions, roomId) { pollSheet = false }
     // Pressione lunga sulla graffetta: sondaggio o posizione dal vivo (tavola ChatPosizione).
     if (moreSheet) AttachMoreSheet(onPoll = { pollSheet = true }, onLive = { liveSheet = true }, onApprove = { approvalFile = "" },
+        onPhoto = { pickAnyRef[0]?.invoke(arrayOf("image/*")) }, onFile = { pickAnyRef[0]?.invoke(arrayOf("*/*")) },
         onOuting = if (model.room(roomId)?.direct == false) ({ outingSheet = true }) else null,
         more = buildList<Triple<androidx.compose.ui.graphics.vector.ImageVector, String, () -> Unit>> {
             add(Triple(EuriseIcons.task(2f), stringResource(R.string.af_title), { entrustFrom = "" }))

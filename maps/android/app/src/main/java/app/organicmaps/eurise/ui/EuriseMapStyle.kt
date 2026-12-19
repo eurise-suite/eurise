@@ -51,7 +51,8 @@ internal fun Modifier.mapAccent(shape: Shape, c: Colors): Modifier {
     return this
         .shadow(6.dp, shape, clip = false, ambientColor = c.accent.copy(alpha = 0.4f), spotColor = c.accent.copy(alpha = 0.4f))
         .clip(shape)
-        .background(Brush.linearGradient(if (night) listOf(Color(0xFFB4CDF9), Color(0xFF8FB2EE)) else listOf(Color(0xFF4074C9), Color(0xFF2E5AA6))))
+        // Accento della suite (19 dicembre 2026): di giorno la «Decisa», di notte la «Media».
+        .background(Brush.linearGradient(if (night) listOf(Color(0xFFC3D7FA), Color(0xFFA6C3F7), Color(0xFF7FA5E8)) else listOf(Color(0xFF4A7DD1), Color(0xFF2E5AA6), Color(0xFF1A3A70))))
 }
 
 internal class Destination(val title: String, val place: String, val start: Long)

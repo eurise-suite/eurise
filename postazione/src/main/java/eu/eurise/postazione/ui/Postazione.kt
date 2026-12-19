@@ -370,12 +370,13 @@ private fun Testata(model: PostazioneModel, colore: Color, modifier: Modifier) {
     // Sul cielo scuro il testo è chiaro: le tinte del giorno seguono.
     val scuro = colore.luminance() > 0.5f
     val tipo = remember(oggi) { eu.eurise.core.suite.Giorno.tipo(oggi) }
-    val tinta = when (tipo) {
-        eu.eurise.core.suite.Giorno.Tipo.Feriale -> colore
-        eu.eurise.core.suite.Giorno.Tipo.Prefestivo -> if (scuro) Color(0xFF9BC2AB) else Color(0xFF4F6B5A)
-        // Domeniche e feste in rosso amaranto (proprietario, 13 dicembre 2026: niente rosa pallido). Sul cielo scuro
-        // un amaranto appena più chiaro e spento (non acceso: proprietario, 13 dicembre), perché quello pieno sparirebbe sul blu della sera.
-        eu.eurise.core.suite.Giorno.Tipo.Festivo -> if (scuro) Color(0xFFA63A4B) else Color(0xFF8C2F39)
+    // Sabati verdi e feste amaranto (13 dicembre), con la tinta che si regola sul cielo dietro finché si legge
+    // (19 dicembre 2026, tavola approvata): di giorno verde bosco e amaranto, di notte verde chiaro e rosa antico non
+    // acceso; ad alba e tramonto il giorno va in una capsula del suo colore.
+    val (tinta, capsula) = when (tipo) {
+        eu.eurise.core.suite.Giorno.Tipo.Feriale -> colore to null
+        eu.eurise.core.suite.Giorno.Tipo.Prefestivo -> tintaSulCielo(model.cielo, if (scuro) Color(0xFF5CC089) else Color(0xFF215135), Color(0xFF215135))
+        eu.eurise.core.suite.Giorno.Tipo.Festivo -> tintaSulCielo(model.cielo, if (scuro) Color(0xFFDB8490) else Color(0xFF842633), Color(0xFF842633))
     }
     val massima = remember(oggi) { eu.eurise.core.suite.Giorno.massima(oggi) }
     val schema = MaterialTheme.colorScheme
@@ -412,7 +413,7 @@ private fun Testata(model: PostazioneModel, colore: Color, modifier: Modifier) {
                 oggi.year, oggi.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR),
             ),
             aside = stringResource(R.string.testata_giorno, oggi.dayOfYear),
-            ink = colore, numberColor = tinta, weekdayColor = tinta,
+            ink = colore, numberColor = tinta, weekdayColor = tinta, weekdayCapsule = capsula,
             modifier = Modifier.fillMaxWidth().clickable {
                 tel.apriSuiteO(hub, "eu.eurise.hub.CalendarApp",
                     Intent(Intent.ACTION_VIEW, CalendarContract.CONTENT_URI.buildUpon().appendPath("time").build()))

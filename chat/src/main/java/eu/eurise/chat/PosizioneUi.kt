@@ -7,6 +7,7 @@ import eu.eurise.core.designsystem.component.satin
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -54,44 +55,56 @@ private val PIN = Color(0xFFA4502E)
 /** Pressione lunga sulla graffetta: sondaggio o posizione dal vivo. */
 @Composable
 internal fun AttachMoreSheet(onPoll: () -> Unit, onLive: () -> Unit, onApprove: () -> Unit = {}, onOuting: (() -> Unit)? = null,
-                             more: List<Triple<androidx.compose.ui.graphics.vector.ImageVector, String, () -> Unit>> = emptyList(), onClose: () -> Unit) {
+                             more: List<Triple<androidx.compose.ui.graphics.vector.ImageVector, String, () -> Unit>> = emptyList(),
+                             onPhoto: (() -> Unit)? = null, onFile: (() -> Unit)? = null, onClose: () -> Unit) {
+    // Un solo foglio per la graffetta (tavola «Chat in stile Telegram», approvata il 19 dicembre 2026): in alto cosa
+    // mandare, sotto le schede per fare insieme. Prima queste stavano dietro la pressione lunga, nascoste.
+    val manda = buildList {
+        onPhoto?.let { add(Tile(EuriseIcons.image(2.2f), stringResource(R.string.ch_photo), Color(0xFFE6ECF7), Color(0xFF2A559F), it)) }
+        onFile?.let { add(Tile(EuriseIcons.document(2.2f), stringResource(R.string.ch_file), Color(0xFFE9EEF2), Color(0xFF3D5A73), it)) }
+        add(Tile(EuriseIcons.place(2.2f), stringResource(R.string.lo_title), Color(0xFFE3F1E7), Color(0xFF2F7A48), onLive))
+    }
+    val tinte = listOf(
+        Color(0xFFE6ECF7) to Color(0xFF2A559F), Color(0xFFEDE6F7) to Color(0xFF6A4BA8), Color(0xFFF7E3E6) to Color(0xFF9A3A4A),
+        Color(0xFFE0F0F2) to Color(0xFF2C7480), Color(0xFFE3F1E7) to Color(0xFF2F7A48), Color(0xFFF6EDD5) to Color(0xFF85672B),
+        Color(0xFFE9EEF2) to Color(0xFF3D5A73), Color(0xFFF1ECE4) to Color(0xFF6B5A44),
+    )
+    val insieme = buildList {
+        add(Triple(EuriseIcons.chart(2.2f), stringResource(R.string.ba_poll_new), onPoll))
+        add(Triple(EuriseIcons.check(2.4f), stringResource(R.string.ap_title), onApprove))
+        onOuting?.let { add(Triple(EuriseIcons.calendar(2.2f), stringResource(R.string.us_new), it)) }
+        addAll(more)
+    }.mapIndexed { i, (icon, label, go) -> tinte[i % tinte.size].let { (bg, fg) -> Tile(icon, label, bg, fg, go) } }
     Sheet(onClose) {
-        Card {
-            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { onClose(); onPoll() }.padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Icon(EuriseIcons.chart(2f), null, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp))
-                Text(stringResource(R.string.ba_poll_new), fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            }
-            Divider()
-            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { onClose(); onLive() }.padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Icon(EuriseIcons.place(2f), null, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp))
-                Text(stringResource(R.string.lo_title), fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            }
-            Divider()
-            // Approvazioni (tavola LavApprova).
-            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { onClose(); onApprove() }.padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Icon(EuriseIcons.check(2.4f), null, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp))
-                Text(stringResource(R.string.ap_title), fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            }
-            // Organizza un'uscita (tavola AmiUscita), nei gruppi.
-            onOuting?.let { go ->
-                Divider()
-                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { onClose(); go() }.padding(horizontal = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Icon(EuriseIcons.calendar(2f), null, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp))
-                    Text(stringResource(R.string.us_new), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.ch_attach_send), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        TileGrid(manda, onClose)
+        Text(stringResource(R.string.ch_attach_together), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+        TileGrid(insieme, onClose)
+    }
+}
+
+private class Tile(val icon: androidx.compose.ui.graphics.vector.ImageVector, val label: String, val bg: Color, val fg: Color, val go: () -> Unit)
+
+/** Riquadri quattro per riga, tutti della stessa larghezza: un cerchio con l'icona e il nome sotto. */
+@Composable
+private fun TileGrid(tiles: List<Tile>, onClose: () -> Unit) {
+    val notte = eu.eurise.core.designsystem.theme.EuriseThemeExtras.colors.isDark
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        tiles.chunked(4).forEach { riga ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                riga.forEach { t ->
+                    Column(
+                        Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button) { onClose(); t.go() }.padding(vertical = 4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Box(
+                            Modifier.size(52.dp).clip(CircleShape).background(if (notte) t.fg.copy(alpha = 0.22f) else t.bg),
+                            contentAlignment = Alignment.Center,
+                        ) { Icon(t.icon, null, tint = if (notte) MaterialTheme.colorScheme.onSurface else t.fg, modifier = Modifier.size(23.dp)) }
+                        Text(t.label, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    }
                 }
-            }
-            // Le altre schede del lavoro insieme (Affida, Disponibilità, Elenchi…): stessa riga, stessa larghezza.
-            more.forEach { (icon, label, go) ->
-                Divider()
-                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { onClose(); go() }.padding(horizontal = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Icon(icon, null, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp))
-                    Text(label, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                }
+                repeat(4 - riga.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }

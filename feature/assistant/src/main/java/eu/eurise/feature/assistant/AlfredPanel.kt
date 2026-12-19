@@ -112,7 +112,7 @@ private val CardBg: Color @Composable get() = if (notteAlfred) Color(0xFF1C2027)
 /** Fondo delle capsule e dei tondi piccoli. */
 private val ChipBg: Color @Composable get() = if (notteAlfred) Color(0xFF262B33) else Color(0xFFF4F4F1)
 private val ChipBlue: Color @Composable get() = if (notteAlfred) Color(0xFF2C3A57) else Color(0xFFEEF0F5)
-private val Mic = Brush.linearGradient(listOf(Color(0xFF4074C9), Color(0xFF2E5AA6)))
+private val Mic = Brush.linearGradient(listOf(Color(0xFF4A7DD1), Color(0xFF2E5AA6), Color(0xFF1A3A70)))
 private val Seal = Brush.linearGradient(listOf(Color(0xFF3E5C8A), Color(0xFF8A3A5C)))
 
 private sealed interface Phase {

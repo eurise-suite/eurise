@@ -77,9 +77,13 @@ data class EuriseExtraColors(
     val satinTop: Color = Color(0xF5FFFFFF),
     val satinBottom: Color = Color(0xEDFCFCFA),
     val satinShadow: Color = Color(0x2E1E1D1B),
-    /** Superficie d'accento: sfumatura in diagonale e ombra del suo colore. */
-    val accentTop: Color = Color(0xFF4074C9),
-    val accentBottom: Color = Color(0xFF2E5AA6),
+    /**
+     * Superficie d'accento: sfumatura in diagonale dal più chiaro al più scuro con l'accento nel mezzo, e ombra del suo
+     * colore (proprietario, 19 dicembre 2026: di giorno la «Decisa», di notte la «Media», tela «Accento, date e Chat»).
+     */
+    val accentTop: Color = Color(0xFF4A7DD1),
+    val accentMid: Color = Color(0xFF2E5AA6),
+    val accentBottom: Color = Color(0xFF1A3A70),
     val accentShadow: Color = Color(0x662E5AA6),
     /** Contorno dei cerchi da spuntare non ancora spuntati. */
     val checkRing: Color = Color(0xFFA3A39B),
@@ -112,7 +116,8 @@ internal val NotteExtra = EuriseExtraColors(
     satinTop = Color(0xF2262B33),
     satinBottom = Color(0xEB20252C),
     satinShadow = Color(0x80000000),
-    accentTop = Color(0xFFA6C3F7),
+    accentTop = Color(0xFFC3D7FA),
+    accentMid = Color(0xFFA6C3F7),
     accentBottom = Color(0xFF7FA5E8),
     accentShadow = Color(0x66000000),
     checkRing = Color(0x6BECE9E3),
