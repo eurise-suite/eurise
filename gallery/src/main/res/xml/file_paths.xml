@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <cache-path name="share" path="share/" />
+    <!-- Copie dritte da far leggere a Leggi e coprire («Togli dati personali»): solo Leggi le apre, con un permesso temporaneo. -->
+    <cache-path name="copri" path="copri/" />
     <cache-path name="cloud" path="cloud-view/" />
     <cache-path name="secure" path="secure-play/" />
 </paths>

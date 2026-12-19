@@ -103,4 +103,37 @@
     <string name="pv_vpn_outside">sede fuori dall\'Europa (%1$s)</string>
     <string name="pv_vpn_note">Non tutte le VPN sono uguali: ognuna vede a quali siti vai, quindi ha il suo semaforo. Parte da 5; +1 se l\'assenza di registri è verificata da terzi con un rapporto che tutti possono leggere, +1 app aperte, +1 account senza nome, +1 se chi ha accesso ai server lavora in Europa (−1 altrove: conta dove si lavora, non la sede legale). Oggi: Mullvad 9, Proton VPN 8, NordVPN 6. Una VPN da 7 in su dà due tacchette agli altri servizi, le altre una, una che non conosciamo nessuna. Advanced Privacy (Tor) ne dà due.</string>
     <string name="pv_boost_vpn">+%1$d %2$s</string>
+    <!-- Dati personali (Togli dati personali, 19 dicembre 2026) -->
+    <string name="dp_title">Dati personali</string>
+    <string name="dp_subtitle">Cosa cercare prima di condividere</string>
+    <string name="dp_entry">Cosa cercano Galleria, Chat e Office prima di condividere foto e documenti</string>
+    <string name="dp_local">Tutto resta sul telefono</string>
+    <string name="dp_local_d">La ricerca non usa la rete; le foto le legge Leggi</string>
+    <string name="dp_find">Da cercare</string>
+    <string name="dp_yours">I tuoi dati</string>
+    <string name="dp_yours_none">Nome, cognome, nascita, indirizzo da «I miei dati» di Password</string>
+    <plurals name="dp_yours_some">
+        <item quantity="one">%1$d dato preso da «I miei dati», salvato cifrato</item>
+        <item quantity="other">%1$d dati presi da «I miei dati», salvati cifrati</item>
+    </plurals>
+    <string name="dp_yours_take">Prendi da I miei dati</string>
+    <string name="dp_yours_update">Aggiorna</string>
+    <string name="dp_yours_forget">Dimentica</string>
+    <string name="dp_fiscal">Codice fiscale e partita IVA</string>
+    <string name="dp_fiscal_d">Anche scritti con spazi o in minuscolo</string>
+    <string name="dp_bank">IBAN e carte</string>
+    <string name="dp_bank_d">Con il controllo delle cifre, niente falsi allarmi</string>
+    <string name="dp_contacts">Telefoni ed email</string>
+    <string name="dp_contacts_d">Tutti, non solo i tuoi</string>
+    <string name="dp_book">Nomi della rubrica</string>
+    <string name="dp_book_d">Trova anche le persone che conosci; un po\' più lento</string>
+    <string name="dp_words">Parole tue</string>
+    <string name="dp_words_d">Parole da coprire sempre: nomi di clienti, numeri di pratica, targhe. Tocca una parola per toglierla.</string>
+    <string name="dp_words_add">+ Aggiungi</string>
+    <string name="dp_words_hint">Es. Studio Rossi</string>
+    <string name="dp_words_ok">Aggiungi</string>
+    <string name="dp_words_cancel">Annulla</string>
+    <string name="dp_read_yes">Leggi è installata</string>
+    <string name="dp_read_no">Leggi non è installata</string>
+    <string name="dp_read_d">Serve per le foto di documenti; i PDF li legge Office</string>
 </resources>

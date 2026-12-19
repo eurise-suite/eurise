@@ -931,9 +931,44 @@ private fun Conversation(model: ChatModel, actions: ChatActions, roomId: String,
             if (reportSheet && bussola != null) ReportSheet(model, actions, roomId, bussola) { reportSheet = false }
             // Una foto: prima il foglio con le scelte, di base così com'è (16 dicembre 2026).
             var photo by remember(roomId) { mutableStateOf<ChatModel.Picked?>(null) }
-            photo?.let { p -> PhotoSendSheet(p.name, onSend = { clean, lighter ->
-                model.sendFile(roomId, p, null, clean, lighter) { actions.toast(actions.text(it)) }
+            var review by remember(roomId) { mutableStateOf<Pair<ChatModel.Picked, eu.eurise.core.suite.CopriDati.Preparate.Pronte>?>(null) }
+            var reviewOptions by remember(roomId) { mutableStateOf(false to false) }
+            val reading = stringResource(eu.eurise.core.designsystem.R.string.ds_dt_reading)
+            val noLanguage = stringResource(eu.eurise.core.designsystem.R.string.ds_dt_no_language)
+            val readFailed = stringResource(eu.eurise.core.designsystem.R.string.ds_dt_failed)
+            val uiScope = androidx.compose.runtime.rememberCoroutineScope()
+            photo?.let { p -> PhotoSendSheet(p.name, onSend = { clean, lighter, personal ->
+                if (!personal) model.sendFile(roomId, p, null, clean, lighter) { actions.toast(actions.text(it)) }
+                else {
+                    actions.toast(reading)
+                    reviewOptions = clean to lighter
+                    uiScope.launch {
+                        val r = runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { model.preparePersonal(p) } }.getOrNull()
+                        when (r) {
+                            is eu.eurise.core.suite.CopriDati.Preparate.Pronte -> review = p to r
+                            is eu.eurise.core.suite.CopriDati.Preparate.Problema -> actions.toast(if (r.lettura == eu.eurise.core.suite.CopriDati.Lettura.SenzaLingua) noLanguage else readFailed)
+                            null -> actions.toast(readFailed)
+                        }
+                    }
+                }
             }) { photo = null } }
+            review?.let { (p, ready) ->
+                androidx.compose.ui.window.Dialog(
+                    onDismissRequest = { review = null },
+                    properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+                ) {
+                    eu.eurise.core.designsystem.component.DatiTrovati(ready.foto, onIndietro = { review = null }) { chosen ->
+                        review = null
+                        uiScope.launch {
+                            val covered = runCatching {
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { eu.eurise.core.suite.CopriDati.applica(ready.foto, chosen).first() }
+                            }.getOrNull()
+                            if (covered == null) actions.toast(readFailed)
+                            else model.sendFile(roomId, model.coveredPicked(covered, p), null, reviewOptions.first, reviewOptions.second) { actions.toast(actions.text(it)) }
+                        }
+                    }
+                }
+            }
             Row(
                 Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.Bottom,

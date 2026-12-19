@@ -274,3 +274,4 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
 
 - 13 dicembre 2026 (area Sicurezza, ramo `prova-design`): revisione di tutte le pagine nel design unico: interruttore e campo di testo della suite al posto di quelli di Material, fondo comune, schede e pannelli di vetro, etichette come frasi, titoli SemiBold. Dettagli in `docs/SICUREZZA.md` («revisione di tutte le pagine»).
 - 16 dicembre (Sicurezza): PDF, «Prima di condividere» con tutto spento di base; senza scelte esce il file byte per byte («Condividi così com'è») → `docs/SICUREZZA.md`.
+- 19 dicembre (Sicurezza): PDF, «Prima di condividere» trova tutti i dati personali con `Sensibili` e le regole del centro privacy (prima solo codice fiscale e IBAN) → `docs/SICUREZZA.md`.

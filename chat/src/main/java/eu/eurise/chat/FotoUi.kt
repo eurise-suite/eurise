@@ -25,21 +25,29 @@ import eu.eurise.core.designsystem.icon.EuriseIcons
 
 /**
  * Prima di mandare una foto (16 dicembre 2026, decisione del proprietario): di base parte così com'è; «Togli posizione e
- * dati» e «Riduci il peso» si accendono qui e valgono solo per questa foto.
+ * dati», «Riduci il peso» e «Togli dati personali» (19 dicembre, con Leggi) si accendono qui e valgono solo per questa foto.
  */
 @Composable
-internal fun PhotoSendSheet(name: String, onSend: (clean: Boolean, lighter: Boolean) -> Unit, onClose: () -> Unit) {
+internal fun PhotoSendSheet(name: String, onSend: (clean: Boolean, lighter: Boolean, personal: Boolean) -> Unit, onClose: () -> Unit) {
     var clean by remember { mutableStateOf(false) }
     var lighter by remember { mutableStateOf(false) }
+    var personal by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    // Senza Leggi le foto non si leggono: la scelta non compare (tavole del 19 dicembre 2026).
+    val canRead = remember { eu.eurise.core.suite.CopriDati.leggiInstallata(context) }
     Sheet(onClose) {
         Text(name, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         Card {
             OptionRow(stringResource(R.string.ph_clean), stringResource(R.string.ph_clean_hint), clean) { clean = it }
             Divider()
             OptionRow(stringResource(R.string.ph_light), stringResource(R.string.ph_light_hint), lighter) { lighter = it }
+            if (canRead) {
+                Divider()
+                OptionRow(stringResource(eu.eurise.core.designsystem.R.string.ds_dt_toggle), stringResource(R.string.ph_personal_hint), personal) { personal = it }
+            }
         }
-        Pill(stringResource(if (clean || lighter) R.string.ph_send_copy else R.string.ph_send_as_is), EuriseIcons.send(2.2f),
-            Modifier.fillMaxWidth(), strong = true) { onClose(); onSend(clean, lighter) }
+        Pill(stringResource(if (clean || lighter || personal) R.string.ph_send_copy else R.string.ph_send_as_is), EuriseIcons.send(2.2f),
+            Modifier.fillMaxWidth(), strong = true) { onClose(); onSend(clean, lighter, personal) }
         if (!clean) Text(stringResource(R.string.ph_as_is_hint), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

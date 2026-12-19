@@ -2549,6 +2549,24 @@ class ChatModel(private val context: Context, private val scope: CoroutineScope)
     /** Un file scelto dal telefono. */
     data class Picked(val uri: android.net.Uri, val name: String, val mime: String, val size: Long)
 
+    /**
+     * «Togli dati personali» per una foto (19 dicembre 2026): una copia in cache, dritta, letta da Leggi e cercata con
+     * le regole del centro privacy dell'app Eurise. Bloccante: fuori dal thread principale.
+     */
+    fun preparePersonal(p: Picked): eu.eurise.core.suite.CopriDati.Preparate {
+        val dir = java.io.File(context.cacheDir, "chat/copri").apply { deleteRecursively(); mkdirs() }
+        val raw = java.io.File(dir, "foto." + (p.name.substringAfterLast('.', "jpg").takeIf { it.length in 2..5 } ?: "jpg"))
+        context.contentResolver.openInputStream(p.uri)?.use { input -> raw.outputStream().use { input.copyTo(it) } } ?: throw java.io.IOException("foto")
+        val regole = eu.eurise.core.suite.DatiPersonaliContract.regole(context)
+        return eu.eurise.core.suite.CopriDati.prepara(context, listOf(raw), { androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".file", it) }, regole)
+    }
+
+    /** La foto coperta, da mandare al posto di quella scelta: stesso nome, in JPEG. */
+    fun coveredPicked(file: java.io.File, original: Picked) = Picked(
+        androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".file", file),
+        original.name.substringBeforeLast('.') + ".jpg", "image/jpeg", file.length(),
+    )
+
     /** Nome, tipo e misura di un file scelto (dal selettore di sistema o da Eurise File). */
     fun describe(uri: android.net.Uri): Picked? = runCatching {
         val cr = context.contentResolver

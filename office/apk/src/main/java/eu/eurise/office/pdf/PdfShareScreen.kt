@@ -51,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -67,7 +68,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /** Un dato da oscurare trovato nel PDF, con la pagina e i riquadri. */
-private data class Found(val page: Int, val hit: SensitiveHit, val boxes: List<PdfRect>)
+private data class Found(val page: Int, val hit: eu.eurise.core.suite.Sensibili.Trovato, val boxes: List<PdfRect>)
 
 /** Le scelte di «Prima di condividere». */
 private data class ShareOptions(
@@ -97,12 +98,15 @@ fun PdfShareScreen(model: PdfModel, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
 
     LaunchedEffect(Unit) {
+        // «Togli dati personali» (19 dicembre 2026): le regole del centro privacy dell'app Eurise (i tuoi dati, codici,
+        // conti, contatti, rubrica, parole tue); senza l'app Eurise quelle di base.
+        val regole = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { eu.eurise.core.suite.DatiPersonaliContract.regole(context) }
         val list = mutableListOf<Found>()
         for (i in state.pages.indices) {
             val text = model.session.text(i) ?: continue
-            Sensitive.find(text.text).forEach { hit -> list += Found(i, hit, text.boxesForRange(hit.start, hit.end)) }
+            eu.eurise.core.suite.Sensibili.cerca(text.text, regole).forEach { hit -> list += Found(i, hit, text.boxesForRange(hit.start, hit.end)) }
         }
-        found = list
+        found = list.filter { it.boxes.isNotEmpty() }
     }
     LaunchedEffect(options) {
         busy = true
@@ -146,17 +150,18 @@ fun PdfShareScreen(model: PdfModel, onClose: () -> Unit) {
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0xFFF2E6CC)).padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    val fiscal = list.count { it.hit.kind == SensitiveHit.Kind.FiscalCode }
-                    val iban = list.count { it.hit.kind == SensitiveHit.Kind.Iban }
+                    val pages = list.map { it.page }.distinct().size
+                    val kinds = list.groupBy { it.hit.tipo }.entries.joinToString(", ") { (t, l) -> tipoLabel(t).lowercase() + " (" + l.size + ")" }
                     Text(stringResource(R.string.pdf_redact_title), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF4A3A18))
-                    Text(stringResource(R.string.pdf_redact_found, fiscal, iban), fontSize = 12.5.sp, color = Color(0xFF4A3A18))
+                    Text(pluralStringResource(R.plurals.pdf_redact_found_n, list.size, list.size, pages, kinds), fontSize = 12.5.sp, color = Color(0xFF4A3A18))
                     if (choose) {
                         list.forEachIndexed { i, f ->
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable {
                                 options = options.copy(redact = if (i in options.redact) options.redact - i else options.redact + i)
                             }) {
                                 Checkbox(checked = i in options.redact, onCheckedChange = null)
-                                Text(stringResource(R.string.pdf_redact_item, f.hit.text, f.page + 1), fontSize = 13.sp, color = Color(0xFF4A3A18))
+                                Text(stringResource(R.string.pdf_redact_item_kind, tipoLabel(f.hit.tipo), f.hit.testo.replace('\n', ' '), f.page + 1) +
+                                    if (f.hit.tuo) " · " + stringResource(eu.eurise.core.designsystem.R.string.ds_dt_yours) else "", fontSize = 13.sp, color = Color(0xFF4A3A18))
                             }
                         }
                     }
@@ -300,3 +305,20 @@ private fun Choice(text: String, on: Boolean, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) { Text(text, fontSize = 12.5.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold) }
 }
+
+/** Il nome del tipo di dato, come nella schermata «Dati personali trovati» della suite. */
+@Composable
+private fun tipoLabel(t: eu.eurise.core.suite.Sensibili.Tipo): String = stringResource(
+    when (t) {
+        eu.eurise.core.suite.Sensibili.Tipo.Nome -> eu.eurise.core.designsystem.R.string.ds_dt_name
+        eu.eurise.core.suite.Sensibili.Tipo.Nascita -> eu.eurise.core.designsystem.R.string.ds_dt_birth
+        eu.eurise.core.suite.Sensibili.Tipo.CodiceFiscale -> eu.eurise.core.designsystem.R.string.ds_dt_fiscal
+        eu.eurise.core.suite.Sensibili.Tipo.PartitaIva -> eu.eurise.core.designsystem.R.string.ds_dt_vat
+        eu.eurise.core.suite.Sensibili.Tipo.Iban -> eu.eurise.core.designsystem.R.string.ds_dt_iban
+        eu.eurise.core.suite.Sensibili.Tipo.Carta -> eu.eurise.core.designsystem.R.string.ds_dt_card
+        eu.eurise.core.suite.Sensibili.Tipo.Telefono -> eu.eurise.core.designsystem.R.string.ds_dt_phone
+        eu.eurise.core.suite.Sensibili.Tipo.Email -> eu.eurise.core.designsystem.R.string.ds_dt_email
+        eu.eurise.core.suite.Sensibili.Tipo.Indirizzo -> eu.eurise.core.designsystem.R.string.ds_dt_address
+        eu.eurise.core.suite.Sensibili.Tipo.Parola -> eu.eurise.core.designsystem.R.string.ds_dt_word
+    },
+)

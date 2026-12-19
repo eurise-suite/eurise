@@ -9,6 +9,9 @@
     <queries>
         <package android:name="eu.eurise.office" />
         <package android:name="eu.eurise.office.debug" />
+        <!-- kDrive e Proton Drive: solo per dire nel foglio «Aggiungi un posto» se l'app c'è (17 dicembre 2026). -->
+        <package android:name="com.infomaniak.drive" />
+        <package android:name="me.proton.android.drive" />
     </queries>
     <application android:requestLegacyExternalStorage="true">
         <!-- «Apri con» per i PDF: il lettore della suite (15 novembre). -->

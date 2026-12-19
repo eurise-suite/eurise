@@ -229,4 +229,22 @@
     <string name="drive_share_kind_user">nel suo cloud</string>
     <string name="drive_share_remove">Non condividere più con %1$s</string>
     <string name="drive_share_privacy">Si condivide dal tuo %1$s; Eurise non vede nulla. Togli una persona e non vede più niente.</string>
+    <!-- Aggiungi un posto e file da altre app (tavole del 17 dicembre 2026) -->
+    <string name="drive_add_place">+ Aggiungi un posto</string>
+    <string name="drive_add_place_title">Aggiungi un posto</string>
+    <string name="drive_add_place_sub">Account e app che hai sul telefono</string>
+    <string name="drive_add_murena">Murena</string>
+    <string name="drive_add_murena_d">Il tuo account /e/OS · cartelle, foto, documenti</string>
+    <string name="drive_add_kdrive">kDrive</string>
+    <string name="drive_add_kdrive_d">Scegli una cartella dall\'app kDrive · si sfoglia e si salva</string>
+    <string name="drive_add_kdrive_missing">Installa l\'app kDrive, poi scegli una cartella; oppure collegalo come server</string>
+    <string name="drive_add_proton">Proton Drive</string>
+    <string name="drive_add_proton_d">Solo file uno alla volta: la sua app non si lascia sfogliare come cartella</string>
+    <string name="drive_add_proton_missing">Installa l\'app Proton Drive; i suoi file si aprono uno alla volta</string>
+    <string name="drive_add_server">Server tuo</string>
+    <string name="drive_add_server_d">WebDAV o Nextcloud</string>
+    <string name="drive_add_other">Cartella di un\'altra app</string>
+    <string name="drive_add_other_d">Dal selettore di Android: compaiono le app che lo permettono</string>
+    <string name="drive_other_opened">Aperti da %1$s</string>
+    <string name="drive_other_more">Apri altri file</string>
 </resources>

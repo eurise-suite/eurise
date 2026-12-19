@@ -39,6 +39,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -113,6 +118,7 @@ internal fun SpaceCard(space: Space?, modifier: Modifier = Modifier) {
  * Il cassetto dei posti (tavola DriveCassetto): Scanner, recenti e tipi di file, il telefono e ogni cloud con lo spazio
  * usato su totale e le tacchette, le cartelle di altre app e quelle cifrate, «Collega un cloud».
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 internal fun PlacesDrawer(
     open: Boolean,
@@ -130,6 +136,12 @@ internal fun PlacesDrawer(
 ) {
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
+    var adding by remember { mutableStateOf(false) }
+    var altriTick by remember { mutableIntStateOf(0) }
+    val altri = remember(altriTick, refresh, open) { AltreApp.elenco(context) }
+    val pickOther = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) { AltreApp.aggiungi(context, uris); altriTick++ }
+    }
     BackHandler(enabled = open, onBack = onClose)
     AnimatedVisibility(open, enter = fadeIn(), exit = fadeOut()) {
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f)).clickable(onClick = onClose))
@@ -174,8 +186,85 @@ internal fun PlacesDrawer(
             data.vaultPlaces.forEach { p ->
                 DrawerRow(EuriseIcons.lock(), scheme.tertiary, stringResource(R.string.drive_vault_pill, p.label)) { onClose(); onVault(p) }
             }
-            DrawerRow(EuriseIcons.plus(), scheme.primary, stringResource(R.string.drive_connect_cloud)) { onClose(); onCloud() }
-            DrawerRow(EuriseIcons.folder(), scheme.primary, stringResource(R.string.drive_tree_add)) { onClose(); onAddTree() }
+            // File aperti da app che non si lasciano sfogliare (Proton Drive): sotto il nome dell'app, tocco = apri,
+            // pressione lunga = togli dall'elenco (tavola 7 del 17 dicembre 2026).
+            if (altri.isNotEmpty()) {
+                Divider()
+                altri.groupBy { it.app }.forEach { (app, files) ->
+                    Text(stringResource(R.string.drive_other_opened, app), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                    files.forEach { f ->
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 46.dp).clip(RoundedCornerShape(16.dp))
+                                .combinedClickable(onLongClick = { AltreApp.togli(context, f); altriTick++ }) { runCatching { AltreApp.apri(context, f) } }
+                                .padding(horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            Icon(EuriseIcons.document(), null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+                            Text(f.nome, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+                DrawerRow(EuriseIcons.plus(), scheme.primary, stringResource(R.string.drive_other_more)) { runCatching { pickOther.launch(arrayOf("*/*")) } }
+            }
+            Divider()
+            DrawerRow(EuriseIcons.plus(), scheme.primary, stringResource(R.string.drive_add_place)) { adding = true }
+        }
+    }
+    if (adding) AddPlaceSheet(
+        onClose = { adding = false },
+        onCloud = { adding = false; onClose(); onCloud() },
+        onTree = { adding = false; onClose(); onAddTree() },
+        onFiles = { adding = false; runCatching { pickOther.launch(arrayOf("*/*")) } },
+    )
+}
+
+/**
+ * «Aggiungi un posto» (tavola 6 del 17 dicembre 2026): Murena e i server propri si collegano come account; kDrive si
+ * sceglie come cartella dalla sua app; Proton Drive non si lascia sfogliare, quindi si aprono i suoi file uno alla volta.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun AddPlaceSheet(onClose: () -> Unit, onCloud: () -> Unit, onTree: () -> Unit, onFiles: () -> Unit) {
+    val context = LocalContext.current
+    val scheme = MaterialTheme.colorScheme
+    val kdrive = remember { AltreApp.installata(context, AltreApp.KDRIVE) }
+    val proton = remember { AltreApp.installata(context, AltreApp.PROTON) }
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onClose) {
+        Column(Modifier.navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.padding(horizontal = 4.dp)) {
+                Text(stringResource(R.string.drive_add_place_title), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.drive_add_place_sub), fontSize = 13.sp, color = scheme.onSurfaceVariant)
+            }
+            Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(20.dp), 3.dp)) {
+                AddRow("e", stringResource(R.string.drive_add_murena), stringResource(R.string.drive_add_murena_d), placePrivacy(CloudKind.Murena).first, onCloud)
+                AddRow(
+                    "k", stringResource(R.string.drive_add_kdrive),
+                    stringResource(if (kdrive) R.string.drive_add_kdrive_d else R.string.drive_add_kdrive_missing), 8, onTree,
+                )
+                AddRow(
+                    "P", stringResource(R.string.drive_add_proton),
+                    stringResource(if (proton) R.string.drive_add_proton_d else R.string.drive_add_proton_missing), 9, onFiles,
+                )
+            }
+            Column(Modifier.fillMaxWidth().satin(RoundedCornerShape(20.dp), 3.dp)) {
+                AddRow("W", stringResource(R.string.drive_add_server), stringResource(R.string.drive_add_server_d), 9, onCloud)
+                AddRow("+", stringResource(R.string.drive_add_other), stringResource(R.string.drive_add_other_d), null, onTree)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AddRow(letter: String, title: String, detail: String, privacy: Int?, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Letter(letter)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(detail, fontSize = 12.5.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            privacy?.let { PrivacyMeter(it, null, Modifier.padding(top = 2.dp)) }
         }
     }
 }

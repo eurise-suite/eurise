@@ -890,6 +890,7 @@ attesa "$r" leggi CHIUSA "la curiosa non si collega al servizio di Leggi (lettur
 attesa "$r" tastiera CHIUSA "la curiosa non comanda il ripristino della Tastiera"
 attesa "$r" aspetto CHIUSA "la curiosa non legge le impostazioni della suite"
 attesa "$r" accento CHIUSA "la curiosa non cambia l'accento della suite"
+attesa "$r" datipersonali CHIUSA "la curiosa non legge i dati personali da coprire (nomi, codici, regole)"
 attesa "$r" giornata CHIUSA "la curiosa non legge impegni e cose da fare (Postazione)"
 attesa "$r" rimanda CHIUSA "la curiosa non sposta le cose da fare (Chiudi la giornata)"
 attesa "$r" orari CHIUSA "la curiosa non dà orari alle cose da fare (Mettile lì)"

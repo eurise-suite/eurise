@@ -2,7 +2,11 @@
 
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
-### Per ripartire (aggiornato il 16 dicembre 2026)
+### Per ripartire (aggiornato il 19 dicembre 2026)
+- **Togli dati personali (foto in Galleria e Chat, PDF in Office) e File con kDrive e Proton Drive**: su `prova-design`,
+  in compilazione (sezione in fondo). Porta nuova `<hub>.datipersonali` nella prova delle porte.
+- **Tavole in attesa** (https://claude.ai/artifact/QzkpPwNh3PZW5rbKwGTiV5): accento sfumato chiaro → attuale → scuro
+  (consigliata la Media), colori delle date della Postazione che si regolano sul cielo, Chat in stile Telegram.
 - **Condividere così com'è e contatti su Murena (16 dicembre)**: giro **1406** con Mappe **154** in `apk-prova-design`,
   prova d'avvio verde (sezione in fondo).
   Galleria, Fotocamera e PDF di Office condividono di base il file com'è; togliere i dati e ridurre il peso si accendono.
@@ -1841,3 +1845,52 @@ né telemetria trovata.
   app (radice con `FLAG_SUPPORTS_IS_CHILD` e `isChildDocument`).
 - Sicurezza: nessun permesso, porta o firma cambiati; si installa sopra. Privacy: di base la posizione dello scatto ora
   esce con la foto; la scelta è a un tocco nello stesso foglio e la riga sotto il pulsante lo dice.
+
+### Togli dati personali e File con kDrive e Proton Drive (19 dicembre 2026, ramo `prova-design`)
+- Il proprietario ha approvato le tavole (https://claude.ai/artifact/8i3Nb6LULwgM4CKaAYAUjx). Riconoscitore comune
+  **`core/suite/Sensibili.kt`**, con i test in `SensibiliTest`, provati anche in locale: tutti passano. Trova:
+  - i dati della persona, cioè nome e cognome (nei due ordini e anche da soli), nascita, indirizzo e codici;
+  - codice fiscale e partita IVA, con il carattere di controllo;
+  - IBAN (modulo 97) e carte (Luhn);
+  - telefoni ed email;
+  - date vicino a «nato», «nata» o «nascita»;
+  - indirizzi («via», «piazza»… con il numero);
+  - nomi della rubrica e parole tue.
+
+  Nessun falso allarme su importi, CAP, orari, date normali, sigle o numeri di sole cifre uguali.
+- **Regole in un posto solo**: centro privacy dell'app Eurise › «Dati personali» (`feature/privacy/DatiPersonali.kt`).
+  - «I tuoi dati» si prendono da «I miei dati» di Password, solo dopo il tocco della persona (`ACTION_PICK_MY_DATA`
+    come Office), e si salvano **cifrati** (AES-GCM, chiave nell'area protetta del telefono, `SecureKeys`).
+  - Le altre scelte sono preferenze: codici, conti, contatti, rubrica spenta di base, parole tue.
+- **Porta nuova**: `DatiPersonaliProvider` (`<hub>.datipersonali`, metodo `regole`), esportata con il permesso della suite e
+  controllo `SuiteAccess.callerAllowed` dentro `call`. Non si scrive nulla da fuori. La rubrica si legge con l'identità
+  dell'app Eurise, solo se accesa: nomi di almeno due parole, al massimo 3000. Aggiunta alla prova delle porte: la curiosa
+  bussa a `datipersonali` e deve trovarla **CHIUSA**. Senza l'app Eurise le app usano le regole di base
+  (`DatiPersonaliContract.regole`).
+- **Foto** (`core/suite/CopriDati.kt`):
+  - Prima si fa una copia dritta, perché Leggi legge i pixel senza guardare l'orientamento.
+  - Poi la legge il **servizio di Leggi** già esistente (`READ_TEXT`, solo firma della suite). Il permesso di lettura
+    temporaneo va solo a Leggi e si toglie subito.
+  - I dati trovati tornano con i riquadri delle parole.
+  - Infine si copre: un rettangolo nero pieno ridisegnato nei pixel, con un piccolo margine. La copia coperta non ha più
+    EXIF. L'originale non si tocca.
+  - Senza Leggi la scelta non compare.
+- **Schermata «Dati personali trovati»** in `core/designsystem` (`DatiTrovati.kt`): anteprima con i riquadri, elenco con
+  le spunte (tutto spuntato, si toglie quello da lasciare), «Foto seguente», «Copri N dati e condividi».
+- **Galleria**: terza scelta nel foglio Condividi (cartella cache `copri/` aggiunta al FileProvider). **Chat**: terza
+  scelta nel foglio della foto. **Office, PDF**: «Prima di condividere» usa `Sensibili` con le stesse regole e mostra il
+  tipo di dato; l'oscuramento resta quello di Office, che ridisegna la pagina, quindi il testo sparisce dal file.
+- **Non ancora**:
+  - «Copri a mano» sulla foto;
+  - un PDF mandato dalla Chat o condiviso dalla Galleria (passerà da Office, con una porta da provare);
+  - Word ed Excel;
+  - la Fotocamera.
+- **File** (tavole 6 e 7):
+  - Nel cassetto c'è un solo «+ Aggiungi un posto» con: Murena e il server tuo (collegamento come prima), kDrive come
+    cartella dalla sua app, Proton Drive con i file aperti uno alla volta, cartella di un'altra app.
+  - I file di Proton (o di altre app che non si lasciano sfogliare) restano elencati nel cassetto sotto «Aperti da …»
+    (`feature/drive/AltreApp.kt`): permesso di lettura persistente, solo `content://` di altre app (`isForeignUri`),
+    nessuna copia. Tocco = apri, pressione lunga = togli.
+  - `<queries>` per sapere se kDrive o Proton sono installate.
+- Sicurezza: una sola porta nuova, chiusa alle app estranee e provata sull'emulatore; nessun permesso Android nuovo;
+  nessuna libreria; firma invariata, si installa sopra.

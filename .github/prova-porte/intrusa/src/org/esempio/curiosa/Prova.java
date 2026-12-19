@@ -107,6 +107,8 @@ public class Prova extends Activity {
             call("aspetto", "content://eu.eurise.hub" + suffix + ".appearance", "hand", null);
             // 29 novembre 2026: l'accento della suite si sceglie anche dalla Postazione (solo suite).
             call("accento", "content://eu.eurise.hub" + suffix + ".appearance", "setAccent", "extra:Viola");
+            // 19 dicembre 2026: le regole di «Togli dati personali», con i dati della persona (solo suite).
+            call("datipersonali", "content://eu.eurise.hub" + suffix + ".datipersonali", "regole", null);
             call("giornata", "content://eu.eurise.hub" + suffix + ".postazione", "today", null);
             call("rimanda", "content://eu.eurise.hub" + suffix + ".postazione", "postpone", null);
             call("orari", "content://eu.eurise.hub" + suffix + ".postazione", "schedule", null);

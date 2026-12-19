@@ -199,12 +199,17 @@ private fun resumeTick(): Int {
 @Composable
 fun PrivacyRoute(onBack: () -> Unit) {
     var showLog by remember { mutableStateOf(false) }
-    BackHandler { if (showLog) showLog = false else onBack() }
-    if (showLog) LogScreen { showLog = false } else Overview(onBack) { showLog = true }
+    var showDati by remember { mutableStateOf(false) }
+    BackHandler { if (showLog) showLog = false else if (showDati) showDati = false else onBack() }
+    when {
+        showLog -> LogScreen { showLog = false }
+        showDati -> DatiPersonaliScreen { showDati = false }
+        else -> Overview(onBack, onLog = { showLog = true }, onDati = { showDati = true })
+    }
 }
 
 @Composable
-private fun Overview(onBack: () -> Unit, onLog: () -> Unit) {
+private fun Overview(onBack: () -> Unit, onLog: () -> Unit, onDati: () -> Unit) {
     val context = LocalContext.current
     val cloud = remember { CloudSync.get(context.applicationContext) }
     val settings by cloud.settings.collectAsStateWithLifecycle()
@@ -246,6 +251,12 @@ private fun Overview(onBack: () -> Unit, onLog: () -> Unit) {
                     val sync = notesPlace?.let { stringResource(R.string.pv_head_sync, it) }.orEmpty()
                     if (loaded) Text(sync + pluralStringResource(R.plurals.pv_head_services, on, on), fontSize = 13.sp, lineHeight = 18.sp, color = MaterialTheme.colorScheme.onSecondaryContainer)
                 }
+            }
+        }
+        item(key = "dati") {
+            // «Togli dati personali» (19 dicembre 2026): cosa cercano Galleria, Chat e Office prima di condividere.
+            Card {
+                TwoLines(stringResource(R.string.dp_title), stringResource(R.string.dp_entry), Modifier.fillMaxWidth().clickable(onClick = onDati))
             }
         }
         item(key = "network") {

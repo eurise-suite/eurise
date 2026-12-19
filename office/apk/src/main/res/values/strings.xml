@@ -122,10 +122,13 @@
     <string name="pdf_read_only_hint">Questo PDF è in sola lettura: le modifiche restano qui finché non ne salvi una copia (Altro › Salva in…).</string>
     <string name="pdf_redact_all">Oscura tutti e %1$d</string>
     <string name="pdf_redact_choose">Scegli io</string>
-    <string name="pdf_redact_found">Trovati nel testo: codice fiscale (%1$d), IBAN (%2$d). Oscurati, spariscono davvero dal file: non sono solo coperti.</string>
-    <string name="pdf_redact_item">%1$s · pagina %2$d</string>
+    <plurals name="pdf_redact_found_n">
+        <item quantity="one">%1$d dato personale in %2$d pagine: %3$s. Oscurato, sparisce davvero dal file: non è solo coperto.</item>
+        <item quantity="other">%1$d dati personali in %2$d pagine: %3$s. Oscurati, spariscono davvero dal file: non sono solo coperti.</item>
+    </plurals>
+    <string name="pdf_redact_item_kind">%1$s: %2$s · pagina %3$d</string>
     <string name="pdf_redact_none">Non oscurare</string>
-    <string name="pdf_redact_title">Oscura prima di inviare?</string>
+    <string name="pdf_redact_title">Togli dati personali?</string>
     <string name="pdf_rotate">Ruota</string>
     <string name="pdf_save">Salva</string>
     <string name="pdf_save_failed">Non salvato: l\'originale non si può scrivere</string>

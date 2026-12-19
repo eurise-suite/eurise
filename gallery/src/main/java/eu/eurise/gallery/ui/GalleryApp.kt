@@ -267,12 +267,30 @@ private fun GalleryApp(media: List<MediaItem>?, vm: GalleryViewModel, ops: Syste
         }
     }
 
-    fun send(items: List<MediaItem>, clean: Boolean, lighter: Boolean) {
+    fun send(items: List<MediaItem>, clean: Boolean, lighter: Boolean, ready: Map<Int, java.io.File> = emptyMap()) {
         if (clean || lighter || items.any { it.cloudOnly }) Toast.makeText(context, preparing, Toast.LENGTH_SHORT).show()
         scope.launch {
-            runCatching { withContext(Dispatchers.IO) { shareItems(context, items, clean, lighter) } }
+            runCatching { withContext(Dispatchers.IO) { shareItems(context, items, clean, lighter, ready) } }
                 .onSuccess { context.startActivity(it) }
                 .onFailure { Toast.makeText(context, if (clean) failed else sendFailed, Toast.LENGTH_LONG).show() }
+        }
+    }
+
+    // «Togli dati personali» (19 dicembre 2026): Leggi legge le foto, poi la schermata «Dati personali trovati».
+    var review by remember { mutableStateOf<PersonalReview?>(null) }
+    val reading = stringResource(eu.eurise.core.designsystem.R.string.ds_dt_reading)
+    val noLanguage = stringResource(eu.eurise.core.designsystem.R.string.ds_dt_no_language)
+    val readFailed = stringResource(eu.eurise.core.designsystem.R.string.ds_dt_failed)
+    fun sendPersonal(items: List<MediaItem>, clean: Boolean, lighter: Boolean) {
+        Toast.makeText(context, reading, Toast.LENGTH_SHORT).show()
+        scope.launch {
+            val r = runCatching { withContext(Dispatchers.IO) { preparePersonal(context, items) } }.getOrNull()
+            when (val p = r?.second) {
+                is eu.eurise.core.suite.CopriDati.Preparate.Pronte -> review = PersonalReview(items, r!!.first, p.foto, clean, lighter)
+                is eu.eurise.core.suite.CopriDati.Preparate.Problema ->
+                    Toast.makeText(context, if (p.lettura == eu.eurise.core.suite.CopriDati.Lettura.SenzaLingua) noLanguage else readFailed, Toast.LENGTH_LONG).show()
+                null -> Toast.makeText(context, readFailed, Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -414,9 +432,24 @@ private fun GalleryApp(media: List<MediaItem>?, vm: GalleryViewModel, ops: Syste
     shareFor?.let { list ->
         ShareSheet(
             onClose = { shareFor = null },
-            onShare = { clean, lighter -> shareFor = null; send(list, clean, lighter) },
+            onShare = { clean, lighter, personal -> shareFor = null; if (personal) sendPersonal(list, clean, lighter) else send(list, clean, lighter) },
             onSaveIn = list.singleOrNull()?.let { item -> { shareFor = null; saveIn(item) } },
         )
+    }
+    review?.let { r ->
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { review = null },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+        ) {
+            eu.eurise.core.designsystem.component.DatiTrovati(r.photos, onIndietro = { review = null }) { chosen ->
+                review = null
+                scope.launch {
+                    val covered = runCatching { withContext(Dispatchers.IO) { eu.eurise.core.suite.CopriDati.applica(r.photos, chosen) } }.getOrNull()
+                    if (covered == null) Toast.makeText(context, readFailed, Toast.LENGTH_LONG).show()
+                    else send(r.items, r.clean, r.lighter, r.indices.zip(covered).toMap())
+                }
+            }
+        }
     }
     deleteFor?.let { list ->
         DeleteSheet(
@@ -704,3 +737,12 @@ private fun duration(ms: Long): String {
 
 /** Le estensioni che la Galleria apre da Eurise File. */
 private val MediaExtensions = listOf("jpg", "jpeg", "png", "webp", "heic", "heif", "gif", "avif", "dng", "mp4", "mkv", "webm", "3gp", "mov")
+
+/** Le foto in revisione per «Togli dati personali»: [indices] dice dove sta ciascuna in [items]. */
+private class PersonalReview(
+    val items: List<MediaItem>,
+    val indices: List<Int>,
+    val photos: List<eu.eurise.core.suite.CopriDati.DaCoprire>,
+    val clean: Boolean,
+    val lighter: Boolean,
+)

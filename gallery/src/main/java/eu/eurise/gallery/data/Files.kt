@@ -81,10 +81,15 @@ suspend fun cloudFile(context: Context, item: MediaItem): File? {
  * Il foglio Condividi: di base i file così come sono (decisione del proprietario, 16 dicembre 2026). [clean] toglie
  * posizione e dati del telefono, [lighter] riduce il peso delle foto; tutte e due lavorano su copie in cache.
  */
-suspend fun shareItems(context: Context, items: List<MediaItem>, clean: Boolean, lighter: Boolean = false): Intent {
+suspend fun shareItems(context: Context, items: List<MediaItem>, clean: Boolean, lighter: Boolean = false, ready: Map<Int, File> = emptyMap()): Intent {
     val dir = File(context.cacheDir, "share").apply { deleteRecursively(); mkdirs() }
     val uris = ArrayList<Uri>()
     for ((i, item) in items.withIndex()) {
+        // Una foto già coperta («Togli dati personali»): è una copia senza EXIF, si alleggerisce se serve e parte.
+        ready[i]?.let { f ->
+            uris += context.fileUri(if (lighter) eu.eurise.core.suite.LightMedia.image(f, keepAll = false) else f)
+            continue
+        }
         val needsCopy = clean || item.cloudOnly || (lighter && !item.isVideo)
         if (!needsCopy) { uris += Uri.parse(item.uri); continue }
         val name = item.name.ifEmpty { "$i" }
@@ -107,6 +112,25 @@ suspend fun shareItems(context: Context, items: List<MediaItem>, clean: Boolean,
     return Intent.createChooser(send, null)
 }
 
+
+/**
+ * «Togli dati personali» (19 dicembre 2026): le foto da far leggere a Leggi, copiate in cache (le originali non si
+ * toccano), e la ricerca con le regole del centro privacy. I video restano fuori: partono come scelto per gli altri file.
+ * Restituisce l'indice di ogni foto in [items] e il risultato di [eu.eurise.core.suite.CopriDati.prepara].
+ */
+suspend fun preparePersonal(context: Context, items: List<MediaItem>): Pair<List<Int>, eu.eurise.core.suite.CopriDati.Preparate> {
+    val dir = File(context.cacheDir, "copri").apply { deleteRecursively(); mkdirs() }
+    val indici = items.indices.filter { !items[it].isVideo }
+    val files = indici.map { i ->
+        val item = items[i]
+        val raw = File(dir, "$i-" + item.name.ifEmpty { "foto.jpg" })
+        if (item.cloudOnly) (cloudFile(context, item) ?: throw IOException("cloud")).copyTo(raw, overwrite = true)
+        else context.contentResolver.openInputStream(Uri.parse(item.uri))?.use { input -> raw.outputStream().use { input.copyTo(it) } } ?: throw IOException("foto")
+        raw
+    }
+    val regole = eu.eurise.core.suite.DatiPersonaliContract.regole(context)
+    return indici to eu.eurise.core.suite.CopriDati.prepara(context, files, { context.fileUri(it) }, regole)
+}
 
 /** Disegna scritte e tratti su una tela di [w] per [h]: la stessa funzione serve l'anteprima e il salvataggio. */
 fun drawMarks(canvas: Canvas, w: Float, h: Float, texts: List<TextMark>, strokes: List<InkStroke>) {

@@ -360,6 +360,12 @@
             android:exported="true"
             android:permission="${suitePermission}" />
         <!-- Aspetto della suite per le altre app (accento della Scrivania per le icone di Eurise Office). -->
+        <!-- Regole di «Togli dati personali» (19 dicembre 2026), con i dati della persona: solo app con la stessa firma. -->
+        <provider
+            android:name=".DatiPersonaliProvider"
+            android:authorities="${applicationId}.datipersonali"
+            android:exported="true"
+            android:permission="${suitePermission}" />
         <provider
             android:name=".AppearanceProvider"
             android:authorities="${applicationId}.appearance"

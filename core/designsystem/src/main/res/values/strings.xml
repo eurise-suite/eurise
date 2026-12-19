@@ -120,4 +120,33 @@
     <string name="ds_s_spam_list">Numeri molesti (elenco Eurise · GitHub, Stati Uniti)</string>
     <string name="ds_s_spam_list_d">per Eurise Telefono, una volta a settimana e solo col Wi-Fi: la richiesta del file con l\'elenco Eurise dei numeri molesti, uguale per tutti, dalle pubblicazioni del progetto su GitHub. Non esce nessun numero né la tua rubrica: le chiamate si confrontano sul telefono. GitHub vede l\'indirizzo da cui scarichi, come ogni sito</string>
     <string name="ds_s_transit_d">per Eurise Mappe, solo quando tocchi «Mezzi» o cerchi un viaggio lontano: partenza e arrivo arrotondati a circa 200 m e l\'ora; nessun identificativo. Orari da dati aperti delle aziende di trasporto</string>
+    <!-- Togli dati personali (tavole del 19 dicembre 2026) -->
+    <string name="ds_dt_title">Dati personali trovati</string>
+    <string name="ds_dt_back">Indietro</string>
+    <string name="ds_dt_photo_of">Foto %1$d di %2$d</string>
+    <string name="ds_dt_photo_one">Togli la spunta a quello che vuoi lasciare</string>
+    <string name="ds_dt_none">Non ho trovato dati personali in questa foto.</string>
+    <string name="ds_dt_yours">dai tuoi dati</string>
+    <string name="ds_dt_next">Foto seguente</string>
+    <string name="ds_dt_share_plain">Condividi senza coprire</string>
+    <string name="ds_dt_local">Letto sul telefono da Leggi, senza rete · nulla esce</string>
+    <plurals name="ds_dt_cover">
+        <item quantity="one">Copri %1$d dato e condividi</item>
+        <item quantity="other">Copri %1$d dati e condividi</item>
+    </plurals>
+    <string name="ds_dt_name">Nome e cognome</string>
+    <string name="ds_dt_birth">Data di nascita</string>
+    <string name="ds_dt_fiscal">Codice fiscale</string>
+    <string name="ds_dt_vat">Partita IVA</string>
+    <string name="ds_dt_iban">IBAN</string>
+    <string name="ds_dt_card">Carta</string>
+    <string name="ds_dt_phone">Telefono</string>
+    <string name="ds_dt_email">Email</string>
+    <string name="ds_dt_address">Indirizzo</string>
+    <string name="ds_dt_word">Parola tua</string>
+    <string name="ds_dt_toggle">Togli dati personali</string>
+    <string name="ds_dt_toggle_hint">Cerca nomi, data di nascita, codice fiscale, IBAN, indirizzo e telefono; prima di mandare ti mostro cosa ho trovato</string>
+    <string name="ds_dt_reading">Leggo le foto sul telefono…</string>
+    <string name="ds_dt_no_language">Per leggere le foto, apri Leggi e scarica l\'italiano</string>
+    <string name="ds_dt_failed">Non sono riuscito a leggere le foto: non ho condiviso nulla</string>
 </resources>
