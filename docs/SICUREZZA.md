@@ -1894,3 +1894,11 @@ né telemetria trovata.
   - `<queries>` per sapere se kDrive o Proton sono installate.
 - Sicurezza: una sola porta nuova, chiusa alle app estranee e provata sull'emulatore; nessun permesso Android nuovo;
   nessuna libreria; firma invariata, si installa sopra.
+- **Prima prova delle porte su `prova-design`** (giro 1412, mai fatta prima sul ramo del design). `datipersonali` è CHIUSA
+  per la curiosa (SecurityException) e APERTA per l'amica con la stessa chiave. Sei «NO» venivano dalla prova, non dalle app:
+  - il foglio di benvenuto ora si chiama «Benvenuto in Eurise» e la prova cercava «BENVENUTO»: non lo chiudeva e copriva
+    le icone di Scanner e Calendario;
+  - la Galleria ha il foglio Condividi nuovo del 16 dicembre (la prova toccava «Originali» e «Senza la posizione»);
+  - la riga «Dati personali» sposta l'elenco di Alfred nel centro privacy.
+
+  Prova aggiornata. In Galleria e Chat ora tutta la riga accende e spegne, non solo l'interruttore.

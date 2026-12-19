@@ -208,7 +208,7 @@ prova_galleria() { # fase: prima | dopo
   adb shell input keyevent KEYCODE_HOME
 }
 
-# Galleria, 6 dicembre 2026: «Condividi › Senza la posizione» deve togliere anche i dati che riconoscono il telefono o
+# Galleria, 6 dicembre 2026 (foglio nuovo del 16 dicembre: «Togli posizione e dati» acceso, poi «Condividi la copia»): deve togliere anche i dati che riconoscono il telefono o
 # la persona (numero di serie, proprietario, identificativo unico), come la Fotocamera (CleanMedia). Prima toglieva solo
 # GPS e XMP. La foto si fa qui con Pillow; la riceve la curiosa, che scrive nel log cosa contiene ancora.
 FOTO=prova-pulizia.jpg
@@ -251,12 +251,12 @@ prova_email_foto() { # fase: prima | dopo
   echo "  $fase, foto nel telefono: ${id:-non trovata}"
   # Come una vera «Condividi»: il permesso di lettura sulla foto. Dalla shell vale solo per l'indirizzo dei dati (le app lo
   # danno con ClipData), quindi lo stesso indirizzo va anche in -d; senza, Email non ne legge nemmeno il nome.
-  # Dalla Galleria, come una persona: la foto aperta, Condividi › Originali, Email. (Dalla shell il permesso di lettura
-  # sulla foto non passa, ed Email non ne leggeva nemmeno il nome.)
+  # Dalla Galleria, come una persona: la foto aperta, Condividi › «Condividi così come sono» (16 dicembre 2026: prima
+  # «Originali»), Email. (Dalla shell il permesso di lettura sulla foto non passa, ed Email non ne leggeva nemmeno il nome.)
   adb shell monkey -p $GAL -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 6
   tocca 'content-desc="prova-email.jpg' || { sleep 4; tocca 'content-desc="prova-email.jpg'; }; sleep 4
   tocca 'text="Condividi"' || tocca 'content-desc="Condividi"'; sleep 3
-  tocca 'text="Originali"'; sleep 4
+  tocca 'text="Condividi così come sono"' || tocca 'text="Originali"'; sleep 4
   local dim w h; dim=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); w=${dim%x*}; h=${dim#*x}
   for _ in 1 2 3 4; do
     tocca 'text="Email"' && break
@@ -310,7 +310,8 @@ prova_galleria_pulita() { # fase: prima | dopo
   echo "  $fase, foto aperta: $(vista | cut -c1-250)"
   tocca 'text="Condividi"' || tocca 'content-desc="Condividi"'; sleep 3
   echo "  $fase, dopo Condividi: $(vista | cut -c1-250)"
-  tocca 'text="Senza la posizione"'; sleep 5
+  # Foglio del 16 dicembre: di base parte com'è, quindi si accende «Togli posizione e dati» e si manda la copia.
+  if tocca 'text="Togli posizione e dati"'; then sleep 1; tocca 'text="Condividi la copia"'; else tocca 'text="Senza la posizione"'; fi; sleep 5
   echo "  $fase, scelta dell'app: $(vista | cut -c1-250)"
   adb logcat -c
   # «Curiosa» può stare più in basso nella scelta dell'app (Android 14): si scorre finché si vede.
@@ -384,14 +385,17 @@ prova_alfred_privacy() { # fase: prima | dopo
 XML
   adb shell "$RUN_AS $HUB sh -c 'mkdir -p shared_prefs && cat > shared_prefs/eurise_alfred_memory.xml'" < memoria.xml
   adb shell am start -W -n $HUB/eu.eurise.hub.MainActivity --es eu.eurise.extra.SECTION privacy -f 0x34000000 >/dev/null 2>&1; sleep 6
-  vista | grep -q "BENVENUTO" && { adb shell input keyevent KEYCODE_BACK; sleep 2; adb shell am start -W -n $HUB/eu.eurise.hub.MainActivity --es eu.eurise.extra.SECTION privacy -f 0x34000000 >/dev/null 2>&1; sleep 5; }
+  vista | grep -qi "benvenuto" && { adb shell input keyevent KEYCODE_BACK; sleep 2; adb shell am start -W -n $HUB/eu.eurise.hub.MainActivity --es eu.eurise.extra.SECTION privacy -f 0x34000000 >/dev/null 2>&1; sleep 5; }
   if ! cerca_scorrendo "Ciò che Alfred ricorda"; then
     foto "$fase-alfred-privacy-1"
     echo "  $fase, centro privacy: $(vista | cut -c1-300)"
     esito_r ko "il centro privacy mostra ciò che Alfred ricorda"
     adb shell input keyevent KEYCODE_HOME; return
   fi
-  v=$(vista); foto "$fase-alfred-privacy-1"
+  v=$(vista)
+  # 19 dicembre 2026: la riga «Dati personali» sopra sposta l'elenco; se il numero non si vede ancora, un po' più giù.
+  echo "$v" | grep -q "2 voci" || { read -r w h <<< "$(adb shell wm size | tr -d '\r' | sed -n 's/.*: \([0-9]*\)x\([0-9]*\).*/\1 \2/p' | tail -1)"; adb shell input swipe $(( w / 2 )) $(( h * 3 / 5 )) $(( w / 2 )) $(( h * 2 / 5 )) 400; sleep 1; v=$(vista); }
+  foto "$fase-alfred-privacy-1"
   echo "$v" | grep -q "2 voci" && esito_r ok "il centro privacy mostra ciò che Alfred ricorda (2 voci)" \
     || esito_r ko "il centro privacy mostra ciò che Alfred ricorda, ma non il numero giusto di voci: $(echo "$v" | grep -o 'Solo telefono e backup[^"]*')"
   tocca 'text="Ciò che Alfred ricorda'; sleep 2
@@ -950,7 +954,7 @@ adb shell pm revoke eu.eurise.hub.debug android.permission.CAMERA >/dev/null 2>&
 adb shell am force-stop eu.eurise.hub.debug
 # Il benvenuto della privacy (una volta sola) si chiude prima: copre la schermata.
 adb shell am start -W -n eu.eurise.hub.debug/eu.eurise.hub.MainActivity >/dev/null 2>&1; sleep 6
-schermo 3 | grep -q "BENVENUTO" && { adb shell input keyevent KEYCODE_BACK; sleep 2; }
+schermo 3 | grep -qi "benvenuto" && { adb shell input keyevent KEYCODE_BACK; sleep 2; }
 adb shell am force-stop eu.eurise.hub.debug
 adb shell am start -W -n eu.eurise.hub.debug/eu.eurise.hub.ScannerApp >/dev/null 2>&1; sleep 6
 sc=$(schermo); echo "  scanner senza permesso: $sc"
