@@ -190,10 +190,17 @@ class CallActivity : ComponentActivity() {
         val wait = if (bubble.value) 0L else 1200L
         window.decorView.postDelayed({
             if (CallManager.calls.value.isEmpty()) {
-                finishAndRemoveTask()
-                // Si chiude sfumando sul posto, senza l'animazione che rimpicciolisce la finestra verso un angolo.
-                if (Build.VERSION.SDK_INT >= 34) overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, android.R.anim.fade_out)
-                else @Suppress("DEPRECATION") overridePendingTransition(0, android.R.anim.fade_out)
+                // 20 dicembre 2026: foto e nome andavano ancora in alto a sinistra. La schermata delle chiamate è un
+                // compito a sé, senza icona: chiudendolo, Android lo rimpicciolisce verso l'icona dell'app, che non
+                // c'è, quindi verso l'angolo. Ora prima si dissolve sul posto e, quando non si vede più, si chiude senza
+                // animazione: anche se Android anima la finestra, non c'è più nulla da vedere.
+                window.decorView.animate().alpha(0f).setDuration(if (bubble.value) 0L else 220L).withEndAction {
+                    if (CallManager.calls.value.isNotEmpty()) { window.decorView.alpha = 1f; ending = false; return@withEndAction }
+                    window.setWindowAnimations(0)
+                    finishAndRemoveTask()
+                    if (Build.VERSION.SDK_INT >= 34) overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+                    else @Suppress("DEPRECATION") overridePendingTransition(0, 0)
+                }.start()
             } else ending = false
         }, wait)
     }

@@ -13,6 +13,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
@@ -80,6 +82,10 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -179,6 +185,9 @@ import kotlin.math.roundToInt
 
 /** Ingrandimento massimo con due dita nell'editor. */
 private const val MAX_ZOOM = 6f
+
+/** Presa di angoli e lati del ritaglio, rispetto alla misura del tocco (36 dp): circa 47 dp per parte. */
+private const val CROP_GRAB = 1.3f
 
 /** Lato lungo della copia su cui si lavora mentre si trascina: abbastanza per lo schermo, quattro volte meno pixel. */
 private const val PROXY_SIDE = 800
@@ -612,8 +621,28 @@ internal fun EditorScreen(item: MediaItem, onClose: () -> Unit, onSaved: (Uri) -
                     state.texts.minByOrNull { hypot(left + it.x * w - p.x, top + it.y * h - p.y) }
                         ?.takeIf { hypot(left + it.x * w - p.x, top + it.y * h - p.y) < touch * 2.5f }?.id
                 }
+                // Ai lati dello schermo Android prende il dito per il gesto «indietro»: lungo i bordi sinistro e destro del
+                // ritaglio (angoli e metà) il gesto resta alla Galleria. Android ne concede 200 dp per lato.
+                val cropping = tool == Tool.Crop && cropSection == CropSection.Crop
+                val view = androidx.compose.ui.platform.LocalView.current
+                val placed = remember { arrayOfNulls<androidx.compose.ui.layout.LayoutCoordinates>(1) }
+                val band = touch * CROP_GRAB
+                val bandH = with(density) { 62.dp.toPx() }
+                val cropNow = state.crop
+                SideEffect {
+                    val at = placed[0]?.takeIf { it.isAttached }
+                    view.systemGestureExclusionRects = if (!cropping || at == null) emptyList() else {
+                        val xs = listOf(left + cropNow.left * w, left + cropNow.right * w)
+                        val ct = top + cropNow.top * h; val cb = top + cropNow.bottom * h
+                        xs.flatMap { x -> listOf(ct, (ct + cb) / 2, cb).map { y ->
+                            val a = at.localToRoot(Offset(x - band, y - bandH / 2)); val b = at.localToRoot(Offset(x + band, y + bandH / 2))
+                            android.graphics.Rect(a.x.toInt(), a.y.toInt(), b.x.toInt(), b.y.toInt())
+                        } }
+                    }
+                }
+                DisposableEffect(Unit) { onDispose { view.systemGestureExclusionRects = emptyList() } }
                 Canvas(
-                    Modifier.fillMaxSize()
+                    Modifier.fillMaxSize().onGloballyPositioned { placed[0] = it }
                         .pointerInput(tool, w, h, retouchSection, healSize, state.straighten, maskEditing) {
                             if (maskEditing) Unit
                             else if (tool == Tool.Retouch && retouchSection == RetouchSection.Portrait) detectTapGestures { p ->
@@ -749,19 +778,29 @@ internal fun EditorScreen(item: MediaItem, onClose: () -> Unit, onSaved: (Uri) -
                                             state = state.copy(perspective = state.perspective.movedCorner(moving, amount.x / w, amount.y / h))
                                         },
                                     )
-                                } else if (cropSection == CropSection.Expand) Unit else detectDragGestures(
-                                    onDragStart = { p ->
-                                        // Angoli e lati: la tolleranza è quella del dito, in frazioni della foto.
-                                        corner = eu.eurise.gallery.logic.cropHandleAt(state.crop, (p.x - left) / w, (p.y - top) / h, touch / w, touch / h)
+                                } else if (cropSection == CropSection.Expand) Unit else awaitEachGesture {
+                                    // Angoli e lati si scelgono dove il dito si posa (prima si sceglievano dopo i primi
+                                    // millimetri di movimento, già lontano dal bordo, e spesso si spostava tutto il riquadro).
+                                    // Su un bordo il trascinamento parte subito, senza soglia; dentro il riquadro serve la
+                                    // soglia, così un tocco non lo sposta.
+                                    val down = awaitFirstDown(requireUnconsumed = false)
+                                    // La presa resta della misura del dito anche con la foto ingrandita.
+                                    val grab = touch * CROP_GRAB / zoom.coerceAtLeast(1f)
+                                    val picked = eu.eurise.gallery.logic.cropHandleAt(state.crop, (down.position.x - left) / w, (down.position.y - top) / h, grab / w, grab / h)
+                                    val id = if (picked != eu.eurise.gallery.logic.CropHandle.MOVE) down.id
+                                        else awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }?.id
+                                    if (id != null) {
+                                        corner = picked
                                         remember_()
-                                    },
-                                    onDrag = { change, amount ->
-                                        change.consume()
-                                        val r = ratio
-                                        val moved = if (r != null) dragCropRatio(state.crop, corner, amount.x / w, amount.y / h, r * h / w) else dragCrop(state.crop, corner, amount.x / w, amount.y / h)
-                                        state = state.copy(crop = moved)
-                                    },
-                                )
+                                        drag(id) { change ->
+                                            val amount = change.positionChange()
+                                            change.consume()
+                                            val r = ratio
+                                            val moved = if (r != null) dragCropRatio(state.crop, corner, amount.x / w, amount.y / h, r * h / w) else dragCrop(state.crop, corner, amount.x / w, amount.y / h)
+                                            state = state.copy(crop = moved)
+                                        }
+                                    }
+                                }
                                 Tool.Write -> detectDragGestures(
                                     onDragStart = { p ->
                                         movingText = nearestText(p)
