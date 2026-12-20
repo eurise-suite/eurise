@@ -2,7 +2,10 @@
 
 Il lavoro continua nel progetto **«Eurise Sicurezza»** (chat dedicata), che tiene questo file come suo stato.
 
-### Per ripartire (aggiornato il 19 dicembre 2026)
+### Per ripartire (aggiornato il 20 dicembre 2026)
+- **Giro 1416** in `apk-prova-design` (con Mappe 154): foto del chiamante che saliva ancora in alto a sinistra a fine
+  chiamata e ritaglio della Galleria che non prendeva i bordi (sezione in fondo «Chiamata e ritaglio, 20 dicembre»).
+  Da confermare sul telefono.
 - **Giro 1415** in `apk-prova-design` (con Mappe 154): Togli dati personali, File con kDrive e Proton Drive, accento in
   tre colori, date sul cielo, Chat con trama, graffetta unica e cartelle. **Prova delle porte verde** (147 controlli, la
   prima su `prova-design`; `datipersonali` chiusa alle app estranee) e prova d'avvio verde.
@@ -1927,3 +1930,19 @@ né telemetria trovata.
   - Ancora da fare: il messaggio fissato in alto, il menu con le reazioni sul messaggio tenuto premuto, gli strumenti
     del gruppo (Faccende, Elenchi, Spese, Programma) nell'info del gruppo e la barra in basso.
 - Sicurezza: nessuna porta, permesso o libreria nuova.
+
+## Chiamata e ritaglio, 20 dicembre 2026 (giro 1416)
+- **Foto del chiamante in alto a sinistra a fine chiamata, di nuovo**: la correzione di novembre spegneva la bolla, ma
+  restava l'animazione con cui Android chiude il compito della chiamata (`singleInstance`, affinità a sé, senza icona):
+  il compito si rimpicciolisce verso un'icona che non c'è, cioè verso l'angolo. Ora `finishSoon` prima dissolve la
+  schermata sul posto (220 ms, 0 nella bolla) e solo dopo chiude senza animazioni di finestra né di passaggio; se nel
+  frattempo arriva un'altra chiamata, la schermata torna visibile e resta aperta.
+- **Ritaglio della Galleria che spesso non prendeva angoli e lati**: tre cause. (1) Angolo o lato si sceglievano a
+  soglia di trascinamento superata, quando il dito era già qualche millimetro più in là: ora si scelgono dove il dito si
+  posa e sui bordi il trascinamento parte senza soglia (dentro il riquadro la soglia resta, così un tocco non lo sposta).
+  (2) Presa più ampia, circa 47 dp per parte, e sempre della misura del dito anche con la foto ingrandita. (3) Vicino ai
+  lati dello schermo Android prendeva il dito per il gesto «indietro»: con lo strumento Ritaglia gli angoli e la metà dei
+  lati sinistro e destro del riquadro sono esclusi dal gesto di sistema (sei fasce da 62 dp, entro i 200 dp per lato che
+  Android concede), tolti appena si cambia strumento o si chiude l'editor.
+- Nessun permesso, porta o firma toccati: basta la prova d'avvio.
+

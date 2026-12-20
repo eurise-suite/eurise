@@ -904,3 +904,7 @@ R8 anche negli APK di prova (giro 1048): regole comuni prudenti in `proguard-sui
 - 16 dicembre (Sicurezza): Chat, una foto dalla graffetta apre il foglio con «Togli posizione e dati» e «Riduci il peso» spenti; di base parte così com'è (`FotoUi.kt`) → `docs/SICUREZZA.md`.
 - 19 dicembre (Sicurezza): Chat, «Togli dati personali» per le foto (con Leggi). Tavole della Chat in stile Telegram in attesa: https://claude.ai/artifact/QzkpPwNh3PZW5rbKwGTiV5 → `docs/SICUREZZA.md`.
 - 19 dicembre, sera (Sicurezza): Chat, trama del fondo con l'icona della Chat, graffetta con un solo foglio a riquadri (Manda, Fai insieme), cartelle fisse Persone e Gruppi; resto della tavola Telegram nel giro seguente → `docs/SICUREZZA.md`.
+
+## Telefono, fine chiamata: 20 dicembre 2026 (giro 1416, dalla chat di Sicurezza)
+- La schermata della chiamata si dissolve sul posto e poi si chiude senza animazione: foto e nome non salgono più verso
+  l'angolo in alto a sinistra. Dettagli in `docs/SICUREZZA.md`, «Chiamata e ritaglio, 20 dicembre».

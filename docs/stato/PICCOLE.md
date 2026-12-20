@@ -480,3 +480,7 @@ Password con **R8 pieno** dal giro 1103: niente più «tieni tutto eu.eurise» (
 - 13 dicembre 2026 (area Sicurezza, ramo `prova-design`): revisione di tutte le pagine nel design unico: interruttore e campo di testo della suite al posto di quelli di Material, fondo comune, schede e pannelli di vetro, etichette come frasi, titoli SemiBold. Dettagli in `docs/SICUREZZA.md` («revisione di tutte le pagine»).
 - 16 dicembre (Sicurezza): Galleria, Condividi di base così com'è; «Togli posizione e dati» e «Riduci il peso» (`LightMedia`) si accendono nel foglio; ricordi e diari aprono lo stesso foglio → `docs/SICUREZZA.md`.
 - 19 dicembre (Sicurezza): Galleria, «Togli dati personali» nel foglio Condividi (con Leggi): schermata «Dati personali trovati», poi la copia coperta → `docs/SICUREZZA.md`.
+
+## Galleria, ritaglio: 20 dicembre 2026 (giro 1416, dalla chat di Sicurezza)
+- Angoli e lati del ritaglio si scelgono dove si posa il dito, con presa più ampia (circa 47 dp) e senza il gesto
+  «indietro» di Android sui bordi del riquadro. Dettagli in `docs/SICUREZZA.md`, «Chiamata e ritaglio, 20 dicembre».
